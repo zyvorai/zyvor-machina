@@ -109,6 +109,15 @@ async fn main() -> anyhow::Result<()> {
         config.libvirt.uri = uri;
     }
 
+    if let Err(msg) = auth::configure_bind_host(&config.daemon.host) {
+        anyhow::bail!(msg);
+    }
+    if let Some(w) =
+        auth::public_http_bind_warning(&config.daemon.host, config.tls.is_effectively_enabled())
+    {
+        tracing::warn!("{w}");
+    }
+
     machina_core::audit::configure_rotation(config.audit.clone());
     machina_core::audit_ship::configure_ship(config.audit.clone());
     machina_core::linux_audit::configure_linux_audit(config.observability.linux_audit.clone());

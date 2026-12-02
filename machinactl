@@ -230,8 +230,13 @@ cmd_deps() {
 cmd_build() {
     step "Building machina"
 
-    local build_web=1
-    [[ "${1:-}" == "--no-web" ]] && build_web=0
+    local build_web=1 require_web=0 a
+    for a in "$@"; do
+        case "$a" in
+            --no-web)      build_web=0 ;;
+            --require-web) require_web=1 ;;
+        esac
+    done
 
     info "Building backend (Rust)..."
     cd "$SCRIPT_DIR"
@@ -240,14 +245,28 @@ cmd_build() {
     ok "Backend built: machina-daemon"
 
     if [[ $build_web -eq 1 ]] && [[ -d "$SCRIPT_DIR/web" ]]; then
-        if command -v node &>/dev/null; then
+        if command -v node &>/dev/null && command -v npm &>/dev/null; then
             info "Building web UI..."
             cd "$SCRIPT_DIR/web"
-            npm install --silent 2>&1 | tail -1
-            npm run build 2>&1 | tail -1
+            # npm ci uses the lockfile (reproducible); fall back to install when there is none.
+            if [[ -f package-lock.json ]]; then
+                npm ci --silent 2>&1 | tail -3
+            else
+                npm install --silent 2>&1 | tail -3
+            fi
+            npm run build 2>&1 | tail -3
+            if [[ ! -f "$SCRIPT_DIR/web/dist/index.html" ]]; then
+                err "Web UI build did not produce web/dist/index.html — see npm output above"
+                exit 1
+            fi
             ok "Web UI built"
+        elif [[ $require_web -eq 1 ]]; then
+            err "Node.js and npm are required to build the web UI but were not found."
+            err "Install them (e.g. apt-get install nodejs npm, or dnf install nodejs npm),"
+            err "or deploy the API only with: ./machinactl deploy --no-web"
+            exit 1
         else
-            warn "Node.js not found — skipping web UI"
+            warn "Node.js not found — skipping web UI (the daemon will have no web console)"
         fi
     fi
 
@@ -281,6 +300,11 @@ cmd_install() {
 
     # Create state directories
     mkdir -p /var/lib/machina/backups
+
+    if [[ ! -f /usr/share/machina/web/index.html && ! -f /usr/local/share/machina/web/index.html ]]; then
+        warn "Web console assets are NOT installed (no web/dist). The API works but the UI will 404."
+        warn "Build it with: ./machinactl build   (needs Node.js), then re-run install"
+    fi
 
     ok "machina installed"
     info "Start with: ./machinactl start"
@@ -328,14 +352,23 @@ cmd_deploy() {
     echo "  5. Run post-install verification"
     echo ""
 
-    cmd_deps "$@"
+    # The web console is built by default; --no-web is an explicit API-only opt-out.
+    local web_flag="--require-web" a
+    for a in "$@"; do
+        [[ "$a" == "--no-web" ]] && web_flag="--no-web"
+    done
+    if [[ "$web_flag" == "--no-web" ]]; then
+        warn "--no-web: deploying the API only; the web console will NOT be installed"
+    fi
+
+    cmd_deps
     echo ""
 
     if [[ -n "${SUDO_USER:-}" ]]; then
         info "Building as $SUDO_USER..."
-        su - "$SUDO_USER" -c "cd '$SCRIPT_DIR' && ./machinactl build --no-web"
+        su - "$SUDO_USER" -c "cd '$SCRIPT_DIR' && ./machinactl build $web_flag"
     else
-        cmd_build --no-web
+        cmd_build "$web_flag"
     fi
     echo ""
 
@@ -1663,13 +1696,13 @@ cmd_help() {
     echo ""
     echo "📦 Setup:"
     echo "  deps              Install all system dependencies (auto-sudo)"
-    echo "  build [--no-web]  Build backend (and web UI unless --no-web)"
+    echo "  build [--no-web|--require-web]  Build backend (and web UI unless --no-web; --require-web fails without Node)"
     echo "  test              Run the test suite (cargo test)"
     echo "  install           Install machina to the system (auto-sudo)"
     echo "  uninstall         Remove machina from the system (auto-sudo)"
     echo ""
     echo "🔄 Lifecycle:"
-    echo "  deploy            Full deployment: deps → build → install → start → verify (auto-sudo)"
+    echo "  deploy [--no-web] Full deployment: deps → build (incl. web UI) → install → start → verify (auto-sudo)"
     echo "  reinstall         Rebuild + reinstall + verify (auto-sudo)"
     echo "  upgrade           --from DIR | --pull  [--dry-run]: backup, then controller, daemon, agent with health gates and rollback"
     echo ""
