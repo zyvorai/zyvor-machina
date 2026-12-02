@@ -3,7 +3,8 @@
 
 export default function PageSkeleton() {
   return (
-    <div className="space-y-6 animate-fade-in">
+    <div className="space-y-6 animate-fade-in" role="status" aria-busy="true" aria-live="polite">
+      <span className="sr-only">Loading…</span>
       <div className="h-8 w-48 skeleton" />
       <div className="h-12 w-full skeleton" />
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">

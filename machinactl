@@ -1688,7 +1688,89 @@ cmd_db() {
     esac
 }
 
+# Per-command help with copy-paste examples: `machinactl help deploy` or `machinactl deploy --help`.
+cmd_help_topic() {
+    case "${1:-}" in
+        deploy)
+            echo "Usage: ./machinactl deploy [--no-web]"
+            echo "  Install dependencies, build, install, start and verify in one go (needs sudo)."
+            echo ""
+            echo "Examples:"
+            echo "  ./machinactl deploy             # everything, including the web console"
+            echo "  ./machinactl deploy --no-web    # API only; skips the Node.js web build"
+            echo "  ./machinactl show-login         # afterwards: where to sign in"
+            ;;
+        upgrade)
+            echo "Usage: ./machinactl upgrade (--from DIR | --pull) [--dry-run] [--no-backup] [--no-agent] [--allow-downgrade]"
+            echo "  Back up, then upgrade controller, daemon and agent with health gates and rollback (root)."
+            echo ""
+            echo "Examples:"
+            echo "  sudo ./machinactl upgrade --from ./release --dry-run   # show the plan, change nothing"
+            echo "  sudo ./machinactl upgrade --from ./release             # upgrade for real"
+            ;;
+        backup)
+            echo "Usage: ./machinactl backup now|enable|disable|status|logs|all [--out DIR] [--keep N]"
+            echo ""
+            echo "Examples:"
+            echo "  ./machinactl backup now                    # back up VMs immediately"
+            echo "  ./machinactl backup enable                 # daily timer at 2:00 AM"
+            echo "  sudo ./machinactl backup all --out /srv/bk # database + config + secrets + certificates"
+            ;;
+        restore)
+            echo "Usage: ./machinactl restore FILE [--yes] [--no-restart]"
+            echo "  Restore an archive made by 'backup all'. Checksums are verified and the current state is kept aside."
+            echo ""
+            echo "Examples:"
+            echo "  sudo ./machinactl restore ./machina-backup.tar.gz   # an archive from: backup all"
+            echo "  sudo ./machinactl restore FILE --yes       # skip the confirmation prompt"
+            ;;
+        host|hosts)
+            echo "Usage: ./machinactl host list | add USER@HOST... | drain NAME | undrain NAME | remove NAME   (root, on the controller)"
+            echo ""
+            echo "Examples:"
+            echo "  sudo ./machinactl host list"
+            echo "  sudo ./machinactl host add root@10.0.0.12 root@10.0.0.13 --site dc1 --rack r2"
+            echo "  sudo ./machinactl host add --file hosts.txt --parallel 8"
+            echo "  sudo ./machinactl host drain node-3        # move VMs off before maintenance"
+            ;;
+        bootstrap)
+            echo "Usage: ./machinactl bootstrap [--public-url URL] [--tls-addr HOST:PORT] [--tls-sans a,b]"
+            echo "  Set the public URL and join listener, publish the agent, wait until ready (root)."
+            echo ""
+            echo "Examples:"
+            echo "  sudo ./machinactl bootstrap --public-url http://10.0.0.5:5093"
+            echo "  sudo ./machinactl bootstrap --public-url https://machina.example.com --tls-sans machina.example.com"
+            ;;
+        show-login|login)
+            echo "Usage: ./machinactl show-login   (root)"
+            echo "  Print where to sign in and the generated admin password."
+            echo ""
+            echo "Examples:"
+            echo "  sudo ./machinactl show-login"
+            ;;
+        verify|health|doctor)
+            echo "Usage: ./machinactl verify | health | doctor"
+            echo "  verify: post-install smoke test.  health: deep check (service, API, disk, libvirt, timers)."
+            echo "  doctor: are the dependencies, tools and services present?"
+            echo ""
+            echo "Examples:"
+            echo "  ./machinactl doctor    # before the first deploy"
+            echo "  ./machinactl health    # when something looks wrong"
+            ;;
+        *)
+            return 1
+            ;;
+    esac
+    echo ""
+    echo "All commands: ./machinactl help"
+}
+
 cmd_help() {
+    if [[ -n "${1:-}" ]]; then
+        cmd_help_topic "$1" && return 0
+        err "No detailed help for '$1' (it may still exist; see the list below)"
+        echo ""
+    fi
     echo ""
     echo "machinactl — machina management tool"
     echo ""
@@ -1776,6 +1858,10 @@ cmd_help() {
     echo ""
     echo "🚀 Quick start:"
     echo "  ./machinactl deploy          # Does everything in one command"
+    echo "  sudo ./machinactl show-login # Then: where to sign in and the admin password"
+    echo ""
+    echo "💡 More help with examples: ./machinactl help COMMAND  (or COMMAND --help)"
+    echo "   COMMAND is one of: deploy upgrade backup restore host bootstrap show-login verify health doctor"
     echo ""
     echo "🌍 Environment:"
     echo "  MACHINA_URL    API URL (default: https://127.0.0.1:5092; self-signed — use curl -k from scripts)"
@@ -1795,6 +1881,12 @@ main() {
     fi
     local cmd="${1:-help}"
     shift || true
+    case "${1:-}" in
+        --help|-h)
+            # Per-command help; commands whose own scripts parse --help are left alone.
+            if cmd_help_topic "$cmd" >/dev/null 2>&1; then cmd_help_topic "$cmd"; exit 0; fi
+            ;;
+    esac
     if [[ $lead_fleet == 1 ]]; then
         case "$cmd" in
             netpol|networkpolicy|cnp|flow|flows|hubble|vm) set -- "$@" --fleet ;;
@@ -1843,9 +1935,9 @@ main() {
         metal|baremetal) np_run metal_main "$@" --fleet ;;
         flow|flows|hubble) np_run np_flow_main "$@" ;;
         vm)         cmd_vm "$@" ;;
-        help|--help|-h) cmd_help ;;
+        help|--help|-h) cmd_help "$@" ;;
         *)
-            err "Unknown command: $cmd"
+            err "Unknown command: $cmd (see the list below, or try: ./machinactl help)"
             cmd_help
             exit 1
             ;;

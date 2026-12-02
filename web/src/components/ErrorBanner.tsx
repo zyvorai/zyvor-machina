@@ -63,7 +63,7 @@ export default function ErrorBanner({
       className={`rounded-xl border ${s.border} ${s.bg} px-4 py-3 space-y-3`}
     >
       <div className="flex items-start gap-2">
-        <AlertTriangle className={`w-5 h-5 shrink-0 mt-0.5 ${statusToneClass(s.semantic)}`} />
+        <AlertTriangle aria-hidden className={`w-5 h-5 shrink-0 mt-0.5 ${statusToneClass(s.semantic)}`} />
         <div className="min-w-0 flex-1 space-y-1">
           {title ? <h2 className={`text-sm font-semibold ${s.title}`}>{title}</h2> : null}
           <p className={`text-sm ${s.text} leading-relaxed`}>{headline}</p>
@@ -82,6 +82,7 @@ export default function ErrorBanner({
             <button
               type="button"
               onClick={onDismiss}
+              aria-label="Dismiss error"
               className={`text-xs px-2 py-1 rounded border ${statusBadgeClasses(s.semantic)} opacity-90 hover:opacity-100`}
             >
               Dismiss

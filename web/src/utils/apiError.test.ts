@@ -4,6 +4,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   formatHttpErrorBody,
+  httpStatusHint,
   formatUserError,
   friendlyErrorCode,
   sanitizeErrorText,
@@ -76,5 +77,17 @@ describe('unwrapJsonEnvelope / sanitizeErrorText envelope handling', () => {
   })
   it('formatUserError unwraps an Error whose message is a raw envelope', () => {
     expect(formatUserError(new Error('{"error":"host is in maintenance"}'))).toBe('host is in maintenance')
+  })
+})
+
+describe('httpStatusHint', () => {
+  it('adds a next step to empty-body failures', () => {
+    expect(formatHttpErrorBody(401, 'Unauthorized', '')).toContain('sign in again')
+    expect(formatHttpErrorBody(403, 'Forbidden', '')).toContain('administrator')
+    expect(formatHttpErrorBody(503, '', '')).toContain('machinactl status')
+  })
+  it('keeps the plain message for statuses without advice', () => {
+    expect(formatHttpErrorBody(418, "I'm a teapot", '')).toBe("Request failed (HTTP 418 I'm a teapot)")
+    expect(httpStatusHint(500)).toBe('')
   })
 })
