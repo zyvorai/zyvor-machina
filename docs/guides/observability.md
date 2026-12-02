@@ -137,6 +137,17 @@ Peer series are labeled `machina_peer="<peer-name>"`; the local node uses `machi
 
 Example JSON ingest receiver: `contrib/ingest/machina-metrics-ingest.py`.
 
+`GET /api/v1/audit` returns the newest events (default 500, at most 10,000; oldest first) and takes these filters, all combinable:
+
+| Query | Meaning |
+|---|---|
+| `action`, `actor`, `q` | Case-insensitive substring on the action, the actor, or any of action/target/result/actor |
+| `since`, `until` | Time window, RFC 3339 (`2026-12-01T08:00:00Z`) or a UTC date (`2026-12-01`; `until` then includes that whole day) |
+| `outcome` | `ok` or `failed`; a result counts as ok when it contains `ok` or `success` |
+| `limit` | Keep the newest N matches |
+
+A malformed `since`, `until` or `outcome` answers 400. The **Audit Log** page has the same date range and a *Failures only* toggle.
+
 `GET /api/v1/audit/verify` checks `sha256:` prefixes on `/var/lib/machina/audit.log`. CLI: `./machinactl audit verify`.
 
 ## Alloy / Mimir

@@ -2123,20 +2123,48 @@ struct AuditLogQuery {
     actor: Option<String>,
     #[serde(default)]
     q: Option<String>,
+    /// Only events at or after this instant (RFC 3339, or a `YYYY-MM-DD` date at 00:00 UTC).
+    #[serde(default)]
+    since: Option<String>,
+    /// Only events at or before this instant (RFC 3339, or a `YYYY-MM-DD` date, inclusive of that whole day).
+    #[serde(default)]
+    until: Option<String>,
+    /// `ok` or `failed`: filter on the outcome. Anything else is rejected.
+    #[serde(default)]
+    outcome: Option<String>,
     #[serde(default)]
     limit: Option<usize>,
 }
 
-async fn get_audit_log(
-    State(_m): State<LibvirtManager>,
-    Extension(actor): Extension<RequestActor>,
-    Query(q): Query<AuditLogQuery>,
-) -> Result<Json<serde_json::Value>, AppError> {
-    // Its siblings below (`/audit/export`, `/audit/verify`) both require the
-    // `audit:read` scope for API-token callers; this one read up to 10,000
-    // audit events (actor, action, target) with no scope check at all.
-    require_api_scope(&actor, "audit:read").map_err(AppError::from)?;
-    let mut events = audit::load_audit_events(10_000);
+/// Parse a `since`/`until` bound. A bare date means the start of that UTC day for `since`
+/// and the end of that UTC day for `until`, so `until=2026-12-01` includes all of Dec 1.
+fn parse_audit_bound(raw: &str, end_of_day: bool) -> Option<chrono::DateTime<chrono::Utc>> {
+    let raw = raw.trim();
+    if let Ok(dt) = chrono::DateTime::parse_from_rfc3339(raw) {
+        return Some(dt.with_timezone(&chrono::Utc));
+    }
+    let d = chrono::NaiveDate::parse_from_str(raw, "%Y-%m-%d").ok()?;
+    let t = if end_of_day {
+        d.and_hms_opt(23, 59, 59)?
+    } else {
+        d.and_hms_opt(0, 0, 0)?
+    };
+    Some(t.and_utc())
+}
+
+/// An audit result counts as a success when it says so (`ok`, `success`), matching the console's
+/// rendering; everything else (`error: ...`, `denied`, ...) counts as a failure.
+fn audit_result_is_ok(result: &str) -> bool {
+    let r = result.to_lowercase();
+    r.contains("ok") || r.contains("success")
+}
+
+/// Apply the audit-log query filters. Events are chronological (oldest first); with a limit the
+/// newest `limit` matches are kept, never the oldest.
+fn filter_audit_events(
+    mut events: Vec<AuditEvent>,
+    q: &AuditLogQuery,
+) -> Result<Vec<AuditEvent>, String> {
     if let Some(ref a) = q.action {
         let a = a.to_lowercase();
         events.retain(|e| e.action.to_lowercase().contains(&a));
@@ -2154,14 +2182,58 @@ async fn get_audit_log(
                 || e.actor.to_lowercase().contains(&s)
         });
     }
-    if let Some(lim) = q.limit {
-        let lim = lim.clamp(1, 10_000);
-        if events.len() > lim {
-            events.truncate(lim);
+    if let Some(ref o) = q
+        .outcome
+        .as_deref()
+        .map(str::trim)
+        .filter(|o| !o.is_empty())
+    {
+        match o.to_lowercase().as_str() {
+            "ok" => events.retain(|e| audit_result_is_ok(&e.result)),
+            "failed" => events.retain(|e| !audit_result_is_ok(&e.result)),
+            _ => return Err("outcome must be 'ok' or 'failed'".to_string()),
         }
-    } else if events.len() > 500 {
-        events.truncate(500);
     }
+    let since = match q.since.as_deref().map(str::trim).filter(|s| !s.is_empty()) {
+        Some(raw) => Some(parse_audit_bound(raw, false).ok_or_else(|| {
+            "since must be an RFC 3339 timestamp or a YYYY-MM-DD date".to_string()
+        })?),
+        None => None,
+    };
+    let until = match q.until.as_deref().map(str::trim).filter(|s| !s.is_empty()) {
+        Some(raw) => Some(parse_audit_bound(raw, true).ok_or_else(|| {
+            "until must be an RFC 3339 timestamp or a YYYY-MM-DD date".to_string()
+        })?),
+        None => None,
+    };
+    if since.is_some() || until.is_some() {
+        events.retain(|e| {
+            // Events whose timestamp cannot be parsed are dropped when a time bound is requested.
+            let Ok(ts) = chrono::DateTime::parse_from_rfc3339(&e.timestamp) else {
+                return false;
+            };
+            let ts = ts.with_timezone(&chrono::Utc);
+            since.is_none_or(|s| ts >= s) && until.is_none_or(|u| ts <= u)
+        });
+    }
+    let lim = q.limit.map(|l| l.clamp(1, 10_000)).unwrap_or(500);
+    if events.len() > lim {
+        events.drain(..events.len() - lim);
+    }
+    Ok(events)
+}
+
+async fn get_audit_log(
+    State(_m): State<LibvirtManager>,
+    Extension(actor): Extension<RequestActor>,
+    Query(q): Query<AuditLogQuery>,
+) -> Result<Json<serde_json::Value>, AppError> {
+    // Its siblings below (`/audit/export`, `/audit/verify`) both require the
+    // `audit:read` scope for API-token callers; this one read up to 10,000
+    // audit events (actor, action, target) with no scope check at all.
+    require_api_scope(&actor, "audit:read").map_err(AppError::from)?;
+    let events = filter_audit_events(audit::load_audit_events(10_000), &q)
+        .map_err(|m| AppError::from(LibvirtError::Invalid(m)))?;
     Ok(Json(serde_json::json!(events)))
 }
 
@@ -2838,4 +2910,116 @@ pub fn extras_routes() -> Router<LibvirtManager> {
             "/host/cockpit/actions",
             post(post_host_cockpit_action_handler),
         )
+}
+
+#[cfg(test)]
+mod audit_filter_tests {
+    use super::*;
+
+    fn ev(ts: &str, action: &str, result: &str, actor: &str) -> AuditEvent {
+        AuditEvent {
+            timestamp: ts.to_string(),
+            action: action.to_string(),
+            target: "vm1".to_string(),
+            result: result.to_string(),
+            actor: actor.to_string(),
+        }
+    }
+
+    fn sample() -> Vec<AuditEvent> {
+        vec![
+            ev("2026-11-30T23:59:59Z", "vm.start", "ok", "alice"),
+            ev("2026-12-01T08:00:00Z", "vm.stop", "error: busy", "bob"),
+            ev("2026-12-01T20:00:00Z", "vm.delete", "ok", "alice"),
+            ev("2026-12-02T01:00:00+02:00", "vm.start", "denied", "carol"),
+        ]
+    }
+
+    fn q() -> AuditLogQuery {
+        AuditLogQuery::default()
+    }
+
+    #[test]
+    fn no_filters_keeps_everything_in_order() {
+        let out = filter_audit_events(sample(), &q()).unwrap();
+        assert_eq!(out.len(), 4);
+        assert_eq!(out[0].action, "vm.start");
+    }
+
+    #[test]
+    fn outcome_failed_and_ok() {
+        let mut query = q();
+        query.outcome = Some("failed".into());
+        let out = filter_audit_events(sample(), &query).unwrap();
+        assert_eq!(out.len(), 2);
+        assert!(out.iter().all(|e| !audit_result_is_ok(&e.result)));
+        query.outcome = Some("OK".into());
+        assert_eq!(filter_audit_events(sample(), &query).unwrap().len(), 2);
+    }
+
+    #[test]
+    fn outcome_rejects_unknown_value() {
+        let mut query = q();
+        query.outcome = Some("maybe".into());
+        assert!(filter_audit_events(sample(), &query).is_err());
+    }
+
+    #[test]
+    fn since_date_is_start_of_day_until_date_is_inclusive() {
+        let mut query = q();
+        query.since = Some("2026-12-01".into());
+        query.until = Some("2026-12-01".into());
+        let out = filter_audit_events(sample(), &query).unwrap();
+        let actions: Vec<_> = out.iter().map(|e| e.action.as_str()).collect();
+        // 2026-12-02T01:00+02:00 is 23:00Z on Dec 1, so it falls inside the UTC day too.
+        assert_eq!(actions, vec!["vm.stop", "vm.delete", "vm.start"]);
+    }
+
+    #[test]
+    fn rfc3339_bounds_respect_offsets() {
+        let mut query = q();
+        // 01:00+02:00 is 23:00Z on Dec 1.
+        query.since = Some("2026-12-01T22:00:00Z".into());
+        let out = filter_audit_events(sample(), &query).unwrap();
+        assert_eq!(out.len(), 1);
+        assert_eq!(out[0].actor, "carol");
+    }
+
+    #[test]
+    fn bad_time_bound_is_an_error() {
+        let mut query = q();
+        query.since = Some("yesterday".into());
+        assert!(filter_audit_events(sample(), &query).is_err());
+        let mut query = q();
+        query.until = Some("2026-13-45".into());
+        assert!(filter_audit_events(sample(), &query).is_err());
+    }
+
+    #[test]
+    fn blank_bounds_are_ignored() {
+        let mut query = q();
+        query.since = Some("  ".into());
+        query.outcome = Some("".into());
+        assert_eq!(filter_audit_events(sample(), &query).unwrap().len(), 4);
+    }
+
+    #[test]
+    fn limit_keeps_the_newest_events() {
+        let mut query = q();
+        query.limit = Some(2);
+        let out = filter_audit_events(sample(), &query).unwrap();
+        assert_eq!(out.len(), 2);
+        assert_eq!(out[0].action, "vm.delete");
+        assert_eq!(out[1].actor, "carol");
+    }
+
+    #[test]
+    fn text_filters_still_combine_with_time() {
+        let mut query = q();
+        query.actor = Some("ALICE".into());
+        query.since = Some("2026-12-01".into());
+        let out = filter_audit_events(sample(), &query).unwrap();
+        assert_eq!(out.len(), 1);
+        assert_eq!(out[0].action, "vm.delete");
+    }
 }

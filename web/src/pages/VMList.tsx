@@ -20,6 +20,7 @@ import VmResolvedSshConnectDialog from '../components/vm/VmResolvedSshConnectDia
 import { SegmentedControl } from '../components/ui/SegmentedControl'
 import { downloadJSON, downloadCSV } from '../utils/export'
 import { isPinned, togglePin } from '../utils/pinnedVMs'
+import { filterVms, vmStatesPresent } from '../utils/vmFilter'
 import EmptyState from '../components/EmptyState'
 import PageLayout from '../components/PageLayout'
 import { TahoeToolbar } from '../components/platform/tahoe/TahoeListKit'
@@ -39,6 +40,7 @@ export default function VMList() {
   const [vmTagsMap, setVmTagsMap] = useState<Record<string, string[]>>({})
   const [allTagNames, setAllTagNames] = useState<string[]>([])
   const [tagFilter, setTagFilter] = useState('')
+  const [stateFilter, setStateFilter] = useState('')
   const [selectedVMs, setSelectedVMs] = useState<Set<string>>(new Set())
   const [batchDeleteConfirm, setBatchDeleteConfirm] = useState(false)
   const [viewMode, setViewMode] = useState<'table' | 'grid'>(() => (localStorage.getItem('vmlist-view') as 'table' | 'grid') || 'table')
@@ -111,16 +113,15 @@ export default function VMList() {
     }
   }
 
-  const filtered = vms.filter((v) => {
-    const name = (v.name ?? '').toString()
-    const state = (v.state ?? 'unknown').toString()
-    const q = search.toLowerCase()
-    const matchesSearch =
-      name.toLowerCase().includes(q) || state.toLowerCase().includes(q)
-    const matchesTag = !tagFilter || (vmTagsMap[vmScopeKey(v)] || []).includes(tagFilter)
-    return matchesSearch && matchesTag
-  })
+  const statesPresent = vmStatesPresent(vms)
+  // Drop a state filter that no longer matches any VM (e.g. the last paused VM was resumed).
+  const activeStateFilter = stateFilter && statesPresent.includes(stateFilter) ? stateFilter : ''
 
+  const filtered = filterVms(
+    vms,
+    { search, state: activeStateFilter, tag: tagFilter },
+    (v) => vmTagsMap[vmScopeKey(v)] || [],
+  )
   const sorted = [...filtered].sort((a, b) => {
     const ap = isPinned(vmScopeKey(a)) ? 0 : 1
     const bp = isPinned(vmScopeKey(b)) ? 0 : 1
@@ -186,7 +187,7 @@ export default function VMList() {
     load()
   }
 
-  useEffect(() => { setSelectedVMs(new Set()) }, [search, tagFilter])
+  useEffect(() => { setSelectedVMs(new Set()) }, [search, tagFilter, stateFilter])
   useEffect(() => { localStorage.setItem('vmlist-view', viewMode) }, [viewMode])
 
   return (
@@ -233,7 +234,7 @@ export default function VMList() {
       <TahoeToolbar
         search={search}
         onSearchChange={setSearch}
-        placeholder="Search VMs…"
+        placeholder="Search name, state, IP or tag…"
         trailing={
           <>
             {allTagNames.length > 0 && (
@@ -250,7 +251,18 @@ export default function VMList() {
                 </select>
               </div>
             )}
-            {(search || tagFilter) && (
+            {statesPresent.length > 1 && (
+              <select
+                value={activeStateFilter}
+                onChange={(e) => setStateFilter(e.target.value)}
+                aria-label="Filter by state"
+                className="bg-transparent border-0 text-sm py-1 px-2 focus:outline-none text-[var(--text-secondary)]"
+              >
+                <option value="">All states</option>
+                {statesPresent.map((st) => <option key={st} value={st}>{st}</option>)}
+              </select>
+            )}
+            {(search || tagFilter || activeStateFilter) && (
               <span aria-live="polite" className="text-sm text-[var(--text-muted)] shrink-0 pr-2">
                 {filtered.length} VM{filtered.length !== 1 ? 's' : ''}
               </span>
@@ -262,21 +274,21 @@ export default function VMList() {
       {filtered.length === 0 ? (
         <EmptyState
           icon={<Server className="w-6 h-6" />}
-          title={search || tagFilter ? 'No VMs match your filters' : 'No guests on this host'}
+          title={search || tagFilter || activeStateFilter ? 'No VMs match your filters' : 'No guests on this host'}
           description={
-            search || tagFilter
-              ? 'Try a different search or clear the tag filter.'
+            search || tagFilter || activeStateFilter
+              ? 'Try a different search or clear the state and tag filters.'
               : 'Create a new VM or import an existing disk image to define a libvirt domain.'
           }
           primaryAction={
-            !search && !tagFilter ? (
+            !search && !tagFilter && !activeStateFilter ? (
               <Link to="/create" className="btn-primary text-sm">
                 Create VM
               </Link>
             ) : undefined
           }
           secondaryAction={
-            !search && !tagFilter ? (
+            !search && !tagFilter && !activeStateFilter ? (
               <Link to="/import" className="px-4 py-2 rounded-lg border border-[var(--apple-hairline)] text-[var(--text-secondary)] hover:bg-[var(--apple-fill-tertiary)] text-sm">
                 Import VM
               </Link>

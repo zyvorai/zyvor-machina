@@ -55,6 +55,11 @@ interface GetAuditLogParams {
   action?: string
   actor?: string
   q?: string
+  /** RFC 3339 timestamp or `YYYY-MM-DD` (start of that UTC day). */
+  since?: string
+  /** RFC 3339 timestamp or `YYYY-MM-DD` (through the end of that UTC day). */
+  until?: string
+  outcome?: 'ok' | 'failed'
   limit?: number
 }
 
@@ -268,6 +273,9 @@ export const getAuditLog = (params?: GetAuditLogParams) => {
   if (params?.action?.trim()) sp.set('action', params.action.trim())
   if (params?.actor?.trim()) sp.set('actor', params.actor.trim())
   if (params?.q?.trim()) sp.set('q', params.q.trim())
+  if (params?.since?.trim()) sp.set('since', params.since.trim())
+  if (params?.until?.trim()) sp.set('until', params.until.trim())
+  if (params?.outcome) sp.set('outcome', params.outcome)
   if (params?.limit != null) sp.set('limit', String(params.limit))
   const qs = sp.toString()
   return readJsonArray<AuditEvent>(`${API}/audit${qs ? `?${qs}` : ''}`)
