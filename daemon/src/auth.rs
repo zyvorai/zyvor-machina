@@ -401,8 +401,57 @@ fn platform_jwt_secret() -> &'static str {
     })
 }
 
-fn skip_auth_enabled() -> bool {
+/// Set once at startup (see [`configure_bind_host`]) when the daemon binds a non-loopback
+/// address, so the dev auth bypass can never take effect on a publicly reachable listener.
+static PUBLIC_BIND: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// True when `host` (the configured `--host` / `daemon.host`) only listens on loopback.
+/// Anything unparseable or wildcard (`0.0.0.0`, `::`, empty) is treated as public (fail closed).
+pub(crate) fn host_is_loopback(host: &str) -> bool {
+    let h = host.trim().trim_start_matches('[').trim_end_matches(']');
+    if h.eq_ignore_ascii_case("localhost") {
+        return true;
+    }
+    h.parse::<std::net::IpAddr>()
+        .map(|ip| ip.is_loopback())
+        .unwrap_or(false)
+}
+
+fn skip_auth_env_set() -> bool {
     std::env::var("MACHINA_DAEMON_SKIP_AUTH").ok().as_deref() == Some("1")
+}
+
+/// Startup guard for the dev auth bypass: `MACHINA_DAEMON_SKIP_AUTH=1` is only honored on a
+/// loopback bind. Returns an error (the daemon must refuse to start) otherwise, and records the
+/// bind so the bypass stays disabled at request time as defense in depth.
+pub(crate) fn configure_bind_host(host: &str) -> Result<(), String> {
+    let loopback = host_is_loopback(host);
+    PUBLIC_BIND.store(!loopback, std::sync::atomic::Ordering::SeqCst);
+    if skip_auth_env_set() && !loopback {
+        return Err(format!(
+            "MACHINA_DAEMON_SKIP_AUTH=1 disables authentication and is only allowed when bound to \
+             loopback (127.0.0.1, ::1, localhost); refusing to start on host '{host}'. \
+             Unset MACHINA_DAEMON_SKIP_AUTH or bind to 127.0.0.1."
+        ));
+    }
+    Ok(())
+}
+
+fn skip_auth_enabled() -> bool {
+    skip_auth_env_set() && !PUBLIC_BIND.load(std::sync::atomic::Ordering::SeqCst)
+}
+
+/// Warning shown when the daemon serves plain HTTP on a non-loopback address.
+pub(crate) fn public_http_bind_warning(host: &str, tls_enabled: bool) -> Option<String> {
+    if tls_enabled || host_is_loopback(host) {
+        return None;
+    }
+    Some(format!(
+        "SECURITY: listening on non-loopback host '{host}' over plain HTTP. Logins and session \
+         cookies cross the network in clear text. The session cookie is not marked Secure while \
+         TLS is off, so it will also be sent over HTTP. Enable [tls] (cert_path/key_path) or put \
+         the daemon behind a TLS-terminating reverse proxy, or bind to 127.0.0.1."
+    ))
 }
 
 fn dev_bypass_actor() -> RequestActor {
@@ -1061,6 +1110,9 @@ async fn login_handler(
         }
         Err(e) => {
             warn!("PAM login failed for user '{}': {}", req.username, e);
+            if let Some(hint) = pam_non_root_hint() {
+                warn!("{hint}");
+            }
             stats.inc_auth_attempt("pam", "failure");
             (StatusCode::UNAUTHORIZED, Json(serde_json::json!({ "error": "Invalid username or password", "error_code": "unauthorized" }))).into_response()
         }
@@ -1088,6 +1140,26 @@ async fn session_handler(
     Extension(store): Extension<SessionStore>,
     req: Request<Body>,
 ) -> Response {
+    if skip_auth_enabled() {
+        // Dev bypass (loopback only, enforced at startup): report the same actor the API uses so
+        // the console does not show the sign-in page.
+        let actor = dev_bypass_actor();
+        return (
+            StatusCode::OK,
+            Json(serde_json::json!({
+                "authenticated": true,
+                "username": actor.username,
+                "effective_linux_user": actor.effective_linux_user,
+                "session_id": serde_json::Value::Null,
+                "role": actor.role,
+                "auth_source": actor.auth_source,
+                "dev_bypass": true,
+                "active_sessions_for_user": 0,
+                "max_sessions_per_user": store.max_sessions_per_user,
+            })),
+        )
+            .into_response();
+    }
     if let Some(token) = extract_token(&req) {
         if let Some(actor) = store.validate_session(&token) {
             let session_id = store.session_public_id(&token);
@@ -1569,6 +1641,40 @@ async fn admin_revoke_session(
     }
 }
 
+/// When the daemon is not root, `pam_unix` cannot read /etc/shadow and relies on the setuid
+/// `unix_chkpwd` helper, which only verifies the calling user's own password. Logins for any
+/// other account then fail with the same error as a wrong password, which is misleading.
+fn pam_non_root_hint() -> Option<String> {
+    pam_non_root_hint_for(current_euid())
+}
+
+fn pam_non_root_hint_for(euid: Option<u32>) -> Option<String> {
+    match euid {
+        Some(0) | None => None,
+        Some(uid) => Some(format!(
+            "PAM auth failed: daemon runs as uid {uid} (not root), so pam_unix (unix_chkpwd) \
+             cannot verify other users' passwords; this failure may not be a wrong password. \
+             Run machina-daemon as root (the shipped systemd unit uses User=root), or use \
+             LDAP/OIDC login."
+        )),
+    }
+}
+
+#[cfg(target_os = "linux")]
+fn current_euid() -> Option<u32> {
+    // /proc/self/status "Uid:\treal\teffective\tsaved\tfs"
+    std::fs::read_to_string("/proc/self/status")
+        .ok()?
+        .lines()
+        .find_map(|l| l.strip_prefix("Uid:"))
+        .and_then(|r| r.split_whitespace().nth(1)?.parse().ok())
+}
+
+#[cfg(not(target_os = "linux"))]
+fn current_euid() -> Option<u32> {
+    None
+}
+
 #[cfg(target_os = "linux")]
 fn pam_authenticate(username: &str, password: &str, pam_service: &str) -> Result<(), String> {
     use pam_client::conv_mock::Conversation;
@@ -1793,5 +1899,65 @@ mod rate_limit_tests {
         let v: serde_json::Value = serde_json::from_slice(&body).unwrap();
         assert_eq!(v["error_code"], "rate_limited");
         assert_eq!(v["retry_after_seconds"], secs);
+    }
+
+    #[test]
+    fn loopback_hosts() {
+        for h in ["127.0.0.1", "::1", "[::1]", "localhost", "127.0.0.5"] {
+            assert!(host_is_loopback(h), "{h}");
+        }
+        for h in ["0.0.0.0", "::", "", "10.0.0.5", "example.com", "192.0.2.1"] {
+            assert!(!host_is_loopback(h), "{h}");
+        }
+    }
+
+    #[test]
+    fn public_http_bind_warns_only_when_exposed_and_plain() {
+        assert!(public_http_bind_warning("0.0.0.0", false).is_some());
+        assert!(public_http_bind_warning("0.0.0.0", true).is_none());
+        assert!(public_http_bind_warning("127.0.0.1", false).is_none());
+    }
+
+    #[test]
+    fn pam_hint_only_for_non_root() {
+        assert!(pam_non_root_hint_for(Some(0)).is_none());
+        assert!(pam_non_root_hint_for(None).is_none());
+        let h = pam_non_root_hint_for(Some(1000)).unwrap();
+        assert!(h.contains("unix_chkpwd") && h.contains("1000"));
+    }
+
+    // Env var + global state: kept in one test to avoid races with parallel tests.
+    #[tokio::test]
+    async fn skip_auth_session_and_bind_guard() {
+        let store = SessionStore::new(10, 0);
+        let get = |store: SessionStore| async move {
+            session_handler(
+                Extension(store),
+                Request::builder()
+                    .uri("/auth/session")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+        };
+
+        std::env::set_var("MACHINA_DAEMON_SKIP_AUTH", "1");
+        assert!(configure_bind_host("0.0.0.0").is_err());
+        assert!(!skip_auth_enabled());
+        assert_eq!(get(store.clone()).await.status(), StatusCode::UNAUTHORIZED);
+
+        assert!(configure_bind_host("127.0.0.1").is_ok());
+        assert!(skip_auth_enabled());
+        let resp = get(store.clone()).await;
+        assert_eq!(resp.status(), StatusCode::OK);
+        let body = axum::body::to_bytes(resp.into_body(), 8192).await.unwrap();
+        let v: serde_json::Value = serde_json::from_slice(&body).unwrap();
+        assert_eq!(v["authenticated"], true);
+        assert_eq!(v["username"], "dev");
+
+        std::env::remove_var("MACHINA_DAEMON_SKIP_AUTH");
+        assert!(configure_bind_host("0.0.0.0").is_ok());
+        assert_eq!(get(store).await.status(), StatusCode::UNAUTHORIZED);
+        configure_bind_host("127.0.0.1").unwrap();
     }
 }

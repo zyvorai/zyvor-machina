@@ -423,6 +423,9 @@ install: ## Install binaries, web UI, config, systemd unit, and mkosi workspace 
 		mkdir -p $(DESTDIR)$(DATADIR)/machina/web; \
 		cp -r web/dist/* $(DESTDIR)$(DATADIR)/machina/web/; \
 		echo "Installed web UI to $(DESTDIR)$(DATADIR)/machina/web"; \
+	else \
+		echo "WARNING: web/dist not found - the web console is NOT installed (API only)."; \
+		echo "         Build it first: (cd web && npm ci && npm run build), or ./machinactl build"; \
 	fi
 	@if [ -d contrib/mkosi-defs ]; then \
 		for ws in contrib/mkosi-defs/*/; do \
