@@ -138,12 +138,50 @@ pub async fn create_app(manager: LibvirtManager, config: MachinaConfig) -> Route
     router
         .layer(middleware::from_fn(http_metrics::record_request))
         .layer(Extension(http_metrics))
+        .layer(middleware::from_fn(security_headers))
         .layer(TraceLayer::new_for_http().on_failure(log_failed_response))
         // Prevent MIME-sniffing on API responses and served static assets.
         .layer(SetResponseHeaderLayer::overriding(
             header::X_CONTENT_TYPE_OPTIONS,
             HeaderValue::from_static("nosniff"),
         ))
+}
+
+/// Content-Security-Policy for the embedded web UI and API responses. The UI ships no inline
+/// scripts (the theme bootstrap is the external `/theme-boot.js`); inline *styles* are allowed
+/// because React and the charting code set `style` attributes. `connect-src` allows
+/// ws(s)/http(s) because the console and platform pages open WebSockets and may call a
+/// direct controller URL saved in Platform Settings.
+const UI_CSP: &str = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; \
+style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; \
+connect-src 'self' ws: wss: http: https:; worker-src 'self' blob:; frame-src 'self'; \
+object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
+
+/// Browser hardening headers on every response. `/spice-html5/` is the one same-origin page the
+/// UI embeds in an iframe (and a third-party static bundle we do not control), so it is
+/// frameable by this origin only and carries no CSP; everything else cannot be framed at all.
+async fn security_headers(
+    req: http::Request<axum::body::Body>,
+    next: middleware::Next,
+) -> axum::response::Response {
+    let spice = req.uri().path().starts_with("/spice-html5");
+    let mut resp = next.run(req).await;
+    let h = resp.headers_mut();
+    h.insert(
+        header::X_FRAME_OPTIONS,
+        HeaderValue::from_static(if spice { "SAMEORIGIN" } else { "DENY" }),
+    );
+    h.insert(
+        header::REFERRER_POLICY,
+        HeaderValue::from_static("no-referrer"),
+    );
+    if !spice {
+        h.insert(
+            header::CONTENT_SECURITY_POLICY,
+            HeaderValue::from_static(UI_CSP),
+        );
+    }
+    resp
 }
 
 /// True for paths that must never be answered with the SPA shell: the REST/WebSocket
@@ -316,5 +354,33 @@ mod tests {
         assert_eq!(st, http::StatusCode::OK);
         assert!(body.contains("spa"));
         std::fs::remove_dir_all(&dir).ok();
+    }
+
+    #[tokio::test]
+    async fn security_headers_deny_framing_except_for_spice_and_set_csp() {
+        let app = Router::new()
+            .route("/", get(|| async { "ok" }))
+            .route("/spice-html5/x", get(|| async { "ok" }))
+            .layer(middleware::from_fn(security_headers));
+        let hdrs = |p: &'static str| {
+            let app = app.clone();
+            async move {
+                app.oneshot(Request::builder().uri(p).body(Body::empty()).unwrap())
+                    .await
+                    .unwrap()
+                    .headers()
+                    .clone()
+            }
+        };
+        let h = hdrs("/").await;
+        assert_eq!(h[header::X_FRAME_OPTIONS], "DENY");
+        assert_eq!(h[header::REFERRER_POLICY], "no-referrer");
+        let csp = h[header::CONTENT_SECURITY_POLICY].to_str().unwrap();
+        assert!(csp.contains("script-src 'self';") || csp.contains("script-src 'self' "));
+        assert!(csp.contains("frame-ancestors 'none'"));
+        assert!(!csp.contains("script-src 'self' 'unsafe-inline'"));
+        let h = hdrs("/spice-html5/x").await;
+        assert_eq!(h[header::X_FRAME_OPTIONS], "SAMEORIGIN");
+        assert!(h.get(header::CONTENT_SECURITY_POLICY).is_none());
     }
 }

@@ -117,6 +117,8 @@ export interface PlatformInfo {
     phase: number
   }
   control_plane?: {
+    /** False on a daemon-only install: no controller credential or URL is set. */
+    configured?: boolean
     proxy_url: string
     direct_url: string
   }

@@ -19,6 +19,7 @@ export default function MissionControlHero({ state, warnings, onCreateVm }: Prop
   const healthy = !state.loading && hosts.length > 0 && warnings === 0 && onlineHosts === hosts.length
 
   const controlPlaneDown = Boolean(state.error)
+  const standalone = state.notConfigured
   const status: 'connecting' | 'offline' | 'degraded' | 'operational' = state.loading
     ? 'connecting'
     : controlPlaneDown
@@ -26,7 +27,7 @@ export default function MissionControlHero({ state, warnings, onCreateVm }: Prop
       : healthy
         ? 'operational'
         : 'degraded'
-  const word = {
+  const word = standalone ? 'Single-host mode' : {
     connecting: 'Connecting…',
     offline: 'Control plane offline',
     degraded: 'Degraded',
@@ -44,7 +45,9 @@ export default function MissionControlHero({ state, warnings, onCreateVm }: Prop
         <p className="text-[17px] text-[var(--text-secondary)] tracking-tight mb-2 text-center">{hello}</p>
         <h1 className="apple-display">{word}</h1>
         <p className="apple-lede">
-          {controlPlaneDown
+          {standalone
+            ? 'No platform controller is configured on this host, so fleet inventory is not shown. VM management on this host works as usual.'
+            : controlPlaneDown
             ? 'Machina controller is unreachable — inventory and fleet metrics are unavailable until it recovers.'
             : 'Your private cloud control plane. Guests live in Machine Finder — this home stays calm.'}
         </p>
@@ -72,7 +75,7 @@ export default function MissionControlHero({ state, warnings, onCreateVm }: Prop
             </button>
           )}
         </div>
-        {!state.loading && !controlPlaneDown ? (
+        {!state.loading && !controlPlaneDown && !standalone ? (
           <ul className="nl-chip-row" aria-label="Fleet status">
             <li className="nl-chip" data-tone={onlineHosts === hosts.length && hosts.length > 0 ? 'ok' : 'warn'}><i aria-hidden />{onlineHosts}/{hosts.length} hosts online</li>
             <li className="nl-chip" data-tone="info"><i aria-hidden />{running} VMs running</li>

@@ -112,7 +112,11 @@ describe('getControllerBase precedence', () => {
 describe('platformFetch 401 handling', () => {
   it('does not redirect to login on co-located proxy 401 (controller auth failure)', async () => {
     localStorage.setItem(LS_CONTROLLER, PROXY_BASE)
-    vi.stubGlobal('fetch', vi.fn(async () => new Response('', { status: 401 })))
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => (
+      String(url).includes('/system/platform-info')
+        ? new Response(JSON.stringify({ control_plane: { configured: true } }), { headers: { 'content-type': 'application/json' } })
+        : new Response('', { status: 401 })
+    )))
 
     await expect(platformFetch('/api/v1/vms')).rejects.toMatchObject({
       error_code: 'controller_unauthorized',
@@ -134,5 +138,26 @@ describe('platformFetch 401 handling', () => {
 
     await expect(platformFetch('/api/v1/hosts')).rejects.toThrow(/401|unauthorized/i)
     expect(redirectToLoginOnce).toHaveBeenCalled()
+  })
+})
+
+describe('platformFetch without a controller (daemon-only install)', () => {
+  it('fails fast with one info error and never calls the proxy', async () => {
+    localStorage.setItem(LS_CONTROLLER, PROXY_BASE)
+    const fetchMock = vi.fn(async (url: string) => (
+      String(url).includes('/system/platform-info')
+        ? new Response(JSON.stringify({ control_plane: { configured: false } }), { headers: { 'content-type': 'application/json' } })
+        : new Response('', { status: 401 })
+    ))
+    vi.stubGlobal('fetch', fetchMock)
+    vi.resetModules()
+    const mod = await import('./platform')
+
+    for (let i = 0; i < 5; i++) {
+      await expect(mod.platformFetch('/api/v1/hosts')).rejects.toSatisfy(mod.isPlatformNotConfigured)
+    }
+    // One platform-info lookup, zero proxied calls.
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(redirectToLoginOnce).not.toHaveBeenCalled()
   })
 })

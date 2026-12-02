@@ -37,21 +37,24 @@ export default function MissionControlBriefing({ state, missingImagesCount = 0, 
   ].filter(Boolean) as { label: string; action: () => void }[]
 
   const controlPlaneDown = Boolean(state.error) && !state.loading
+  const standalone = state.notConfigured
 
   return (
     <section className="apple-section" data-testid="mission-control-briefing">
       <p className="apple-eyebrow">{ZYRA_ASSISTANT_NAME}</p>
       <h2 className="apple-display apple-display--sm">
-        {state.loading ? 'Scanning fleet…' : controlPlaneDown ? 'Control plane unreachable' : 'Fleet at a glance'}
+        {state.loading ? 'Scanning fleet…' : standalone ? 'No fleet controller' : controlPlaneDown ? 'Control plane unreachable' : 'Fleet at a glance'}
       </h2>
       <p className="apple-lede">
         {state.loading
           ? 'Gathering host and guest signals.'
-          : controlPlaneDown
+          : standalone
+            ? 'Fleet briefing needs machina-controller; this host runs daemon-only.'
+            : controlPlaneDown
             ? 'Fleet briefing pauses until machina-controller responds.'
             : summaryText ?? state.finder?.summary ?? 'Fleet summary unavailable.'}
       </p>
-      {!controlPlaneDown && links.length > 0 && (
+      {!controlPlaneDown && !standalone && links.length > 0 && (
         <nav className="apple-cta-row" aria-label="Briefing actions">
           {links.map((chip) => (
             <button key={chip.label} type="button" className="apple-text-link" onClick={chip.action}>

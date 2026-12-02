@@ -36,6 +36,30 @@ pub(crate) fn controller_base() -> String {
         .to_string()
 }
 
+/// True when this daemon has been pointed at a platform controller: either a service
+/// credential (`MACHINA_PLATFORM_AUTH`) or an explicit controller URL is set. A
+/// daemon-only install sets neither, so there is nothing to proxy to.
+pub(crate) fn controller_configured() -> bool {
+    let set = |k: &str| std::env::var(k).is_ok_and(|v| !v.trim().is_empty());
+    set("MACHINA_PLATFORM_AUTH") || set("MACHINA_PLATFORM_CONTROLLER_URL")
+}
+
+fn not_configured_response() -> Response {
+    let body = serde_json::json!({
+        "error": "No platform controller is configured on this host (daemon-only install). \
+                  Set MACHINA_PLATFORM_AUTH (and MACHINA_PLATFORM_CONTROLLER_URL if it is not \
+                  on 127.0.0.1:5093) in /etc/default/machina-daemon to enable fleet features.",
+        "error_code": "platform_controller_not_configured",
+    });
+    let mut r = Response::new(Body::from(body.to_string()));
+    *r.status_mut() = StatusCode::SERVICE_UNAVAILABLE;
+    r.headers_mut().insert(
+        header::CONTENT_TYPE,
+        HeaderValue::from_static("application/json"),
+    );
+    r
+}
+
 fn platform_service_basic_auth() -> Option<HeaderValue> {
     let creds = std::env::var("MACHINA_PLATFORM_AUTH")
         .ok()
@@ -75,6 +99,9 @@ async fn platform_controller_proxy(
     // the fleet:proxy scope.
     if !matches!(*req.method(), Method::GET | Method::HEAD | Method::OPTIONS) {
         require_write(&actor, "fleet:proxy")?;
+    }
+    if !controller_configured() {
+        return Ok(not_configured_response());
     }
     let base = controller_base();
     let query = req

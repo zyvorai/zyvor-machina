@@ -4,6 +4,15 @@
 
 - **Audit log filters.** `GET /api/v1/audit` takes `since`/`until` (RFC 3339 or a UTC date) and `outcome=ok|failed`, and `limit` now keeps the newest matches (it previously kept the oldest of the last 10,000). The Audit Log page gains a date range and a *Failures only* toggle.
 - **VM list.** A state filter (running, shut off, paused, ...), and search now also matches guest IP and tag names. CSV exports (VMs, audit, events, reports) take the union of columns across rows, JSON-encode nested values instead of writing `[object Object]`, and quote carriage returns.
+- **Daemon-only installs.** With no `MACHINA_PLATFORM_AUTH`/`MACHINA_PLATFORM_CONTROLLER_URL`, the platform proxy
+  answers `503` (`platform_controller_not_configured`) without contacting a controller, `platform-info` reports
+  `control_plane.configured: false`, and the console shows one "Single-host mode" notice instead of an auth error and a
+  stream of failing requests (platform calls now fail fast in the browser).
+- **API errors.** `DELETE /api/v1/vms/<unknown>` is `404` (was `200 deleted`); `/api/v1/firewall` without the host
+  firewall tools is `501 tool_unavailable` (was `500`).
+- **Security headers.** Responses add `X-Frame-Options: DENY` (`SAMEORIGIN` for the embedded `/spice-html5/`),
+  `Referrer-Policy: no-referrer` and a `Content-Security-Policy` for the UI. The theme bootstrap moved from an inline
+  script to `/theme-boot.js` so no inline script is needed.
 
 - **Docs: customer path.** Console sign-in is documented as PAM (a Linux account) only; the generated `admin` password is for the controller API. Quickstart says what is downloadable now (macOS app only) versus build-from-source, lists the source-build prerequisites (pinned guestkit sibling, libvirt-dev, protoc, Node, root/systemd) and what `./machinactl deploy` installs; first-run refusals and `MACHINA_DAEMON_SKIP_AUTH` are described.
 

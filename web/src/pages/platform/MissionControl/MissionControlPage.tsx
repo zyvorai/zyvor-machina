@@ -73,6 +73,15 @@ export default function MissionControlPage() {
           </div>
         )}
 
+        {state.notConfigured && (
+          <div className="apple-section apple-section--tight" data-testid="platform-not-configured">
+            <p className="apple-lede">
+              Fleet features need machina-controller. On a daemon-only install, set MACHINA_PLATFORM_AUTH in
+              /etc/default/machina-daemon (see the admin configuration guide) and restart machina-daemon.
+            </p>
+          </div>
+        )}
+
         <MissionControlHero state={state} warnings={warnings} onCreateVm={openQuickCreateVm} />
 
         <UpdateBanner />
@@ -108,6 +117,8 @@ export default function MissionControlPage() {
                 </button>
               </div>
             </>
+          ) : state.notConfigured ? (
+            <h2 className="apple-display apple-display--sm">Inventory needs a controller</h2>
           ) : !state.loading && state.hosts.length === 0 ? (
             <>
               <h2 className="apple-display apple-display--sm">No hosts yet</h2>

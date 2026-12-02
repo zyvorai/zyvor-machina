@@ -175,6 +175,8 @@ export async function setControllerConfig(base: string, user: string, pass: stri
   if (typeof token !== 'string' || !token) {
     throw new Error('Login succeeded but the controller response did not include a token')
   }
+  controllerConfigured = null
+  controllerKnownMissing = false
   localStorage.setItem(LS_CONTROLLER, normalizedBase)
   localStorage.setItem(LS_JWT, token)
   localStorage.removeItem(LS_BASIC)
@@ -196,6 +198,7 @@ export function platformHeaders(extra?: HeadersInit): Headers {
   return h
 }
 
+import { getPlatformInfo } from './system'
 import { formatHttpErrorBody } from '../utils/apiError'
 import { redirectToLoginOnce } from './authRedirect'
 
@@ -239,8 +242,41 @@ function controllerUnreachableMessage(body: string, status: number): string | nu
   return null
 }
 
+/** `error_code` of the daemon proxy (and of the errors thrown here) when no controller is set up. */
+export const PLATFORM_NOT_CONFIGURED = 'platform_controller_not_configured'
+
+const NOT_CONFIGURED_MESSAGE =
+  'No platform controller is configured on this host (daemon-only install). '
+  + 'Fleet and platform features are unavailable; VM management on this host is unaffected. '
+  + 'To enable them, install machina-controller and set MACHINA_PLATFORM_AUTH in /etc/default/machina-daemon.'
+
+function notConfiguredError(): Error {
+  return Object.assign(new Error(NOT_CONFIGURED_MESSAGE), { error_code: PLATFORM_NOT_CONFIGURED })
+}
+
+/** True for the "no controller on this host" condition: show an info state, never retry or poll. */
+export function isPlatformNotConfigured(e: unknown): boolean {
+  return typeof e === 'object' && e !== null && (e as { error_code?: string }).error_code === PLATFORM_NOT_CONFIGURED
+}
+
+// Resolved once per page load: does the daemon have a controller to proxy to? When it does not,
+// every platform call fails fast here instead of hitting the proxy (and the console) each time.
+let controllerConfigured: Promise<boolean> | null = null
+let controllerKnownMissing = false
+
+async function proxyHasController(): Promise<boolean> {
+  if (controllerKnownMissing) return false
+  controllerConfigured ??= getPlatformInfo()
+    .then((i) => i.control_plane?.configured !== false)
+    .catch(() => true) // unknown: let the real request decide
+  const ok = await controllerConfigured
+  if (!ok) controllerKnownMissing = true
+  return ok
+}
+
 export async function platformFetch<T>(path: string, init?: RequestInit): Promise<T> {
   const base = getControllerBase()
+  if (usesCoLocatedControllerProxy(base) && !(await proxyHasController())) throw notConfiguredError()
   const url = resolvePlatformApiUrl(path, base)
   // Snapshot of whichever credential platformHeaders() actually put on the wire for the most
   // recent attempt — used below to tell a genuinely-stale token apart from one that was merely
@@ -311,6 +347,10 @@ export async function platformFetch<T>(path: string, init?: RequestInit): Promis
       }
     } catch {
       /* plain text */
+    }
+    if (parsed && parsed.error_code === PLATFORM_NOT_CONFIGURED) {
+      controllerKnownMissing = true
+      throw notConfiguredError()
     }
     if (parsed) throw parsed
     if (res!.status === 401 && usesCoLocatedControllerProxy(base)) {
