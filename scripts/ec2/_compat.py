@@ -25,13 +25,22 @@ except ImportError:
     sys.exit("boto3 is required: pip install boto3")
 
 
+AWS_DOMAINS = ("amazonaws.com", "amazonaws.com.cn")
+
+
+def is_aws_host(host):
+    """True for an AWS domain or any subdomain of one, compared by whole DNS labels (never a bare substring or suffix)."""
+    labels = host.lower().rstrip(".").split(".")
+    return any(labels[-len(d.split(".")):] == d.split(".") for d in AWS_DOMAINS)
+
+
 def endpoint(var):
     """The endpoint the caller named, and nothing else. Refuses an AWS hostname and an inherited AWS_ENDPOINT_URL."""
     url = os.environ.get(var)
     if not url:
         sys.exit(f"set {var} to the Machina endpoint (https://HOST:5093/ec2, /autoscaling, /elbv2 or /monitoring)")
     host = (urlparse(url).hostname or "").lower()
-    if not host or host.endswith("amazonaws.com") or host.endswith("amazonaws.com.cn"):
+    if not host or is_aws_host(host):
         sys.exit(f"refusing to run: {url} is not a Machina endpoint")
     for stray in ("AWS_ENDPOINT_URL", "AWS_PROFILE", "AWS_SESSION_TOKEN"):
         os.environ.pop(stray, None)  # nothing inherited may redirect or re-sign a call
