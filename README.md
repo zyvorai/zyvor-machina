@@ -383,6 +383,8 @@ From your laptop to a remote host (sources are rsync'd and built on the server; 
 
 The Rust workspace needs Linux libvirt headers; build on Linux (or use `deploy-remote.sh --remote-build` from a Mac). `machina-core` does not compile on macOS. The controller also has a path dependency on the sibling [zyvor-guestkit](https://github.com/zyvorai/zyvor-guestkit) repository: check it out as `guestkit` next to the `machina` directory (CI pins the commit matching guestkit 1.3.1, as in `Cargo.lock`; see `.github/workflows/ci.yml`), or `cargo` cannot load the workspace. The web UI builds anywhere (`npm ci`, `npm test` and `npm run build` pass on macOS).
 
+The controller has a path dependency on a sibling [GuestKit](https://github.com/zyvorai/guestkit) checkout (`controller/Cargo.toml` points at `../../guestkit`, i.e. `guestkit` next to this repo's directory), so clone it beside `machina`; `deploy-remote.sh` rsyncs it to the server when it finds `../guestkit`.
+
 ```bash
 make build && make test && make lint       # Rust workspace (Linux); `make test` also runs the web vitest suite
 make bpf-deps                              # eBPF toolchain: nightly + bpf-linker

@@ -63,7 +63,7 @@ This is the customer-facing onboarding guide — how to access the product, your
   1. Run one immediately: `./machinactl backup now`; check with `./machinactl backup status`.
   1. Verify a backup's checksums via `POST /api/v1/backups/{id}/verify`.
 - **Wire up Prometheus / OTLP observability**
-  1. Point your scraper at the native `/prometheus` endpoint on the host.
+  1. Point your scraper at the authenticated `GET /api/v1/prometheus` endpoint on the host (Bearer API token required).
   1. Or export metrics, logs, and traces over OTLP/HTTP to Grafana Alloy / an OTel Collector.
   1. Watch live activity at Web → Events (SSE/WebSocket streams).
   1. Configure alert rules and outbound webhooks at Web → Platform → Alert Rules / Webhooks.
@@ -211,8 +211,8 @@ _Prometheus metrics, history, OTLP export, alerts, events, and scheduled operati
 
 - **Live & historical metrics** — Per-VM and host metrics with a metrics-history ring buffer persisted to disk. — _Trend performance over time, not just this instant._
   - **How:** Web → Dashboard / Platform → Observability; API `/api/v1/metrics`.
-- **Prometheus scrape** — A native /prometheus endpoint plus remote-write ingest for existing monitoring stacks. — _Drop Machina into your Grafana dashboards immediately._
-  - **How:** Point your scraper at `https://<host>:5092/prometheus`.
+- **Prometheus scrape** — A native `/api/v1/prometheus` endpoint plus remote-write ingest for existing monitoring stacks. — _Drop Machina into your Grafana dashboards immediately._
+  - **How:** Point your scraper at `https://<host>:5092/api/v1/prometheus` with a Bearer API token.
 - **OTLP export** — Export metrics, logs, and traces over OTLP/HTTP to Grafana Alloy or an OpenTelemetry Collector. — _Feed one open pipeline instead of a bespoke agent._
   - **How:** Web → Settings → configure OTLP/HTTP endpoint (see docs/guides/observability.md).
 - **Alerts & webhooks** — Alert rules with an evaluator, notification channels, and outbound webhooks. — _Get told about problems where your team already looks._

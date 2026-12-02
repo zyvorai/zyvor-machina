@@ -399,6 +399,8 @@ Admins can list/revoke via `GET /admin/sessions` and
 `DELETE /admin/sessions/{id}`. WebSocket connections use a single-use token
 from `POST /api/v1/ws-token` passed as `?token=`.
 
+**Rate limit** — the pre-auth endpoints (`/auth/login`, `/auth/oidc/login`, `/auth/oidc/callback`, `/auth/native/exchange`) allow 10 requests per minute per client IP and path (in memory, per daemon process). Beyond that the daemon answers `429` with `error_code: rate_limited`, a `Retry-After` header and `retry_after_seconds` (seconds left in the window) in the body.
+
 **RBAC roles** — `Admin`, `Operator`, `ReadOnly`:
 
 | Capability | Admin | Operator | ReadOnly |
