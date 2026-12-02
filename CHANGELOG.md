@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Native SSO hardening (#224).** The `machina://auth` OIDC code exchange (#234) gains tests for open-redirect
+  and Unicode/control-character redirect forms, code/PKCE binding between concurrent logins, and flow expiry; the
+  auth docs now state the threat model. The controller OIDC callback and SAML still have no native flow.
 - **Licence.** Source-available under the Zyvor Production Licence v2.0 (`LicenseRef-Zyvor-Production-2.0`), replacing v1.0 (#253).
 - **API errors.** A missing host tool (`systemctl`, `kubectl`, `ip`, `iptables`, ...) now answers `501`
   (`error_code: tool_unavailable`) and a libvirt driver without the call (e.g. `virConnectListAllSecrets`) answers

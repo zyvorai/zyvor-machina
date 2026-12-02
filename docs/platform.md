@@ -235,7 +235,23 @@ setting a cookie. The code is single use and valid for 60 seconds, held in
 memory. `POST /api/v1/auth/native/exchange {code, code_verifier}` checks the PKCE
 verifier and returns the usual session JSON with the `machina_session`
 `Set-Cookie`. Without `native=1` the web flow is unchanged. SAML has no login
-route yet, so native SSO is OIDC only. `GET /auth/providers` reports
+route yet, so native SSO is OIDC only.
+
+Security properties (threat model, RFC 8252 / RFC 7636): the `redirect_uri` is
+compared byte for byte against `machina://auth` (no other host, case, Unicode
+lookalike, userinfo, query or loopback `http://` form is accepted), and it is
+only consulted when `native=1`, so the browser flow can never be sent to a custom
+scheme. The code is delivered in a custom-scheme URL, which another app can
+register and observe, so it is useless alone: it is bound to the PKCE S256
+challenge sent at login start, expires after 60 seconds, is consumed by the first
+exchange attempt (a wrong verifier burns it) and is held only in memory. No token
+or session ever appears in a URL; the session is returned only over the HTTPS
+exchange response. The IdP `state` and `nonce` stay server-side; the client
+`state` is echoed unchanged, and the app must send a fresh random value and check
+it on return, otherwise an attacker could push their own login into the app.
+Every check fails closed: a malformed or missing parameter is a `400` before any
+request to the IdP. Loopback redirects are not supported. The controller's
+`/auth/oidc/callback` (`:5093`) and SAML do not have a native flow. `GET /auth/providers` reports
 `native_sso: true` on servers that have this.
 
 **Controller rate limits (`:5093`)** — in `/etc/default/machina-platform`:

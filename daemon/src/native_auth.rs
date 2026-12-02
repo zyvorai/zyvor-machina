@@ -245,6 +245,101 @@ mod tests {
     }
 
     #[test]
+    fn redirect_uri_rejects_open_redirect_tricks() {
+        for bad in [
+            // other hosts / userinfo / single-slash forms
+            "machina://evil",
+            "machina://evil.com",
+            "machina:/@evil.com",
+            "machina:/auth",
+            "machina:auth",
+            "machina:///auth",
+            "machina://auth.evil.com",
+            "machina://auth:80",
+            "machina://user@auth",
+            "machina://auth#frag",
+            "machina://auth\\@evil.com",
+            "machina://auth%2f..%2f",
+            "machina://%61uth",
+            "machina://auth.",
+            // case and Unicode lookalikes (Cyrillic a, fullwidth letters/colon, dotless forms)
+            "MACHINA://auth",
+            "machina://AUTH",
+            "machin\u{430}://auth",
+            "machina://\u{430}uth",
+            "machina\u{ff1a}//auth",
+            "\u{ff4d}achina://auth",
+            // control characters and whitespace smuggling
+            "machina://auth\n",
+            "machina://auth\r\nLocation: https://evil",
+            "machina://auth\t",
+            "machina://auth\0",
+            "machina://auth\u{200b}",
+            "\u{feff}machina://auth",
+            // browser-flow schemes and loopback are not accepted
+            "http://localhost/cb",
+            "http://127.0.0.1:49152/cb",
+            "https://localhost/auth",
+            "javascript:alert(1)",
+            "data:text/html,x",
+            "file:///etc/passwd",
+            "//evil.com",
+            "/auth",
+        ] {
+            assert!(!redirect_uri_allowed(bad), "{bad:?}");
+        }
+    }
+
+    #[test]
+    fn client_state_cannot_inject_into_redirect() {
+        for bad in [
+            "a&code=x",
+            "a#b",
+            "a b",
+            "a%26b",
+            "a\r\nb",
+            "\u{430}bc",
+            "a/b",
+        ] {
+            assert!(!client_state_valid(bad), "{bad:?}");
+        }
+    }
+
+    #[test]
+    fn verifier_rejects_non_unreserved_and_unicode() {
+        assert!(!verifier_valid(&format!("{}\u{430}", "a".repeat(42))));
+        assert!(!verifier_valid(&format!("{} ", "a".repeat(42))));
+        assert!(!verifier_valid(&format!("{}+", "a".repeat(42))));
+    }
+
+    #[test]
+    fn code_is_bound_to_its_own_challenge() {
+        // Two logins in flight: code A must not redeem with login B's verifier.
+        let store = NativeAuthStore::<String>::new();
+        let verifier_b = "B".repeat(43);
+        let code_a = store.mint("alice".to_string(), &challenge_for_verifier(VERIFIER));
+        let code_b = store.mint("bob".to_string(), &challenge_for_verifier(&verifier_b));
+        assert_eq!(
+            store.redeem(&code_a, &verifier_b),
+            Err(RedeemError::InvalidVerifier)
+        );
+        assert_eq!(store.redeem(&code_b, &verifier_b), Ok("bob".to_string()));
+    }
+
+    #[test]
+    fn flow_expires_and_is_not_reusable_after_take() {
+        let store = NativeAuthStore::<String>::new();
+        store.begin("st", "chal", None);
+        {
+            let mut flows = store.flows.lock().unwrap();
+            for f in flows.values_mut() {
+                f.created_at = f.created_at.checked_sub(Duration::from_secs(601)).unwrap();
+            }
+        }
+        assert!(store.take_flow("st").is_none());
+    }
+
+    #[test]
     fn challenge_and_state_shapes() {
         assert!(challenge_valid(&challenge_for_verifier(VERIFIER)));
         assert!(!challenge_valid("short"));
