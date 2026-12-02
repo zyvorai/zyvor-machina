@@ -20,6 +20,9 @@ export default function AuditLogPage() {
   const [actionInp, setActionInp] = useState('')
   const [actorInp, setActorInp] = useState('')
   const [qInp, setQInp] = useState('')
+  const [sinceInp, setSinceInp] = useState('')
+  const [untilInp, setUntilInp] = useState('')
+  const [failedOnly, setFailedOnly] = useState(false)
   const toast = useToastContext()
   const { t } = useTranslation()
   // Server-filtered but not paginated (limit: 8000 below); render a page at a time instead of
@@ -39,6 +42,9 @@ export default function AuditLogPage() {
         action: actionInp.trim() || undefined,
         actor: actorInp.trim() || undefined,
         q: qInp.trim() || undefined,
+        since: sinceInp || undefined,
+        until: untilInp || undefined,
+        outcome: failedOnly ? 'failed' : undefined,
         limit: 8000,
       })
       if (alive()) setEvents(data)
@@ -50,7 +56,7 @@ export default function AuditLogPage() {
     } finally {
       if (alive()) setLoading(false)
     }
-  }, [toast, actionInp, actorInp, qInp])
+  }, [toast, actionInp, actorInp, qInp, sinceInp, untilInp, failedOnly])
 
   useEffect(() => {
     const t = window.setTimeout(() => {
@@ -138,7 +144,27 @@ export default function AuditLogPage() {
           )}
         </div>
       </div>
-      <p className="text-xs text-[var(--text-muted)]">Filters reload after a short pause (debounced).</p>
+      <div className="flex flex-wrap items-center gap-4 text-sm">
+        <label className="flex items-center gap-2 text-[var(--text-secondary)]">
+          From
+          <input type="date" aria-label="From date (UTC)" value={sinceInp} max={untilInp || undefined} onChange={(e) => setSinceInp(e.target.value)}
+            className="py-1.5 px-2 bg-[var(--apple-fill-tertiary)] border border-[var(--apple-hairline)] rounded-lg text-sm" />
+        </label>
+        <label className="flex items-center gap-2 text-[var(--text-secondary)]">
+          To
+          <input type="date" aria-label="To date (UTC)" value={untilInp} min={sinceInp || undefined} onChange={(e) => setUntilInp(e.target.value)}
+            className="py-1.5 px-2 bg-[var(--apple-fill-tertiary)] border border-[var(--apple-hairline)] rounded-lg text-sm" />
+        </label>
+        <label className="flex items-center gap-2 text-[var(--text-secondary)]">
+          <input type="checkbox" checked={failedOnly} onChange={(e) => setFailedOnly(e.target.checked)} />
+          Failures only
+        </label>
+        {(sinceInp || untilInp || failedOnly) && (
+          <button type="button" onClick={() => { setSinceInp(''); setUntilInp(''); setFailedOnly(false) }}
+            className="text-xs text-[var(--link)] hover:underline">Clear date and outcome filters</button>
+        )}
+      </div>
+      <p className="text-xs text-[var(--text-muted)]">Dates are UTC. Filters reload after a short pause (debounced).</p>
 
       {loading ? (
         <div className="flex items-center justify-center h-32" aria-busy="true" aria-label="Loading audit log">
