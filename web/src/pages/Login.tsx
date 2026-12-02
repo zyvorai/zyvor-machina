@@ -4,7 +4,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { useAuth } from '../contexts/AuthContext'
 import { beginOidcLogin, getAuthProviders, type AuthProviders } from '../api/auth'
-import { formatUserError } from '../utils/apiError'
+import { describeLoginError } from '../utils/loginError'
 import {
   Lock,
   User,
@@ -74,13 +74,13 @@ export default function LoginPage() {
     const params = new URLSearchParams(window.location.search)
     const errorParam = params.get('error')
     if (errorParam === 'oidc') {
-      setError('SSO login failed')
+      setError('SSO login failed — try again, or sign in with a local account below. If it repeats, ask your administrator to check the SSO settings.')
     } else if (errorParam === 'token') {
-      setError('Sign-in link is invalid or expired')
+      setError('Sign-in link is invalid or expired — request a new one or sign in with your password')
     } else if (errorParam === 'saml') {
-      setError('SAML authentication failed')
+      setError('SAML authentication failed — try again, or sign in with a local account below')
     } else if (errorParam) {
-      setError('Authentication failed — please try again')
+      setError('Authentication failed — try again, or sign in with your username and password')
     }
   }, [])
 
@@ -110,7 +110,7 @@ export default function LoginPage() {
         localStorage.removeItem('machina-saved-login')
       }
     } catch (e: unknown) {
-      setError(formatUserError(e) || 'Login failed')
+      setError(describeLoginError(e, { ldap: ldapEnabled }))
     } finally {
       setSubmitting(false)
     }
@@ -153,7 +153,10 @@ export default function LoginPage() {
             </>
           ) : (
             <>
-              Use a <span className="font-mono">system account on this host</span> (PAM).
+              Use a <span className="font-mono">system account on this host</span> (PAM). First
+              time here? An administrator can run{' '}
+              <span className="font-mono">sudo machinactl show-login</span> on the host to see the
+              sign-in details.
             </>
           )
         ) : null
@@ -188,6 +191,10 @@ export default function LoginPage() {
                 className="login-input"
                 placeholder="System username"
                 autoComplete="username"
+                autoFocus
+                spellCheck={false}
+                autoCapitalize="none"
+                aria-invalid={error ? true : undefined}
                 required
               />
             </LoginField>
@@ -237,6 +244,7 @@ export default function LoginPage() {
                 placeholder="Password"
                 autoComplete="current-password"
                 autoFocus
+                aria-invalid={error ? true : undefined}
                 required
                 disabled={submitting}
               />
@@ -245,6 +253,7 @@ export default function LoginPage() {
                 onClick={() => setShowPassword(!showPassword)}
                 className="absolute right-3.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-700 transition-colors"
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
+                aria-pressed={showPassword}
               >
                 {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>

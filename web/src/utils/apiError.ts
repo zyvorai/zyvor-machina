@@ -9,7 +9,7 @@ const API_ERROR_LABELS: Record<string, string> = {
   forbidden: 'You do not have permission for this action',
   libvirt_connection: 'Could not connect to libvirt on the host',
   internal_error: 'An internal server error occurred',
-  unauthorized: 'Authentication required or your session expired',
+  unauthorized: 'You are not signed in or your session expired — sign in again',
   conflict: 'That name is already in use',
   invalid_name: 'Invalid name — use letters, numbers, spaces, and common punctuation',
 }
@@ -60,6 +60,24 @@ export function sanitizeErrorText(text: string): string {
   return t.length > 600 ? `${t.slice(0, 597)}…` : t
 }
 
+/** Next-step advice for HTTP statuses where the body alone does not say what to do. */
+export function httpStatusHint(status: number): string {
+  switch (status) {
+    case 401:
+      return 'Your session expired or you are not signed in — sign in again.'
+    case 403:
+      return 'Your account lacks permission for this action — ask an administrator for access.'
+    case 429:
+      return 'Too many requests — wait a minute, then try again.'
+    case 502:
+    case 503:
+    case 504:
+      return 'machina-daemon (or a proxy in front of it) is unavailable — check `machinactl status`, then retry.'
+    default:
+      return ''
+  }
+}
+
 /**
  * Build a user-facing message from an HTTP error body (JSON `{ error, error_code }` or plain/HTML).
  */
@@ -68,7 +86,8 @@ export function formatHttpErrorBody(status: number, statusText: string, text: st
   const statusLabel = `HTTP ${status}${statusText ? ` ${statusText}` : ''}`
 
   if (!raw) {
-    return `Request failed (${statusLabel})`
+    const hint = httpStatusHint(status)
+    return hint ? `Request failed (${statusLabel}). ${hint}` : `Request failed (${statusLabel})`
   }
 
   if (/<!DOCTYPE\s+html/i.test(raw) || /^<\s*html/i.test(raw)) {
