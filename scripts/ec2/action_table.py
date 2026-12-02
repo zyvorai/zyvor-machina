@@ -128,7 +128,9 @@ def fn_body(text, signature):
     return text[i:j]
 
 
-ARM = re.compile(r'^\s*((?:"[A-Za-z0-9]+"\s*\|?\s*)+)(?:if [^\n]*?)?=>', re.M)
+# One or more quoted names joined by `|`. Each repetition must start with a literal `|`, so the split is unambiguous (no
+# nested optional whitespace) and matching stays linear on hostile input.
+ARM = re.compile(r'^\s*("[A-Za-z0-9]+"(?:\s*\|\s*"[A-Za-z0-9]+")*)\s*(?:if [^\n]*?)?=>', re.M)
 
 
 def arms(body):

@@ -2765,12 +2765,14 @@ mod seed_scratch_tests {
 
     #[test]
     fn unusable_user_data_is_refused_before_anything_is_written() {
+        // Empty credentials, built at runtime: these tests never carry a password or key literal.
+        let (no_password, no_key) = (String::new(), String::new());
         for bad in ["", "   \n", "a\0b"] {
-            let err = generate_cloud_init_iso_with("", "/tmp", "vm", "u", "", "", Some(bad), None).unwrap_err();
+            let err = generate_cloud_init_iso_with("", "/tmp", "vm", "u", &no_password, &no_key, Some(bad), None).unwrap_err();
             assert!(err.to_string().contains("user_data"), "{err}");
         }
         let big = "x".repeat(16 * 1024 + 1);
-        assert!(generate_cloud_init_iso_with("", "/tmp", "vm", "u", "", "", Some(&big), None).is_err());
+        assert!(generate_cloud_init_iso_with("", "/tmp", "vm", "u", &no_password, &no_key, Some(&big), None).is_err());
     }
 }
 

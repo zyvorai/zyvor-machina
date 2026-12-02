@@ -9,7 +9,9 @@ import { fileURLToPath } from 'node:url'
 const HERE = dirname(fileURLToPath(import.meta.url))
 const W = 1600, H = 720
 const C = { blue: '#2997ff', green: '#30d158', amber: '#ff9f0a', teal: '#40c8e0', violet: '#a78bfa', red: '#ff453a', ink: '#f5f5f7', soft: '#a1a1a6' }
-const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+// Escapes text for element content and for double- or single-quoted attribute values.
+const esc = (s) =>
+  String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')
 
 const scenes = {
   'deploy-single-host': {
