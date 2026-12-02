@@ -326,10 +326,14 @@ On any Linux host with KVM (Ubuntu, Debian, Fedora, RHEL/Alma/Rocky, openSUSE, A
 ```bash
 git clone https://github.com/zyvorai/zyvor-machina.git machina && cd machina
 ./machinactl deploy        # deps · build · install · start · verify
-# open https://<host>:5092 and sign in with a local (PAM) account
-# controller state is embedded SQLite; for PostgreSQL see "Database" above
-# (package installs create an admin user instead: sudo machinactl show-login prints it)
+# open https://<host>:5092 and sign in with a Linux (PAM) account on that host
 ```
+
+Before you run it, read the [build-from-source prerequisites](docs/QUICKSTART.md#build-from-source-single-host): the sibling `guestkit` checkout at the CI-pinned commit, `libvirt-dev`, `protoc`, Node and root/systemd. `deploy` installs the daemon only (no controller, agent or generated `admin`, and no web UI build unless you build it) and puts files under `/usr/local` and `/etc/machina`.
+
+**What you can download today:** the only published GitHub release is the macOS app (`macos-v0.5.0`). There are no Linux `.deb`/`.rpm`/bundle downloads yet; the server is built from source (above) or packaged with `scripts/release/build-release.sh`. The package path (controller, agent, generated `admin`) is in [docs/INSTALL.md](docs/INSTALL.md).
+
+**Signing in.** The web console accepts Linux accounts through PAM only (create one with `sudo useradd -m alice && sudo passwd alice`). The `admin` password that package installs generate (`sudo machinactl show-login`) works only against the controller API on `:5093`, not the console. Details, the roles file and the dev flags: [INSTALL.md, Signing in](docs/INSTALL.md#signing-in-console-and-controller-api). Controller state is embedded SQLite; for PostgreSQL see "Database" above.
 
 From your laptop to a remote host (sources are rsync'd and built on the server; nothing compiles locally):
 
@@ -341,7 +345,7 @@ From your laptop to a remote host (sources are rsync'd and built on the server; 
 
 ### Requirements
 
-- 64-bit Linux (x86_64 or aarch64) with VT-x/AMD-V, so `/dev/kvm` exists, and libvirt. Release packages cover amd64 and arm64.
+- 64-bit Linux (x86_64 or aarch64) with VT-x/AMD-V, so `/dev/kvm` exists, and libvirt. The release workflow builds amd64 and arm64 packages, but none is published on GitHub yet (see the Quickstart above).
 - Ubuntu, Debian, Fedora, RHEL/Alma/Rocky, openSUSE or Arch.
 - Native eBPF: kernel with BTF and cgroup v2; 6.6+ for TCX attach, BPF-LSM (`lsm=...,bpf`) for VMM guard enforcement, 6.12+ for the sched_ext scheduler. `GET /api/v1/bpf/status` shows what your kernel supports.
 - Ports: `5092` (daemon, web UI), `5093` (controller), `50051`/`50052` (agent). [Full port list →](docs/handbook/README.md#ports)
@@ -381,9 +385,7 @@ From your laptop to a remote host (sources are rsync'd and built on the server; 
 
 ## Develop
 
-The Rust workspace needs Linux libvirt headers; build on Linux (or use `deploy-remote.sh --remote-build` from a Mac). `machina-core` does not compile on macOS. The controller also has a path dependency on the sibling [zyvor-guestkit](https://github.com/zyvorai/zyvor-guestkit) repository: check it out as `guestkit` next to the `machina` directory (CI pins the commit matching guestkit 1.3.1, as in `Cargo.lock`; see `.github/workflows/ci.yml`), or `cargo` cannot load the workspace. The web UI builds anywhere (`npm ci`, `npm test` and `npm run build` pass on macOS).
-
-The controller has a path dependency on a sibling [GuestKit](https://github.com/zyvorai/guestkit) checkout (`controller/Cargo.toml` points at `../../guestkit`, i.e. `guestkit` next to this repo's directory), so clone it beside `machina`; `deploy-remote.sh` rsyncs it to the server when it finds `../guestkit`.
+The Rust workspace needs Linux libvirt headers; build on Linux (or use `deploy-remote.sh --remote-build` from a Mac). `machina-core` does not compile on macOS. The controller also has a path dependency on the sibling [zyvor-guestkit](https://github.com/zyvorai/zyvor-guestkit) repository (`controller/Cargo.toml` points at `../../guestkit`): check it out as a directory named `guestkit` next to the `machina` directory, at the commit CI pins (`c96f87dd1794df41796b9d02a71680ee5fcdbebe`, guestkit 1.3.1, as in `Cargo.lock`; see `.github/workflows/ci.yml`), or `cargo` cannot load the workspace. `deploy-remote.sh` rsyncs `../guestkit` to the server when it finds it. The web UI builds anywhere (`npm ci`, `npm test` and `npm run build` pass on macOS).
 
 ```bash
 make build && make test && make lint       # Rust workspace (Linux); `make test` also runs the web vitest suite
