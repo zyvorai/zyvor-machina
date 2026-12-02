@@ -6,7 +6,7 @@
 |-------------|--------|
 | Linux host with KVM/libvirt | Machina daemon builds/runs on Linux |
 | URL | **`https://<host>:5092`** (TLS on by default) |
-| Login | Package installs: the generated `admin` user (`sudo machinactl show-login`). Source installs: PAM (host Linux account). LDAP/OIDC when configured |
+| Login | A Linux account on the host (PAM) for every install type. LDAP/OIDC when configured. The generated `admin` password (`sudo machinactl show-login`) is for the controller API only, not the console |
 | Browser | Modern Chromium, Firefox, or Safari |
 
 ## 1. Open the dashboard
@@ -23,8 +23,8 @@ curl -sk https://localhost:5092/api/v1/health
 
 | Mode | What you do |
 |------|-------------|
-| Generated admin | Package installs: `sudo machinactl show-login` prints the URL, user and password; change it after first sign-in |
-| PAM | Source installs: use your Linux username/password on the host |
+| PAM (default) | A Linux username and password on the host. Enter the username, continue, then the password (two steps). No such user yet: `sudo useradd -m alice && sudo passwd alice`. Details: [INSTALL.md](../INSTALL.md#signing-in-console-and-controller-api) |
+| Generated `admin` | **Not accepted by the console.** `sudo machinactl show-login` prints it for the controller API on `:5093` |
 | LDAP | Directory credentials when LDAP is enabled |
 | OIDC | SSO via `/auth/oidc/login` when configured |
 

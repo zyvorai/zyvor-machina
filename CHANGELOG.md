@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Docs: customer path.** Console sign-in is documented as PAM (a Linux account) only; the generated `admin` password is for the controller API. Quickstart says what is downloadable now (macOS app only) versus build-from-source, lists the source-build prerequisites (pinned guestkit sibling, libvirt-dev, protoc, Node, root/systemd) and what `./machinactl deploy` installs; first-run refusals and `MACHINA_DAEMON_SKIP_AUTH` are described.
+
 - **Native SSO hardening (#224).** The `machina://auth` OIDC code exchange (#234) gains tests for open-redirect
   and Unicode/control-character redirect forms, code/PKCE binding between concurrent logins, and flow expiry; the
   auth docs now state the threat model. The controller OIDC callback and SAML still have no native flow.

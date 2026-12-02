@@ -2,6 +2,15 @@
 
 One path, copy-paste. Everything here uses commands that ship in the packages. Deeper detail: [INSTALL.md](INSTALL.md).
 
+## What you can download today
+
+Checked with `gh release list -R zyvorai/zyvor-machina` on 2026-12-02: the only published GitHub release is **Machina for macOS 0.5.0** (`macos-v0.5.0`, a DMG: a native client for a daemon/controller you run elsewhere). There are **no** `.deb`, `.rpm` or offline-bundle downloads on GitHub yet. To run the server you either
+
+- build from source on a Linux host ([below](#build-from-source-single-host)); or
+- build the packages yourself with `scripts/release/build-release.sh` (the release workflow is built around it) or obtain them from Zyvor, then follow section 1 onwards.
+
+Sections 1 to 5 assume you have the packages.
+
 ## 1. The controller (about 5 minutes)
 
 On the machine that will manage the fleet (Ubuntu 22.04+, Debian 12+, RHEL/Rocky/Alma 9+ or Fedora):
@@ -10,12 +19,22 @@ On the machine that will manage the fleet (Ubuntu 22.04+, Debian 12+, RHEL/Rocky
 sudo machina-preflight --role controller        # says exactly what to fix, if anything
 sudo apt install ./machina_*_amd64.deb ./machina-controller_*_amd64.deb ./machina-agent_*_amd64.deb
 #   RPM systems: sudo dnf install ./machina-*.rpm
-sudo machinactl show-login                      # URL, user name and the generated admin password
+sudo machinactl show-login                      # URL, user `admin` and the generated password (for the controller API, see below)
 ```
 
 The controller keeps its state in embedded SQLite, which is right for a first cloud. For a large fleet or several controllers, choose PostgreSQL at install time (`scripts/install-platform.sh --database pod`) or later with `sudo machinactl db setup pod --migrate`: [database guide](guides/database.md).
 
-Open the URL (`https://<host>:5092`; the certificate is self-signed until you install your own) and sign in as `admin`. Change the password.
+### Sign in to the console
+
+The web console at `https://<host>:5092` (the certificate is self-signed until you install your own) signs in with a **Linux account on that host, checked by PAM**. The generated `admin` password does **not** work there; it is for the controller API (`:5093`). The packages do not create a console user, so make one if you have none:
+
+```bash
+sudo useradd -m -s /bin/bash alice && sudo passwd alice
+```
+
+Open the URL, enter the username, continue, then enter the password (the login page has two steps). The shipped systemd unit runs `machina-daemon` as root, which is what lets PAM verify any local user's password; nothing else to configure. Until you create `/var/lib/machina/roles.json`, every PAM user is Admin. The controller-API login with the generated password, the role file and the details are in [INSTALL.md, Signing in](INSTALL.md#signing-in-console-and-controller-api).
+
+**First start.** The controller refuses to start on the dev JWT secret or the password `admin` unless `MACHINA_ALLOW_DEV_SECRETS=1` is set; package installs generate real values, so you meet this only on hand-built setups.
 
 ## 2. Let nodes join (once)
 
@@ -69,7 +88,35 @@ sudo machinactl host remove NODE                # its token and certificate stop
 | A machine will not install or join | `sudo machina-preflight --role agent --controller https://<controller>:5094` (add `--fix` to install libvirt/QEMU) |
 | A host shows failed validation | Platform → Hosts → the host: each failed check says how to fix it |
 | "failed tasks" on Mission Control | Platform → Tasks: grouped by cause, with a suggested fix |
-| Forgot the admin password | `sudo machinactl show-login` |
+| Forgot the generated `admin` (controller API) password | `sudo machinactl show-login` |
+| Console rejects `admin` | Expected: use a Linux account ([above](#sign-in-to-the-console)) |
+
+## Build from source (single host)
+
+For a Linux host with KVM when you have no packages. Needs root and systemd.
+
+**Prerequisites** (`./machinactl deps`, run first by `deploy`, installs most of them on Debian/Ubuntu and Fedora/RHEL-family hosts only):
+
+- **Sibling guestkit checkout, pinned.** The controller has a path dependency on `../../guestkit`, so check out `zyvorai/zyvor-guestkit` as a directory named `guestkit` next to the `machina` directory, at the commit CI uses (`.github/workflows/ci.yml`; matches `Cargo.lock`, guestkit 1.3.1):
+  ```bash
+  git clone https://github.com/zyvorai/zyvor-guestkit.git guestkit
+  git -C guestkit checkout c96f87dd1794df41796b9d02a71680ee5fcdbebe
+  git clone https://github.com/zyvorai/zyvor-machina.git machina
+  ```
+  Without it `cargo` cannot load the workspace. (You need access to that repository.)
+- **libvirt development headers** (`libvirt-dev` / `libvirt-devel`), plus `pkg-config`, `libssl-dev`, `libpam0g-dev` (`pam-devel`), `libclang-dev` and `clang`. `machinactl deps` installs these.
+- **`protoc`** (`protobuf-compiler`). CI installs it; `machinactl deps` does **not** (`install.sh` does), so install it yourself before `./machinactl deploy`. *Verify* which crate needs it.
+- **Node.js and npm** for the web UI (`machinactl deps` installs the distro's `nodejs npm`; CI uses Node 22).
+- **Runtime:** libvirt and QEMU (installed by `deps`), `libpam`, `libssl`. `libssh-4` at runtime: *verify*; no reference to it was found in this repository's packaging, CI or scripts.
+- Rust (stable; `deps` installs it with rustup when `cargo` is missing).
+
+**What `./machinactl deploy` does and installs.** It runs `deps`, builds the workspace in release mode **with `--no-web`** (no UI build), runs `make install` and starts the daemon:
+
+- binaries in `/usr/local/bin` (`machina-daemon`, plus `machina-bpfd` and `machina-cni` if built); config `/etc/machina/config.toml`; `/etc/default/machina-daemon`; systemd units in `/usr/lib/systemd/system`; state in `/var/lib/machina`.
+- the web UI (`/usr/local/share/machina/web`) only if `web/dist` already exists. To get the UI run `./machinactl build` (without `--no-web`) and `sudo ./machinactl install` afterwards, or use `sudo ./install.sh`.
+- **not** the controller or agent (`make install` copies them only with `INSTALL_PLATFORM=1`; `scripts/install-platform.sh` sets them up) and no generated `admin` password: that comes from the packages and `install-platform.sh`.
+
+Console sign-in is a Linux (PAM) account as described above.
 
 ## What was tested
 

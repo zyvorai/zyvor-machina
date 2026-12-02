@@ -10,12 +10,12 @@ installed, root access, and the release packages ([INSTALL](../INSTALL.md) lists
 ## 1. Install
 ```bash
 sudo apt install ./machina_*_amd64.deb ./machina-controller_*_amd64.deb ./machina-agent_*_amd64.deb   # or dnf for .rpm
-sudo cat /etc/machina/INITIAL_ADMIN_PASSWORD
+sudo useradd -m -s /bin/bash alice && sudo passwd alice     # a Linux account for the console (skip if you have one)
 ```
 A single host needs all three packages. Services start on their own.
 
 ## 2. Sign in
-Open `https://<host>:5092`, accept the self-signed certificate once, sign in as `admin` with that password, and change it.
+Open `https://<host>:5092`, accept the self-signed certificate once, enter the Linux username, continue, then its password. The console checks Linux (PAM) accounts; the generated `admin` password (`sudo machinactl show-login`) is for the controller API only ([details](../INSTALL.md#signing-in-console-and-controller-api)).
 The dashboard should show your host online with its CPU, memory and storage.
 
 ## 3. Create a VM

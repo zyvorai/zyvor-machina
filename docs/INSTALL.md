@@ -6,7 +6,9 @@ Three ways in, all from the same release assets. Pick by how much network the ho
 |----------|-----|
 | a package repo / the `.deb` or `.rpm` files | **Packages** — `apt`/`dnf` handle dependencies and upgrades |
 | an air-gapped or locked-down host | **Offline bundle** — one tarball, one script, no network |
-| the source tree | `./machinactl deploy` (builds from source; see the README) |
+| the source tree | `./machinactl deploy` (builds from source; prerequisites and what it installs: [Quickstart](QUICKSTART.md#build-from-source-single-host)) |
+
+> **Availability (checked with `gh release list -R zyvorai/zyvor-machina`, 2026-12-02):** the only published GitHub release is the macOS app (`macos-v0.5.0`). No `.deb`/`.rpm`/offline-bundle assets are attached to a GitHub release yet; build them with `scripts/release/build-release.sh` or ask Zyvor for a build. The package and bundle paths below describe what that build produces.
 
 Every release ships `SHA256SUMS` and a CycloneDX SBOM (`machina-<version>.sbom.cdx.json`). Verify before installing:
 
@@ -37,11 +39,66 @@ The first install generates `/etc/default/machina-platform` (controller JWT secr
 password; mode 0600) and starts the services. Then:
 
 ```bash
-sudo cat /etc/machina/INITIAL_ADMIN_PASSWORD     # sign in as admin; change it after first login
+sudo machinactl show-login     # URL, user `admin` and the generated password (also in /etc/machina/INITIAL_ADMIN_PASSWORD, root only)
 ```
 
 Open `https://<host>:5092`. The certificate is self-signed until you install your own (see `docs/handbook/admin-configuration.md`, TLS).
+**The generated `admin` password does not sign in to this web console**: see [Signing in](#signing-in-console-and-controller-api) below.
 Set `MACHINA_NO_START=1` before installing to skip starting the services.
+
+## Signing in: console and controller API
+
+There are two separate logins on a package install.
+
+**Web console (`https://<host>:5092`): a Linux account on that host, checked by PAM.** The daemon verifies the username and
+password through the PAM service named by `[auth].pam_service` in `/etc/machina/config.toml` (default `sshd`, i.e.
+`/etc/pam.d/sshd`). Nothing in the packages creates such an account, and the generated `admin` is **not** a Linux user, so
+create or choose one:
+
+```bash
+sudo useradd -m -s /bin/bash alice && sudo passwd alice      # or use an existing local account
+```
+
+Then open the console, enter the username, continue, and enter its Linux password (the login page is two steps: username
+first, then password). An account that the `sshd` PAM stack would refuse for SSH password login (locked, expired, denied
+by an `account` rule) is refused here too; a user that cannot sign in over SSH with a password is the first thing to
+check. LDAP, OIDC and SAML are optional alternatives ([ldap-auth.md](ldap-auth.md), [admin-configuration.md](handbook/admin-configuration.md)).
+
+*Permissions the daemon needs:* PAM verifies other users' passwords only for a process that can read `/etc/shadow` (the
+`unix_chkpwd` helper checks only the caller's own password otherwise). The shipped systemd unit
+(`contrib/machina-daemon.service`) runs `machina-daemon` as `User=root`, so no extra group or capability is required; there is
+no dedicated service account. If you change the unit to run unprivileged, PAM sign-in for other users will stop working
+(not tested here: verify) unless you give the daemon shadow access or switch to LDAP/OIDC.
+
+*Roles:* if `/var/lib/machina/roles.json` is missing or empty, **every** PAM user is Admin. Once it has entries, users not
+listed are ReadOnly. Populate it before giving the URL to anyone ([roles](handbook/admin-configuration.md)).
+
+**Controller API (`http://127.0.0.1:5093`): the generated `admin` password.** `MACHINA_ADMIN_PASSWORD` in
+`/etc/default/machina-platform` is the controller's own `admin` account. It is what `machinactl host ...` and the daemon's
+proxy to the controller use. It works only against the controller API, not the console:
+
+```bash
+PW=$(sudo sed -n 's/^password: //p' /etc/machina/INITIAL_ADMIN_PASSWORD)
+TOKEN=$(curl -s -X POST http://127.0.0.1:5093/api/v1/auth/login -H 'Content-Type: application/json' \
+        -d "{\"username\":\"admin\",\"password\":\"$PW\"}" | jq -r .token)
+curl -s -H "Authorization: Bearer $TOKEN" http://127.0.0.1:5093/api/v1/hosts
+```
+
+The controller listens on loopback and plain HTTP by default; HTTP Basic (`-u admin:$PW`) is also accepted. The token
+lasts 24 hours. *Verify:* this repository documents no command to change the controller `admin` password, so the repeated
+advice to "change the password after first login" has no documented procedure; treat `/etc/machina/INITIAL_ADMIN_PASSWORD`
+and `/etc/default/machina-platform` as secrets.
+
+### First start, and the dev flags
+
+- **Secrets.** The controller refuses to start with the built-in dev JWT secret or with the admin password `admin`, unless
+  `MACHINA_ALLOW_DEV_SECRETS=1` (or `MACHINA_SKIP_AUTH=1`) is set. Package installs generate real values, so you only meet
+  this on a hand-built setup. A `MACHINA_JWT_SECRET` shorter than 32 bytes only logs a warning; with none set the controller
+  generates a random one per process (sessions do not survive a restart). Use the same JWT secret on daemon, controller and agent.
+- **`MACHINA_DAEMON_SKIP_AUTH=1`** (dev only; commented out in `/etc/default/machina-daemon`): the daemon's API routes accept
+  every request as admin user `dev` without a cookie (`curl -k https://<host>:5092/api/v1/...` works). The console UI
+  still shows its sign-in page, because `/auth/session` (which the UI asks) ignores the flag and answers 401 without a real
+  session cookie. Do not set it on a reachable host. (Read from `daemon/src/auth.rs` on main, 2026-12-02; not run.)
 
 ## Air-gapped / offline bundle
 
@@ -67,7 +124,7 @@ For a site with no internet route at all (mirrors for Kubernetes bootstrap and i
 sudo machina-preflight --role agent --controller https://<controller-host>:5093
 ```
 
-After installing, `sudo machinactl show-login` prints the URL, the user name and the generated admin password (also kept in `/etc/machina/INITIAL_ADMIN_PASSWORD`, root only). Change the password after your first sign-in.
+After installing, `sudo machinactl show-login` prints the URL, the user name and the generated `admin` password (also kept in `/etc/machina/INITIAL_ADMIN_PASSWORD`, root only). That password is for the controller API; the web console takes a Linux (PAM) account: [Signing in](#signing-in-console-and-controller-api).
 
 ## Adding a compute node to a fleet
 
