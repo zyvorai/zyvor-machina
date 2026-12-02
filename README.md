@@ -11,7 +11,7 @@
 [Client overview (PDF)](docs/Zyvor-Machina-Client-Overview.pdf)
 
 [![CI](https://github.com/zyvorai/zyvor-machina/actions/workflows/ci.yml/badge.svg)](https://github.com/zyvorai/zyvor-machina/actions/workflows/ci.yml)
-[![License: Zyvor Production v1.0](https://img.shields.io/badge/License-Zyvor%20Production%20v1.0-orange.svg)](LICENSE)
+[![License: Zyvor Production v2.0](https://img.shields.io/badge/License-Zyvor%20Production%20v2.0-orange.svg)](LICENSE)
 [![Rust](https://img.shields.io/badge/Rust-daemon%20%C2%B7%20controller%20%C2%B7%20agent%20%C2%B7%20bpfd-000000?logo=rust)](Cargo.toml)
 [![KVM](https://img.shields.io/badge/libvirt-QEMU%2FKVM-2997ff)](docs/README.md)
 [![Website](https://img.shields.io/badge/Website-zyvorai.github.io%2Fzyvor--machina-0071e3)](https://zyvorai.github.io/zyvor-machina/)
@@ -32,7 +32,7 @@
 
 | | |
 | --- | --- |
-| **Get it** | [Machina 0.5.0](https://github.com/zyvorai/zyvor-machina/releases/tag/macos-v0.5.0): `Machina-0.5.0.dmg` (SHA-256 `edc3a7a9404858eb6651755c753c046b71132c6325a241d4e7218064c0bfaa75`) |
+| **Get it** | [Machina 0.5.0](https://github.com/zyvorai/zyvor-machina/releases/tag/macos-v0.5.0): `Machina-0.5.0.dmg` (SHA-256 `d1f93689c2873746173d0044a3553e524eae0617937ec38f81941661e6408600`) |
 | **Trial key** | The app runs without a key. For a 30-day trial key, email **sales@zyvor.dev**; to keep using it afterwards, get a licence at [zyvor.dev/buy](https://zyvor.dev/buy#machina-mac) (USD 40 per Mac per year, or INR 3,999 in India incl. 18% GST). The app checks the signed key (`ZYV1.`) offline. The 30-day trial applies to the paid production licence and support; no data is lost when it ends. |
 | **Requirements** | Apple silicon, macOS 15 or later |
 | **Notarized** | Signed with a Developer ID and notarized by Apple |
@@ -41,9 +41,11 @@ The Mac app is a native client for a Machina daemon and fleet controller. Its so
 
 ---
 
----
-
 ## What's new
+
+The server's latest versioned entry in [CHANGELOG.md](CHANGELOG.md) is **v0.4.1** (2026-11-12); changes since then are under *Unreleased* there. The Rust crates are all `0.1.0`, and the only tagged release on GitHub is the Mac app (`macos-v0.5.0`).
+
+**v0.4.0 / v0.4.1: OpenStack compatibility.** Keystone v3 / Nova v2.1 / Glance v2 / Cinder v3 / Neutron v2.0 façades on the controller, a first-party OpenStack importer (verified against a mock only, not a production OpenStack cloud), VM QoS policies pushed to the eBPF edge, and cloud-fabric `igw` / `nat` / `transit` routes. See [cloud-openstack-api.md](docs/cloud-openstack-api.md) and the [changelog](CHANGELOG.md).
 
 **v0.3.2 — FluxVM day two, same UI as libvirt.** Create a QEMU guest on FluxVM, open **browser VNC** (ws-ticket proxy),
 attach and grow a data disk, snapshot, backup, clone/rename, Secure Boot/TPM and fleet snap/backup — without leaving the
@@ -290,7 +292,7 @@ Every schema change ships as two migrations, and CI prepares every SQL statement
 ![Launch instances with the aws CLI against Machina](docs/social/anim/ec2-launch.svg)
 
 The controller answers four AWS query services (EC2, Auto Scaling, ELBv2 and CloudWatch-style alarms) with SigV4-signed requests, so
-`aws`, boto3 and Terraform's `aws` provider work with an endpoint override. It is a compatibility layer over Machina's own objects, **not AWS**: 288 actions are
+`aws`, boto3 and Terraform's `aws` provider work with an endpoint override. It is a compatibility layer over Machina's own objects, **not AWS**: 289 actions are
 mapped, each one applied, recorded as a stored plan, or refused by name, never silently dropped. The per-action status table is generated from the code.
 
 ```bash
@@ -370,15 +372,19 @@ From your laptop to a remote host (sources are rsync'd and built on the server; 
 | QUIC-LB, AF_XDP, sched_ext, guest policy | Opt-in |
 | Zyra AI | Stable, approval-gated |
 | Atlas storage integration | Opt-in (`ATLAS_ENABLED=1`) |
+| EC2-compatible API | Implemented and unit-tested; not every action run with a stock client ([claims](docs/claims.md)) |
+| PostgreSQL controller | Passes the test suite and isolated live runs; not yet run managing real hosts, so SQLite stays the default (C24) |
+| OpenStack façade and importer | Smoke set only; importer not run against a real OpenStack cloud (C74 to C76) |
+| Bare-metal provisioning | Verified on VMs and BMC emulators, not on physical servers (C49 to C51) |
 
 ---
 
 ## Develop
 
-The Rust workspace needs Linux libvirt headers; build on Linux (or use `deploy-remote.sh --remote-build` from a Mac). The web UI builds anywhere.
+The Rust workspace needs Linux libvirt headers; build on Linux (or use `deploy-remote.sh --remote-build` from a Mac). `machina-core` does not compile on macOS. The controller also has a path dependency on the sibling [zyvor-guestkit](https://github.com/zyvorai/zyvor-guestkit) repository: check it out as `guestkit` next to the `machina` directory (CI pins the commit matching guestkit 1.3.1, as in `Cargo.lock`; see `.github/workflows/ci.yml`), or `cargo` cannot load the workspace. The web UI builds anywhere (`npm ci`, `npm test` and `npm run build` pass on macOS).
 
 ```bash
-make build && make test && make lint       # Rust workspace (Linux)
+make build && make test && make lint       # Rust workspace (Linux); `make test` also runs the web vitest suite
 make bpf-deps                              # eBPF toolchain: nightly + bpf-linker
 sudo make bpf-test                         # eBPF netns smoke (veths only)
 cd web && npm install && npm run dev       # UI on :3000, proxied to a daemon on :5092
@@ -397,6 +403,7 @@ Start with [Engineering onboarding](docs/ENGINEERING_ONBOARDING.md); architectur
 | **Atlas** | Storage control plane (Ceph/NFS/ZFS) for VM disks, snapshots, backups |
 | **GuestKit** | In-guest agent, offline inspection, per-container eBPF policy |
 | **hyper2kvm** | VM migration into KVM |
+| **FluxVM** | Second VM backend next to libvirt (QEMU, Cloud Hypervisor, Firecracker, flux-vm); Machina talks to its `fluxvm-api`, [guide](docs/fluxvm.md) |
 
 → [zyvor.dev](https://zyvor.dev)
 

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Licence.** Source-available under the Zyvor Production Licence v2.0 (`LicenseRef-Zyvor-Production-2.0`), replacing v1.0 (#253).
 - **API errors.** A missing host tool (`systemctl`, `kubectl`, `ip`, `iptables`, ...) now answers `501`
   (`error_code: tool_unavailable`) and a libvirt driver without the call (e.g. `virConnectListAllSecrets`) answers
   `501` (`not_supported`); both log at WARN instead of ERROR. Real failures stay `500`.
