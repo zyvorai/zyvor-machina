@@ -11,7 +11,7 @@
 [Client overview (PDF)](docs/Zyvor-Machina-Client-Overview.pdf)
 
 [![CI](https://github.com/zyvorai/zyvor-machina/actions/workflows/ci.yml/badge.svg)](https://github.com/zyvorai/zyvor-machina/actions/workflows/ci.yml)
-[![License: Zyvor Production v1.0](https://img.shields.io/badge/License-Zyvor%20Production%20v1.0-orange.svg)](LICENSE)
+[![License: Zyvor Production v2.0](https://img.shields.io/badge/License-Zyvor%20Production%20v2.0-orange.svg)](LICENSE)
 [![Rust](https://img.shields.io/badge/Rust-daemon%20%C2%B7%20controller%20%C2%B7%20agent%20%C2%B7%20bpfd-000000?logo=rust)](Cargo.toml)
 [![KVM](https://img.shields.io/badge/libvirt-QEMU%2FKVM-2997ff)](docs/README.md)
 [![Website](https://img.shields.io/badge/Website-zyvorai.github.io%2Fzyvor--machina-0071e3)](https://zyvorai.github.io/zyvor-machina/)
@@ -376,6 +376,8 @@ From your laptop to a remote host (sources are rsync'd and built on the server; 
 ## Develop
 
 The Rust workspace needs Linux libvirt headers; build on Linux (or use `deploy-remote.sh --remote-build` from a Mac). The web UI builds anywhere.
+
+The controller has a path dependency on a sibling [GuestKit](https://github.com/zyvorai/guestkit) checkout (`controller/Cargo.toml` points at `../../guestkit`, i.e. `guestkit` next to this repo's directory), so clone it beside `machina`; `deploy-remote.sh` rsyncs it to the server when it finds `../guestkit`.
 
 ```bash
 make build && make test && make lint       # Rust workspace (Linux)

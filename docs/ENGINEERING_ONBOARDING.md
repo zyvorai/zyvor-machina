@@ -22,6 +22,7 @@ first real day isn't lost to access requests.
 - [ ] GitHub access to the `machina` repo, confirmed with a clone and `git log`
 - [ ] An SSH key on a Linux host you're allowed to build and deploy to — this matters more than it
       sounds, see Day 1
+- [ ] The sibling `guestkit` repo checked out next to `machina` (the controller depends on it by path, `../../guestkit` from `controller/`); `deploy-remote.sh` syncs it to the build host
 - [ ] Read `CLAUDE.md` at the repo root once, top to bottom. Don't try to retain it — you'll be
       back
 - [ ] Skim two or three recently merged PRs to calibrate what "done" looks like on this team
