@@ -146,7 +146,7 @@ export default function PlatformFirewallPolicies() {
           {rows.map((p) => (
             <MacListRow key={p.id} title={p.name} subtitle={profileFromSpecYaml(p.spec_yaml) ?? 'policy'} />
           ))}
-          {rows.length === 0 && <p className="text-sm text-[var(--text-muted)] px-1">No policies yet.</p>}
+          {rows.length === 0 && <li className="text-sm text-[var(--text-muted)] px-1">No policies yet.</li>}
         </ul>
       </MacGlassPanel>
       <MacGlassPanel title="Multi-site DR">

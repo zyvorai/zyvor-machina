@@ -551,7 +551,7 @@ export default function EventsPage() {
                     <th scope="col" className="hidden sm:table-cell">CPU</th>
                     <th scope="col" className="hidden md:table-cell">Disk R/W</th>
                     <th scope="col" className="hidden lg:table-cell">Net RX/TX</th>
-                    <th scope="col" className="w-10" />
+                    <th scope="col" className="w-10"><span className="sr-only">Actions</span></th>
                   </tr>
                 </thead>
                 <tbody>

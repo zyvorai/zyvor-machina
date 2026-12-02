@@ -95,7 +95,7 @@ export default function QuicLbTab() {
                     <th className={thCls}>CID / Maglev</th>
                     <th className={thCls}>Unknown ids</th>
                     <th className={thCls}>Errors</th>
-                    <th className={thCls} />
+                    <th className={thCls}><span className="sr-only">Actions</span></th>
                   </tr>
                 </thead>
                 <tbody>

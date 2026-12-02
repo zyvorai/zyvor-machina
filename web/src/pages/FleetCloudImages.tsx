@@ -155,7 +155,7 @@ function FleetCloudImagesContent() {
               <th scope="col">Version</th>
               <th scope="col">Status</th>
               <th scope="col">Source</th>
-              <th scope="col" className="w-16" />
+              <th scope="col" className="w-16"><span className="sr-only">Actions</span></th>
             </tr>
           </thead>
           <tbody>

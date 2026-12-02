@@ -218,7 +218,7 @@ export default function FleetCloudCreateInstancePage() {
             <table className="apple-table" aria-label="Flavors">
               <thead className="bg-[var(--apple-surface)] text-[var(--text-muted)] text-left">
                 <tr>
-                  <th scope="col" className="px-3 py-2" />
+                  <th scope="col" className="px-3 py-2"><span className="sr-only">Actions</span></th>
                   <th scope="col" className="px-3 py-2">Name</th>
                   <th scope="col" className="px-3 py-2">vCPU</th>
                   <th scope="col" className="px-3 py-2">RAM</th>

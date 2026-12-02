@@ -139,7 +139,7 @@ function FleetCloudLoadBalancersContent() {
                   <th scope="col">Listener</th>
                   <th scope="col">Host</th>
                   <th scope="col">Status</th>
-                  <th scope="col" />
+                  <th scope="col"><span className="sr-only">Actions</span></th>
                 </tr>
               </thead>
               <tbody>

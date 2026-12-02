@@ -237,7 +237,7 @@ export default function PlatformZyraSettings({ embedded }: { embedded?: boolean 
               )}
             </li>
           ))}
-          {prompts.length === 0 && <p className={`text-sm ${statusToneClass('warn')}`}>No prompts yet.</p>}
+          {prompts.length === 0 && <li className={`text-sm ${statusToneClass('warn')}`}>No prompts yet.</li>}
         </ul>
       </MacGlassPanel>
 

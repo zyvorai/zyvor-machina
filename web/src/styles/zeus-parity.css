@@ -591,8 +591,8 @@ html[data-theme='tahoe-light'] {
   --card-foreground: 240 2% 11%;
   --muted-foreground: 240 2% 44%;
   --text-primary: #1d1d1f;
-  --text-secondary: #6e6e73;
-  --text-muted: #86868b;
+  --text-secondary: #515154;
+  --text-muted: #636366;
 }
 
 /* Flat premium cards (Zeus) — Apple shop box type inherits primary */

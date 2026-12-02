@@ -378,6 +378,35 @@
         }
       }
     },
+    "/api/v1/baremetal/{id}/sol": {
+      "get": {
+        "summary": "GET /api/v1/baremetal/{id}/sol",
+        "tags": [
+          "baremetal"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
     "/api/v1/bpf/accounting": {
       "get": {
         "summary": "GET /api/v1/bpf/accounting",
@@ -2742,6 +2771,35 @@
         }
       }
     },
+    "/api/v1/host/iscsi/discover": {
+      "post": {
+        "summary": "POST /api/v1/host/iscsi/discover",
+        "tags": [
+          "host"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/host/libvirt-boot": {
       "get": {
         "summary": "GET /api/v1/host/libvirt-boot",
@@ -2816,6 +2874,54 @@
             "description": "Server error"
           }
         }
+      }
+    },
+    "/api/v1/host/mdev": {
+      "get": {
+        "summary": "GET /api/v1/host/mdev",
+        "tags": [
+          "host"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        }
+      }
+    },
+    "/api/v1/host/mdev/{uuid}": {
+      "delete": {
+        "summary": "DELETE /api/v1/host/mdev/{uuid}",
+        "tags": [
+          "host"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
       }
     },
     "/api/v1/host/net-counters": {
@@ -6095,6 +6201,35 @@
         ]
       }
     },
+    "/api/v1/storage/iscsi-pools": {
+      "post": {
+        "summary": "POST /api/v1/storage/iscsi-pools",
+        "tags": [
+          "storage"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/storage/pools": {
       "get": {
         "summary": "GET /api/v1/storage/pools",
@@ -8835,6 +8970,45 @@
         }
       }
     },
+    "/api/v1/vms/{name}/disks/lun": {
+      "post": {
+        "summary": "POST /api/v1/vms/{name}/disks/lun",
+        "tags": [
+          "vms"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/vms/{name}/emulator/pin": {
       "post": {
         "summary": "POST /api/v1/vms/{name}/emulator/pin",
@@ -9334,6 +9508,84 @@
     "/api/v1/vms/{name}/guest/send-key": {
       "post": {
         "summary": "POST /api/v1/vms/{name}/guest/send-key",
+        "tags": [
+          "vms"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/vms/{name}/hostdev/mdev/attach": {
+      "post": {
+        "summary": "POST /api/v1/vms/{name}/hostdev/mdev/attach",
+        "tags": [
+          "vms"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/vms/{name}/hostdev/mdev/detach": {
+      "post": {
+        "summary": "POST /api/v1/vms/{name}/hostdev/mdev/detach",
         "tags": [
           "vms"
         ],

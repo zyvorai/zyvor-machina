@@ -65,7 +65,7 @@ export default function ErrorBanner({
       <div className="flex items-start gap-2">
         <AlertTriangle className={`w-5 h-5 shrink-0 mt-0.5 ${statusToneClass(s.semantic)}`} />
         <div className="min-w-0 flex-1 space-y-1">
-          <h2 className={`text-sm font-semibold ${s.title}`}>{title}</h2>
+          {title ? <h2 className={`text-sm font-semibold ${s.title}`}>{title}</h2> : null}
           <p className={`text-sm ${s.text} leading-relaxed`}>{headline}</p>
         </div>
         <div className="flex flex-wrap gap-2 shrink-0">
@@ -105,10 +105,10 @@ export default function ErrorBanner({
 
       {technicalDetail && (
         <details className="pl-7 group">
-          <summary className={`text-xs cursor-pointer ${statusToneClass(s.semantic)} opacity-80 hover:opacity-100`}>
+          <summary className={`text-xs cursor-pointer ${statusToneClass(s.semantic)} hover:underline`}>
             Technical details
           </summary>
-          <pre className="mt-2 text-[11px] leading-snug text-[var(--text-secondary)] bg-[var(--apple-surface)] border border-[var(--apple-hairline)] rounded-lg p-3 overflow-x-auto whitespace-pre-wrap break-words max-h-56 overflow-y-auto">
+          <pre tabIndex={0} aria-label="Technical details" className="mt-2 text-[11px] leading-snug text-[var(--text-secondary)] bg-[var(--apple-surface)] border border-[var(--apple-hairline)] rounded-lg p-3 overflow-x-auto whitespace-pre-wrap break-words max-h-56 overflow-y-auto">
             {technicalDetail}
           </pre>
         </details>

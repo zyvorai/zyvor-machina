@@ -86,7 +86,7 @@ export default function DirectTab() {
                     <th className={thCls}>Tap</th>
                     <th className={thCls}>MAC</th>
                     <th className={thCls}>IPs</th>
-                    <th className={thCls} />
+                    <th className={thCls}><span className="sr-only">Actions</span></th>
                   </tr>
                 </thead>
                 <tbody>

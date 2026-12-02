@@ -124,7 +124,7 @@ export default function PlatformApiKeys({ embedded }: { embedded?: boolean } = {
               <th scope="col" className="p-3 text-left">Role</th>
               <th scope="col" className="p-3 text-left">Projects</th>
               <th scope="col" className="p-3 text-left">Last used</th>
-              <th scope="col" className="p-3 text-right" />
+              <th scope="col" className="p-3 text-right"><span className="sr-only">Actions</span></th>
             </>
           }
           isEmpty={rows.length === 0}

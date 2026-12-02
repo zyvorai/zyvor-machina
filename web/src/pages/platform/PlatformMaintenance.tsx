@@ -565,7 +565,7 @@ export default function PlatformMaintenance() {
           ) : (
           <div className="card overflow-x-auto">
             <table className="w-full text-sm" aria-label="Maintenance schedules">
-              <thead><tr className="text-[var(--text-muted)] border-b border-[var(--apple-hairline)]"><th scope="col" className="p-3 text-left">Host</th><th scope="col" className="p-3">Action</th><th scope="col" className="p-3">Run at</th><th scope="col" className="p-3">Status</th><th scope="col" className="p-3" /></tr></thead>
+              <thead><tr className="text-[var(--text-muted)] border-b border-[var(--apple-hairline)]"><th scope="col" className="p-3 text-left">Host</th><th scope="col" className="p-3">Action</th><th scope="col" className="p-3">Run at</th><th scope="col" className="p-3">Status</th><th scope="col" className="p-3"><span className="sr-only">Actions</span></th></tr></thead>
               <tbody>{rows.map((s) => (
                 <tr key={s.id} className="border-b border-[var(--apple-hairline)]">
                   <td className="p-3">

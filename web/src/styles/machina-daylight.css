@@ -43,8 +43,8 @@ html[data-ui-shell='tahoe-light'] {
 
   /* --- Text (Apple shop .form-selector) --------------------------------- */
   --text-primary: #1d1d1f;
-  --text-secondary: #6e6e73;
-  --text-muted: #86868b;
+  --text-secondary: #515154;
+  --text-muted: #636366;
   --text-faint: hsl(220 8% 58%);
   --text-on-accent: #ffffff;
 
@@ -218,8 +218,8 @@ html.light-theme .mac-desktop-root[data-wallpaper] {
 html.apple-light .mac-desktop-root,
 html.light-theme .mac-desktop-root {
   --text-primary: #1d1d1f;
-  --text-secondary: #6e6e73;
-  --text-muted: #86868b;
+  --text-secondary: #515154;
+  --text-muted: #636366;
   --apple-surface: #ffffff;
   --apple-surface-elevated: #ffffff;
   --apple-hairline: hsl(205 22% 84%);

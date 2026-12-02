@@ -136,7 +136,7 @@ function FleetCloudNetworkingContent() {
                 <th scope="col">Name</th>
                 <th scope="col">Backend</th>
                 <th scope="col">VLAN</th>
-                <th scope="col" />
+                <th scope="col"><span className="sr-only">Actions</span></th>
               </tr>
             </thead>
             <tbody>
@@ -199,7 +199,7 @@ function FleetCloudNetworkingContent() {
                 <th scope="col">VM</th>
                 <th scope="col">MAC</th>
                 <th scope="col">Status</th>
-                <th scope="col" />
+                <th scope="col"><span className="sr-only">Actions</span></th>
               </tr>
             </thead>
             <tbody className="font-mono text-xs">

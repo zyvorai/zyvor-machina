@@ -127,7 +127,7 @@ function FleetCloudIdentityProjectDetailContent() {
         <div className="overflow-x-auto">
           <table className="apple-table" aria-label="Project members">
             <thead className="text-[var(--text-muted)] text-left">
-              <tr><th scope="col" className="py-1">User</th><th scope="col" className="py-1">Role</th><th scope="col" /></tr>
+              <tr><th scope="col" className="py-1">User</th><th scope="col" className="py-1">Role</th><th scope="col"><span className="sr-only">Actions</span></th></tr>
             </thead>
             <tbody>
               {members.map((m) => (

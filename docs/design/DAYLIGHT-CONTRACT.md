@@ -47,8 +47,11 @@ Cascade winners: `zeus-parity.css` `:root` + `html[data-theme='tahoe-light']` (m
 | Token | Light | Dark |
 |---|---|---|
 | `--text-primary` | `#1d1d1f` | `#f5f5f7` |
-| `--text-secondary` | `#6e6e73` | `#a1a1a6` |
-| `--text-muted` | `#86868b` | `#86868b` |
+| `--text-secondary` | `#515154` | `#a1a1a6` |
+| `--text-muted` | `#636366` | `#86868b` |
+
+Light values were darkened from the Apple shop greys (`#6e6e73` / `#86868b`) to clear WCAG AA (4.5:1) on
+white, `#f5f5f7` and the status tints (axe `color-contrast`); dark values are unchanged.
 
 Status / deviation icons may use `--amber` / `--verdant` / `--accent` — never slate hex for body type.
 
@@ -65,7 +68,7 @@ selectors and read by the 800+ `border-[var(--apple-hairline)]` call sites:
 | `--surface-hover` (`--nl-fill-hover`) | `#f5f5f7` | `#2c2c2e` |
 | `--shadow-1/2/3` | `0 1px 2px .04`, `0 4px 16px .08`, `0 12px 40px .14` (black) | (unchanged) |
 | `--focus-ring` | `0 0 0 4px rgba(0,113,227,.3)` | (Zeus ring) |
-| `--text-faint` | `#7d7d83` | `#8e8e93` |
+| `--text-faint` | `#6e6e73` | `#8e8e93` |
 
 ### Text-safe accents
 

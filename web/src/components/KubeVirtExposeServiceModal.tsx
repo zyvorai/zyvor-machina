@@ -363,7 +363,7 @@ export default function KubeVirtExposeServiceModal({ vm, services, onClose, onCo
                     <th className="px-3 py-2">Target (guest)</th>
                     <th className="px-3 py-2">TCP / UDP</th>
                     {svcType === 'NodePort' && <th className="px-3 py-2">NodePort (optional)</th>}
-                    <th className="px-3 py-2 w-10" />
+                    <th className="px-3 py-2 w-10"><span className="sr-only">Actions</span></th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--apple-hairline)]">

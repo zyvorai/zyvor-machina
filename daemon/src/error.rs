@@ -83,12 +83,46 @@ fn classify_operation_error(msg: &str) -> Option<(StatusCode, &'static str)> {
         return Some((StatusCode::CONFLICT, "volume_in_use"));
     }
 
+    // The host lacks a tool the request needs (systemctl, kubectl, ip, iptables, ...): the
+    // spawn failed with ENOENT. That is a property of the host, not a server fault.
+    if missing_host_tool(&m).is_some() {
+        return Some((StatusCode::NOT_IMPLEMENTED, "tool_unavailable"));
+    }
+
+    // libvirt driver does not implement the call (e.g. virConnectListAllSecrets on the
+    // test driver or a stripped-down daemon): the feature is not available on this host.
+    if m.contains("code=nosupport")
+        || m.contains("not supported by the connection driver")
+        || m.contains("this function is not supported")
+    {
+        return Some((StatusCode::NOT_IMPLEMENTED, "not_supported"));
+    }
+
     None
+}
+
+/// True when `m` (lower-cased) is a failure to spawn an external program because the binary
+/// does not exist ("failed to run systemctl: No such file or directory (os error 2)").
+/// Returns the text after the verb as a hint. A bare ENOENT (missing disk image, ...) does not
+/// match: it must be a spawn-style message.
+fn missing_host_tool(m: &str) -> Option<&str> {
+    if !(m.contains("no such file or directory") || m.contains("program not found")) {
+        return None;
+    }
+    const VERBS: [&str; 6] = [
+        "failed to run ",
+        "failed to start ",
+        "failed to execute ",
+        "failed to spawn ",
+        "failed to list iptables",
+        "failed to launch ",
+    ];
+    VERBS.iter().find_map(|v| m.find(v).map(|i| &m[i..]))
 }
 
 impl IntoResponse for AppError {
     fn into_response(self) -> Response {
-        let (status, code, message) = match &self.0 {
+        let (status, code, mut message) = match &self.0 {
             LibvirtError::NotFound(msg) => (StatusCode::NOT_FOUND, "not_found", msg.clone()),
             LibvirtError::Invalid(msg) => (StatusCode::BAD_REQUEST, "invalid_request", msg.clone()),
             LibvirtError::Forbidden(msg) => (StatusCode::FORBIDDEN, "forbidden", msg.clone()),
@@ -115,6 +149,9 @@ impl IntoResponse for AppError {
             },
         };
 
+        if code == "tool_unavailable" {
+            message = format!("Not available on this host: {message}");
+        }
         let body = axum::Json(json!({
             "error": message,
             "error_code": code,
@@ -162,6 +199,54 @@ mod tests {
         let (s, c) = classify_operation_error(msg).expect("classified");
         assert_eq!(s, StatusCode::CONFLICT);
         assert_eq!(c, "pci_slots_exhausted");
+    }
+
+    #[test]
+    fn missing_binary_maps_to_501() {
+        for msg in [
+            "Failed to run systemctl list-units: No such file or directory (os error 2)",
+            "failed to start kubectl: No such file or directory (os error 2)",
+            "Failed to run ip addr: No such file or directory (os error 2)",
+            "Failed to list iptables rules: No such file or directory (os error 2)",
+        ] {
+            let (s, c) = classify_operation_error(msg).expect(msg);
+            assert_eq!(s, StatusCode::NOT_IMPLEMENTED, "{msg}");
+            assert_eq!(c, "tool_unavailable");
+        }
+    }
+
+    #[test]
+    fn libvirt_nosupport_maps_to_501() {
+        let msg = "Failed to list secrets: this function is not supported by the connection \
+                   driver: virConnectListAllSecrets [code=nosupport (3), domain=remote (7)]";
+        let (s, c) = classify_operation_error(msg).expect("classified");
+        assert_eq!(s, StatusCode::NOT_IMPLEMENTED);
+        assert_eq!(c, "not_supported");
+    }
+
+    #[test]
+    fn bare_enoent_and_real_failures_stay_500() {
+        assert!(classify_operation_error(
+            "Failed to open disk: No such file or directory (os error 2)"
+        )
+        .is_none());
+        assert!(classify_operation_error("systemctl restart foo failed: Unit not found").is_none());
+    }
+
+    #[tokio::test]
+    async fn tool_unavailable_response_is_json_501() {
+        let err = AppError(LibvirtError::Operation(
+            "Failed to run systemctl list-units: No such file or directory (os error 2)".into(),
+        ));
+        let resp = err.into_response();
+        assert_eq!(resp.status(), StatusCode::NOT_IMPLEMENTED);
+        let body = axum::body::to_bytes(resp.into_body(), 4096).await.unwrap();
+        let v: serde_json::Value = serde_json::from_slice(&body).unwrap();
+        assert_eq!(v["error_code"], "tool_unavailable");
+        assert!(v["error"]
+            .as_str()
+            .unwrap()
+            .starts_with("Not available on this host"));
     }
 
     #[test]

@@ -181,7 +181,7 @@ function FleetCloudFloatingIpsContent() {
                   <th scope="col">Host port</th>
                   <th scope="col">VM port</th>
                   <th scope="col">Description</th>
-                  <th scope="col" />
+                  <th scope="col"><span className="sr-only">Actions</span></th>
                 </tr>
               </thead>
               <tbody>

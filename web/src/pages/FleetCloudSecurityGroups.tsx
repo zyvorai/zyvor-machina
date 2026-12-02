@@ -326,7 +326,7 @@ function FleetCloudSecurityGroupsContent() {
                           <th scope="col">Protocol</th>
                           <th scope="col">Ports</th>
                           <th scope="col">Remote</th>
-                          <th scope="col" />
+                          <th scope="col"><span className="sr-only">Actions</span></th>
                         </tr>
                       </thead>
                       <tbody className="font-mono text-xs">

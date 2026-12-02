@@ -483,7 +483,7 @@ export default function PlatformNetworks() {
                       <th scope="col" className="py-2 px-2">VMs</th>
                       <th scope="col" className="py-2 px-2">Profile</th>
                       <th scope="col" className="py-2 px-2">Networks</th>
-                      <th scope="col" className="py-2 px-2" />
+                      <th scope="col" className="py-2 px-2"><span className="sr-only">Actions</span></th>
                     </tr>
                   </thead>
                   <tbody>
@@ -564,7 +564,7 @@ export default function PlatformNetworks() {
                     <th scope="col" className="py-2 px-2">Gateway</th>
                     <th scope="col" className="py-2 px-2">Next offset</th>
                     <th scope="col" className="py-2 px-2">Reservations</th>
-                    <th scope="col" className="py-2 px-2" />
+                    <th scope="col" className="py-2 px-2"><span className="sr-only">Actions</span></th>
                   </tr>
                 </thead>
                 <tbody>
