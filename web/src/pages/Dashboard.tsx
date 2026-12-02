@@ -217,7 +217,7 @@ export default function Dashboard() {
                 <span className={`${statusToneClass(p.severity === 'critical' ? 'error' : 'warn')} font-medium`}>
                   {p.title}
                 </span>
-                {p.detail ? <p className={`text-sm mt-1.5 opacity-80 ${statusToneClass('error')}`}>{p.detail}</p> : null}
+                {p.detail ? <p className={`text-sm mt-1.5 ${statusToneClass('error')}`}>{p.detail}</p> : null}
                 {p.doc_url ? (
                   <a
                     href={p.doc_url}

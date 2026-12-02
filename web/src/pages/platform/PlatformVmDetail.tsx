@@ -2379,7 +2379,7 @@ export default function PlatformVmDetail() {
                 ) : (
                   <div className="overflow-x-auto">
                   <table className="w-full text-sm mb-3">
-                    <thead><tr className="text-left text-xs text-[var(--text-muted)] border-b border-[var(--apple-hairline)]"><th scope="col" className="pb-1 pr-4">Action</th><th scope="col" className="pb-1 pr-4">Every</th><th scope="col" className="pb-1 pr-4">Next run</th><th scope="col" className="pb-1 pr-4">Label</th><th scope="col" /></tr></thead>
+                    <thead><tr className="text-left text-xs text-[var(--text-muted)] border-b border-[var(--apple-hairline)]"><th scope="col" className="pb-1 pr-4">Action</th><th scope="col" className="pb-1 pr-4">Every</th><th scope="col" className="pb-1 pr-4">Next run</th><th scope="col" className="pb-1 pr-4">Label</th><th scope="col"><span className="sr-only">Actions</span></th></tr></thead>
                     <tbody className="divide-y divide-[var(--apple-hairline)]/30">
                       {schedules.map((s) => (
                         <tr key={s.id}>

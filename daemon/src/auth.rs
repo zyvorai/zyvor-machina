@@ -726,8 +726,9 @@ impl AuthRateLimiter {
         }
     }
 
-    fn check(&self, key: &str) -> bool {
-        let now = Instant::now();
+    /// `Ok(())` when the attempt is allowed; `Err(wait)` with the time left in the current
+    /// window when the bucket is exhausted.
+    fn check_at(&self, key: &str, now: Instant) -> Result<(), Duration> {
         let mut map = match self.inner.lock() {
             Ok(guard) => guard,
             Err(poisoned) => poisoned.into_inner(),
@@ -745,10 +746,10 @@ impl AuthRateLimiter {
             bucket.count = 0;
         }
         if bucket.count >= AUTH_RATE_LIMIT {
-            return false;
+            return Err(AUTH_RATE_WINDOW.saturating_sub(now.duration_since(bucket.window_start)));
         }
         bucket.count += 1;
-        true
+        Ok(())
     }
 }
 
@@ -779,16 +780,23 @@ pub async fn auth_rate_limit_middleware(
         || path == "/auth/native/exchange"
     {
         let key = format!("{}:{}", addr.ip(), path);
-        if !limiter.check(&key) {
+        if let Err(wait) = limiter.check_at(&key, Instant::now()) {
             warn!("rate limit exceeded for {} from {}", path, addr.ip());
-            return (
+            // Round up so a client that sleeps exactly `Retry-After` is never rejected again.
+            let secs = wait.as_secs() + u64::from(wait.subsec_nanos() > 0);
+            let secs = secs.max(1);
+            let mut resp = (
                 StatusCode::TOO_MANY_REQUESTS,
                 Json(serde_json::json!({
-                    "error": "Too many attempts. Please wait a minute and try again.",
-                    "error_code": "rate_limited"
+                    "error": format!("Too many attempts. Please wait {secs} seconds and try again."),
+                    "error_code": "rate_limited",
+                    "retry_after_seconds": secs
                 })),
             )
                 .into_response();
+            resp.headers_mut()
+                .insert(header::RETRY_AFTER, axum::http::HeaderValue::from(secs));
+            return resp;
         }
     }
     next.run(req).await
@@ -1727,4 +1735,63 @@ pub fn auth_routes(session_store: SessionStore, auth_cfg: AuthConfig) -> Router<
         ))
         .layer(Extension(session_store))
         .layer(Extension(OidcAuth(std::sync::Arc::new(auth_cfg))))
+}
+
+#[cfg(test)]
+mod rate_limit_tests {
+    use super::*;
+    use tower::ServiceExt;
+
+    #[test]
+    fn exhausted_bucket_reports_time_left() {
+        let rl = AuthRateLimiter::new();
+        let t0 = Instant::now();
+        for _ in 0..AUTH_RATE_LIMIT {
+            assert!(rl.check_at("k", t0).is_ok());
+        }
+        let wait = rl.check_at("k", t0 + Duration::from_secs(20)).unwrap_err();
+        assert_eq!(wait, Duration::from_secs(40));
+        // A different key (other client IP or path) is unaffected.
+        assert!(rl.check_at("other", t0).is_ok());
+        // The window rolls over: allowed again.
+        assert!(rl.check_at("k", t0 + AUTH_RATE_WINDOW).is_ok());
+    }
+
+    #[tokio::test]
+    async fn lockout_response_has_retry_after_header() {
+        let app = Router::new()
+            .route("/auth/login", post(|| async { StatusCode::UNAUTHORIZED }))
+            .layer(middleware::from_fn_with_state(
+                AuthRateLimiter::new(),
+                auth_rate_limit_middleware,
+            ));
+        let addr: SocketAddr = "192.0.2.7:4000".parse().unwrap();
+        let send = |app: Router| async move {
+            let mut req = Request::builder()
+                .method("POST")
+                .uri("/auth/login")
+                .body(Body::empty())
+                .unwrap();
+            req.extensions_mut().insert(ConnectInfo(addr));
+            app.oneshot(req).await.unwrap()
+        };
+        for _ in 0..AUTH_RATE_LIMIT {
+            assert_eq!(send(app.clone()).await.status(), StatusCode::UNAUTHORIZED);
+        }
+        let resp = send(app).await;
+        assert_eq!(resp.status(), StatusCode::TOO_MANY_REQUESTS);
+        let secs: u64 = resp
+            .headers()
+            .get(header::RETRY_AFTER)
+            .expect("Retry-After")
+            .to_str()
+            .unwrap()
+            .parse()
+            .unwrap();
+        assert!((1..=AUTH_RATE_WINDOW.as_secs()).contains(&secs));
+        let body = axum::body::to_bytes(resp.into_body(), 4096).await.unwrap();
+        let v: serde_json::Value = serde_json::from_slice(&body).unwrap();
+        assert_eq!(v["error_code"], "rate_limited");
+        assert_eq!(v["retry_after_seconds"], secs);
+    }
 }

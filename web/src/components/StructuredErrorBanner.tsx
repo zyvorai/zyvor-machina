@@ -19,7 +19,7 @@ export function StructuredErrorBanner({ error }: { error: StructuredPlatformErro
         <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
         <div>
           {e.error_code && (
-            <p className={`text-xs uppercase tracking-wide mb-1 opacity-80 ${statusToneClass('error')}`}>{e.error_code.replace(/_/g, ' ')}</p>
+            <p className={`text-xs uppercase tracking-wide mb-1 ${statusToneClass('error')}`}>{e.error_code.replace(/_/g, ' ')}</p>
           )}
           <p>{e.message}</p>
         </div>

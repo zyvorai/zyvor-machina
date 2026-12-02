@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+- **API errors.** A missing host tool (`systemctl`, `kubectl`, `ip`, `iptables`, ...) now answers `501`
+  (`error_code: tool_unavailable`) and a libvirt driver without the call (e.g. `virConnectListAllSecrets`) answers
+  `501` (`not_supported`); both log at WARN instead of ERROR. Real failures stay `500`.
+- **Login lockout.** The `429` from `/auth/login` carries `Retry-After` (seconds left in the window) and
+  `retry_after_seconds` in the body. The limit itself is unchanged.
+- **Routing.** Unknown `/api/...` and `/ws/...` paths return a JSON `404` instead of the SPA shell; `/metrics` is no
+  longer the SPA (the authenticated scrape is `/api/v1/prometheus`).
+- **Accessibility.** Light-theme text tokens meet WCAG AA, links inside text are underlined, every page has an `h1`,
+  scrollable regions are keyboard-focusable, empty headings removed. OpenAPI spec regenerated.
+
 ## v0.4.1 — 2026-11-12
 
 OpenStack leftovers and cloud façade coverage on top of v0.4.0 (#238, #239).

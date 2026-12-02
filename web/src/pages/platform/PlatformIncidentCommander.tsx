@@ -200,7 +200,7 @@ export default function PlatformIncidentCommander() {
                 <button type="button" className={`text-xs mt-2 ml-3 ${hubLinkClasses()}`} onClick={() => void downloadPostmortem(inc.id)}>Draft postmortem</button>
               </li>
             ))}
-            {incidents.length === 0 && <p className="text-[var(--text-muted)]">No active incidents.</p>}
+            {incidents.length === 0 && <li className="text-[var(--text-muted)]">No active incidents.</li>}
           </ul>
         </MacGlassPanel>
 

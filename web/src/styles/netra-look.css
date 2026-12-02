@@ -43,8 +43,13 @@ html.light-theme {
   --nl-fill: rgba(0, 0, 0, 0.04);
   --nl-fill-hover: #f5f5f7;
   --nl-bar-bg: rgba(251, 251, 253, 0.93);
-  /* Was hsl(220 8% 58%): ~2.9:1 on white/tint, used for placeholders and "—" empties. */
-  --text-faint: #7d7d83;
+  /* WCAG AA (4.5:1) on white and on the #f5f5f7 / status tints. The Apple shop greys these replace
+     (#86868b muted = 3.5:1, #7d7d83 faint = 4.1:1) failed axe `color-contrast` on most pages. */
+  --text-secondary: #515154;
+  --text-muted: #636366;
+  --text-faint: #6e6e73;
+  /* Blue text on --accent-soft tints (chips, selected rows): #0071e3 is 4.0:1 there. */
+  --accent-text: #005bb8;
 
   /* Consumer tokens with 800+ call sites: neutral instead of blue-grey tinted. */
   --apple-hairline: var(--nl-hairline);
@@ -60,8 +65,10 @@ html.light-theme {
   /* Status tokens are used as text on their own 10-18% tints (pills, badges), where the previous
      values measured 2.97:1. Slightly deeper hues clear 4.5:1 and still read as green/orange/red. */
   --verdant: hsl(145 40% 30%);
-  --amber: hsl(18 90% 40%);
-  --ember: hsl(4 72% 40%);
+  --amber: hsl(18 90% 28%);
+  --ember: hsl(4 72% 36%);
+  /* White label on the destructive fill: #ff3b30 is 3.6:1, this is 5.4:1. */
+  --nl-danger: #d70015;
 
   /* Text-safe accents: the bright hues are fills/strokes (~2:1 as text on white). */
   --nl-accent-cyan-text: #0a6b99;
@@ -1170,3 +1177,60 @@ html[data-theme='tahoe'] [data-testid='cinema-control-strip'] [class*='hover:bg-
 }
 .nl-getstarted-step[data-done='true'] .nl-getstarted-check { background: #30d158; border-color: #30d158; }
 .nl-getstarted-step[data-next='true'] .nl-getstarted-check { border-color: #0a84ff; }
+
+/* ---- Light: accessibility (axe: color-contrast, link-in-text-block) ------------------- */
+/* VM status pills mix their label toward white, which is right on the dark canvas and ~4.1:1 on the
+   light tint. In light the label takes the (text-safe, see above) status token itself. */
+:is(html[data-theme='tahoe-light'], html.apple-light, html.light-theme) .machina-vm-status--running:not(.machina-vm-status--solid) { color: var(--verdant); }
+:is(html[data-theme='tahoe-light'], html.apple-light, html.light-theme) .machina-vm-status--stopped:not(.machina-vm-status--solid),
+:is(html[data-theme='tahoe-light'], html.apple-light, html.light-theme) .machina-vm-status--unknown:not(.machina-vm-status--solid) { color: var(--text-muted); }
+:is(html[data-theme='tahoe-light'], html.apple-light, html.light-theme) .machina-vm-status--paused:not(.machina-vm-status--solid) { color: var(--amber); }
+:is(html[data-theme='tahoe-light'], html.apple-light, html.light-theme) .machina-vm-status--failed:not(.machina-vm-status--solid) { color: var(--ember); }
+:is(html[data-theme='tahoe-light'], html.apple-light, html.light-theme) .machina-vm-status--creating:not(.machina-vm-status--solid),
+:is(html[data-theme='tahoe-light'], html.apple-light, html.light-theme) .machina-vm-status--migrating:not(.machina-vm-status--solid),
+:is(html[data-theme='tahoe-light'], html.apple-light, html.light-theme) .machina-vm-status--suspended:not(.machina-vm-status--solid) { color: var(--accent-text); }
+
+/* Blue text that sits on an --accent-soft tint (selected chips, active rows). */
+:is(html[data-theme='tahoe-light'], html.apple-light, html.light-theme) .text-\[var\(--accent\)\] { color: var(--accent-text); }
+
+/* Links inside running text must not rely on colour alone (WCAG 1.4.1). Buttons-as-links and
+   nav/menu/card links are excluded; they are not part of a sentence. */
+:where(p, li, dd, .page-lede) a[href]:not(:where(nav, header, [role='menu'], [role='menubar'], [role='tablist'], [role='listbox']) *):not([class*='btn']):not([role='button']):not([class*='rounded']):not([class*='inline-flex']):not([class*='flex']) {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+a.status-link[href] {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+/* Tailwind palette shades with an opacity suffix ("text-amber-700/80") blend toward the tint behind
+   them and drop under 4.5:1; map the 700 shades onto the text-safe tokens like the lighter ones above. */
+html[data-theme='tahoe-light'] :is([class~='text-amber-700'], [class*='text-amber-700/'], [class~='text-orange-700'], [class*='text-orange-700/']):not(:where(.tty-surface, [data-tty], .mission-control-page, .mission-control-root, .nl-dark-island) *) {
+  color: var(--nl-accent-amber-text);
+}
+html[data-theme='tahoe-light'] :is([class~='text-red-700'], [class*='text-red-700/'], [class~='text-rose-700'], [class*='text-rose-700/']):not(:where(.tty-surface, [data-tty], .mission-control-page, .mission-control-root, .nl-dark-island) *) {
+  color: var(--nl-accent-red-text);
+}
+/* Blue text on blue tints: the brand blue is 4.0-4.4:1 there; the text-safe blue is 5:1. */
+:is(html[data-theme='tahoe-light'], html.apple-light, html.light-theme) :is(.text-primary, .text-\[var\(--plasma\)\], .text-\[var\(--plasma-strong\)\], .text-\[var\(--machina-status-info\)\], [class*='text-[var(--apple-link']):not(.bg-primary):not(:where(.tty-surface, [data-tty], .mission-control-page, .mission-control-root, .nl-dark-island) *) {
+  color: var(--accent-text);
+}
+
+/* Dark islands (Cinema console) sit on near-black inside the light theme: give them the dark tokens. */
+.nl-dark-island {
+  --text-primary: #f5f5f7;
+  --text-secondary: #c7c7cc;
+  --text-muted: #a1a1a6;
+  --text-faint: #8e8e93;
+  --verdant: #34c759;
+  --amber: #ff9f0a;
+  --ember: #ff6961;
+  --accent-text: #2997ff;
+  /* The semantic status tokens were already resolved from the light values on <html>. */
+  --machina-status-ok: #34c759;
+  --machina-status-warn: #ff9f0a;
+  --machina-status-error: #ff6961;
+  --machina-status-info: #2997ff;
+  color: var(--text-primary);
+}

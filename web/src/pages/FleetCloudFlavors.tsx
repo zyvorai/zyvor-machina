@@ -144,7 +144,7 @@ function FleetCloudFlavorsContent() {
                   <th scope="col">vCPU</th>
                   <th scope="col">RAM</th>
                   <th scope="col">Disk</th>
-                  <th scope="col" />
+                  <th scope="col"><span className="sr-only">Actions</span></th>
                 </tr>
               </thead>
               <tbody>

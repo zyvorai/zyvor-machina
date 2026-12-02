@@ -164,7 +164,7 @@ function FleetCloudLoadBalancerDetailContent() {
                   <th scope="col" className="px-3 py-2">Address</th>
                   <th scope="col" className="px-3 py-2">Weight</th>
                   <th scope="col" className="px-3 py-2">Enabled</th>
-                  <th scope="col" className="px-3 py-2" />
+                  <th scope="col" className="px-3 py-2"><span className="sr-only">Actions</span></th>
                 </tr>
               </thead>
               <tbody>

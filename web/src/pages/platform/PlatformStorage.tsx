@@ -578,7 +578,7 @@ export default function PlatformStorage() {
                     <th scope="col" className="py-2 px-2">RTO</th>
                     <th scope="col" className="py-2 px-2">Retention</th>
                     <th scope="col" className="py-2 px-2">Grade</th>
-                    <th scope="col" className="py-2 px-2" />
+                    <th scope="col" className="py-2 px-2"><span className="sr-only">Actions</span></th>
                   </tr>
                 </thead>
                 <tbody>

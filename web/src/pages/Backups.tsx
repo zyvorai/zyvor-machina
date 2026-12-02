@@ -476,7 +476,7 @@ export default function BackupsPage() {
               {verifyResult.files_failed > 0 && (
                 <>
                   <div className="flex justify-between"><span className="text-[var(--text-muted)]">Failed</span><span className={statusToneClass('error')}>{verifyResult.files_failed}</span></div>
-                  <div className={`mt-2 bg-[var(--apple-surface)] rounded p-2 text-xs font-mono max-h-32 overflow-y-auto ${statusToneClass('error')} opacity-80`}>
+                  <div className={`mt-2 bg-[var(--apple-surface)] rounded p-2 text-xs font-mono max-h-32 overflow-y-auto ${statusToneClass('error')}`}>
                     {verifyResult.failed_files.map((f) => <div key={f}>{f}</div>)}
                   </div>
                 </>

@@ -171,7 +171,7 @@ function FleetCloudQosContent() {
               <th scope="col">Egress</th>
               <th scope="col">Ingress</th>
               <th scope="col">PPS</th>
-              <th scope="col" />
+              <th scope="col"><span className="sr-only">Actions</span></th>
             </tr>
           </thead>
           <tbody>

@@ -180,7 +180,7 @@ export default function VmConsoleHeroPreview({
           </div>
         ) : (
           <div className="absolute inset-0 flex items-center justify-center">
-            <p className="text-sm text-white/55">Preparing display…</p>
+            <p className="text-sm" style={{ color: 'rgba(255,255,255,0.9)' }}>Preparing display…</p>
           </div>
         )}
       </div>

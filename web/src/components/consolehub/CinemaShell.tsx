@@ -123,7 +123,7 @@ export default function CinemaShell({
   })
 
   return (
-    <div className="fixed inset-0 z-[60] bg-[#030305] flex flex-col min-h-0" data-testid="cinema-shell">
+    <div className="nl-dark-island fixed inset-0 z-[60] bg-[#030305] flex flex-col min-h-0" data-testid="cinema-shell">
       <header className="shrink-0 flex items-center gap-3 px-3 py-2 border-b border-white/[0.06] bg-black/40 backdrop-blur-md text-xs">
         <button type="button" className="inline-flex items-center gap-1 text-[var(--text-secondary)] hover:text-white" onClick={onBack}>
           <ArrowLeft className="w-4 h-4" /> Back

@@ -9,8 +9,10 @@ use http::HeaderValue;
 use machina_core::{LibvirtManager, MachinaConfig};
 use std::path::PathBuf;
 use std::sync::Arc;
+use std::time::Duration;
 use tokio::sync::Semaphore;
 use tower::ServiceBuilder;
+use tower_http::classify::ServerErrorsFailureClass;
 use tower_http::services::{ServeDir, ServeFile};
 use tower_http::set_header::SetResponseHeaderLayer;
 use tower_http::trace::TraceLayer;
@@ -121,24 +123,89 @@ pub async fn create_app(manager: LibvirtManager, config: MachinaConfig) -> Route
         let index = dir.join("index.html");
         // Avoid stale SPA shells after upgrades (hashed asset names change; old index.html must not linger in cache).
         let static_ui = ServiceBuilder::new()
+            .layer(middleware::from_fn(json_not_found_for_api_paths))
             .layer(SetResponseHeaderLayer::overriding(
                 header::CACHE_CONTROL,
                 HeaderValue::from_static("no-cache, must-revalidate"),
             ))
             .service(ServeDir::new(&dir).fallback(ServeFile::new(index)));
         router = router.fallback_service(static_ui);
+    } else {
+        router = router.fallback(json_not_found_handler);
     }
 
     // Outermost layer is listed last: Trace → Extension → record_request → routes.
     router
         .layer(middleware::from_fn(http_metrics::record_request))
         .layer(Extension(http_metrics))
-        .layer(TraceLayer::new_for_http())
+        .layer(TraceLayer::new_for_http().on_failure(log_failed_response))
         // Prevent MIME-sniffing on API responses and served static assets.
         .layer(SetResponseHeaderLayer::overriding(
             header::X_CONTENT_TYPE_OPTIONS,
             HeaderValue::from_static("nosniff"),
         ))
+}
+
+/// True for paths that must never be answered with the SPA shell: the REST/WebSocket
+/// namespaces (an unknown API path is a 404, not an HTML page) and the root `/metrics`
+/// (the Prometheus scrape lives at the authenticated `/api/v1/prometheus`).
+fn is_non_spa_path(path: &str) -> bool {
+    ["/api", "/ws", "/metrics"].iter().any(|p| {
+        path == *p
+            || path
+                .strip_prefix(p)
+                .is_some_and(|rest| rest.starts_with('/'))
+    })
+}
+
+fn json_not_found() -> axum::response::Response {
+    use axum::response::IntoResponse;
+    (
+        http::StatusCode::NOT_FOUND,
+        axum::Json(serde_json::json!({
+            "error": "Not found",
+            "error_code": "not_found",
+        })),
+    )
+        .into_response()
+}
+
+async fn json_not_found_handler() -> axum::response::Response {
+    json_not_found()
+}
+
+/// Wraps the static/SPA service: unknown API-ish paths get the standard JSON error envelope
+/// instead of `index.html`; real SPA client routes still fall through to the shell.
+async fn json_not_found_for_api_paths(
+    req: axum::extract::Request,
+    next: middleware::Next,
+) -> axum::response::Response {
+    if is_non_spa_path(req.uri().path()) {
+        return json_not_found();
+    }
+    next.run(req).await
+}
+
+/// Failure logger for the trace layer. 501/503 mean "this host lacks the tool/feature or the
+/// dependency is not ready" (an environment fact, already explained in the JSON body), so they
+/// log at WARN; every other 5xx and transport failures stay at ERROR.
+fn log_failed_response(class: ServerErrorsFailureClass, latency: Duration, _span: &tracing::Span) {
+    let ms = latency.as_millis();
+    match class {
+        ServerErrorsFailureClass::StatusCode(c)
+            if c == http::StatusCode::NOT_IMPLEMENTED
+                || c == http::StatusCode::SERVICE_UNAVAILABLE =>
+        {
+            tracing::warn!(
+                status = c.as_u16(),
+                latency_ms = ms as u64,
+                "response unavailable on this host"
+            );
+        }
+        other => {
+            tracing::error!(classification = %other, latency_ms = ms as u64, "response failed")
+        }
+    }
 }
 
 fn find_web_dist() -> Option<PathBuf> {
@@ -176,4 +243,78 @@ fn find_novnc() -> Option<PathBuf> {
         PathBuf::from("/usr/share/noVNC"),
     ];
     candidates.into_iter().find(|p| p.join("vnc.html").exists())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use axum::body::Body;
+    use axum::routing::get;
+    use http::Request;
+    use tower::ServiceExt;
+
+    #[test]
+    fn non_spa_paths() {
+        for p in [
+            "/api",
+            "/api/v1/nope",
+            "/api/v2/x",
+            "/ws/v1/x",
+            "/metrics",
+            "/metrics/x",
+        ] {
+            assert!(is_non_spa_path(p), "{p}");
+        }
+        for p in [
+            "/",
+            "/vms",
+            "/apiary",
+            "/metrics-dashboard",
+            "/settings/api",
+            "/wsx",
+        ] {
+            assert!(!is_non_spa_path(p), "{p}");
+        }
+    }
+
+    #[tokio::test]
+    async fn unknown_api_is_json_404_and_spa_routes_get_index() {
+        let dir = std::env::temp_dir().join(format!("machina-spa-test-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("index.html"), "<html>spa</html>").unwrap();
+        let static_ui = ServiceBuilder::new()
+            .layer(middleware::from_fn(json_not_found_for_api_paths))
+            .service(ServeDir::new(&dir).fallback(ServeFile::new(dir.join("index.html"))));
+        let app = Router::new()
+            .nest(
+                "/api/v1",
+                Router::new().route("/health", get(|| async { "ok" })),
+            )
+            .fallback_service(static_ui);
+        let get_path = |p: &'static str| {
+            let app = app.clone();
+            async move {
+                let resp = app
+                    .oneshot(Request::builder().uri(p).body(Body::empty()).unwrap())
+                    .await
+                    .unwrap();
+                let st = resp.status();
+                let b = axum::body::to_bytes(resp.into_body(), 4096).await.unwrap();
+                (st, String::from_utf8_lossy(&b).to_string())
+            }
+        };
+        let (st, body) = get_path("/api/v1/does-not-exist").await;
+        assert_eq!(st, http::StatusCode::NOT_FOUND);
+        let v: serde_json::Value = serde_json::from_str(&body).unwrap();
+        assert_eq!(v["error_code"], "not_found");
+        assert_eq!(
+            get_path("/api/v1/health").await,
+            (http::StatusCode::OK, "ok".into())
+        );
+        assert_eq!(get_path("/metrics").await.0, http::StatusCode::NOT_FOUND);
+        let (st, body) = get_path("/vms/some-vm").await;
+        assert_eq!(st, http::StatusCode::OK);
+        assert!(body.contains("spa"));
+        std::fs::remove_dir_all(&dir).ok();
+    }
 }

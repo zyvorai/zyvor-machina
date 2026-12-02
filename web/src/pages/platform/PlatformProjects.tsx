@@ -98,7 +98,7 @@ export default function PlatformProjects({ embedded }: { embedded?: boolean } = 
                   <th scope="col" className="text-center">Hosts</th>
                   <th scope="col" className="text-center">Isolation</th>
                   <th scope="col" className="text-center">Quota</th>
-                  <th scope="col" className="text-right" />
+                  <th scope="col" className="text-right"><span className="sr-only">Actions</span></th>
                 </tr>
               </thead>
               <tbody>

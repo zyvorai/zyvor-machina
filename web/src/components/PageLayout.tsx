@@ -38,7 +38,7 @@ type PageLayoutProps = {
 
 function ContentSpinner() {
   return (
-    <div className="flex items-center justify-center h-40" aria-busy="true" aria-label="Loading">
+    <div className="flex items-center justify-center h-40" role="status" aria-busy="true" aria-label="Loading">
       <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[var(--accent)]" />
     </div>
   )
@@ -94,14 +94,15 @@ export default function PageLayout({
         <header className="apple-page-header">
           <div className="min-w-0 flex-1 max-w-3xl">
             {eyebrow ?? navEyebrow ? <p className="apple-eyebrow">{eyebrow ?? navEyebrow}</p> : null}
+            {/* An empty <h1> is announced as a blank heading; the shell supplies a hidden one instead. */}
             {icon ? (
               <div className="flex items-center gap-3">
                 <span className="shrink-0 text-[var(--text-muted)]" aria-hidden>{icon}</span>
-                <h1 className="page-title">{title}</h1>
+                {title ? <h1 className="page-title">{title}</h1> : null}
               </div>
-            ) : (
+            ) : title ? (
               <h1 className="page-title">{title}</h1>
-            )}
+            ) : null}
             {subtitle ? <div className="page-lede">{subtitle}</div> : null}
           </div>
           {actions ? (

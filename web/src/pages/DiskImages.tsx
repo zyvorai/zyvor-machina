@@ -308,7 +308,7 @@ export default function DiskImagesPage() {
           </p>
           <p className={`border-t pt-2 mt-2 ${statusToneClass('warn')}`}>
             <strong className="opacity-90">mkosi temp:</strong> failed image builds may leave large folders under{' '}
-            <code className="opacity-80">/var/tmp/machina-mkosi-ws/</code>. Remove stale ones when you no longer
+            <code>/var/tmp/machina-mkosi-ws/</code>. Remove stale ones when you no longer
             need logs to free host space (successful builds clean up unless{' '}
             <code className="opacity-80">MACHINA_MKOSI_KEEP_WORKSPACE</code> is set).
           </p>

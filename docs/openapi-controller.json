@@ -158,6 +158,35 @@
         }
       }
     },
+    "/api/v1/ai/actions/{id}/review": {
+      "get": {
+        "summary": "GET /api/v1/ai/actions/{id}/review",
+        "tags": [
+          "ai"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
     "/api/v1/ai/actions/{id}/undo": {
       "post": {
         "summary": "POST /api/v1/ai/actions/{id}/undo",
@@ -762,6 +791,73 @@
         }
       }
     },
+    "/api/v1/ai/digest": {
+      "get": {
+        "summary": "GET /api/v1/ai/digest",
+        "tags": [
+          "ai"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        }
+      }
+    },
+    "/api/v1/ai/digest/schedule": {
+      "get": {
+        "summary": "GET /api/v1/ai/digest/schedule",
+        "tags": [
+          "ai"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        }
+      }
+    },
+    "/api/v1/ai/digest/send": {
+      "post": {
+        "summary": "POST /api/v1/ai/digest/send",
+        "tags": [
+          "ai"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/ai/enterprise/zyra": {
       "get": {
         "summary": "GET /api/v1/ai/enterprise/zyra",
@@ -1215,6 +1311,45 @@
     "/api/v1/ai/incidents/{id}/ack": {
       "post": {
         "summary": "POST /api/v1/ai/incidents/{id}/ack",
+        "tags": [
+          "ai"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ai/incidents/{id}/postmortem": {
+      "post": {
+        "summary": "POST /api/v1/ai/incidents/{id}/postmortem",
         "tags": [
           "ai"
         ],
@@ -1708,6 +1843,64 @@
           },
           "500": {
             "description": "Server error"
+          }
+        }
+      }
+    },
+    "/api/v1/ai/migration-order/advise": {
+      "post": {
+        "summary": "POST /api/v1/ai/migration-order/advise",
+        "tags": [
+          "ai"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ai/migration-waves/advise": {
+      "post": {
+        "summary": "POST /api/v1/ai/migration-waves/advise",
+        "tags": [
+          "ai"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
           }
         }
       }
@@ -3225,6 +3418,25 @@
         }
       }
     },
+    "/api/v1/atlas/alerts": {
+      "get": {
+        "summary": "GET /api/v1/atlas/alerts",
+        "tags": [
+          "atlas"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        }
+      }
+    },
     "/api/v1/atlas/backends": {
       "get": {
         "summary": "GET /api/v1/atlas/backends",
@@ -3314,6 +3526,25 @@
     "/api/v1/atlas/clusters": {
       "get": {
         "summary": "GET /api/v1/atlas/clusters",
+        "tags": [
+          "atlas"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        }
+      }
+    },
+    "/api/v1/atlas/forecast": {
+      "get": {
+        "summary": "GET /api/v1/atlas/forecast",
         "tags": [
           "atlas"
         ],
@@ -3966,6 +4197,93 @@
         }
       }
     },
+    "/api/v1/backup-replicas": {
+      "get": {
+        "summary": "GET /api/v1/backup-replicas",
+        "tags": [
+          "backup-replicas"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        }
+      }
+    },
+    "/api/v1/backup-replicas/{replica_id}/fetch": {
+      "post": {
+        "summary": "POST /api/v1/backup-replicas/{replica_id}/fetch",
+        "tags": [
+          "backup-replicas"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "replica_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/backup-replication/run": {
+      "post": {
+        "summary": "POST /api/v1/backup-replication/run",
+        "tags": [
+          "backup-replication"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/backup-schedules": {
       "get": {
         "summary": "GET /api/v1/backup-schedules",
@@ -4062,6 +4380,74 @@
         ]
       }
     },
+    "/api/v1/backups/{backup_id}/replicas": {
+      "get": {
+        "summary": "GET /api/v1/backups/{backup_id}/replicas",
+        "tags": [
+          "backups"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "backup_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/backups/{backup_id}/replicate": {
+      "post": {
+        "summary": "POST /api/v1/backups/{backup_id}/replicate",
+        "tags": [
+          "backups"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "backup_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/backups/timeline": {
       "get": {
         "summary": "GET /api/v1/backups/timeline",
@@ -4081,9 +4467,457 @@
         }
       }
     },
+    "/api/v1/baremetal/allocate": {
+      "post": {
+        "summary": "POST /api/v1/baremetal/allocate",
+        "tags": [
+          "baremetal"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/baremetal/boot/commission.sh": {
+      "get": {
+        "summary": "GET /api/v1/baremetal/boot/commission.sh",
+        "tags": [
+          "baremetal"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        }
+      }
+    },
+    "/api/v1/baremetal/boot/deploy.sh": {
+      "get": {
+        "summary": "GET /api/v1/baremetal/boot/deploy.sh",
+        "tags": [
+          "baremetal"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        }
+      }
+    },
+    "/api/v1/baremetal/boot/dnsmasq.conf": {
+      "get": {
+        "summary": "GET /api/v1/baremetal/boot/dnsmasq.conf",
+        "tags": [
+          "baremetal"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        }
+      }
+    },
+    "/api/v1/baremetal/boot/install/{id}/{token}/{name}": {
+      "get": {
+        "summary": "GET /api/v1/baremetal/boot/install/{id}/{token}/{name}",
+        "tags": [
+          "baremetal"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/baremetal/boot/ipxe": {
+      "get": {
+        "summary": "GET /api/v1/baremetal/boot/ipxe",
+        "tags": [
+          "baremetal"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        }
+      }
+    },
+    "/api/v1/baremetal/boot/plan/{id}/{token}": {
+      "get": {
+        "summary": "GET /api/v1/baremetal/boot/plan/{id}/{token}",
+        "tags": [
+          "baremetal"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
     "/api/v1/baremetal/capacity/plan": {
       "post": {
         "summary": "POST /api/v1/baremetal/capacity/plan",
+        "tags": [
+          "baremetal"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/baremetal/commissioning/{id}/report": {
+      "post": {
+        "summary": "POST /api/v1/baremetal/commissioning/{id}/report",
+        "tags": [
+          "baremetal"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/baremetal/deploy/{id}/complete": {
+      "post": {
+        "summary": "POST /api/v1/baremetal/deploy/{id}/complete",
+        "tags": [
+          "baremetal"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/baremetal/discover": {
+      "post": {
+        "summary": "POST /api/v1/baremetal/discover",
+        "tags": [
+          "baremetal"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/baremetal/images": {
+      "get": {
+        "summary": "GET /api/v1/baremetal/images",
+        "tags": [
+          "baremetal"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        }
+      }
+    },
+    "/api/v1/baremetal/images/{name}": {
+      "delete": {
+        "summary": "DELETE /api/v1/baremetal/images/{name}",
+        "tags": [
+          "baremetal"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/baremetal/import": {
+      "post": {
+        "summary": "POST /api/v1/baremetal/import",
+        "tags": [
+          "baremetal"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/baremetal/profiles": {
+      "get": {
+        "summary": "GET /api/v1/baremetal/profiles",
+        "tags": [
+          "baremetal"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        }
+      }
+    },
+    "/api/v1/baremetal/profiles/{name}": {
+      "delete": {
+        "summary": "DELETE /api/v1/baremetal/profiles/{name}",
+        "tags": [
+          "baremetal"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/baremetal/provision": {
+      "post": {
+        "summary": "POST /api/v1/baremetal/provision",
         "tags": [
           "baremetal"
         ],
@@ -4129,6 +4963,298 @@
         }
       }
     },
+    "/api/v1/baremetal/servers/{id}/bmc": {
+      "put": {
+        "summary": "PUT /api/v1/baremetal/servers/{id}/bmc",
+        "tags": [
+          "baremetal"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/baremetal/servers/{id}/bmc-info": {
+      "get": {
+        "summary": "GET /api/v1/baremetal/servers/{id}/bmc-info",
+        "tags": [
+          "baremetal"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/baremetal/servers/{id}/bmc-info/refresh": {
+      "post": {
+        "summary": "POST /api/v1/baremetal/servers/{id}/bmc-info/refresh",
+        "tags": [
+          "baremetal"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/baremetal/servers/{id}/boot-device": {
+      "post": {
+        "summary": "POST /api/v1/baremetal/servers/{id}/boot-device",
+        "tags": [
+          "baremetal"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/baremetal/servers/{id}/commission": {
+      "post": {
+        "summary": "POST /api/v1/baremetal/servers/{id}/commission",
+        "tags": [
+          "baremetal"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/baremetal/servers/{id}/deploy": {
+      "post": {
+        "summary": "POST /api/v1/baremetal/servers/{id}/deploy",
+        "tags": [
+          "baremetal"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/baremetal/servers/{id}/inventory": {
+      "get": {
+        "summary": "GET /api/v1/baremetal/servers/{id}/inventory",
+        "tags": [
+          "baremetal"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/baremetal/servers/{id}/lifecycle": {
+      "post": {
+        "summary": "POST /api/v1/baremetal/servers/{id}/lifecycle",
+        "tags": [
+          "baremetal"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/baremetal/servers/{id}/power": {
       "post": {
         "summary": "POST /api/v1/baremetal/servers/{id}/power",
@@ -4168,6 +5294,35 @@
         }
       }
     },
+    "/api/v1/baremetal/servers/{id}/power-state": {
+      "get": {
+        "summary": "GET /api/v1/baremetal/servers/{id}/power-state",
+        "tags": [
+          "baremetal"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
     "/api/v1/baremetal/servers/{id}/provision": {
       "get": {
         "summary": "GET /api/v1/baremetal/servers/{id}/provision",
@@ -4195,6 +5350,181 @@
             }
           }
         ]
+      }
+    },
+    "/api/v1/baremetal/servers/{id}/release": {
+      "post": {
+        "summary": "POST /api/v1/baremetal/servers/{id}/release",
+        "tags": [
+          "baremetal"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/baremetal/servers/{id}/sol-token": {
+      "post": {
+        "summary": "POST /api/v1/baremetal/servers/{id}/sol-token",
+        "tags": [
+          "baremetal"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/baremetal/servers/{id}/virtual-media": {
+      "post": {
+        "summary": "POST /api/v1/baremetal/servers/{id}/virtual-media",
+        "tags": [
+          "baremetal"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/baremetal/servers/{id}/zone": {
+      "post": {
+        "summary": "POST /api/v1/baremetal/servers/{id}/zone",
+        "tags": [
+          "baremetal"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/baremetal/zones": {
+      "get": {
+        "summary": "GET /api/v1/baremetal/zones",
+        "tags": [
+          "baremetal"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        }
       }
     },
     "/api/v1/blueprints": {
@@ -4853,6 +6183,210 @@
         }
       }
     },
+    "/api/v1/desktop-pools": {
+      "get": {
+        "summary": "GET /api/v1/desktop-pools",
+        "tags": [
+          "desktop-pools"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        }
+      }
+    },
+    "/api/v1/desktop-pools/{id}": {
+      "get": {
+        "summary": "GET /api/v1/desktop-pools/{id}",
+        "tags": [
+          "desktop-pools"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/desktop-pools/{id}/checkout": {
+      "post": {
+        "summary": "POST /api/v1/desktop-pools/{id}/checkout",
+        "tags": [
+          "desktop-pools"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/desktop-pools/{id}/reconcile": {
+      "post": {
+        "summary": "POST /api/v1/desktop-pools/{id}/reconcile",
+        "tags": [
+          "desktop-pools"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/desktop-pools/{id}/release": {
+      "post": {
+        "summary": "POST /api/v1/desktop-pools/{id}/release",
+        "tags": [
+          "desktop-pools"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/desktop-pools/{id}/scale": {
+      "post": {
+        "summary": "POST /api/v1/desktop-pools/{id}/scale",
+        "tags": [
+          "desktop-pools"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/developer/overview": {
       "get": {
         "summary": "GET /api/v1/developer/overview",
@@ -5406,6 +6940,25 @@
         "summary": "GET /api/v1/events/stream",
         "tags": [
           "events"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        }
+      }
+    },
+    "/api/v1/failure-domains": {
+      "get": {
+        "summary": "GET /api/v1/failure-domains",
+        "tags": [
+          "failure-domains"
         ],
         "responses": {
           "200": {
@@ -6165,6 +7718,25 @@
         }
       }
     },
+    "/api/v1/ha/witness": {
+      "get": {
+        "summary": "GET /api/v1/ha/witness",
+        "tags": [
+          "ha"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        }
+      }
+    },
     "/api/v1/health": {
       "get": {
         "summary": "GET /api/v1/health",
@@ -6882,6 +8454,72 @@
         }
       }
     },
+    "/api/v1/hosts/{id}/mdev": {
+      "get": {
+        "summary": "GET /api/v1/hosts/{id}/mdev",
+        "tags": [
+          "hosts"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/hosts/{id}/mdev/{uuid}": {
+      "delete": {
+        "summary": "DELETE /api/v1/hosts/{id}/mdev/{uuid}",
+        "tags": [
+          "hosts"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
     "/api/v1/hosts/{id}/sync": {
       "post": {
         "summary": "POST /api/v1/hosts/{id}/sync",
@@ -7074,6 +8712,198 @@
             }
           }
         ]
+      }
+    },
+    "/api/v1/k8s-clusters": {
+      "get": {
+        "summary": "GET /api/v1/k8s-clusters",
+        "tags": [
+          "k8s-clusters"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        }
+      }
+    },
+    "/api/v1/k8s-clusters/{id}": {
+      "get": {
+        "summary": "GET /api/v1/k8s-clusters/{id}",
+        "tags": [
+          "k8s-clusters"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/k8s-clusters/{id}/kubeconfig": {
+      "get": {
+        "summary": "GET /api/v1/k8s-clusters/{id}/kubeconfig",
+        "tags": [
+          "k8s-clusters"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/k8s-clusters/{id}/nodes": {
+      "post": {
+        "summary": "POST /api/v1/k8s-clusters/{id}/nodes",
+        "tags": [
+          "k8s-clusters"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/k8s-clusters/{id}/nodes/{node_id}": {
+      "delete": {
+        "summary": "DELETE /api/v1/k8s-clusters/{id}/nodes/{node_id}",
+        "tags": [
+          "k8s-clusters"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "node_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/k8s-clusters/{id}/upgrade": {
+      "post": {
+        "summary": "POST /api/v1/k8s-clusters/{id}/upgrade",
+        "tags": [
+          "k8s-clusters"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1/keypairs": {
@@ -7570,6 +9400,257 @@
           },
           "500": {
             "description": "Server error"
+          }
+        }
+      }
+    },
+    "/api/v1/migration-waves": {
+      "get": {
+        "summary": "GET /api/v1/migration-waves",
+        "tags": [
+          "migration-waves"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        }
+      }
+    },
+    "/api/v1/migration-waves/{id}": {
+      "get": {
+        "summary": "GET /api/v1/migration-waves/{id}",
+        "tags": [
+          "migration-waves"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/migration-waves/{id}/advance": {
+      "post": {
+        "summary": "POST /api/v1/migration-waves/{id}/advance",
+        "tags": [
+          "migration-waves"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/migration-waves/{id}/cancel": {
+      "post": {
+        "summary": "POST /api/v1/migration-waves/{id}/cancel",
+        "tags": [
+          "migration-waves"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/migration-waves/{id}/items/{item_id}/cutover": {
+      "post": {
+        "summary": "POST /api/v1/migration-waves/{id}/items/{item_id}/cutover",
+        "tags": [
+          "migration-waves"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/migration-waves/{id}/pause": {
+      "post": {
+        "summary": "POST /api/v1/migration-waves/{id}/pause",
+        "tags": [
+          "migration-waves"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/migration-waves/{id}/start": {
+      "post": {
+        "summary": "POST /api/v1/migration-waves/{id}/start",
+        "tags": [
+          "migration-waves"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
           }
         }
       }
@@ -8313,6 +10394,170 @@
             "description": "Server error"
           }
         }
+      }
+    },
+    "/api/v1/openstack/connections": {
+      "get": {
+        "summary": "GET /api/v1/openstack/connections",
+        "tags": [
+          "openstack"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        }
+      }
+    },
+    "/api/v1/openstack/connections/{id}": {
+      "delete": {
+        "summary": "DELETE /api/v1/openstack/connections/{id}",
+        "tags": [
+          "openstack"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/openstack/connections/{id}/imports": {
+      "post": {
+        "summary": "POST /api/v1/openstack/connections/{id}/imports",
+        "tags": [
+          "openstack"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/openstack/connections/{id}/inventory": {
+      "get": {
+        "summary": "GET /api/v1/openstack/connections/{id}/inventory",
+        "tags": [
+          "openstack"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/openstack/imports": {
+      "get": {
+        "summary": "GET /api/v1/openstack/imports",
+        "tags": [
+          "openstack"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        }
+      }
+    },
+    "/api/v1/openstack/imports/{id}": {
+      "get": {
+        "summary": "GET /api/v1/openstack/imports/{id}",
+        "tags": [
+          "openstack"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
       }
     },
     "/api/v1/operations/executions": {
@@ -11120,6 +13365,131 @@
         }
       }
     },
+    "/api/v1/transiva/migrations/batch": {
+      "post": {
+        "summary": "POST /api/v1/transiva/migrations/batch",
+        "tags": [
+          "transiva"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/transiva/migrations/preview": {
+      "post": {
+        "summary": "POST /api/v1/transiva/migrations/preview",
+        "tags": [
+          "transiva"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/transiva/migrations/submit": {
+      "post": {
+        "summary": "POST /api/v1/transiva/migrations/submit",
+        "tags": [
+          "transiva"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/transiva/providers": {
+      "get": {
+        "summary": "GET /api/v1/transiva/providers",
+        "tags": [
+          "transiva"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        }
+      }
+    },
+    "/api/v1/transiva/status": {
+      "get": {
+        "summary": "GET /api/v1/transiva/status",
+        "tags": [
+          "transiva"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        }
+      }
+    },
     "/api/v1/upgrade/matrix": {
       "get": {
         "summary": "GET /api/v1/upgrade/matrix",
@@ -11945,6 +14315,93 @@
             "description": "Server error"
           }
         },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/vm-qos/policies": {
+      "get": {
+        "summary": "GET /api/v1/vm-qos/policies",
+        "tags": [
+          "vm-qos"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        }
+      }
+    },
+    "/api/v1/vm-qos/policies/{id}": {
+      "delete": {
+        "summary": "DELETE /api/v1/vm-qos/policies/{id}",
+        "tags": [
+          "vm-qos"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/vm-qos/policies/{id}/bind": {
+      "post": {
+        "summary": "POST /api/v1/vm-qos/policies/{id}/bind",
+        "tags": [
+          "vm-qos"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -13784,6 +16241,82 @@
         "parameters": [
           {
             "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/vms/{id}/mdev": {
+      "post": {
+        "summary": "POST /api/v1/vms/{id}/mdev",
+        "tags": [
+          "vms"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/vms/{id}/mdev/{uuid}": {
+      "delete": {
+        "summary": "DELETE /api/v1/vms/{id}/mdev/{uuid}",
+        "tags": [
+          "vms"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "uuid",
             "in": "path",
             "required": true,
             "schema": {
@@ -18868,6 +21401,35 @@
         ]
       }
     },
+    "/dist/images/{name}": {
+      "get": {
+        "summary": "GET /dist/images/{name}",
+        "tags": [
+          "root"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
     "/ec2": {
       "post": {
         "summary": "POST /ec2",
@@ -19059,6 +21621,31 @@
             }
           }
         }
+      }
+    },
+    "/ws/v1/baremetal/{id}/sol": {
+      "get": {
+        "summary": "WebSocket /ws/v1/baremetal/{id}/sol",
+        "tags": [
+          "baremetal"
+        ],
+        "description": "WebSocket endpoint — use wscat or a WebSocket client. Obtain a token via POST /api/v1/ws-token first.",
+        "x-machina-transport": "websocket",
+        "responses": {
+          "101": {
+            "description": "Switching Protocols"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
       }
     },
     "/ws/v1/platform/serial/{vm_id}": {

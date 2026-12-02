@@ -87,8 +87,8 @@
   --glass-highlight: rgba(255, 255, 255, 0.25);
   /* Apple shop .form-selector box type */
   --text-primary: #1d1d1f;
-  --text-secondary: #6e6e73;
-  --text-muted: #86868b;
+  --text-secondary: #515154;
+  --text-muted: #636366;
 }
 
 html {
@@ -1126,7 +1126,7 @@ code, .font-mono, pre {
   transform: translateY(-50%);
   width: 1rem;
   height: 1rem;
-  color: var(--login-ink-muted, #86868b);
+  color: var(--login-ink-muted, #6e6e73);
   transition: color 0.2s;
 }
 .group:focus-within .login-field-icon {

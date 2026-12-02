@@ -135,7 +135,7 @@ function FleetCloudHeatContent() {
                   <th scope="col">Status</th>
                   <th scope="col">Resources</th>
                   <th scope="col">Drift</th>
-                  <th scope="col" />
+                  <th scope="col"><span className="sr-only">Actions</span></th>
                 </tr>
               </thead>
               <tbody>

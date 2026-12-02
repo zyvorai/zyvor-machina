@@ -28,9 +28,9 @@ export default function MigrationHeroZone({ state, compact }: Props) {
     >
       <div className="flex items-center gap-2 mb-3">
         <Server className="w-4 h-4 text-[var(--link)]" />
-        <h3 className="text-sm font-medium text-[var(--text-primary)]">
+        <h2 className="text-sm font-medium text-[var(--text-primary)]">
           {dragVmId ? 'Drop machine on a destination host' : 'Migration zone — drag a machine here'}
-        </h3>
+        </h2>
       </div>
       <div className={`grid gap-2 ${compact ? 'grid-cols-2 sm:grid-cols-3' : 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6'}`}>
         {hosts.map((h) => (

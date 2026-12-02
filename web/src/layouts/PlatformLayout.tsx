@@ -28,6 +28,11 @@ import { suppressContextBar } from '../utils/platformNavRegistry'
 import { contextNavForPath, shouldShowContextBar } from '../utils/platformContextNav'
 import { dismissPlatformShellOverlays, dispatchScrollGeography } from '../utils/platformJarvisShell'
 import GlobalQuickCreate from '../components/platform/GlobalQuickCreate'
+import {
+  routeHeadingFallback,
+  useFocusableScrollRegions,
+  useMissingH1,
+} from '../hooks/useShellA11y'
 
 function PlatformDesktopShell() {
   const location = useLocation()
@@ -40,6 +45,8 @@ function PlatformDesktopShell() {
   const [tier] = usePlatformDesktopTier()
   const { openMissionControl, closeMissionControl } = useMissionControl()
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
+  const missingH1 = useMissingH1(location.pathname)
+  useFocusableScrollRegions(location.pathname)
 
   const navEpoch = useRef(0)
   const cinemaRoute = location.pathname.includes('/consolehub') && cinemaChromeHidden
@@ -195,6 +202,11 @@ function PlatformDesktopShell() {
               }
             >
               <div key={location.pathname} className={hideChrome ? 'h-full min-h-0' : studioRoute ? 'flex flex-col flex-1 min-h-0' : 'nl-fade-rise'}>
+                {missingH1 ? (
+                  <h1 className="sr-only" data-route-heading="">
+                    {routeHeadingFallback(location.pathname, platformPageLabel(location.pathname))}
+                  </h1>
+                ) : null}
                 <Outlet />
               </div>
             </div>

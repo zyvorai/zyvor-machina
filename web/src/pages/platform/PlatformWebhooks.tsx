@@ -216,7 +216,7 @@ export default function PlatformWebhooks({ embedded }: { embedded?: boolean } = 
                       {d.status} ({d.attempts}/{d.max_attempts})
                     </span>
                   </div>
-                  {d.last_error && <p className={`${statusToneClass('error')} opacity-80 mt-1 truncate`}>{d.last_error}</p>}
+                  {d.last_error && <p className={`${statusToneClass('error')} mt-1 truncate`}>{d.last_error}</p>}
                   {(d.status === 'failed' || d.status === 'pending') && (
                     <button type="button" className="btn-secondary text-xs mt-1" onClick={async () => {
                       try { await retryWebhookDelivery(d.id); toast.success('Retry queued'); await load() } catch (e: unknown) { toast.error(formatUserError(e)) }
