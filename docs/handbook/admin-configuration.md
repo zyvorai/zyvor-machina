@@ -275,7 +275,7 @@ TLS is active only when `enabled=true` **and** both paths are non-empty.
 | `MACHINA_DAEMON_SKIP_AUTH` | `=1` bypasses auth (dev only — every request is admin) | unset |
 | `MACHINA_DEFAULT_SSH_USER` | Default SSH user for terminal targets | `ubuntu` |
 | `MACHINA_PLATFORM_CONTROLLER_URL` | Upstream controller URL for the reverse proxy | — |
-| `MACHINA_PLATFORM_AUTH` | Credentials for the controller proxy | — |
+| `MACHINA_PLATFORM_AUTH` | Credentials for the controller proxy. With neither this nor `MACHINA_PLATFORM_CONTROLLER_URL` set (a daemon-only install) the proxy answers `503` `platform_controller_not_configured` and the console shows one "no controller configured" notice instead of retrying | — |
 | `MACHINA_BPFD_SOCK` | `machina-bpfd` socket for `/api/v1/bpf/*` | `/run/machina-bpf/bpfd.sock` |
 | `MACHINA_BACKUP_DIR` | Backup directory override | `[backup] backup_dir` |
 | `MACHINA_DOCKUR_DISK_SIZE`, `_RAM_SIZE`, `_CPU_CORES`, `_GOLDEN` | Windows dockur golden build overrides | — |

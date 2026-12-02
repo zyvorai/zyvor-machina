@@ -568,6 +568,9 @@ async fn delete_vm_handler(
     };
     let name2 = name.clone();
     let leaked_network_disks = spawn_libvirt_actor(manager, Some(&actor), conn_q, move |conn| {
+        // `delete_vm_with_options` treats a missing domain as already deleted (kept for
+        // internal cleanup callers); the REST API must report it as 404, not "deleted".
+        domain::lookup_domain(conn, &name2)?;
         domain::delete_vm_with_options(conn, &name2, &opts)
     })
     .await?;

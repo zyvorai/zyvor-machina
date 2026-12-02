@@ -89,6 +89,12 @@ fn classify_operation_error(msg: &str) -> Option<(StatusCode, &'static str)> {
         return Some((StatusCode::NOT_IMPLEMENTED, "tool_unavailable"));
     }
 
+    // The optional eBPF companion (machina-bpfd) is not installed/running: its unix socket is
+    // missing or refuses connections. Same class as a missing host tool.
+    if m.contains("machina-bpfd not reachable") {
+        return Some((StatusCode::NOT_IMPLEMENTED, "tool_unavailable"));
+    }
+
     // libvirt driver does not implement the call (e.g. virConnectListAllSecrets on the
     // test driver or a stripped-down daemon): the feature is not available on this host.
     if m.contains("code=nosupport")
@@ -109,12 +115,14 @@ fn missing_host_tool(m: &str) -> Option<&str> {
     if !(m.contains("no such file or directory") || m.contains("program not found")) {
         return None;
     }
-    const VERBS: [&str; 6] = [
+    const VERBS: [&str; 8] = [
         "failed to run ",
         "failed to start ",
         "failed to execute ",
         "failed to spawn ",
         "failed to list iptables",
+        "failed to list firewall",
+        "failed to apply firewall",
         "failed to launch ",
     ];
     VERBS.iter().find_map(|v| m.find(v).map(|i| &m[i..]))
@@ -213,6 +221,22 @@ mod tests {
             assert_eq!(s, StatusCode::NOT_IMPLEMENTED, "{msg}");
             assert_eq!(c, "tool_unavailable");
         }
+    }
+
+    #[test]
+    fn missing_bpfd_maps_to_501() {
+        let msg = "machina-bpfd not reachable at /run/machina-bpf/bpfd.sock (is machina-bpfd.service running?): No such file or directory (os error 2)";
+        let (s, c) = classify_operation_error(msg).expect("classified");
+        assert_eq!(s, StatusCode::NOT_IMPLEMENTED);
+        assert_eq!(c, "tool_unavailable");
+    }
+
+    #[test]
+    fn missing_firewall_tool_maps_to_501() {
+        let msg = "Failed to list firewall rules: No such file or directory (os error 2)";
+        let (s, c) = classify_operation_error(msg).expect("classified");
+        assert_eq!(s, StatusCode::NOT_IMPLEMENTED);
+        assert_eq!(c, "tool_unavailable");
     }
 
     #[test]

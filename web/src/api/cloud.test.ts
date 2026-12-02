@@ -13,6 +13,7 @@ describe('cloud requests', () => {
   it('uses the controller proxy and escapes resource IDs', async () => {
     const calls: Array<{ url: string; init?: RequestInit }> = []
     vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
+      if (url.includes('/system/platform-info')) return new Response('{}', { headers: { 'content-type': 'application/json' } })
       calls.push({ url, init }); return new Response(JSON.stringify({ id: 'vpc-a', forwarding_active: false }), { headers: { 'content-type': 'application/json' } })
     })
     await createVpc('project/a', { name: 'apps', cidr: '10.20.0.0/16', host_id: 'h1' })

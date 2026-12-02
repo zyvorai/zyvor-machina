@@ -16,6 +16,7 @@ import {
   type FleetFinderOverview,
   type PlatformHost,
   type PlatformVm,
+  isPlatformNotConfigured,
 } from '../../../api/platform'
 import { useToastContext } from '../../../contexts/ToastContext'
 import { usePlatformDesktopTier } from '../../../hooks/usePlatformDesktopTier'
@@ -33,6 +34,8 @@ export function useMissionControlFleet() {
   const [cluster, setCluster] = useState<ClusterSummary | null>(null)
   const [capacity, setCapacity] = useState<CapacityReport | null>(null)
   const [error, setError] = useState<string | null>(null)
+  // Daemon-only install: no controller to talk to. An info state, not an error; never polled.
+  const [notConfigured, setNotConfigured] = useState(false)
   const [loading, setLoading] = useState(true)
   const [updatedAt, setUpdatedAt] = useState<number | null>(null)
   const [sampleTick, setSampleTick] = useState(0)
@@ -64,7 +67,8 @@ export function useMissionControlFleet() {
       setUpdatedAt(Date.now())
       setSampleTick((n) => n + 1)
     } catch (e: unknown) {
-      setError(formatUserError(e))
+      if (isPlatformNotConfigured(e)) setNotConfigured(true)
+      else setError(formatUserError(e))
     } finally {
       if (!quiet) setLoading(false)
     }
@@ -76,10 +80,11 @@ export function useMissionControlFleet() {
 
   // Quiet background refresh (no loading flash) so the live figures and sparklines keep moving.
   useEffect(() => {
+    if (notConfigured) return
     const first = window.setTimeout(() => { if (!document.hidden) void fetchAll(true) }, 4000)
     const id = window.setInterval(() => { if (!document.hidden) void fetchAll(true) }, 30_000)
     return () => { window.clearTimeout(first); window.clearInterval(id) }
-  }, [fetchAll])
+  }, [fetchAll, notConfigured])
 
   const running = vms.filter((v) => v.observed_state === 'running').length
   const onlineHosts = hosts.filter((h) => h.state !== 'offline').length
@@ -187,6 +192,7 @@ export function useMissionControlFleet() {
     cluster,
     capacity,
     error,
+    notConfigured,
     loading,
     load,
     updatedAt,

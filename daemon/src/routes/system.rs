@@ -276,6 +276,7 @@ async fn platform_info() -> Json<serde_json::Value> {
             "phase": 1,
         },
         "control_plane": {
+            "configured": super::platform_controller::controller_configured(),
             "proxy_url": "/api/v1/platform/controller",
             "direct_url": std::env::var("MACHINA_PLATFORM_CONTROLLER_URL")
                 .unwrap_or_else(|_| "http://127.0.0.1:5093".into()),
