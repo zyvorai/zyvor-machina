@@ -6,23 +6,21 @@ description: Build and install Machina from source on a Linux KVM host and sign 
 
 # Quickstart
 
-Machina installs on any Linux host with KVM: Ubuntu, Debian, Fedora, RHEL/Alma/Rocky, openSUSE or Arch.
+Machina runs on Linux hosts with KVM: Ubuntu, Debian, Fedora, RHEL/Alma/Rocky, openSUSE or Arch. The source build below
+handles the Debian and Fedora/RHEL families.
 
 ## One host
 
-There are no Linux packages to download yet, so this is a source build. **Before `./machinactl deploy`**, as the user who
-will run it: install Rust with [rustup](https://rustup.rs) (the build runs as your user and fails with `cargo: not found`
-otherwise), install `protoc` (`protobuf-compiler`), have Node.js 22 with npm, and check out `guestkit` next to
-`machina` at the commit CI pins. On a clean host `deploy` fails without these.
+There are no Linux packages to download yet, so this is a source build. On a Debian/Ubuntu or Fedora/RHEL-family host
+booted with systemd, as your own user with `sudo`:
 
 ```bash
-git clone https://github.com/zyvorai/zyvor-guestkit.git guestkit
-git -C guestkit checkout c96f87dd1794df41796b9d02a71680ee5fcdbebe
 git clone https://github.com/zyvorai/zyvor-machina.git machina && cd machina
 ./machinactl deploy        # deps · build (incl. web UI) · install · start · verify
 ```
 
-`machinactl deploy` installs dependencies (libvirt, QEMU, build tools), builds a release, runs `make install`,
+`machinactl deploy` installs dependencies (libvirt, QEMU, build tools, `protoc`, Node.js, a pinned Rust toolchain and the
+pinned `guestkit` checkout as `../guestkit`), builds a release, runs `make install`,
 starts the `machina-daemon` service and smoke-tests the API on `https://127.0.0.1:5092`.
 
 Open `https://<host>:5092` and sign in with a local Linux account. Authentication goes through PAM, so any user who

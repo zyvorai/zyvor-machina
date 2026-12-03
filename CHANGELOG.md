@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- **Source install on a clean host.** `./machinactl deploy` no longer needs manual preparation on Debian/Ubuntu and
+  Fedora/RHEL-family hosts: `deps` installs `protoc`, a pinned Node 22 (when no Node 22.22+ is present), the pinned Rust
+  toolchain for the building user (checksum-verified `rustup-init` instead of `curl | sh`) and the pinned `guestkit`
+  checkout; it enables CRB on the RHEL family and recognises AlmaLinux. New `machinactl toolchain`; `build` checks its
+  prerequisites and says what to run.
+
 ## v0.5.2 — 2026-12-12
 
 A patch release on v0.5.1: FluxVM machines are first-class on the VM detail page, and the web console and AI features got a round of fixes.
