@@ -1765,7 +1765,6 @@ cmd_sprite() {
 
 # ── VM network policy / labels / flows ───────────────────────────────────
 # Args: the remaining CLI args; consumes a leading or trailing --fleet.
-# Next to the script in a source tree; under share/ for the copy `make install` puts on PATH.
 np_setup() {
     # A source checkout has them next to this script; an installed machinactl finds them under /usr/local/share/machina.
     local libdir="$SCRIPT_DIR/scripts/lib"
