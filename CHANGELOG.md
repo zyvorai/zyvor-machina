@@ -4,6 +4,12 @@
 
 - **App icon.** Machina has its own icon in place of the shared orange "Z": console favicon, apple-touch-icon and
   header mark, the landing page, the docs site and `docs/brand/`.
+- **Web console.** Dialogs on the Core pages were clipped to the page and see-through; network creation moves the DHCP
+  range with the subnet; internal snapshots work; memory and vCPUs can be raised on a running VM (applied at the next
+  start); the phone top bar no longer pushes *New VM* off screen; the network-policy view switcher scrolls.
+- **API.** Audit `since`/`until` matched nothing against the daemon's own timestamps; `GET /api/v1/tasks/failures`
+  answered 500 on SQLite; a bad network subnet is a 400. The first role assignment keeps the assigning admin an admin,
+  and a change that would leave no admin is refused. Stopping the daemon with a console open no longer ends in SIGKILL.
 - **Audit log filters.** `GET /api/v1/audit` takes `since`/`until` (RFC 3339 or a UTC date) and `outcome=ok|failed`, and `limit` now keeps the newest matches (it previously kept the oldest of the last 10,000). The Audit Log page gains a date range and a *Failures only* toggle.
 - **VM list.** A state filter (running, shut off, paused, ...), and search now also matches guest IP and tag names. CSV exports (VMs, audit, events, reports) take the union of columns across rows, JSON-encode nested values instead of writing `[object Object]`, and quote carriage returns.
 - **Daemon-only installs.** With no `MACHINA_PLATFORM_AUTH`/`MACHINA_PLATFORM_CONTROLLER_URL`, the platform proxy
