@@ -417,6 +417,9 @@ missing, users default to `Admin`**), OIDC `admin_groups`/`operator_groups`
 mapping, and API tokens (`/var/lib/machina/api-tokens.json`, prefixes `mach_` /
 `vs_`, scope-limited; API-token actors are blocked from host-insight endpoints).
 
+The first `POST /api/v1/roles` also records the admin making it as `admin`, because from then on every unlisted user is
+`ReadOnly`; a change that would leave no admin in the file is refused.
+
 > **Production:** populate `roles.json` (an empty file grants everyone admin),
 > set a strong `MACHINA_JWT_SECRET`, and never set `MACHINA_DAEMON_SKIP_AUTH=1`.
 

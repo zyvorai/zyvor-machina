@@ -177,6 +177,23 @@ pub fn set_memory(
 
     let domain = lookup_domain(conn, name)?;
     let kb = memory_mb * 1024;
+    // A running guest cannot grow past the maximum it booted with, and set_max_memory is refused
+    // on an active domain: raise the persistent maximum so the new size applies at the next start.
+    if domain_is_live(&domain) && exceeds_live_max(kb, domain.get_max_memory().unwrap_or(0)) {
+        let failed = |e| LibvirtError::Operation(format!("Failed to set memory for '{name}': {e}"));
+        domain
+            .set_memory_flags(
+                kb,
+                virt::sys::VIR_DOMAIN_AFFECT_CONFIG | virt::sys::VIR_DOMAIN_MEM_MAXIMUM,
+            )
+            .map_err(failed)?;
+        domain
+            .set_memory_flags(kb, virt::sys::VIR_DOMAIN_AFFECT_CONFIG)
+            .map_err(failed)?;
+        return Ok(MemoryApplyOutcome {
+            live_applied: false,
+        });
+    }
     // Online memory change: for a running guest, balloon current memory (bounded by the
     // domain's max memory) so the change is live, and best-effort persist to config. If
     // the guest isn't running (or ballooning fails), set the boot/max memory instead.
@@ -203,6 +220,11 @@ pub fn set_memory(
     Ok(MemoryApplyOutcome {
         live_applied: !domain_is_live(&domain),
     })
+}
+
+/// `live_max_kb` is 0 when libvirt could not report it; the live path then decides.
+fn exceeds_live_max(kb: u64, live_max_kb: u64) -> bool {
+    live_max_kb > 0 && kb > live_max_kb
 }
 
 pub fn pin_vcpu(conn: &Connect, name: &str, vcpu: u32, cpus: &[bool]) -> Result<(), LibvirtError> {
@@ -307,4 +329,17 @@ pub fn set_memory_balloon(
     // not that the guest's balloon driver actually reached it.
     let live_applied = poll_until(BALLOON_WAIT, || memory_near_target(&domain, kb));
     Ok(MemoryApplyOutcome { live_applied })
+}
+
+#[cfg(test)]
+mod memory_tests {
+    use super::exceeds_live_max;
+
+    #[test]
+    fn only_growth_past_the_booted_maximum_waits_for_a_restart() {
+        assert!(exceeds_live_max(393_216, 262_144));
+        assert!(!exceeds_live_max(262_144, 262_144));
+        assert!(!exceeds_live_max(204_800, 262_144));
+        assert!(!exceeds_live_max(204_800, 0));
+    }
 }

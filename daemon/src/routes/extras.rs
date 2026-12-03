@@ -2152,6 +2152,19 @@ fn parse_audit_bound(raw: &str, end_of_day: bool) -> Option<chrono::DateTime<chr
     Some(t.and_utc())
 }
 
+/// When an event happened. The daemon writes its own events as local `YYYY-MM-DD HH:MM:SS`; RFC 3339
+/// is accepted too.
+fn parse_audit_event_time(raw: &str) -> Option<chrono::DateTime<chrono::Utc>> {
+    if let Ok(dt) = chrono::DateTime::parse_from_rfc3339(raw) {
+        return Some(dt.with_timezone(&chrono::Utc));
+    }
+    chrono::NaiveDateTime::parse_from_str(raw, "%Y-%m-%d %H:%M:%S")
+        .ok()?
+        .and_local_timezone(chrono::Local)
+        .earliest()
+        .map(|dt| dt.with_timezone(&chrono::Utc))
+}
+
 /// An audit result counts as a success when it says so (`ok`, `success`), matching the console's
 /// rendering; everything else (`error: ...`, `denied`, ...) counts as a failure.
 fn audit_result_is_ok(result: &str) -> bool {
@@ -2209,10 +2222,9 @@ fn filter_audit_events(
     if since.is_some() || until.is_some() {
         events.retain(|e| {
             // Events whose timestamp cannot be parsed are dropped when a time bound is requested.
-            let Ok(ts) = chrono::DateTime::parse_from_rfc3339(&e.timestamp) else {
+            let Some(ts) = parse_audit_event_time(&e.timestamp) else {
                 return false;
             };
-            let ts = ts.with_timezone(&chrono::Utc);
             since.is_none_or(|s| ts >= s) && until.is_none_or(|u| ts <= u)
         });
     }
@@ -2962,6 +2974,20 @@ mod audit_filter_tests {
         let mut query = q();
         query.outcome = Some("maybe".into());
         assert!(filter_audit_events(sample(), &query).is_err());
+    }
+
+    #[test]
+    fn date_bounds_match_the_timestamps_the_daemon_writes() {
+        let written = chrono::Local::now().format("%Y-%m-%d %H:%M:%S").to_string();
+        let utc_day = chrono::Utc::now().format("%Y-%m-%d").to_string();
+        let query = AuditLogQuery {
+            since: Some(utc_day.clone()),
+            until: Some(utc_day),
+            ..Default::default()
+        };
+        let kept = filter_audit_events(vec![ev(&written, "vm.start", "ok", "alice")], &query)
+            .expect("valid query");
+        assert_eq!(kept.len(), 1);
     }
 
     #[test]
