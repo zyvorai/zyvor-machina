@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Source install on a clean host.** `./machinactl deploy` no longer needs manual preparation on Debian/Ubuntu and
+  Fedora/RHEL-family hosts: `deps` installs `protoc`, a pinned Node 22 (when no Node 22.22+ is present), the pinned Rust
+  toolchain for the building user (checksum-verified `rustup-init` instead of `curl | sh`) and the pinned `guestkit`
+  checkout; it enables CRB on the RHEL family and recognises AlmaLinux. New `machinactl toolchain`; `build` checks its
+  prerequisites and says what to run.
+
 - **App icon.** Machina has its own icon in place of the shared orange "Z": console favicon, apple-touch-icon and
   header mark, the landing page, the docs site and `docs/brand/`.
 - **Web console.** Dialogs on the Core pages were clipped to the page and see-through; network creation moves the DHCP

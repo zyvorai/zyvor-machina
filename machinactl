@@ -272,6 +272,10 @@ cmd_toolchain() {
         run_machinactl_as_build_user toolchain
         return
     fi
+    local tool
+    for tool in git curl; do
+        command -v "$tool" >/dev/null 2>&1 || { err "$tool is not installed. Run: sudo ./machinactl deps"; exit 1; }
+    done
     ensure_guestkit || exit 1
     ensure_rust || exit 1
 }
