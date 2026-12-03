@@ -1,3 +1,6 @@
+# Copyright 2026 Zyvor AI Labs · https://zyvor.dev
+# SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
+
 """Offline checks for the endpoint guard in _compat.py. Run: python3 scripts/ec2/test_compat.py"""
 import os
 import sys
