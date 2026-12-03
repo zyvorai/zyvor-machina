@@ -157,6 +157,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: SPDX headers (Zyvor Production Licence v2.0)
         run: python3 scripts/add-spdx.py --check
+      - name: machinactl and workflows pin the same guestkit
+        run: ./scripts/ci/check-build-pins.sh
 
   # NOTE: the former `libvirt`/KVM lifecycle job was removed — it required a running
   # hypervisor (/var/run/libvirt/libvirt-sock) that standard GitHub runners don't have, so it

@@ -4,7 +4,8 @@
 # Usage: machinactl <command> [options]
 #
 # Commands:
-#   deps            Install all system dependencies
+#   deps            Install all system dependencies, the pinned toolchains and the guestkit checkout
+#   toolchain       Pinned Rust toolchain and guestkit checkout for the current user (no root)
 #   build           Build the backend (and optionally web UI)
 #   test            Run the test suite
 #   install         Install machina to the system
@@ -58,8 +59,24 @@ step()  { echo ""; echo "➡️  $*"; }
 need_root() {
     if [[ $EUID -ne 0 ]]; then
         info "Escalating to root..."
+        # sudo drops the environment; hand the build settings (proxy, CARGO_BUILD_JOBS, ...) across explicitly.
+        BUILD_ENV=()
+        if declare -F build_env_assignments >/dev/null; then build_env_assignments; fi
+        if [[ ${#BUILD_ENV[@]} -gt 0 ]]; then
+            exec sudo env "${BUILD_ENV[@]}" "$0" "${ORIGINAL_ARGS[@]}"
+        fi
         exec sudo "$0" "${ORIGINAL_ARGS[@]}"
     fi
+}
+
+# Source-build helpers: present in a source checkout, absent from a packaged install.
+if [[ -f "$SCRIPT_DIR/scripts/lib/build-prereqs.sh" ]]; then
+    # shellcheck source=scripts/lib/build-prereqs.sh
+    source "$SCRIPT_DIR/scripts/lib/build-prereqs.sh"
+fi
+is_source_tree() { [[ -f "$SCRIPT_DIR/Cargo.toml" ]] && declare -F preflight_build >/dev/null; }
+require_source_tree() {
+    is_source_tree || { err "'$1' needs a Machina source checkout (git clone https://github.com/zyvorai/zyvor-machina.git)"; exit 1; }
 }
 
 detect_distro() {
@@ -109,8 +126,28 @@ export_libclang_path() {
 }
 
 # ── deps: Install system dependencies ───────────────────────────────────
+# RHEL-family: libvirt-devel and friends live in CRB (EL9+) or PowerTools (EL8).
+enable_el_builder_repo() {
+    dnf install -y dnf-plugins-core || warn "could not install dnf-plugins-core"
+    if dnf config-manager --set-enabled crb &>/dev/null || dnf config-manager --set-enabled powertools &>/dev/null; then
+        ok "CRB / PowerTools repository enabled"
+    elif command -v subscription-manager &>/dev/null \
+        && subscription-manager repos --enable "codeready-builder-for-rhel-$(rpm -E %rhel)-$(uname -m)-rpms"; then
+        ok "CodeReady Builder repository enabled"
+    else
+        warn "could not enable CRB / CodeReady Builder; if libvirt-devel is not found, enable it and re-run"
+    fi
+}
+
 cmd_deps() {
     need_root
+    local want_web=1 a
+    for a in "$@"; do
+        case "$a" in
+            --no-web) want_web=0 ;;
+            *) err "unknown option for deps: $a"; exit 1 ;;
+        esac
+    done
     step "Installing system dependencies"
 
     local distro
@@ -118,25 +155,46 @@ cmd_deps() {
     info "Detected: $distro"
 
     case "$distro" in
-        fedora|rhel|centos|rocky|alma)
+        fedora|rhel|centos|rocky|alma|almalinux|debian|ubuntu|linuxmint|pop) ;;
+        *)
+            err "Unsupported distribution: $distro (deps handles the Debian/Ubuntu and Fedora/RHEL families)"
+            echo "Install manually: libvirt (+ headers), qemu-kvm, gcc, g++, make, git, pkg-config, openssl headers,"
+            echo "PAM headers, libclang, protoc, curl, jq, nftables, wireguard-tools; then Node.js >= 22.22 and run"
+            echo "./machinactl toolchain && ./machinactl build && ./machinactl install && ./machinactl start"
+            exit 1
+            ;;
+    esac
+
+    # Fail on problems in the source tree before spending time on packages.
+    if is_source_tree; then
+        preflight_source_tree || { err "preflight failed; nothing was installed"; exit 1; }
+    fi
+
+    case "$distro" in
+        fedora|rhel|centos|rocky|alma|almalinux)
             info "Installing packages via dnf..."
+            [[ "$distro" == fedora ]] || enable_el_builder_repo
 
             info "Libvirt & virtualization..."
             dnf install -y \
                 libvirt libvirt-devel libvirt-daemon-kvm \
-                qemu-kvm qemu-img virt-install virt-viewer \
-                || { err "Failed to install libvirt packages"; exit 1; }
+                qemu-kvm qemu-img virt-install \
+                || { err "Failed to install libvirt packages (on RHEL family, libvirt-devel needs the CRB repository)"; exit 1; }
+            dnf install -y virt-viewer || warn "virt-viewer is not available (optional)"
 
             info "Build tools..."
             dnf install -y \
-                gcc gcc-c++ make git pkg-config \
+                gcc gcc-c++ make git pkgconf-pkg-config \
                 openssl-devel systemd-devel \
                 pam-devel clang-libs clang-devel \
+                protobuf-compiler tar xz findutils \
                 || { err "Failed to install build deps"; exit 1; }
 
             info "Utilities..."
+            # EL ships curl-minimal, which conflicts with the full curl package and is enough here.
+            command -v curl &>/dev/null || dnf install -y curl || { err "Failed to install curl"; exit 1; }
             dnf install -y \
-                curl jq rsync socat nftables wireguard-tools \
+                ca-certificates openssl jq rsync socat nftables wireguard-tools procps-ng iproute \
                 || { err "Failed to install utilities"; exit 1; }
 
             ok "All Fedora/RHEL packages installed"
@@ -144,64 +202,45 @@ cmd_deps() {
 
         debian|ubuntu|linuxmint|pop)
             info "Installing packages via apt..."
+            export DEBIAN_FRONTEND=noninteractive
 
             apt-get update -qq || { err "apt-get update failed"; exit 1; }
 
             info "Libvirt & virtualization..."
+            # qemu-kvm is only a virtual package on newer Ubuntu; name the real system emulator.
+            local qemu_pkg=qemu-system-x86
+            [[ "$(uname -m)" == aarch64 ]] && qemu_pkg=qemu-system-arm
             apt-get install -y \
                 libvirt-daemon-system libvirt-dev libvirt-clients \
-                qemu-kvm qemu-utils virtinst virt-viewer \
-                || { err "Failed to install libvirt packages"; exit 1; }
+                "$qemu_pkg" qemu-utils virtinst virt-viewer \
+                || { err "Failed to install libvirt packages (on Ubuntu, the universe repository must be enabled)"; exit 1; }
 
             info "Build tools..."
             apt-get install -y \
                 gcc g++ make git pkg-config \
                 libssl-dev libsystemd-dev \
                 libpam0g-dev libclang-dev clang llvm-dev \
+                protobuf-compiler xz-utils \
                 || { err "Failed to install build deps"; exit 1; }
 
             info "Utilities..."
             apt-get install -y \
-                curl jq rsync socat nftables wireguard-tools \
+                ca-certificates openssl curl jq rsync socat nftables wireguard-tools procps iproute2 \
                 || { err "Failed to install utilities"; exit 1; }
 
             ok "All Ubuntu/Debian packages installed"
             ;;
-
-        *)
-            err "Unsupported distribution: $distro"
-            echo "Install manually: libvirt, qemu-kvm, gcc, make, git, pkg-config, openssl-dev, curl, jq, nftables, wireguard-tools"
-            exit 1
-            ;;
     esac
 
-    # Rust toolchain
-    step "Rust toolchain"
-    if ! command -v cargo &>/dev/null; then
-        info "Installing Rust via rustup..."
-        curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain stable
-        # shellcheck source=/dev/null
-        source "$HOME/.cargo/env" 2>/dev/null || true
-        ok "Rust installed ($(rustc --version 2>/dev/null || echo 'reload shell'))"
-    else
-        ok "Rust already installed ($(rustc --version))"
-    fi
-
-    # Node.js for web UI
-    step "Node.js (for web UI)"
-    if ! command -v node &>/dev/null; then
-        info "Installing Node.js..."
-        case "$distro" in
-            fedora|rhel|centos|rocky|alma) dnf install -y nodejs npm || warn "Node.js install failed" ;;
-            debian|ubuntu|linuxmint|pop)   apt-get install -y nodejs npm || warn "Node.js install failed" ;;
-        esac
-        if command -v node &>/dev/null; then
-            ok "Node.js installed ($(node --version))"
-        else
-            warn "Node.js not available — web UI build will be skipped"
+    if is_source_tree; then
+        if [[ $want_web -eq 1 ]]; then
+            step "Node.js (for web UI)"
+            ensure_node || exit 1
         fi
+        step "Rust toolchain and guestkit (for $(build_user))"
+        run_machinactl_as_build_user toolchain || { err "toolchain setup failed for $(build_user)"; exit 1; }
     else
-        ok "Node.js already installed ($(node --version))"
+        info "Not a source checkout: skipping the build toolchains (Rust, Node.js, guestkit)"
     fi
 
     # Enable libvirtd
@@ -226,10 +265,33 @@ cmd_deps() {
     info "Next: run ./machinactl build"
 }
 
-# ── build ───────────────────────────────────────────────────────────────
-cmd_build() {
-    step "Building machina"
+# ── toolchain: pinned Rust + guestkit for the user who builds ───────────
+cmd_toolchain() {
+    require_source_tree toolchain
+    if is_other_build_user; then
+        run_machinactl_as_build_user toolchain
+        return
+    fi
+    ensure_guestkit || exit 1
+    ensure_rust || exit 1
+}
 
+# ── build ───────────────────────────────────────────────────────────────
+# Run npm with its output kept: quiet on success, the end of the log on failure.
+npm_step() {
+    local log rc=0
+    log="$(mktemp "${TMPDIR:-/tmp}/machina-npm.XXXXXX")"
+    npm "$@" >"$log" 2>&1 || rc=$?
+    if [[ $rc -ne 0 ]]; then
+        tail -40 "$log" >&2
+        err "npm $* failed (exit $rc); full log: $log"
+        exit 1
+    fi
+    tail -3 "$log"
+    rm -f "$log"
+}
+
+cmd_build() {
     local build_web=1 require_web=0 a
     for a in "$@"; do
         case "$a" in
@@ -237,37 +299,44 @@ cmd_build() {
             --require-web) require_web=1 ;;
         esac
     done
+    require_source_tree build
+    # Under sudo, build as the invoking user so target/ and node_modules/ stay theirs.
+    if is_other_build_user; then
+        run_machinactl_as_build_user build "$@"
+        return
+    fi
+
+    step "Building machina"
+    cd "$SCRIPT_DIR"
+    use_rust_toolchain
+    [[ -d "$SCRIPT_DIR/web" ]] || build_web=0
+    if [[ $build_web -eq 1 && $require_web -eq 0 ]] && ! find_node_dir >/dev/null; then
+        warn "Node.js >= 22.22 not found — skipping web UI (the daemon will have no web console)"
+        build_web=0
+    fi
+    preflight_build "$build_web" || { err "build preflight failed"; exit 1; }
 
     info "Building backend (Rust)..."
-    cd "$SCRIPT_DIR"
     export_libclang_path
     cargo build --workspace --release 2>&1
     ok "Backend built: machina-daemon"
 
-    if [[ $build_web -eq 1 ]] && [[ -d "$SCRIPT_DIR/web" ]]; then
-        if command -v node &>/dev/null && command -v npm &>/dev/null; then
-            info "Building web UI..."
-            cd "$SCRIPT_DIR/web"
-            # npm ci uses the lockfile (reproducible); fall back to install when there is none.
-            if [[ -f package-lock.json ]]; then
-                npm ci --silent 2>&1 | tail -3
-            else
-                npm install --silent 2>&1 | tail -3
-            fi
-            npm run build 2>&1 | tail -3
-            if [[ ! -f "$SCRIPT_DIR/web/dist/index.html" ]]; then
-                err "Web UI build did not produce web/dist/index.html — see npm output above"
-                exit 1
-            fi
-            ok "Web UI built"
-        elif [[ $require_web -eq 1 ]]; then
-            err "Node.js and npm are required to build the web UI but were not found."
-            err "Install them (e.g. apt-get install nodejs npm, or dnf install nodejs npm),"
-            err "or deploy the API only with: ./machinactl deploy --no-web"
-            exit 1
+    if [[ $build_web -eq 1 ]]; then
+        use_node
+        info "Building web UI with Node.js $(node --version)..."
+        cd "$SCRIPT_DIR/web"
+        # npm ci uses the lockfile (reproducible); fall back to install when there is none.
+        if [[ -f package-lock.json ]]; then
+            npm_step ci --no-audit --no-fund
         else
-            warn "Node.js not found — skipping web UI (the daemon will have no web console)"
+            npm_step install --no-audit --no-fund
         fi
+        npm_step run build
+        if [[ ! -f "$SCRIPT_DIR/web/dist/index.html" ]]; then
+            err "Web UI build did not produce web/dist/index.html — see npm output above"
+            exit 1
+        fi
+        ok "Web UI built"
     fi
 
     echo ""
@@ -277,8 +346,15 @@ cmd_build() {
 
 # ── test ────────────────────────────────────────────────────────────────
 cmd_test() {
+    require_source_tree test
+    if is_other_build_user; then
+        run_machinactl_as_build_user test
+        return
+    fi
     step "Running test suite"
     cd "$SCRIPT_DIR"
+    use_rust_toolchain
+    preflight_build 0 || exit 1
     export_libclang_path
     cargo test --workspace 2>&1
     ok "All tests passed"
@@ -353,23 +429,26 @@ cmd_deploy() {
     echo ""
 
     # The web console is built by default; --no-web is an explicit API-only opt-out.
-    local web_flag="--require-web" a
+    local web_flag="--require-web" deps_flags=() a
     for a in "$@"; do
-        [[ "$a" == "--no-web" ]] && web_flag="--no-web"
+        [[ "$a" == "--no-web" ]] && { web_flag="--no-web"; deps_flags=(--no-web); }
     done
     if [[ "$web_flag" == "--no-web" ]]; then
         warn "--no-web: deploying the API only; the web console will NOT be installed"
     fi
 
-    cmd_deps
+    require_source_tree deploy
+    if [[ ! -d /run/systemd/system ]]; then
+        err "systemd is not running here; deploy installs and starts a systemd service."
+        echo "To only compile: sudo ./machinactl deps && ./machinactl build"
+        exit 1
+    fi
+
+    cmd_deps ${deps_flags[@]+"${deps_flags[@]}"}
     echo ""
 
-    if [[ -n "${SUDO_USER:-}" ]]; then
-        info "Building as $SUDO_USER..."
-        su - "$SUDO_USER" -c "cd '$SCRIPT_DIR' && ./machinactl build $web_flag"
-    else
-        cmd_build "$web_flag"
-    fi
+    info "Building as $(build_user)..."
+    run_machinactl_as_build_user build "$web_flag" || { err "build failed; fix the error above and re-run ./machinactl deploy"; exit 1; }
     echo ""
 
     cmd_install
@@ -405,12 +484,9 @@ cmd_reinstall() {
         systemctl stop machina-daemon
     fi
 
-    if [[ -n "${SUDO_USER:-}" ]]; then
-        info "Rebuilding as $SUDO_USER..."
-        su - "$SUDO_USER" -c "cd '$SCRIPT_DIR' && ./machinactl build --no-web"
-    else
-        cmd_build --no-web
-    fi
+    require_source_tree reinstall
+    info "Rebuilding as $(build_user)..."
+    run_machinactl_as_build_user build --no-web || { err "build failed; the service is stopped (./machinactl start runs the old binary)"; exit 1; }
     echo ""
 
     cd "$SCRIPT_DIR"
@@ -538,11 +614,15 @@ cmd_upgrade() {
     fi
     if [[ $pull == 1 ]]; then
         step "Fetching and building the new version"
-        if [[ -n "${SUDO_USER:-}" ]]; then
-            su - "$SUDO_USER" -c "cd '$SCRIPT_DIR' && git pull --ff-only && ./machinactl build --no-web"
+        require_source_tree "upgrade --pull"
+        if is_other_build_user; then
+            su - "$(build_user)" -c "cd $(printf '%q' "$SCRIPT_DIR") && git pull --ff-only"
         else
-            ( cd "$SCRIPT_DIR" && git pull --ff-only ) && cmd_build --no-web
+            ( cd "$SCRIPT_DIR" && git pull --ff-only )
         fi
+        # The pulled version may pin a newer toolchain or guestkit.
+        run_machinactl_as_build_user toolchain
+        run_machinactl_as_build_user build --no-web
         from="$SCRIPT_DIR/target/release"
     fi
     [[ -d $from ]] || { err "$from is not a directory"; exit 1; }
@@ -1076,6 +1156,7 @@ cmd_doctor() {
     done
 
     # Rust (only needed to build from source; a package install has no use for it)
+    [[ -d "${CARGO_HOME:-$HOME/.cargo}/bin" ]] && PATH="${CARGO_HOME:-$HOME/.cargo}/bin:$PATH"
     if command -v cargo &>/dev/null; then
         ok "Rust $(rustc --version | awk '{print $2}')"
     elif command -v machina-daemon &>/dev/null; then
@@ -1694,6 +1775,8 @@ cmd_help_topic() {
         deploy)
             echo "Usage: ./machinactl deploy [--no-web]"
             echo "  Install dependencies, build, install, start and verify in one go (needs sudo)."
+            echo "  Run it as your own user from the source checkout: packages and Node.js are installed as root;"
+            echo "  Rust, the guestkit checkout (../guestkit) and the build belong to you."
             echo ""
             echo "Examples:"
             echo "  ./machinactl deploy             # everything, including the web console"
@@ -1777,7 +1860,8 @@ cmd_help() {
     echo "📋 Usage: ./machinactl <command> [options]"
     echo ""
     echo "📦 Setup:"
-    echo "  deps              Install all system dependencies (auto-sudo)"
+    echo "  deps [--no-web]   Install system packages, Node.js, the pinned Rust toolchain and guestkit (auto-sudo)"
+    echo "  toolchain         Pinned Rust toolchain and ../guestkit checkout for the current user"
     echo "  build [--no-web|--require-web]  Build backend (and web UI unless --no-web; --require-web fails without Node)"
     echo "  test              Run the test suite (cargo test)"
     echo "  install           Install machina to the system (auto-sudo)"
@@ -1896,6 +1980,7 @@ main() {
 
     case "$cmd" in
         deps)       cmd_deps "$@" ;;
+        toolchain)  cmd_toolchain "$@" ;;
         build)      cmd_build "$@" ;;
         test)       cmd_test "$@" ;;
         install)    cmd_install "$@" ;;
