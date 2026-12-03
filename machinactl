@@ -662,7 +662,7 @@ cmd_upgrade() {
         step "Fetching and building the new version"
         require_source_tree "upgrade --pull"
         if is_other_build_user; then
-            su - "$(build_user)" -c "cd $(printf '%q' "$SCRIPT_DIR") && git pull --ff-only"
+            as_build_user git -C "$SCRIPT_DIR" pull --ff-only
         else
             ( cd "$SCRIPT_DIR" && git pull --ff-only )
         fi
