@@ -52,10 +52,10 @@ build_user() {
 is_other_build_user() { [[ "$(build_user)" != "$(id -un)" ]]; }
 
 # Run a command with the build user's identity (no login shell; for file checks).
+# sudo, not runuser/su: it is there whenever SUDO_USER is set, and some minimal installs lack util-linux's tools.
 as_build_user() {
     if is_other_build_user; then
-        local u; u="$(build_user)"
-        runuser -u "$u" -- env HOME="$(getent passwd "$u" | cut -d: -f6)" "$@"
+        sudo -u "$(build_user)" -H -- "$@"
     else
         "$@"
     fi
@@ -72,7 +72,7 @@ run_machinactl_as_build_user() {
     cmd="cd $(printf '%q' "$SCRIPT_DIR") && env"
     local w
     for w in ${BUILD_ENV[@]+"${BUILD_ENV[@]}"} ./machinactl "$@"; do cmd+=" $(printf '%q' "$w")"; done
-    su -s /bin/bash - "$(build_user)" -c "$cmd"
+    sudo -u "$(build_user)" -H -- bash -lc "$cmd"
 }
 
 # ── guestkit ────────────────────────────────────────────────────────────
