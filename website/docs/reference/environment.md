@@ -9,6 +9,9 @@ description: Controller, agent, eBPF and CNI environment variables.
 The daemon is configured in `config.toml` ([Configuration](../operations/configuration.md)). The other services read
 environment variables from their env files.
 
+The daemon also has a development-only auth bypass, `MACHINA_DAEMON_SKIP_AUTH=1` (`/etc/default/machina-daemon`). It
+refuses to start with this set unless it binds a loopback address (`127.0.0.1`, `::1` or `localhost`).
+
 ## Controller (`/etc/default/machina-platform`)
 
 | Variable | Default | Purpose |
@@ -37,7 +40,7 @@ environment variables from their env files.
 | `MACHINA_RATE_LIMIT_ENABLED`, `MACHINA_RATE_LIMIT_PER_MIN` | — | API rate limiting |
 | `MACHINA_SMTP_HOST`, `_PORT`, `_USER`, `_PASS`, `_FROM` | unset | Email notifications |
 | `MACHINA_AI_DISABLED` | unset | Turn off Zyra AI |
-| `MACHINA_SKIP_AUTH` | unset | Disable auth (development only) |
+| `MACHINA_SKIP_AUTH` | unset | `1` disables controller auth (development only); not limited to loopback binds. The daemon uses `MACHINA_DAEMON_SKIP_AUTH` |
 | `GUESTKIT_ENABLED` | `true` | GuestKit features |
 | `ATLAS_ENABLED`, `ATLAS_BASE_URL`, `ATLAS_TOKEN`, … | off | Atlas storage ([Integrations](../core-concepts/integrations.md)) |
 
