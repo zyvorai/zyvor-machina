@@ -220,6 +220,8 @@ code, .font-mono, pre {
 }
 
 .animate-fade-in { animation: fade-in 0.4s ease-out; }
+/* A page body spaced with `space-y-*` must not push a full-screen dialog overlay down. */
+div.fixed.inset-0 { margin-block: 0 !important; }
 .animate-pulse-dot { animation: pulse-dot 2s ease-in-out infinite; }
 
 @keyframes float {

@@ -601,6 +601,15 @@ html.dark .gnb-tasks {
   height: 100%;
 }
 
+/* Phones: the failed-tasks pill pushed "New VM" off the screen, so it collapses to its dot (the
+   text stays in the DOM for assistive tech). */
+@media (max-width: 480px) {
+  .gnb-tasks {
+    font-size: 0;
+    padding: 0 0.375rem;
+  }
+}
+
 /* ── Very small phones (<= 400px): the bar's controls overflowed 360px by ~19px on every page.
    Search is also in the burger sheet (and ⌘K), so the duplicate icon goes. ── */
 @media (max-width: 400px) {

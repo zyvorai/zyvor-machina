@@ -242,9 +242,9 @@ export function MacSegmentedControl<T extends string>({
   label?: string
 }) {
   return (
-    <div className="space-y-2">
+    <div className="space-y-2 min-w-0 max-w-full">
       {label && <p className="text-xs font-medium text-[var(--text-muted)] uppercase tracking-wide">{label}</p>}
-      <div className="inline-flex p-0.5 rounded-full bg-black/30 border border-white/[0.08] tahoe-segment" role="tablist">
+      <div className="inline-flex max-w-full overflow-x-auto p-0.5 rounded-full bg-black/30 border border-white/[0.08] tahoe-segment" role="tablist">
         {options.map((opt) => (
           <button
             key={opt.value}
@@ -252,7 +252,7 @@ export function MacSegmentedControl<T extends string>({
             role="tab"
             aria-selected={value === opt.value}
             onClick={() => onChange(opt.value)}
-            className={`px-3 py-1.5 min-h-[34px] text-xs font-medium rounded-full transition flex items-center gap-1.5 ${
+            className={`shrink-0 whitespace-nowrap px-3 py-1.5 min-h-[34px] text-xs font-medium rounded-full transition flex items-center gap-1.5 ${
               value === opt.value
                 ? 'tahoe-segment-active text-[var(--text-primary)]'
                 : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'

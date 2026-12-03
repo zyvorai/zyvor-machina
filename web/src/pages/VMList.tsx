@@ -463,7 +463,7 @@ export default function VMList() {
       )}
 
       {selectedVMs.size > 0 && (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 bg-[var(--apple-fill-tertiary)] border border-[var(--apple-hairline)] rounded-xl shadow-2xl px-4 py-3 flex items-center gap-3 animate-fade-in">
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 bg-[var(--apple-surface-elevated)] border border-[var(--apple-hairline)] rounded-xl shadow-2xl px-4 py-3 flex items-center gap-3 animate-fade-in">
           <span className="text-sm font-medium">{selectedVMs.size} selected</span>
           <div className="w-px h-5 bg-[var(--surface-hover)]" />
           <button onClick={() => batchRun(startVM, 'Start')} className={`px-3 py-1.5 rounded-lg text-xs font-medium transition ${statusBadgeClasses('ok')}`}>Start</button>

@@ -15,6 +15,7 @@ import EmptyState from '../components/EmptyState'
 import PageLayout from '../components/PageLayout'
 import { TahoeTableWrap, TahoeToolbar } from '../components/platform/tahoe/TahoeListKit'
 import { libvirtErrorHints } from '../utils/libvirtHints'
+import { isSubnetPrefix, rebaseAddress } from '../utils/subnet'
 
 export default function NetworksPage() {
   const [networks, setNetworks] = useState<NetworkInfo[]>([])
@@ -31,6 +32,16 @@ export default function NetworksPage() {
   const [newSubnet, setNewSubnet] = useState('192.168.100')
   const [newDhcpStart, setNewDhcpStart] = useState('192.168.100.100')
   const [newDhcpEnd, setNewDhcpEnd] = useState('192.168.100.254')
+  // Last complete prefix the DHCP range was derived from, so a changed subnet takes the range with it.
+  const dhcpPrefix = useRef('192.168.100')
+  const changeSubnet = (value: string) => {
+    setNewSubnet(value)
+    if (!isSubnetPrefix(value)) return
+    const old = dhcpPrefix.current
+    dhcpPrefix.current = value
+    setNewDhcpStart((a) => rebaseAddress(a, old, value))
+    setNewDhcpEnd((a) => rebaseAddress(a, old, value))
+  }
   const [libvirtBoot, setLibvirtBoot] = useState<LibvirtBootStatus | null>(null)
   const [libvirtBootBusy, setLibvirtBootBusy] = useState(false)
   const [editTarget, setEditTarget] = useState<NetworkInfo | null>(null)
@@ -284,7 +295,7 @@ export default function NetworksPage() {
       {/* Edit network XML */}
       {editTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" role="dialog" aria-modal="true" onClick={() => !editXmlSaving && setEditTarget(null)}>
-          <div ref={editRef} className="bg-[var(--apple-fill-tertiary)] border border-[var(--apple-hairline)] rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col" onClick={e => e.stopPropagation()}>
+          <div ref={editRef} className="bg-[var(--apple-surface-elevated)] border border-[var(--apple-hairline)] rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col" onClick={e => e.stopPropagation()}>
             <div className="p-5 border-b border-[var(--apple-hairline)] flex items-center justify-between shrink-0">
               <div>
                 <span className="text-lg font-semibold flex items-center gap-2"><Network className={`w-5 h-5 ${statusToneClass('info')}`} /> Edit network XML</span>
@@ -332,14 +343,14 @@ export default function NetworksPage() {
       {/* Create Network Dialog */}
       {showCreate && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm" role="dialog" aria-modal="true" onClick={() => setShowCreate(false)}>
-          <div ref={createRef} className="bg-[var(--apple-fill-tertiary)] border border-[var(--apple-hairline)] rounded-2xl shadow-2xl w-full max-w-xl mx-4" onClick={e => e.stopPropagation()}>
+          <div ref={createRef} className="bg-[var(--apple-surface-elevated)] border border-[var(--apple-hairline)] rounded-2xl shadow-2xl w-full max-w-xl mx-4" onClick={e => e.stopPropagation()}>
             <div className="p-5 border-b border-[var(--apple-hairline)] flex items-center justify-between">
               <span className="text-lg font-semibold flex items-center gap-2"><Network className={`w-5 h-5 ${statusToneClass('info')}`} /> Create Network</span>
               <button aria-label="Close" onClick={() => setShowCreate(false)} className="p-1 hover:bg-[var(--surface-hover)] rounded"><X className="w-4 h-4 text-[var(--text-muted)]" /></button>
             </div>
             <div className="p-5 space-y-3">
               <div><label htmlFor="net-name" className="block text-sm text-[var(--text-muted)] mb-1">Name</label><input id="net-name" autoFocus value={newName} onChange={e => setNewName(e.target.value)} className="input-field" placeholder="my-network" /></div>
-              <div><label htmlFor="net-subnet" className="block text-sm text-[var(--text-muted)] mb-1">Subnet Prefix</label><input id="net-subnet" value={newSubnet} onChange={e => setNewSubnet(e.target.value)} className="input-field" placeholder="192.168.100" /></div>
+              <div><label htmlFor="net-subnet" className="block text-sm text-[var(--text-muted)] mb-1">Subnet Prefix</label><input id="net-subnet" value={newSubnet} onChange={e => changeSubnet(e.target.value)} className="input-field" placeholder="192.168.100" /></div>
               <div className="grid grid-cols-2 gap-3">
                 <div><label htmlFor="net-dhcp-start" className="block text-sm text-[var(--text-muted)] mb-1">DHCP Start</label><input id="net-dhcp-start" value={newDhcpStart} onChange={e => setNewDhcpStart(e.target.value)} className="input-field" /></div>
                 <div><label htmlFor="net-dhcp-end" className="block text-sm text-[var(--text-muted)] mb-1">DHCP End</label><input id="net-dhcp-end" value={newDhcpEnd} onChange={e => setNewDhcpEnd(e.target.value)} className="input-field" /></div>
