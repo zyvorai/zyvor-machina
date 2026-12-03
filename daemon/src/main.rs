@@ -225,7 +225,7 @@ async fn main() -> anyhow::Result<()> {
             let handle = handle.clone();
             async move {
                 shutdown_signal().await;
-                handle.graceful_shutdown(Some(std::time::Duration::from_secs(30)));
+                handle.graceful_shutdown(Some(SHUTDOWN_DRAIN));
             }
         });
         // ConnectInfo<SocketAddr> is required by auth::auth_rate_limit_middleware
@@ -253,6 +253,10 @@ async fn main() -> anyhow::Result<()> {
     Ok(())
 }
 
+/// How long open connections (an open console keeps its WebSocket forever) get after SIGTERM. It has to
+/// end well before the unit's `TimeoutStopSec`, or systemd kills the daemon and marks the stop failed.
+const SHUTDOWN_DRAIN: std::time::Duration = std::time::Duration::from_secs(10);
+
 async fn shutdown_signal() {
     let ctrl_c = async {
         if let Err(e) = signal::ctrl_c().await {
@@ -276,5 +280,19 @@ async fn shutdown_signal() {
     tokio::select! {
         _ = ctrl_c => {},
         _ = terminate => {},
+    }
+}
+
+#[cfg(test)]
+mod shutdown_tests {
+    #[test]
+    fn connections_are_dropped_before_systemd_gives_up() {
+        let unit = include_str!("../../contrib/machina-daemon.service");
+        let stop: u64 = unit
+            .lines()
+            .find_map(|l| l.strip_prefix("TimeoutStopSec="))
+            .and_then(|v| v.trim().parse().ok())
+            .expect("unit sets TimeoutStopSec in seconds");
+        assert!(super::SHUTDOWN_DRAIN.as_secs() + 5 <= stop);
     }
 }

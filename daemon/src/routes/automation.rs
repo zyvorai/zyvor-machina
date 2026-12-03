@@ -52,7 +52,8 @@ async fn set_role(
         )
         .into());
     }
-    automation::set_user_role(&req.username, req.role.clone())?;
+    let assigner = (!actor.from_api_token).then_some(actor.username.as_str());
+    automation::set_user_role(assigner, &req.username, req.role.clone())?;
     Ok(Json(
         serde_json::json!({"status": "ok", "username": req.username, "role": req.role}),
     ))

@@ -99,12 +99,73 @@ pub fn get_user_role(username: &str) -> Role {
     roles.get(username).cloned().unwrap_or(Role::ReadOnly)
 }
 
-pub fn set_user_role(username: &str, role: Role) -> Result<(), LibvirtError> {
+/// `assigner` is the signed-in admin making the change (`None` for API tokens, which are not host accounts).
+pub fn set_user_role(
+    assigner: Option<&str>,
+    username: &str,
+    role: Role,
+) -> Result<(), LibvirtError> {
     with_json_lock(|| {
         let mut roles = load_roles();
-        roles.insert(username.to_string(), role);
+        apply_role(&mut roles, assigner, username, role)?;
         save_roles(&roles)
     })
+}
+
+/// An empty map means everyone is Admin; the first entry turns every unlisted user ReadOnly. So the first
+/// assignment also records the assigner as Admin, and no change may leave the map without an Admin: either way
+/// nobody could manage roles again without editing the file as root.
+fn apply_role(
+    roles: &mut RoleMap,
+    assigner: Option<&str>,
+    username: &str,
+    role: Role,
+) -> Result<(), LibvirtError> {
+    let mut next = roles.clone();
+    if next.is_empty() {
+        if let Some(me) = assigner {
+            next.insert(me.to_string(), Role::Admin);
+        }
+    }
+    next.insert(username.to_string(), role);
+    if !next.values().any(Role::is_admin) {
+        return Err(LibvirtError::Invalid(
+            "At least one user must keep the admin role; give another user admin first.".into(),
+        ));
+    }
+    *roles = next;
+    Ok(())
+}
+
+#[cfg(test)]
+mod role_tests {
+    use super::*;
+
+    #[test]
+    fn first_assignment_keeps_the_assigner_admin() {
+        let mut roles = RoleMap::new();
+        apply_role(&mut roles, Some("alice"), "bob", Role::ReadOnly).unwrap();
+        assert_eq!(roles.get("alice"), Some(&Role::Admin));
+        assert_eq!(roles.get("bob"), Some(&Role::ReadOnly));
+    }
+
+    #[test]
+    fn later_assignments_do_not_add_the_assigner() {
+        let mut roles = RoleMap::from([("root".to_string(), Role::Admin)]);
+        apply_role(&mut roles, Some("alice"), "bob", Role::Operator).unwrap();
+        assert!(!roles.contains_key("alice"));
+    }
+
+    #[test]
+    fn the_last_admin_cannot_be_removed() {
+        let mut roles = RoleMap::from([("alice".to_string(), Role::Admin)]);
+        assert!(apply_role(&mut roles, Some("alice"), "alice", Role::ReadOnly).is_err());
+        assert_eq!(roles.get("alice"), Some(&Role::Admin));
+        let mut empty = RoleMap::new();
+        assert!(apply_role(&mut empty, Some("alice"), "alice", Role::Operator).is_err());
+        assert!(apply_role(&mut empty, None, "ci", Role::ReadOnly).is_err());
+        assert!(empty.is_empty());
+    }
 }
 
 // ── API Tokens ─────────────────────────────────────────────────────

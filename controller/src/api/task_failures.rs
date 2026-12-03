@@ -26,7 +26,8 @@ fn default_hours() -> i64 {
 
 #[derive(Debug, Serialize, sqlx::FromRow)]
 struct FailedRow {
-    id: String,
+    // SQLite keeps ids as 16 raw bytes: `CAST(id AS TEXT)` returns those bytes, which are not UTF-8.
+    id: uuid::Uuid,
     operation: String,
     message: Option<String>,
     created_at: String,
@@ -133,6 +134,20 @@ pub fn group(rows: &[(String, String, Option<String>, String)]) -> Vec<FailureGr
     out
 }
 
+async fn unacknowledged_failures(
+    pool: &crate::db::DbPool,
+    since: String,
+) -> Result<Vec<FailedRow>, sqlx::Error> {
+    crate::db::query_as(
+        "SELECT id, operation, message, CAST(created_at AS TEXT) AS created_at
+         FROM tasks WHERE status = 'failed' AND acknowledged_at IS NULL AND created_at >= ?
+         ORDER BY created_at DESC LIMIT 5000",
+    )
+    .bind(since)
+    .fetch_all(pool)
+    .await
+}
+
 pub async fn summary(
     State(state): State<AppState>,
     Extension(actor): Extension<AuthUser>,
@@ -143,19 +158,12 @@ pub async fn summary(
     let since = (Utc::now() - Duration::hours(hours))
         .format("%Y-%m-%d %H:%M:%S")
         .to_string();
-    let rows: Vec<FailedRow> = crate::db::query_as(
-        "SELECT CAST(id AS TEXT) AS id, operation, message, CAST(created_at AS TEXT) AS created_at
-         FROM tasks WHERE status = 'failed' AND acknowledged_at IS NULL AND created_at >= ?
-         ORDER BY created_at DESC LIMIT 5000",
-    )
-    .bind(since)
-    .fetch_all(&state.pool)
-    .await?;
+    let rows = unacknowledged_failures(&state.pool, since).await?;
     let tuples: Vec<_> = rows
         .iter()
         .map(|r| {
             (
-                r.id.clone(),
+                r.id.to_string(),
                 r.operation.clone(),
                 r.message.clone(),
                 r.created_at.clone(),
@@ -274,6 +282,25 @@ mod tests {
             ("host.sync", 2, "2")
         );
         assert!(g[0].hint.is_some());
+    }
+
+    #[tokio::test]
+    async fn failed_tasks_are_read_back_with_their_ids() {
+        let pool = crate::engine::test_support::test_pool().await;
+        // Bytes a random id can hold and that are not valid UTF-8.
+        let id = uuid::Uuid::from_bytes([0xff; 16]);
+        crate::db::query(
+            "INSERT INTO tasks (id, operation, status, message) VALUES (?, 'host.sync', 'failed', 'boom')",
+        )
+        .bind(id)
+        .execute(&pool)
+        .await
+        .unwrap();
+        let rows = unacknowledged_failures(&pool, "2000-01-01 00:00:00".into())
+            .await
+            .unwrap();
+        assert_eq!(rows.len(), 1);
+        assert_eq!(rows[0].id, id);
     }
 
     #[tokio::test]

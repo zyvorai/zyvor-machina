@@ -195,7 +195,7 @@ fn validate_subnet_prefix(subnet: &str) -> Result<(), LibvirtError> {
     // Subnet should be like "192.168.100" (first 3 octets)
     let parts: Vec<&str> = subnet.split('.').collect();
     if parts.len() != 3 || !parts.iter().all(|p| p.parse::<u8>().is_ok()) {
-        return Err(LibvirtError::Operation(format!(
+        return Err(LibvirtError::Invalid(format!(
             "Invalid subnet prefix: '{subnet}' (expected format: 192.168.100)"
         )));
     }
@@ -375,5 +375,19 @@ mod dhcp_host_tests {
         assert!(dhcp_host_args("mc-abc", "52:54:00:aa:bb:cc", "10.20.1.7' x='", true).is_err());
         assert!(dhcp_host_args("bad name;", "52:54:00:aa:bb:cc", "10.20.1.7", true).is_err());
         assert!(dhcp_host_args("mc-abc", "52:54:00:aa:bb:cc", "::1", true).is_err());
+    }
+}
+
+#[cfg(test)]
+mod subnet_tests {
+    use super::*;
+
+    #[test]
+    fn a_bad_subnet_is_the_callers_mistake() {
+        assert!(matches!(
+            validate_subnet_prefix("10.55"),
+            Err(LibvirtError::Invalid(_))
+        ));
+        assert!(validate_subnet_prefix("10.55.0").is_ok());
     }
 }
