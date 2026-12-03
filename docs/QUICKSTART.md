@@ -119,7 +119,7 @@ The native eBPF datapath is not built by this path: it needs a nightly toolchain
 - the web UI in `/usr/local/share/machina/web` (not with `--no-web`).
 - **not** the controller or agent (`make install` copies them only with `INSTALL_PLATFORM=1`; `scripts/install-platform.sh` sets them up) and no generated `admin` password: that comes from the packages and `install-platform.sh`.
 
-Console sign-in is a Linux (PAM) account as described above.
+Console sign-in is a Linux (PAM) account as described above. It uses the PAM service named by `pam_service` in `/etc/machina/config.toml` (`sshd` by default, so a host without `openssh-server` needs it installed or another service set; `verify` warns about this). On the RHEL family and Fedora, `sudo` does not search `/usr/local/bin`: use `sudo /usr/local/bin/machinactl ...`.
 
 ## What was tested
 

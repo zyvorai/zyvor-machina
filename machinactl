@@ -783,13 +783,25 @@ cmd_verify() {
     fi
 
     info "Checking API..."
-    local http_code
-    http_code=$(curl -sk -o /dev/null -w "%{http_code}" "$API_URL/api/$API_VERSION/health" --max-time 5 2>/dev/null) || http_code="000"
+    # systemd reports the service active before it listens; a busy or first start can take a while.
+    local http_code tries
+    for ((tries = 0; tries < 30; tries++)); do
+        http_code=$(curl -sk -o /dev/null -w "%{http_code}" "$API_URL/api/$API_VERSION/health" --max-time 5 2>/dev/null) || http_code="000"
+        [[ "$http_code" == "200" ]] && break
+        sleep 2
+    done
     if [[ "$http_code" == "200" ]]; then
         ok "API responding (HTTP $http_code)"
     else
         err "API not responding (HTTP $http_code)"
         ((failures++)) || true
+    fi
+
+    local pam
+    pam=$(sed -n 's/^[[:space:]]*pam_service[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' /etc/machina/config.toml 2>/dev/null | head -1)
+    pam="${pam:-sshd}"
+    if [[ ! -e /etc/pam.d/$pam && ! -e /usr/lib/pam.d/$pam ]]; then
+        warn "web sign-in will fail: PAM service '$pam' is not installed. Install openssh-server, or set pam_service in /etc/machina/config.toml (e.g. \"login\") and restart machina-daemon"
     fi
 
     info "Checking integrations status..."
