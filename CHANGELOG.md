@@ -11,7 +11,8 @@
   longer overwritten. `deploy` creates the default self-signed certificate when missing (the daemon exited without it) and
   enables the daemon at boot. A `machina-bpfd` built without its eBPF programs is no longer installed (it crash-looped).
   `machinactl`, the backup script and units are installed; `deps` adds `genisoimage` and `sqlite3`; Ubuntu 26.04 gets a
-  real QEMU package name; `verify`/`health` print VM counts correctly.
+  real QEMU package name; `verify`/`health` print VM counts correctly. `verify` waits for the daemon to listen (a slow
+  first start made a good `deploy` exit 1) and warns when the configured PAM service is missing.
 
 ## v0.5.2 — 2026-12-12
 
