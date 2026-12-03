@@ -221,8 +221,9 @@ The left sidebar and icon rail were removed. The freed width goes to content: pa
 with the page edge. Machine Finder (and its needs-attention dot) moved into the top bar; Settings,
 Mission Control and tier switching live in the Machina menu; on phones everything is in the burger sheet.
 
-- **Brand**: `public/zyvor-logomark.svg` (bare Z) in the bar; `public/zyvor-favicon.svg` (rounded
-  gradient tile) as favicon; `public/apple-touch-icon.png` full-bleed for iOS.
+- **Brand**: the Machina app icon, in its small-size drawing, as `public/zyvor-logomark.svg` (bar) and
+  `public/zyvor-favicon.svg` (favicon); `public/apple-touch-icon.png` full-bleed for iOS. The full
+  drawing is `docs/brand/machina-icon.svg`. The `zyvor-` file names are historical.
 - **Page headers**: eyebrow 12px/700/.14em caps in link blue, title `clamp(24px, 2.6vw, 34px)`, lede
   ≤70ch; route changes fade-rise (`.nl-fade-rise`); `Reveal` + `useCountUp` for entrances.
 - **Mission Control signature visuals**: `MissionControlPulse` (count-up figures, `Sparkline`s, "Live ·

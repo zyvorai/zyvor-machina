@@ -54,7 +54,7 @@
 .gnb-brand-mark:hover {
   background: var(--surface-hover, rgba(255, 255, 255, 0.06));
 }
-/* Netra: bare orange Z + a 17px/600 wordmark. */
+/* Machina app icon + a 17px/600 wordmark. */
 .gnb-logomark {
   display: block;
   border-radius: 6px;
