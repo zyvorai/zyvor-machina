@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **App icon.** Machina has its own icon in place of the shared orange "Z": console favicon, apple-touch-icon and
+  header mark, the landing page, the docs site and `docs/brand/`.
 - **Audit log filters.** `GET /api/v1/audit` takes `since`/`until` (RFC 3339 or a UTC date) and `outcome=ok|failed`, and `limit` now keeps the newest matches (it previously kept the oldest of the last 10,000). The Audit Log page gains a date range and a *Failures only* toggle.
 - **VM list.** A state filter (running, shut off, paused, ...), and search now also matches guest IP and tag names. CSV exports (VMs, audit, events, reports) take the union of columns across rows, JSON-encode nested values instead of writing `[object Object]`, and quote carriage returns.
 - **Daemon-only installs.** With no `MACHINA_PLATFORM_AUTH`/`MACHINA_PLATFORM_CONTROLLER_URL`, the platform proxy
