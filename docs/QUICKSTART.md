@@ -103,17 +103,17 @@ For a Linux host with KVM when you have no packages. Needs root and systemd.
   git -C guestkit checkout c96f87dd1794df41796b9d02a71680ee5fcdbebe
   git clone https://github.com/zyvorai/zyvor-machina.git machina
   ```
-  Without it `cargo` cannot load the workspace. (You need access to that repository.)
+  Without it `cargo` cannot load the workspace.
 - **libvirt development headers** (`libvirt-dev` / `libvirt-devel`), plus `pkg-config`, `libssl-dev`, `libpam0g-dev` (`pam-devel`), `libclang-dev` and `clang`. `machinactl deps` installs these.
-- **`protoc`** (`protobuf-compiler`). CI installs it; `machinactl deps` does **not** (`install.sh` does), so install it yourself before `./machinactl deploy`. *Verify* which crate needs it.
-- **Node.js and npm** for the web UI (`machinactl deps` installs the distro's `nodejs npm`; CI uses Node 22).
+- **`protoc`** (`protobuf-compiler`), needed to build `machina-agent` (`agent/build.rs`). CI installs it; `machinactl deps` does **not** (`install.sh` does), so install it yourself before `./machinactl deploy`.
+- **Node.js 22 and npm** for the web UI (CI uses Node 22). `machinactl deps` installs the distribution's `nodejs npm` only when `node` is missing, and some distributions ship one too old for the web build.
 - **Runtime:** libvirt and QEMU (installed by `deps`), `libpam`, `libssl`. `libssh-4` at runtime: *verify*; no reference to it was found in this repository's packaging, CI or scripts.
-- Rust (stable; `deps` installs it with rustup when `cargo` is missing).
+- **Rust (stable), installed with rustup for the user who runs `deploy`, before you run it.** `deps` runs as root and installs rustup only into root's home, while the build step runs as your user (`su - $SUDO_USER`), so on a clean host it fails with `cargo: not found`.
 
-**What `./machinactl deploy` does and installs.** It runs `deps`, builds the workspace in release mode **with `--no-web`** (no UI build), runs `make install` and starts the daemon:
+**What `./machinactl deploy` does and installs.** It runs `deps`, builds the workspace in release mode **including the web UI** (it fails if Node/npm is missing), runs `make install` and starts the daemon. `./machinactl deploy --no-web` is the API-only opt-out:
 
 - binaries in `/usr/local/bin` (`machina-daemon`, plus `machina-bpfd` and `machina-cni` if built); config `/etc/machina/config.toml`; `/etc/default/machina-daemon`; systemd units in `/usr/lib/systemd/system`; state in `/var/lib/machina`.
-- the web UI (`/usr/local/share/machina/web`) only if `web/dist` already exists. To get the UI run `./machinactl build` (without `--no-web`) and `sudo ./machinactl install` afterwards, or use `sudo ./install.sh`.
+- the web UI in `/usr/local/share/machina/web` (not with `--no-web`).
 - **not** the controller or agent (`make install` copies them only with `INSTALL_PLATFORM=1`; `scripts/install-platform.sh` sets them up) and no generated `admin` password: that comes from the packages and `install-platform.sh`.
 
 Console sign-in is a Linux (PAM) account as described above.

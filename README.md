@@ -18,13 +18,13 @@
 
 [![Book a demo](https://img.shields.io/badge/Book_a_demo-0071e3?style=for-the-badge)](https://zyvor.dev/schedule?utm_source=github&utm_medium=machina&utm_campaign=readme_hero)
 [![30-day PoC](https://img.shields.io/badge/30--day_PoC-000000?style=for-the-badge)](https://zyvor.dev/poc?utm_source=github&utm_medium=machina&utm_campaign=readme_hero)
-[![Quickstart](https://img.shields.io/badge/Quickstart_in_one_command-2997ff?style=for-the-badge)](#quickstart)
+[![Quickstart](https://img.shields.io/badge/Quickstart_from_source-2997ff?style=for-the-badge)](#quickstart)
 
 ![Deploy Machina on one host with one command](docs/social/anim/deploy-single-host.svg)
 
 **The private cloud you can install before lunch.** VMs, browser consoles, fleet HA/DRS, an OpenStack-style self-service cloud, a native eBPF datapath and AI operations, from a handful of Rust services on plain Linux + KVM.
 
-**One-command install** · **SQLite built in, PostgreSQL when you grow** · **EC2-compatible API** · **A way off OpenStack** · **Consoles built in** · **eBPF networking built in** · **AI that asks before it acts**
+**Scripted source install** · **SQLite built in, PostgreSQL when you grow** · **EC2-compatible API** · **A way off OpenStack** · **Consoles built in** · **eBPF networking built in** · **AI that asks before it acts**
 
 </div>
 
@@ -44,6 +44,12 @@ The Mac app is a native client for a Machina daemon and fleet controller. Its so
 ## What's new
 
 The server's latest versioned entry in [CHANGELOG.md](CHANGELOG.md) is **v0.4.1** (2026-11-12); changes since then are under *Unreleased* there. The Rust crates are all `0.1.0`, and the only tagged release on GitHub is the Mac app (`macos-v0.5.0`).
+
+**Unreleased on `main` (2026-12).** `./machinactl deploy` now builds the web UI too (`--no-web` opts out). A daemon-only
+install shows one "Single-host mode" notice instead of failing platform requests. The audit log filters by date range and
+outcome, the VM list filters by state and also searches guest IPs and tags, API errors are more precise (deleting an unknown
+VM is `404`; a missing host tool is `501`), and responses carry browser security headers.
+[Changelog →](CHANGELOG.md)
 
 **v0.4.0 / v0.4.1: OpenStack compatibility.** Keystone v3 / Nova v2.1 / Glance v2 / Cinder v3 / Neutron v2.0 façades on the controller, a first-party OpenStack importer (verified against a mock only, not a production OpenStack cloud), VM QoS policies pushed to the eBPF edge, and cloud-fabric `igw` / `nat` / `transit` routes. See [cloud-openstack-api.md](docs/cloud-openstack-api.md) and the [changelog](CHANGELOG.md).
 
@@ -100,7 +106,7 @@ CPU scaling, and the explicit routing/peering limitations.
 
 | When this happens… | Machina gives you… |
 |---|---|
-| You want a private cloud, but OpenStack is a six-week project and a full-time team | `./machinactl deploy`: a few Rust services, embedded SQLite (PostgreSQL when you outgrow it), a browser UI on `:5092` minutes later |
+| You want a private cloud, but OpenStack is a six-week project and a full-time team | A few Rust services, embedded SQLite (PostgreSQL when you outgrow it) and a browser UI on `:5092`; `./machinactl deploy` builds and installs the single-host daemon from source once the [prerequisites](#quickstart) are in place |
 | VMware renewal quotes keep climbing | Open KVM/libvirt underneath, with HA failover, DRS and live migration on top |
 | libvirt ops live in a pile of `virsh` scripts | One dashboard, a REST API with 1,000+ routes, a CLI and a Terraform provider over the same model |
 | Every console needs its own gateway | noVNC, SPICE, serial and SSH proxied by the daemon, with RBAC and audit |
@@ -321,15 +327,29 @@ print([i["InstanceId"] for r in ec2.describe_instances()["Reservations"] for i i
 
 ## Quickstart
 
-On any Linux host with KVM (Ubuntu, Debian, Fedora, RHEL/Alma/Rocky, openSUSE, Arch):
+A source build on a Linux host with KVM, root and systemd. `./machinactl deploy` installs most system packages itself, but
+only on Debian/Ubuntu and Fedora/RHEL-family hosts, and **it does not succeed on a clean host without the steps below**.
+Do these first, as the user who will run `deploy`:
+
+1. **Rust (rustup), for that user.** `deploy` installs dependencies as root but builds as your own user; if `cargo` is not
+   already on that user's login-shell `PATH`, the build stops with "cargo: not found".
+2. **`protoc`** (`sudo apt-get install protobuf-compiler` or `sudo dnf install protobuf-compiler`). `deploy` does not install it.
+3. **Node.js 22** (what CI uses) with npm, for the web console. `deploy` only installs the distribution's `nodejs` when none
+   is present, and that can be too old for the web build.
+4. **The `guestkit` sibling checkout** at the commit CI pins, next to the `machina` directory.
 
 ```bash
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y && source "$HOME/.cargo/env"
+git clone https://github.com/zyvorai/zyvor-guestkit.git guestkit
+git -C guestkit checkout c96f87dd1794df41796b9d02a71680ee5fcdbebe
 git clone https://github.com/zyvorai/zyvor-machina.git machina && cd machina
-./machinactl deploy        # deps · build · install · start · verify
+./machinactl deploy        # deps · build (incl. web UI) · install · start · verify
 # open https://<host>:5092 and sign in with a Linux (PAM) account on that host
 ```
 
-Before you run it, read the [build-from-source prerequisites](docs/QUICKSTART.md#build-from-source-single-host): the sibling `guestkit` checkout at the CI-pinned commit, `libvirt-dev`, `protoc`, Node and root/systemd. `deploy` installs the daemon only (no controller, agent or generated `admin`, and no web UI build unless you build it) and puts files under `/usr/local` and `/etc/machina`.
+`deploy` installs the daemon and web console only (no controller, agent or generated `admin`) and puts files under
+`/usr/local` and `/etc/machina`; `./machinactl deploy --no-web` skips the web UI. Details:
+[build-from-source prerequisites](docs/QUICKSTART.md#build-from-source-single-host).
 
 **What you can download today:** the only published GitHub release is the macOS app (`macos-v0.5.0`). There are no Linux `.deb`/`.rpm`/bundle downloads yet; the server is built from source (above) or packaged with `scripts/release/build-release.sh`. The package path (controller, agent, generated `admin`) is in [docs/INSTALL.md](docs/INSTALL.md).
 
@@ -346,7 +366,7 @@ From your laptop to a remote host (sources are rsync'd and built on the server; 
 ### Requirements
 
 - 64-bit Linux (x86_64 or aarch64) with VT-x/AMD-V, so `/dev/kvm` exists, and libvirt. The release workflow builds amd64 and arm64 packages, but none is published on GitHub yet (see the Quickstart above).
-- Ubuntu, Debian, Fedora, RHEL/Alma/Rocky, openSUSE or Arch.
+- Ubuntu, Debian, Fedora, RHEL/Alma/Rocky, openSUSE or Arch (`./machinactl deps` handles the Debian and Fedora/RHEL families only; elsewhere install the packages yourself).
 - Native eBPF: kernel with BTF and cgroup v2; 6.6+ for TCX attach, BPF-LSM (`lsm=...,bpf`) for VMM guard enforcement, 6.12+ for the sched_ext scheduler. `GET /api/v1/bpf/status` shows what your kernel supports.
 - Ports: `5092` (daemon, web UI), `5093` (controller), `50051`/`50052` (agent). [Full port list →](docs/handbook/README.md#ports)
 - Any current browser; consoles need no plugins.
