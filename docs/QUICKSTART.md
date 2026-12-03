@@ -100,7 +100,7 @@ git clone https://github.com/zyvorai/zyvor-machina.git machina && cd machina
 ./machinactl deploy
 ```
 
-Run it as that user, not as root: packages are installed through `sudo`, the build runs as you. Allow about 15 GB of free disk for the first release build.
+Run it as that user, not as root: packages are installed through `sudo`, the build runs as you. Allow about 8 GB of free disk for packages, toolchains and the first release build.
 
 **What `deps` (run first by `deploy`) sets up.** All of it is skipped when already present, so re-running is safe.
 

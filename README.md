@@ -338,7 +338,7 @@ git clone https://github.com/zyvorai/zyvor-machina.git machina && cd machina
 
 `deploy` installs the system packages (including `protoc`), Node.js for the web build, the pinned Rust toolchain for your
 user and the pinned [`guestkit`](https://github.com/zyvorai/zyvor-guestkit) checkout as `../guestkit`, then builds as your
-user. The first build takes a while and needs about 15 GB of free disk. Re-running it is safe.
+user. The first build takes a while and needs about 8 GB of free disk. Re-running it is safe.
 
 `deploy` installs the daemon and web console only (no controller, agent or generated `admin`), with a self-signed
 certificate, under `/usr/local` and `/etc/machina`; `./machinactl deploy --no-web` skips the web UI. Details:

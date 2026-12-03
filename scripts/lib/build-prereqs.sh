@@ -296,8 +296,8 @@ preflight_source_tree() {
     fi
     local free_kb
     free_kb="$(df -Pk "$SCRIPT_DIR" 2>/dev/null | awk 'NR==2 {print $4}')"
-    if [[ "$free_kb" =~ ^[0-9]+$ ]] && (( free_kb < 15 * 1024 * 1024 )) && [[ ! -d "$SCRIPT_DIR/target/release" ]]; then
-        warn "only $((free_kb / 1024 / 1024)) GB free at $SCRIPT_DIR; a first release build needs about 15 GB"
+    if [[ "$free_kb" =~ ^[0-9]+$ ]] && (( free_kb < 8 * 1024 * 1024 )) && [[ ! -d "$SCRIPT_DIR/target/release" ]]; then
+        warn "only $((free_kb / 1024 / 1024)) GB free at $SCRIPT_DIR; a first release build needs about 8 GB"
     fi
     return $bad
 }
