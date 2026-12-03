@@ -21,6 +21,8 @@ export default defineConfig({
           name: 'node',
           include: ['src/**/*.test.ts'],
           environment: 'node',
+          // Vitest blanks stylesheets unless asked; modalOverlay.test.ts reads this one as text.
+          css: { include: [/netra-look\.css/] },
         },
       },
     ],

@@ -952,7 +952,7 @@ export default function HostNetworkingPage() {
         <div ref={dialogRef} className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm animate-fade-in" role="dialog" aria-modal="true" onClick={() => setDialog(null)}>
 
           {dialog === 'bridge' && (
-            <div className="bg-[var(--apple-fill-tertiary)] border border-[var(--apple-hairline)] rounded-2xl shadow-2xl w-full max-w-md mx-4 animate-fade-in" onClick={e => e.stopPropagation()}>
+            <div className="bg-[var(--apple-surface-elevated)] border border-[var(--apple-hairline)] rounded-2xl shadow-2xl w-full max-w-md mx-4 animate-fade-in" onClick={e => e.stopPropagation()}>
               <div className="p-5 border-b border-[var(--apple-hairline)] flex items-center justify-between">
                 <span className="text-lg font-semibold flex items-center gap-2"><Router className="w-5 h-5 text-orange-400" /> Create Bridge</span>
                 <button onClick={() => setDialog(null)} aria-label="Close" className="p-1 hover:bg-[var(--surface-hover)] rounded"><X className="w-4 h-4 text-[var(--text-muted)]" /></button>
@@ -983,7 +983,7 @@ export default function HostNetworkingPage() {
           )}
 
           {dialog === 'portforward' && (
-            <div className="bg-[var(--apple-fill-tertiary)] border border-[var(--apple-hairline)] rounded-2xl shadow-2xl w-full max-w-md mx-4 animate-fade-in" onClick={e => e.stopPropagation()}>
+            <div className="bg-[var(--apple-surface-elevated)] border border-[var(--apple-hairline)] rounded-2xl shadow-2xl w-full max-w-md mx-4 animate-fade-in" onClick={e => e.stopPropagation()}>
               <div className="p-5 border-b border-[var(--apple-hairline)] flex items-center justify-between">
                 <span className="text-lg font-semibold flex items-center gap-2"><ArrowRight className="w-5 h-5 text-[var(--accent)]" /> Port Forward</span>
                 <button onClick={() => setDialog(null)} aria-label="Close" className="p-1 hover:bg-[var(--surface-hover)] rounded"><X className="w-4 h-4 text-[var(--text-muted)]" /></button>
@@ -1015,7 +1015,7 @@ export default function HostNetworkingPage() {
           )}
 
           {dialog === 'firewall' && (
-            <div className="bg-[var(--apple-fill-tertiary)] border border-[var(--apple-hairline)] rounded-2xl shadow-2xl w-full max-w-md mx-4 animate-fade-in" onClick={e => e.stopPropagation()}>
+            <div className="bg-[var(--apple-surface-elevated)] border border-[var(--apple-hairline)] rounded-2xl shadow-2xl w-full max-w-md mx-4 animate-fade-in" onClick={e => e.stopPropagation()}>
               <div className="p-5 border-b border-[var(--apple-hairline)] flex items-center justify-between">
                 <span className="text-lg font-semibold flex items-center gap-2"><Shield className={`w-5 h-5 ${statusToneClass('error')}`} /> Firewall Rule</span>
                 <button onClick={() => setDialog(null)} aria-label="Close" className="p-1 hover:bg-[var(--surface-hover)] rounded"><X className="w-4 h-4 text-[var(--text-muted)]" /></button>

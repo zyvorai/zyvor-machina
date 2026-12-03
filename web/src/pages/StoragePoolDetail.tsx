@@ -294,7 +294,7 @@ export default function StoragePoolDetail() {
 
       {resizeTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm" onClick={() => setResizeTarget(null)}>
-          <div className="bg-[var(--apple-fill-tertiary)] border border-[var(--apple-hairline)] rounded-2xl shadow-2xl w-full max-w-md mx-4" onClick={(e) => e.stopPropagation()}>
+          <div className="bg-[var(--apple-surface-elevated)] border border-[var(--apple-hairline)] rounded-2xl shadow-2xl w-full max-w-md mx-4" onClick={(e) => e.stopPropagation()}>
             <div className="p-5 border-b border-[var(--apple-hairline)] flex items-center justify-between">
               <span className="text-lg font-semibold">Resize Volume</span>
               <button aria-label="Close" onClick={() => setResizeTarget(null)} className="p-1 hover:bg-[var(--surface-hover)] rounded transition"><X className="w-4 h-4 text-[var(--text-muted)]" /></button>
@@ -316,7 +316,7 @@ export default function StoragePoolDetail() {
 
       {cloneTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm" onClick={() => setCloneTarget(null)}>
-          <div className="bg-[var(--apple-fill-tertiary)] border border-[var(--apple-hairline)] rounded-2xl shadow-2xl w-full max-w-md mx-4" onClick={(e) => e.stopPropagation()}>
+          <div className="bg-[var(--apple-surface-elevated)] border border-[var(--apple-hairline)] rounded-2xl shadow-2xl w-full max-w-md mx-4" onClick={(e) => e.stopPropagation()}>
             <div className="p-5 border-b border-[var(--apple-hairline)] flex items-center justify-between">
               <span className="text-lg font-semibold">Clone Volume</span>
               <button aria-label="Close" onClick={() => setCloneTarget(null)} className="p-1 hover:bg-[var(--surface-hover)] rounded transition"><X className="w-4 h-4 text-[var(--text-muted)]" /></button>
@@ -338,7 +338,7 @@ export default function StoragePoolDetail() {
 
       {showCreateVol && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm" onClick={() => setShowCreateVol(false)}>
-          <div className="bg-[var(--apple-fill-tertiary)] border border-[var(--apple-hairline)] rounded-2xl shadow-2xl w-full max-w-md mx-4" onClick={(e) => e.stopPropagation()}>
+          <div className="bg-[var(--apple-surface-elevated)] border border-[var(--apple-hairline)] rounded-2xl shadow-2xl w-full max-w-md mx-4" onClick={(e) => e.stopPropagation()}>
             <div className="p-5 border-b border-[var(--apple-hairline)] flex items-center justify-between">
               <span className="text-lg font-semibold">Create Volume</span>
               <button aria-label="Close" onClick={() => setShowCreateVol(false)} className="p-1 hover:bg-[var(--surface-hover)] rounded transition"><X className="w-4 h-4 text-[var(--text-muted)]" /></button>

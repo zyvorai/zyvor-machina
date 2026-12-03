@@ -121,7 +121,7 @@ export default function VmSshConnectDialog({
       onClick={onClose}
     >
       <div
-        className="bg-[var(--apple-fill-tertiary)] border border-[var(--apple-hairline)] rounded-2xl shadow-2xl w-full max-w-md mx-4"
+        className="bg-[var(--apple-surface-elevated)] border border-[var(--apple-hairline)] rounded-2xl shadow-2xl w-full max-w-md mx-4"
         data-testid="vm-ssh-connect-dialog"
         onClick={(e) => e.stopPropagation()}
       >

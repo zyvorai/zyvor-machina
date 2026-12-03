@@ -642,8 +642,10 @@ html.light-theme .machine-finder-card .mx-auto.rounded-2xl svg {
   from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: none; }
 }
+/* Fill "backwards", not "both": a transform animation that stays applied makes this box the containing
+   block of every `position: fixed` dialog inside the page, which then renders clipped to the page. */
 .nl-fade-rise {
-  animation: nl-fade-rise 0.42s var(--nl-ease) both;
+  animation: nl-fade-rise 0.42s var(--nl-ease) backwards;
 }
 .nl-reveal {
   opacity: 0;
@@ -665,7 +667,7 @@ html.light-theme .machine-finder-card .mx-auto.rounded-2xl svg {
 /* Children of a grid/list rise in one after another (no wrapper elements, so layout and test ids
    are untouched). */
 .nl-stagger > * {
-  animation: nl-fade-rise 0.42s var(--nl-ease) both;
+  animation: nl-fade-rise 0.42s var(--nl-ease) backwards;
 }
 .nl-stagger > *:nth-child(2) { animation-delay: 0.05s; }
 .nl-stagger > *:nth-child(3) { animation-delay: 0.1s; }

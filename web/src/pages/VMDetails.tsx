@@ -64,7 +64,8 @@ import CollapsibleCodeBlock from '../components/CollapsibleCodeBlock'
 import RdpConsoleLink from '../components/RdpConsoleLink'
 import { libvirtErrorHints } from '../utils/libvirtHints'
 import { triggerBackup } from '../api/backup'
-import { listUsbDevices, attachUsb, detachUsb, listIsos, UsbDevice, ImageFile, liveSetVcpus, liveSetMemory, getVmTags, setVmTags as apiSetVmTags, listPciDevices, PciDevice, saveVmAsTemplate, listIommuGroups, IommuGroup } from '../api/extras'
+import { snapshotDisks } from '../utils/snapshotDisks'
+import { listUsbDevices, attachUsb, detachUsb, listIsos, UsbDevice, ImageFile, getVmTags, setVmTags as apiSetVmTags, listPciDevices, PciDevice, saveVmAsTemplate, listIommuGroups, IommuGroup } from '../api/extras'
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
 import {
   ArrowLeft, Play, Square, Power, RotateCcw, Pause, RefreshCw,
@@ -714,13 +715,12 @@ export default function VMDetailsPage() {
   const handleSetVcpus = async () => {
     if (!name) return
     try {
-      if (vm?.state === 'running') {
-        await liveSetVcpus(name, editVcpus)
-        toast.success(`vCPUs live-set to ${editVcpus}`)
-      } else {
-        await setVcpus(name, editVcpus, conn)
-        toast.success(`vCPUs set to ${editVcpus} (effective on next boot)`)
-      }
+      // The config endpoint applies what a running guest can take now and keeps the rest for its next
+      // start; the live-only endpoint refuses anything above the booted maximum.
+      await setVcpus(name, editVcpus, conn)
+      toast.success(vm?.state === 'running'
+        ? `vCPUs set to ${editVcpus}. If the guest cannot take it live, it applies after shut down and start.`
+        : `vCPUs set to ${editVcpus} (effective on next boot)`)
       setDialog(null); load()
     } catch (e: unknown) { toast.error(`Failed: ${formatUserError(e)}`) }
   }
@@ -728,13 +728,10 @@ export default function VMDetailsPage() {
   const handleSetMemory = async () => {
     if (!name) return
     try {
-      if (vm?.state === 'running') {
-        await liveSetMemory(name, editMemory)
-        toast.success(`Memory live-set to ${editMemory} MB`)
-      } else {
-        await setMemory(name, editMemory, conn)
-        toast.success(`Memory set to ${editMemory} MB (effective on next boot)`)
-      }
+      await setMemory(name, editMemory, conn)
+      toast.success(vm?.state === 'running'
+        ? `Memory set to ${editMemory} MB. Above the booted maximum it applies after shut down and start.`
+        : `Memory set to ${editMemory} MB (effective on next boot)`)
       setDialog(null); load()
     } catch (e: unknown) { toast.error(`Failed: ${formatUserError(e)}`) }
   }
@@ -824,7 +821,7 @@ export default function VMDetailsPage() {
         memory_file: snapMemoryFile.trim() || undefined,
         external_disk_dir: snapExternalDiskDir.trim() || undefined,
         external_memory_dir: snapExternalMemoryDir.trim() || undefined,
-        disks: snapDisks,
+        disks: snapshotDisks(snapStorageMode, snapDisks),
         atomic: snapAtomic,
         reuse_external: snapReuseExternal,
       }, conn)
@@ -2716,7 +2713,7 @@ export default function VMDetailsPage() {
             <DialogBox title="Set vCPUs" icon={<Cpu className={`w-5 h-5 ${statusToneClass('info')}`} />} onClose={() => setDialog(null)} onConfirm={handleSetVcpus} confirmLabel="Apply">
               <label htmlFor="dlg-vcpus" className="block text-sm text-[var(--text-muted)] mb-1">vCPU Count (1-256)</label>
               <input id="dlg-vcpus" type="number" min={1} max={256} autoFocus value={editVcpus} onChange={(e) => setEditVcpus(parseInt(e.target.value) || 1)} className="input-field" />
-              <p className="text-xs text-[var(--text-muted)] mt-2">Changes to a running VM take effect on next reboot.</p>
+              <p className="text-xs text-[var(--text-muted)] mt-2">A running VM takes the change live when it can; otherwise after shut down and start.</p>
             </DialogBox>
           )}
 
@@ -2724,7 +2721,7 @@ export default function VMDetailsPage() {
             <DialogBox title="Set Memory" icon={<MemoryStick className={`w-5 h-5 ${statusToneClass('info')}`} />} onClose={() => setDialog(null)} onConfirm={handleSetMemory} confirmLabel="Apply">
               <label htmlFor="dlg-mem" className="block text-sm text-[var(--text-muted)] mb-1">Memory (MB, 64 - 1048576)</label>
               <input id="dlg-mem" type="number" min={64} max={1048576} autoFocus value={editMemory} onChange={(e) => setEditMemory(parseInt(e.target.value) || 1024)} className="input-field" />
-              <p className="text-xs text-[var(--text-muted)] mt-2">Sets the maximum memory allocation. Takes effect on next reboot.</p>
+              <p className="text-xs text-[var(--text-muted)] mt-2">Sets the memory allocation. A running guest takes a lower value live; a higher maximum applies after shut down and start.</p>
             </DialogBox>
           )}
 
@@ -3821,7 +3818,7 @@ function DialogBox({ title, icon, onClose, onConfirm, confirmLabel, children, co
     : 'btn-primary disabled:opacity-40 disabled:cursor-not-allowed'
   return (
     <form
-      className="bg-[var(--apple-fill-tertiary)] border border-[var(--apple-hairline)] rounded-2xl shadow-2xl w-full max-w-md mx-4 animate-fade-in"
+      className="bg-[var(--apple-surface-elevated)] border border-[var(--apple-hairline)] rounded-2xl shadow-2xl w-full max-w-md mx-4 animate-fade-in"
       onClick={(e) => e.stopPropagation()}
       onSubmit={(e) => { e.preventDefault(); if (!confirmDisabled) onConfirm() }}
     >

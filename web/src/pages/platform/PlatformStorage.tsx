@@ -688,7 +688,7 @@ export default function PlatformStorage() {
       />
       {resizePool && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm" onClick={() => setResizePool(null)}>
-          <div className="bg-[var(--apple-fill-tertiary)] border border-[var(--apple-hairline)] rounded-2xl shadow-2xl w-full max-w-sm mx-4" onClick={(e) => e.stopPropagation()}>
+          <div className="bg-[var(--apple-surface-elevated)] border border-[var(--apple-hairline)] rounded-2xl shadow-2xl w-full max-w-sm mx-4" onClick={(e) => e.stopPropagation()}>
             <div className="p-5 border-b border-[var(--apple-hairline)]">
               <span className="text-lg font-semibold">Edit pool capacity</span>
               <p className="text-sm text-[var(--text-muted)] mt-1">Pool: {resizePool.name}</p>
