@@ -56,8 +56,8 @@ git clone https://github.com/zyvorai/zyvor-machina.git machina && cd machina
 user and the pinned [`guestkit`](https://github.com/zyvorai/zyvor-guestkit) checkout as `../guestkit`, then builds as your
 user. The first build takes a while and needs about 15 GB of free disk. Re-running it is safe.
 
-`deploy` installs the daemon and web console only (no controller, agent or generated `admin`) and puts files under
-`/usr/local` and `/etc/machina`; `./machinactl deploy --no-web` skips the web UI. Details:
+`deploy` installs the daemon and web console only (no controller, agent or generated `admin`), with a self-signed
+certificate, under `/usr/local` and `/etc/machina`; `./machinactl deploy --no-web` skips the web UI. Details:
 [what is installed and from where](docs/QUICKSTART.md#build-from-source-single-host).
 
 **Downloads.** The server release, [Machina 0.5.2](https://github.com/zyvorai/zyvor-machina/releases/tag/v0.5.2), has one tarball per architecture (`machina-0.5.2-linux-amd64.tar.gz` and `-arm64`) with the daemon, controller, agent, `machina-bpfd`, the web UI, systemd units and an `install.sh`, plus `SHA256SUMS-<arch>` with a Sigstore signature and a CycloneDX SBOM. There are no `.deb`/`.rpm` files. The Mac app is a separate release (`macos-v0.5.0`). You can also build from source (above). The install path (controller, agent, generated `admin`) is in [docs/INSTALL.md](docs/INSTALL.md).
