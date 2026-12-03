@@ -93,30 +93,33 @@ sudo machinactl host remove NODE                # its token and certificate stop
 
 ## Build from source (single host)
 
-For a Linux host with KVM when you have no packages. Needs root and systemd.
+For a Linux host with KVM when you have no packages: Debian/Ubuntu or Fedora/RHEL-family (Rocky, Alma), booted with systemd, with `git` and a user who can use `sudo`.
 
-**Prerequisites** (`./machinactl deps`, run first by `deploy`, installs most of them on Debian/Ubuntu and Fedora/RHEL-family hosts only):
+```bash
+git clone https://github.com/zyvorai/zyvor-machina.git machina && cd machina
+./machinactl deploy
+```
 
-- **Sibling guestkit checkout, pinned.** The controller has a path dependency on `../../guestkit`, so check out `zyvorai/zyvor-guestkit` as a directory named `guestkit` next to the `machina` directory, at the commit CI uses (`.github/workflows/ci.yml`; matches `Cargo.lock`, guestkit 1.3.1):
-  ```bash
-  git clone https://github.com/zyvorai/zyvor-guestkit.git guestkit
-  git -C guestkit checkout c96f87dd1794df41796b9d02a71680ee5fcdbebe
-  git clone https://github.com/zyvorai/zyvor-machina.git machina
-  ```
-  Without it `cargo` cannot load the workspace.
-- **libvirt development headers** (`libvirt-dev` / `libvirt-devel`), plus `pkg-config`, `libssl-dev`, `libpam0g-dev` (`pam-devel`), `libclang-dev` and `clang`. `machinactl deps` installs these.
-- **`protoc`** (`protobuf-compiler`), needed to build `machina-agent` (`agent/build.rs`). CI installs it; `machinactl deps` does **not** (`install.sh` does), so install it yourself before `./machinactl deploy`.
-- **Node.js 22 and npm** for the web UI (CI uses Node 22). `machinactl deps` installs the distribution's `nodejs npm` only when `node` is missing, and some distributions ship one too old for the web build.
-- **Runtime:** libvirt and QEMU (installed by `deps`), `libpam`, `libssl`. `libssh-4` at runtime: *verify*; no reference to it was found in this repository's packaging, CI or scripts.
-- **Rust (stable), installed with rustup for the user who runs `deploy`, before you run it.** `deps` runs as root and installs rustup only into root's home, while the build step runs as your user (`su - $SUDO_USER`), so on a clean host it fails with `cargo: not found`.
+Run it as that user, not as root: packages are installed through `sudo`, the build runs as you. Allow about 8 GB of free disk for packages, toolchains and the first release build.
 
-**What `./machinactl deploy` does and installs.** It runs `deps`, builds the workspace in release mode **including the web UI** (it fails if Node/npm is missing), runs `make install` and starts the daemon. `./machinactl deploy --no-web` is the API-only opt-out:
+**What `deps` (run first by `deploy`) sets up.** All of it is skipped when already present, so re-running is safe.
 
-- binaries in `/usr/local/bin` (`machina-daemon`, plus `machina-bpfd` and `machina-cni` if built); config `/etc/machina/config.toml`; `/etc/default/machina-daemon`; systemd units in `/usr/lib/systemd/system`; state in `/var/lib/machina`.
+- **System packages** from the distribution: libvirt (and headers), QEMU/KVM, compilers, `pkg-config`, OpenSSL and PAM headers, `libclang`, `protoc` and a few utilities. On the RHEL family it enables the CRB (or PowerTools / CodeReady Builder) repository.
+- **Node.js for the web UI**: if no `node` 22.22 or newer (with npm) is found, a pinned Node 22 from nodejs.org, verified against a SHA-256 recorded in the source, is unpacked into `/usr/local/lib/machina-node`. The distribution's `node` is left alone.
+- **Rust for your user**: a pinned toolchain through rustup. If you have no rustup, a pinned `rustup-init` (SHA-256 verified) installs it in your home; if you do, only the pinned toolchain is added and your default is unchanged.
+- **guestkit**: the controller has a path dependency on `../../guestkit`, so the commit CI pins is cloned as `guestkit` next to the source directory. An existing checkout at another commit is never modified: `deps` stops and prints the command to run (`MACHINA_GUESTKIT_ANY=1` builds against it anyway).
+
+Without `sudo` for the build part: `./machinactl toolchain` sets up Rust and guestkit for the current user, and `./machinactl build` checks every prerequisite first and names what is missing. The exact pins are in [`scripts/lib/build-prereqs.sh`](../scripts/lib/build-prereqs.sh). Behind a proxy, set `https_proxy`; `machinactl` carries it through `sudo`.
+
+The native eBPF datapath is not built by this path: it needs a nightly toolchain and `bpf-linker` (`make bpf-deps`). Without them `machina-bpfd` is not installed and the rest of Machina works; run `make bpf-deps`, then `./machinactl build` and `sudo ./machinactl install` to add it.
+
+**What `./machinactl deploy` does and installs.** It runs `deps`, builds the workspace in release mode **including the web UI** (it fails if Node/npm is missing), runs `make install`, creates a self-signed certificate in `/etc/machina/ssl` if the config uses the default paths and none exists, enables the daemon at boot and starts it. `./machinactl deploy --no-web` is the API-only opt-out:
+
+- binaries in `/usr/local/bin` (`machina-daemon`, `machinactl`, `machina-cni` if built, and `machina-bpfd` if built with its eBPF programs); config `/etc/machina/config.toml` and `/etc/machina/backup.conf` (written on first install only, never overwritten); `/etc/default/machina-daemon`; the backup script and `machina-backup` units (timer not enabled: `machinactl backup enable`); systemd units in `/usr/lib/systemd/system`; state in `/var/lib/machina`.
 - the web UI in `/usr/local/share/machina/web` (not with `--no-web`).
 - **not** the controller or agent (`make install` copies them only with `INSTALL_PLATFORM=1`; `scripts/install-platform.sh` sets them up) and no generated `admin` password: that comes from the packages and `install-platform.sh`.
 
-Console sign-in is a Linux (PAM) account as described above.
+Console sign-in is a Linux (PAM) account as described above. It uses the PAM service named by `pam_service` in `/etc/machina/config.toml` (`sshd` by default, so a host without `openssh-server` needs it installed or another service set; `verify` warns about this). On the RHEL family and Fedora, `sudo` does not search `/usr/local/bin`: use `sudo /usr/local/bin/machinactl ...`.
 
 ## What was tested
 

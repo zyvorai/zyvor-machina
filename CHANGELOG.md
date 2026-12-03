@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- **Source install on a clean host.** `./machinactl deploy` no longer needs manual preparation on Debian/Ubuntu and
+  Fedora/RHEL-family hosts: `deps` installs `protoc`, a pinned Node 22 (when no Node 22.22+ is present), the pinned Rust
+  toolchain for the building user (checksum-verified `rustup-init` instead of `curl | sh`) and the pinned `guestkit`
+  checkout; it enables CRB on the RHEL family and recognises AlmaLinux. New `machinactl toolchain`; `build` checks its
+  prerequisites and says what to run.
+- **`make install` / `deploy` fixes.** An existing `/etc/machina/config.toml` (and `/etc/default/machina-platform`) is no
+  longer overwritten. `deploy` creates the default self-signed certificate when missing (the daemon exited without it) and
+  enables the daemon at boot. A `machina-bpfd` built without its eBPF programs is no longer installed (it crash-looped).
+  `machinactl`, the backup script and units are installed; `deps` adds `genisoimage` and `sqlite3`; Ubuntu 26.04 gets a
+  real QEMU package name; `verify`/`health` print VM counts correctly. `verify` waits for the daemon to listen (a slow
+  first start made a good `deploy` exit 1) and warns when the configured PAM service is missing.
+
 - **App icon.** Machina has its own icon in place of the shared orange "Z": console favicon, apple-touch-icon and
   header mark, the landing page, the docs site and `docs/brand/`.
 - **Web console.** Dialogs on the Core pages were clipped to the page and see-through; network creation moves the DHCP

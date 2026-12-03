@@ -106,7 +106,7 @@ CPU scaling, and the explicit routing/peering limitations.
 
 | When this happens… | Machina gives you… |
 |---|---|
-| You want a private cloud, but OpenStack is a six-week project and a full-time team | A few Rust services, embedded SQLite (PostgreSQL when you outgrow it) and a browser UI on `:5092`; `./machinactl deploy` builds and installs the single-host daemon from source once the [prerequisites](#quickstart) are in place |
+| You want a private cloud, but OpenStack is a six-week project and a full-time team | A few Rust services, embedded SQLite (PostgreSQL when you outgrow it) and a browser UI on `:5092`; [`./machinactl deploy`](#quickstart) builds and installs the single-host daemon from source |
 | VMware renewal quotes keep climbing | Open KVM/libvirt underneath, with HA failover, DRS and live migration on top |
 | libvirt ops live in a pile of `virsh` scripts | One dashboard, a REST API with 1,000+ routes, a CLI and a Terraform provider over the same model |
 | Every console needs its own gateway | noVNC, SPICE, serial and SSH proxied by the daemon, with RBAC and audit |
@@ -327,29 +327,22 @@ print([i["InstanceId"] for r in ec2.describe_instances()["Reservations"] for i i
 
 ## Quickstart
 
-A source build on a Linux host with KVM, root and systemd. `./machinactl deploy` installs most system packages itself, but
-only on Debian/Ubuntu and Fedora/RHEL-family hosts, and **it does not succeed on a clean host without the steps below**.
-Do these first, as the user who will run `deploy`:
-
-1. **Rust (rustup), for that user.** `deploy` installs dependencies as root but builds as your own user; if `cargo` is not
-   already on that user's login-shell `PATH`, the build stops with "cargo: not found".
-2. **`protoc`** (`sudo apt-get install protobuf-compiler` or `sudo dnf install protobuf-compiler`). `deploy` does not install it.
-3. **Node.js 22** (what CI uses) with npm, for the web console. `deploy` only installs the distribution's `nodejs` when none
-   is present, and that can be too old for the web build.
-4. **The `guestkit` sibling checkout** at the commit CI pins, next to the `machina` directory.
+A source build on a Linux host with KVM, systemd and `git`, run as your own user (who can use `sudo`) on Debian/Ubuntu or
+Fedora/RHEL-family (Rocky, Alma) hosts:
 
 ```bash
-curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y && source "$HOME/.cargo/env"
-git clone https://github.com/zyvorai/zyvor-guestkit.git guestkit
-git -C guestkit checkout c96f87dd1794df41796b9d02a71680ee5fcdbebe
 git clone https://github.com/zyvorai/zyvor-machina.git machina && cd machina
 ./machinactl deploy        # deps · build (incl. web UI) · install · start · verify
 # open https://<host>:5092 and sign in with a Linux (PAM) account on that host
 ```
 
-`deploy` installs the daemon and web console only (no controller, agent or generated `admin`) and puts files under
-`/usr/local` and `/etc/machina`; `./machinactl deploy --no-web` skips the web UI. Details:
-[build-from-source prerequisites](docs/QUICKSTART.md#build-from-source-single-host).
+`deploy` installs the system packages (including `protoc`), Node.js for the web build, the pinned Rust toolchain for your
+user and the pinned [`guestkit`](https://github.com/zyvorai/zyvor-guestkit) checkout as `../guestkit`, then builds as your
+user. The first build takes a while and needs about 8 GB of free disk. Re-running it is safe.
+
+`deploy` installs the daemon and web console only (no controller, agent or generated `admin`), with a self-signed
+certificate, under `/usr/local` and `/etc/machina`; `./machinactl deploy --no-web` skips the web UI. Details:
+[what is installed and from where](docs/QUICKSTART.md#build-from-source-single-host).
 
 **What you can download today:** the only published GitHub release is the macOS app (`macos-v0.5.0`). There are no Linux `.deb`/`.rpm`/bundle downloads yet; the server is built from source (above) or packaged with `scripts/release/build-release.sh`. The package path (controller, agent, generated `admin`) is in [docs/INSTALL.md](docs/INSTALL.md).
 
@@ -366,7 +359,7 @@ From your laptop to a remote host (sources are rsync'd and built on the server; 
 ### Requirements
 
 - 64-bit Linux (x86_64 or aarch64) with VT-x/AMD-V, so `/dev/kvm` exists, and libvirt. The release workflow builds amd64 and arm64 packages, but none is published on GitHub yet (see the Quickstart above).
-- Ubuntu, Debian, Fedora, RHEL/Alma/Rocky, openSUSE or Arch (`./machinactl deps` handles the Debian and Fedora/RHEL families only; elsewhere install the packages yourself).
+- Ubuntu, Debian, Fedora, RHEL/Alma/Rocky, openSUSE or Arch (`./machinactl deploy` from source handles the Debian and Fedora/RHEL families only; elsewhere install the packages yourself).
 - Native eBPF: kernel with BTF and cgroup v2; 6.6+ for TCX attach, BPF-LSM (`lsm=...,bpf`) for VMM guard enforcement, 6.12+ for the sched_ext scheduler. `GET /api/v1/bpf/status` shows what your kernel supports.
 - Ports: `5092` (daemon, web UI), `5093` (controller), `50051`/`50052` (agent). [Full port list →](docs/handbook/README.md#ports)
 - Any current browser; consoles need no plugins.
@@ -405,7 +398,7 @@ From your laptop to a remote host (sources are rsync'd and built on the server; 
 
 ## Develop
 
-The Rust workspace needs Linux libvirt headers; build on Linux (or use `deploy-remote.sh --remote-build` from a Mac). `machina-core` does not compile on macOS. The controller also has a path dependency on the sibling [zyvor-guestkit](https://github.com/zyvorai/zyvor-guestkit) repository (`controller/Cargo.toml` points at `../../guestkit`): check it out as a directory named `guestkit` next to the `machina` directory, at the commit CI pins (`c96f87dd1794df41796b9d02a71680ee5fcdbebe`, guestkit 1.3.1, as in `Cargo.lock`; see `.github/workflows/ci.yml`), or `cargo` cannot load the workspace. `deploy-remote.sh` rsyncs `../guestkit` to the server when it finds it. The web UI builds anywhere (`npm ci`, `npm test` and `npm run build` pass on macOS).
+The Rust workspace needs Linux libvirt headers; build on Linux (or use `deploy-remote.sh --remote-build` from a Mac). `machina-core` does not compile on macOS. The controller also has a path dependency on the sibling [zyvor-guestkit](https://github.com/zyvorai/zyvor-guestkit) repository (`controller/Cargo.toml` points at `../../guestkit`): `./machinactl toolchain` checks it out as `../guestkit` at the commit CI pins (guestkit 1.3.1, as in `Cargo.lock`), together with the pinned Rust toolchain; without it `cargo` cannot load the workspace. `deploy-remote.sh` rsyncs `../guestkit` to the server when it finds it. The web UI builds anywhere (`npm ci`, `npm test` and `npm run build` pass on macOS).
 
 ```bash
 make build && make test && make lint       # Rust workspace (Linux); `make test` also runs the web vitest suite
