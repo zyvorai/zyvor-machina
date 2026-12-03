@@ -50,7 +50,8 @@
     "fast-uri": "^3.1.9",
     "follow-redirects": "^1.16.1",
     "launch-editor": "^2.14.2",
-    "dompurify": "^3.4.17"
+    "dompurify": "^3.4.17",
+    "websocket-driver": "^0.8.1"
   },
   "browserslist": {
     "production": [
