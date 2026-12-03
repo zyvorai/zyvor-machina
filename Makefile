@@ -398,9 +398,20 @@ web-clean: ## Remove web build artifacts
 install: ## Install binaries, web UI, config, systemd unit, and mkosi workspace defs
 	@test -f target/release/machina-daemon || { echo "Run 'make' or 'make release' first"; exit 1; }
 	install -Dm755 target/release/machina-daemon $(DESTDIR)$(BINDIR)/machina-daemon
+	@# A machina-bpfd built without its eBPF programs refuses to start (MACHINA_BPF_REQUIRED), so it is not installed.
 	@if [ -f target/release/machina-bpfd ]; then \
-		install -Dm755 target/release/machina-bpfd $(DESTDIR)$(BINDIR)/machina-bpfd; \
-		install -Dm644 contrib/machina-bpfd.service $(DESTDIR)$(UNITDIR)/machina-bpfd.service; \
+		if target/release/machina-bpfd --probe 2>/dev/null | grep -q '"programs_compiled": false'; then \
+			echo "NOTE: machina-bpfd was built without its eBPF programs - not installing it (native eBPF datapath off)."; \
+			echo "      To enable it: make bpf-deps, rebuild (./machinactl build), then sudo ./machinactl install"; \
+			if [ -z "$(DESTDIR)" ] && $(BINDIR)/machina-bpfd --probe 2>/dev/null | grep -q '"programs_compiled": false'; then \
+				systemctl disable --now machina-bpfd 2>/dev/null || true; \
+				rm -f $(BINDIR)/machina-bpfd $(UNITDIR)/machina-bpfd.service; \
+				echo "      Removed an earlier machina-bpfd that had no programs either."; \
+			fi; \
+		else \
+			install -Dm755 target/release/machina-bpfd $(DESTDIR)$(BINDIR)/machina-bpfd; \
+			install -Dm644 contrib/machina-bpfd.service $(DESTDIR)$(UNITDIR)/machina-bpfd.service; \
+		fi; \
 	fi
 	@if [ -f target/release/machina-cni ]; then \
 		install -Dm755 target/release/machina-cni $(DESTDIR)$(BINDIR)/machina-cni; \
@@ -414,9 +425,18 @@ install: ## Install binaries, web UI, config, systemd unit, and mkosi workspace 
 		if [ -f target/release/machina-dbtool ]; then install -Dm755 target/release/machina-dbtool $(DESTDIR)$(BINDIR)/machina-dbtool; fi; \
 		install -Dm644 contrib/machina-controller.service $(DESTDIR)$(UNITDIR)/machina-controller.service; \
 		install -Dm644 contrib/machina-agent.service $(DESTDIR)$(UNITDIR)/machina-agent.service; \
-		install -Dm644 contrib/machina-platform.env $(DESTDIR)/etc/default/machina-platform; \
+		test -f $(DESTDIR)/etc/default/machina-platform || install -Dm600 contrib/machina-platform.env $(DESTDIR)/etc/default/machina-platform; \
 	fi
-	install -Dm644 contrib/machina.toml $(DESTDIR)$(SYSCONFDIR)/machina/config.toml
+	@# Configuration is the operator's: written on first install only.
+	@test -f $(DESTDIR)$(SYSCONFDIR)/machina/config.toml || install -Dm644 contrib/machina.toml $(DESTDIR)$(SYSCONFDIR)/machina/config.toml
+	@test -f $(DESTDIR)$(SYSCONFDIR)/machina/backup.conf || install -Dm600 contrib/backup.conf $(DESTDIR)$(SYSCONFDIR)/machina/backup.conf
+	install -Dm755 scripts/backup.sh $(DESTDIR)$(DATADIR)/machina/scripts/backup.sh
+	install -Dm644 scripts/lib/netpol-ctl.sh $(DESTDIR)$(DATADIR)/machina/scripts/lib/netpol-ctl.sh
+	install -Dm644 scripts/lib/metal-ctl.sh $(DESTDIR)$(DATADIR)/machina/scripts/lib/metal-ctl.sh
+	install -Dm755 machinactl $(DESTDIR)$(BINDIR)/machinactl
+	install -Dm644 contrib/machina-backup.service $(DESTDIR)$(UNITDIR)/machina-backup.service
+	install -Dm644 contrib/machina-backup.timer $(DESTDIR)$(UNITDIR)/machina-backup.timer
+	install -d $(DESTDIR)/var/lib/machina/backups $(DESTDIR)/mnt/machina-backup
 	install -Dm644 contrib/machina-daemon.service $(DESTDIR)$(UNITDIR)/machina-daemon.service
 	@test -f $(DESTDIR)/etc/default/machina-daemon || install -Dm644 contrib/machina-daemon.default $(DESTDIR)/etc/default/machina-daemon
 	@if [ -d web/dist ]; then \
@@ -454,6 +474,8 @@ uninstall: stop ## Remove installed files and stop service
 	rm -f $(DESTDIR)$(UNITDIR)/machina-cni.service
 	rm -f $(DESTDIR)$(BINDIR)/machina
 	rm -f $(DESTDIR)$(UNITDIR)/machina-daemon.service
+	rm -f $(DESTDIR)$(UNITDIR)/machina-backup.service $(DESTDIR)$(UNITDIR)/machina-backup.timer
+	rm -f $(DESTDIR)$(BINDIR)/machinactl
 	rm -rf $(DESTDIR)$(DATADIR)/machina
 	rm -rf $(DESTDIR)$(SYSCONFDIR)/machina
 	systemctl daemon-reload 2>/dev/null || true

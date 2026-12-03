@@ -178,7 +178,7 @@ cmd_deps() {
             info "Libvirt & virtualization..."
             dnf install -y \
                 libvirt libvirt-devel libvirt-daemon-kvm \
-                qemu-kvm qemu-img virt-install \
+                qemu-kvm qemu-img virt-install genisoimage \
                 || { err "Failed to install libvirt packages (on RHEL family, libvirt-devel needs the CRB repository)"; exit 1; }
             dnf install -y virt-viewer || warn "virt-viewer is not available (optional)"
 
@@ -194,7 +194,7 @@ cmd_deps() {
             # EL ships curl-minimal, which conflicts with the full curl package and is enough here.
             command -v curl &>/dev/null || dnf install -y curl || { err "Failed to install curl"; exit 1; }
             dnf install -y \
-                ca-certificates openssl jq rsync socat nftables wireguard-tools procps-ng iproute \
+                ca-certificates openssl jq rsync socat nftables wireguard-tools procps-ng iproute sqlite \
                 || { err "Failed to install utilities"; exit 1; }
 
             ok "All Fedora/RHEL packages installed"
@@ -212,7 +212,7 @@ cmd_deps() {
             [[ "$(uname -m)" == aarch64 ]] && qemu_pkg=qemu-system-arm
             apt-get install -y \
                 libvirt-daemon-system libvirt-dev libvirt-clients \
-                "$qemu_pkg" qemu-utils virtinst virt-viewer \
+                "$qemu_pkg" qemu-utils virtinst virt-viewer genisoimage \
                 || { err "Failed to install libvirt packages (on Ubuntu, the universe repository must be enabled)"; exit 1; }
 
             info "Build tools..."
@@ -225,7 +225,7 @@ cmd_deps() {
 
             info "Utilities..."
             apt-get install -y \
-                ca-certificates openssl curl jq rsync socat nftables wireguard-tools procps iproute2 \
+                ca-certificates openssl curl jq rsync socat nftables wireguard-tools procps iproute2 sqlite3 \
                 || { err "Failed to install utilities"; exit 1; }
 
             ok "All Ubuntu/Debian packages installed"
@@ -364,6 +364,44 @@ cmd_test() {
     ok "All tests passed"
 }
 
+# ── TLS material ────────────────────────────────────────────────────────
+generate_tls_cert() { # CERT KEY
+    local cert_file="$1" key_file="$2" hostname ip san
+    hostname=$(hostname -f 2>/dev/null || hostname)
+    san="DNS:$hostname,DNS:localhost,IP:127.0.0.1"
+    # Browsers reach a fresh host by address; a SAN without it is a name mismatch, not just "self-signed".
+    ip=$(ip -4 route get 1.1.1.1 2>/dev/null | awk '{for (i=1;i<NF;i++) if ($i=="src") { print $(i+1); exit }}') || ip=""
+    [[ -n "$ip" && "$ip" != 127.0.0.1 ]] && san="$san,IP:$ip"
+    info "Generating self-signed certificate for $hostname..."
+    # umask 077 so key_file is created non-world-readable from the first byte openssl
+    # writes — no window where the private key sits world-readable before the chmod below.
+    (umask 077 && openssl req -x509 -newkey rsa:4096 \
+        -keyout "$key_file" -out "$cert_file" \
+        -sha256 -days 365 -nodes \
+        -subj "/CN=$hostname/O=machina" \
+        -addext "subjectAltName=$san" \
+        2>/dev/null) || { err "openssl could not create $cert_file"; return 1; }
+    chmod 600 "$key_file"
+    chmod 644 "$cert_file"
+}
+
+# The shipped config serves HTTPS and the daemon exits at start without the certificate. Create the default pair
+# when the config asks for it and neither file exists; never replace anything.
+ensure_tls_cert() { # [CONFIG] [DIR]
+    local cfg="${1:-/etc/machina/config.toml}" dir="${2:-/etc/machina/ssl}"
+    [[ -f "$cfg" ]] || return 0
+    awk '/^\[/ { tls = ($0 ~ /^\[tls\]/) } tls && /^[ \t]*enabled[ \t]*=[ \t]*true/ { found=1 } END { exit !found }' "$cfg" || return 0
+    grep -q "\"$dir/cert.pem\"" "$cfg" && grep -q "\"$dir/key.pem\"" "$cfg" || return 0
+    if [[ -f "$dir/cert.pem" && -f "$dir/key.pem" ]]; then return 0; fi
+    if [[ -e "$dir/cert.pem" || -e "$dir/key.pem" ]]; then
+        err "only one of $dir/cert.pem and $dir/key.pem exists; restore the other, or move it aside and re-run"
+        return 1
+    fi
+    mkdir -p "$dir"
+    generate_tls_cert "$dir/cert.pem" "$dir/key.pem" || return 1
+    ok "Self-signed certificate created in $dir (replace it with one from your CA)"
+}
+
 # ── install ─────────────────────────────────────────────────────────────
 cmd_install() {
     need_root
@@ -377,6 +415,7 @@ cmd_install() {
     cd "$SCRIPT_DIR"
     make install
     systemctl daemon-reload
+    ensure_tls_cert || exit 1
 
     # Create state directories
     mkdir -p /var/lib/machina/backups
@@ -456,6 +495,8 @@ cmd_deploy() {
     echo ""
 
     cmd_install
+    systemctl enable machina-daemon >/dev/null 2>&1 && ok "machina-daemon starts at boot" \
+        || warn "could not enable machina-daemon; it will not start after a reboot"
     echo ""
 
     cmd_start
@@ -496,6 +537,7 @@ cmd_reinstall() {
     cd "$SCRIPT_DIR"
     make install
     systemctl daemon-reload
+    ensure_tls_cert || exit 1
     systemctl start machina-daemon
     sleep 2
 
@@ -760,22 +802,21 @@ cmd_verify() {
     fi
 
     info "Checking VM list..."
-    local vm_response
-    vm_response=$(curl -sk "$API_URL/api/$API_VERSION/vms" --max-time 5 2>/dev/null)
-    if [[ -n "$vm_response" ]]; then
-        local vm_count
-        vm_count=$(echo "$vm_response" | jq 'if type=="array" then length else 0 end' 2>/dev/null || echo "0")
-        ok "VM list: $vm_count VM(s)"
-    else
-        warn "VM list endpoint not responding"
-    fi
+    local vm_response vm_code
+    vm_response=$(curl -sk -w '\n%{http_code}' "$API_URL/api/$API_VERSION/vms" --max-time 5 2>/dev/null) || vm_response=$'\n000'
+    vm_code=${vm_response##*$'\n'}
+    case "$vm_code" in
+        200) ok "VM list: $(jq 'if type=="array" then length else 0 end' <<<"${vm_response%$'\n'*}" 2>/dev/null || echo '?') VM(s)" ;;
+        401) info "VM list needs sign-in (HTTP 401): not checked" ;;
+        *)   warn "VM list endpoint not responding (HTTP $vm_code)" ;;
+    esac
 
     info "Checking libvirt..."
     if virsh list --all &>/dev/null; then
         local running
-        running=$(virsh list --state-running --name 2>/dev/null | grep -c . || echo "0")
+        running=$(virsh list --state-running --name 2>/dev/null | grep -c . || true)
         local total
-        total=$(virsh list --all --name 2>/dev/null | grep -c . || echo "0")
+        total=$(virsh list --all --name 2>/dev/null | grep -c . || true)
         ok "libvirt: $running running, $total total"
     else
         warn "virsh not accessible"
@@ -825,8 +866,8 @@ cmd_health() {
     if virsh uri &>/dev/null; then
         ok "libvirt connected: $(virsh uri 2>/dev/null)"
         local running total
-        running=$(virsh list --state-running --name 2>/dev/null | grep -c . || echo "0")
-        total=$(virsh list --all --name 2>/dev/null | grep -c . || echo "0")
+        running=$(virsh list --state-running --name 2>/dev/null | grep -c . || true)
+        total=$(virsh list --all --name 2>/dev/null | grep -c . || true)
         ok "VMs: $running running, $total total"
     else
         err "libvirt not accessible"; ((errors++)) || true
@@ -1509,21 +1550,7 @@ cmd_tls() {
         [[ "$answer" != "y" && "$answer" != "Y" ]] && return
     fi
 
-    local hostname
-    hostname=$(hostname -f 2>/dev/null || hostname)
-
-    info "Generating self-signed certificate for $hostname..."
-    # umask 077 so key_file is created non-world-readable from the first byte openssl
-    # writes — no window where the private key sits world-readable before the chmod below.
-    (umask 077 && openssl req -x509 -newkey rsa:4096 \
-        -keyout "$key_file" -out "$cert_file" \
-        -sha256 -days 365 -nodes \
-        -subj "/CN=$hostname/O=machina" \
-        -addext "subjectAltName=DNS:$hostname,DNS:localhost,IP:127.0.0.1" \
-        2>/dev/null)
-
-    chmod 600 "$key_file"
-    chmod 644 "$cert_file"
+    generate_tls_cert "$cert_file" "$key_file"
 
     ok "Certificate generated"
     info "Cert: $cert_file"
@@ -1681,11 +1708,20 @@ cmd_sprite() {
 
 # ── VM network policy / labels / flows ───────────────────────────────────
 # Args: the remaining CLI args; consumes a leading or trailing --fleet.
+# Next to the script in a source tree; under share/ for the copy `make install` puts on PATH.
+np_lib_dir() {
+    if [[ -d "$SCRIPT_DIR/scripts/lib" ]]; then
+        echo "$SCRIPT_DIR/scripts/lib"
+    else
+        echo "$(dirname "$SCRIPT_DIR")/share/machina/scripts/lib"
+    fi
+}
+
 np_setup() {
     # shellcheck source=scripts/lib/netpol-ctl.sh
-    source "$SCRIPT_DIR/scripts/lib/netpol-ctl.sh"
+    source "$(np_lib_dir)/netpol-ctl.sh"
     # shellcheck source=scripts/lib/metal-ctl.sh
-    source "$SCRIPT_DIR/scripts/lib/metal-ctl.sh"
+    source "$(np_lib_dir)/metal-ctl.sh"
     NP_BASE="$API_URL/api/$API_VERSION"
     if [[ "${NP_FLEET:-0}" == 1 ]]; then
         NP_BASE="$API_URL/api/$API_VERSION/platform/controller/api/$API_VERSION"

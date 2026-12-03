@@ -111,11 +111,11 @@ Run it as that user, not as root: packages are installed through `sudo`, the bui
 
 Without `sudo` for the build part: `./machinactl toolchain` sets up Rust and guestkit for the current user, and `./machinactl build` checks every prerequisite first and names what is missing. The exact pins are in [`scripts/lib/build-prereqs.sh`](../scripts/lib/build-prereqs.sh). Behind a proxy, set `https_proxy`; `machinactl` carries it through `sudo`.
 
-The native eBPF programs are not built by this path (they need a nightly toolchain and `bpf-linker`, see `make bpf-deps`); without them `machina-bpfd` reports no datapath.
+The native eBPF datapath is not built by this path: it needs a nightly toolchain and `bpf-linker` (`make bpf-deps`). Without them `machina-bpfd` is not installed and the rest of Machina works; run `make bpf-deps`, then `./machinactl build` and `sudo ./machinactl install` to add it.
 
-**What `./machinactl deploy` does and installs.** It runs `deps`, builds the workspace in release mode **including the web UI** (it fails if Node/npm is missing), runs `make install` and starts the daemon. `./machinactl deploy --no-web` is the API-only opt-out:
+**What `./machinactl deploy` does and installs.** It runs `deps`, builds the workspace in release mode **including the web UI** (it fails if Node/npm is missing), runs `make install`, creates a self-signed certificate in `/etc/machina/ssl` if the config uses the default paths and none exists, enables the daemon at boot and starts it. `./machinactl deploy --no-web` is the API-only opt-out:
 
-- binaries in `/usr/local/bin` (`machina-daemon`, plus `machina-bpfd` and `machina-cni` if built); config `/etc/machina/config.toml`; `/etc/default/machina-daemon`; systemd units in `/usr/lib/systemd/system`; state in `/var/lib/machina`.
+- binaries in `/usr/local/bin` (`machina-daemon`, `machinactl`, `machina-cni` if built, and `machina-bpfd` if built with its eBPF programs); config `/etc/machina/config.toml` and `/etc/machina/backup.conf` (written on first install only, never overwritten); `/etc/default/machina-daemon`; the backup script and `machina-backup` units (timer not enabled: `machinactl backup enable`); systemd units in `/usr/lib/systemd/system`; state in `/var/lib/machina`.
 - the web UI in `/usr/local/share/machina/web` (not with `--no-web`).
 - **not** the controller or agent (`make install` copies them only with `INSTALL_PLATFORM=1`; `scripts/install-platform.sh` sets them up) and no generated `admin` password: that comes from the packages and `install-platform.sh`.
 

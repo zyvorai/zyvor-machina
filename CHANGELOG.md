@@ -7,6 +7,11 @@
   toolchain for the building user (checksum-verified `rustup-init` instead of `curl | sh`) and the pinned `guestkit`
   checkout; it enables CRB on the RHEL family and recognises AlmaLinux. New `machinactl toolchain`; `build` checks its
   prerequisites and says what to run.
+- **`make install` / `deploy` fixes.** An existing `/etc/machina/config.toml` (and `/etc/default/machina-platform`) is no
+  longer overwritten. `deploy` creates the default self-signed certificate when missing (the daemon exited without it) and
+  enables the daemon at boot. A `machina-bpfd` built without its eBPF programs is no longer installed (it crash-looped).
+  `machinactl`, the backup script and units are installed; `deps` adds `genisoimage` and `sqlite3`; Ubuntu 26.04 gets a
+  real QEMU package name; `verify`/`health` print VM counts correctly.
 
 - **App icon.** Machina has its own icon in place of the shared orange "Z": console favicon, apple-touch-icon and
   header mark, the landing page, the docs site and `docs/brand/`.
