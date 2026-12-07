@@ -164,6 +164,24 @@ check_arch() {
 
 # ── Node.js version check and upgrade ────────────────────────────────
 
+# Distro nodejs packages (e.g. Ubuntu 26.04) ship node without npm.
+ensure_npm() {
+    command -v npm &>/dev/null && return 0
+
+    warn "npm not found. Installing it..."
+    case "$OS_FAMILY" in
+        debian)
+            DEBIAN_FRONTEND=noninteractive $PKG_MANAGER install -y npm >> "$LOG_FILE" 2>&1 || fail "npm install failed"
+            ;;
+        arch)
+            pacman -S --noconfirm npm >> "$LOG_FILE" 2>&1 || fail "npm install failed"
+            ;;
+        *)
+            $PKG_MANAGER install -y npm >> "$LOG_FILE" 2>&1 || fail "npm install failed"
+            ;;
+    esac
+}
+
 ensure_node_20() {
     local node_ver=0
     if command -v node &>/dev/null; then
@@ -175,6 +193,7 @@ ensure_node_20() {
 
     if [ "$node_ver" -ge 20 ] 2>/dev/null; then
         info "Node.js $(node --version) is sufficient"
+        ensure_npm
         return 0
     fi
 
