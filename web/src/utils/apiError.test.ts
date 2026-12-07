@@ -91,3 +91,9 @@ describe('httpStatusHint', () => {
     expect(httpStatusHint(500)).toBe('')
   })
 })
+
+describe('libvirt error codes', () => {
+  it('are removed from what people read', () => {
+    expect(sanitizeErrorText("Domain not found: 'x' [code=nodomain (42), domain=qemu (10)]")).toBe("Domain not found: 'x'")
+  })
+})

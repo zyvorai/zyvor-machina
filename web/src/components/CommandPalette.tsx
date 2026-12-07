@@ -323,7 +323,7 @@ export default function CommandPalette({ onOpenHelp, spotlight = false }: Comman
   // Recent app pages (non-VM routes)
   const recentPagePaths = getRecentPages()
   for (const path of recentPagePaths) {
-    if (pinnedPages.includes(path)) continue
+    if (pinnedPages.includes(path) || unavailable.has(path)) continue
     items.push({
       id: `recent-page-${path}`,
       icon: <Clock className="w-4 h-4" />,

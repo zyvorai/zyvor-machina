@@ -40,8 +40,8 @@ export function unwrapJsonEnvelope(text: string): string {
 
 /** Strip HTML pages and trim noisy API text for UI display. */
 export function sanitizeErrorText(text: string): string {
-  // libvirt appends "[code nodomain (42), domain qemu (10)]", which says nothing to a person.
-  const t = unwrapJsonEnvelope(text).replace(/\s*\[code \w+ \(\d+\), domain [^\]]*\]/g, '').trim()
+  // libvirt appends "[code=nodomain (42), domain=qemu (10)]", which says nothing to a person.
+  const t = unwrapJsonEnvelope(text).replace(/\s*\[code=\w+ \(\d+\), domain=[^\]]*\]/g, '').trim()
   if (!t) return ''
 
   if (/<!DOCTYPE\s+html/i.test(t) || /<html[\s>]/i.test(t) || t.includes('</html>')) {

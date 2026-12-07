@@ -1,7 +1,6 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
-import { Link } from 'react-router'
 import { useCallback, useEffect, useState } from 'react'
 import { Settings } from 'lucide-react'
 import { MacGlassPanel, MacSettingsGroup, MacSettingsGroupBody } from '../../components/platform/mac/PlatformMacUi'
@@ -131,12 +130,7 @@ export default function PlatformSettings({ embedded }: { embedded?: boolean }) {
       title={embedded ? undefined : 'Platform settings'}
       subtitle={embedded ? undefined : 'Cluster name, OIDC, CPU compatibility, HA'}
       icon={embedded ? undefined : <Settings className="w-6 h-6 text-[var(--text-muted)]" />}
-      actions={embedded ? undefined : (
-        <>
-          <Link to="/settings" className="btn-secondary text-sm">Host settings</Link>
-          <PlatformRefreshButton onClick={() => void load()} />
-        </>
-      )}
+      actions={embedded ? undefined : <PlatformRefreshButton onClick={() => void load()} />}
       contentClassName="space-y-4"
     >
       <SettingsBlock embedded={embedded} title="Database" subtitle="Where the controller keeps its state.">

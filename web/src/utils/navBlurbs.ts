@@ -72,5 +72,7 @@ const BLURBS: Record<string, string> = {
 }
 
 export function navBlurb(to: string): string | undefined {
+  // A tab of a page is its own destination; the page's description would be wrong for it.
+  if (to.includes('?tab=')) return BLURBS[to]
   return BLURBS[to.split('?')[0]]
 }
