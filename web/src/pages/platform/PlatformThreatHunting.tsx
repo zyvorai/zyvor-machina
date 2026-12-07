@@ -222,7 +222,7 @@ export default function PlatformThreatHunting() {
         )}
       </MacGlassPanel>
 
-      <MacGlassPanel title="Structured SIEM search" subtitle="POST /api/v1/zeus-security/search — direct OpenSearch query">
+      <MacGlassPanel title="Structured SIEM search" subtitle="Search security events directly">
         <div className="flex flex-wrap gap-2">
           <input
             aria-label="Structured SIEM query"

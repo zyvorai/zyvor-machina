@@ -3,7 +3,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Sparkles } from 'lucide-react'
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { explainInfraObject } from '../../api/ai'
 import { formatUserError } from '../../utils/apiError'
 import { hubLinkClasses, statusToneClass } from '../../utils/semanticColors'
@@ -42,6 +42,8 @@ export default function MachinaExplainObjectPanel({
     }
   }, [kind, id])
 
+  const { pathname } = useLocation()
+
   useEffect(() => { void load() }, [load])
 
   return (
@@ -69,10 +71,10 @@ export default function MachinaExplainObjectPanel({
               {data.risks.map((r) => <li key={r}>⚠ {r}</li>)}
             </ul>
           )}
-          {showOpenLink && kind === 'vm' && (
+          {showOpenLink && kind === 'vm' && pathname !== `/platform/vms/${id}` && (
             <Link to={`/platform/vms/${id}`} className={`text-xs ${hubLinkClasses()}`}>Open VM →</Link>
           )}
-          {showOpenLink && kind === 'host' && (
+          {showOpenLink && kind === 'host' && pathname !== `/platform/hosts/${id}` && (
             <Link to={`/platform/hosts/${id}`} className={`text-xs ${hubLinkClasses()}`}>Open host →</Link>
           )}
         </>

@@ -57,6 +57,7 @@ export type AlertMetric =
   | 'storage_pool_percent'
   | 'backup_failed_24h'
   | 'failed_task_burst'
+  | 'apps_down'
 export type AlertComparator = 'gt' | 'lt'
 export type AlertSeverity = 'info' | 'warning' | 'critical'
 

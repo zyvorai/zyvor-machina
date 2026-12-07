@@ -674,7 +674,7 @@ export default function PlatformReports({ embedded }: { embedded?: boolean } = {
         </MacGlassPanel>
       )}
       {!loading && tab === 'reports' && (
-        <MacGlassPanel title="Autopilot" subtitle="POST /api/v1/ai/autopilot/run — safe auto-fix with audit trail">
+        <MacGlassPanel title="Autopilot" subtitle="Safe automatic fixes, recorded in the audit log">
           <div className="flex flex-wrap items-center gap-2 mb-3">
             <button
               type="button"

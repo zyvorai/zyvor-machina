@@ -69,7 +69,7 @@ export default function HostLibvirtOpsPanel({ hostId, online = true }: Props) {
 
   if (!online) {
     return (
-      <MacGlassPanel title="Host libvirt ops" subtitle="POST /api/v1/hosts/{id}/libvirt">
+      <MacGlassPanel title="Host libvirt ops">
         <p className="text-sm text-[var(--text-muted)]">Host is offline — reconnect the agent to manage storage pools and networks.</p>
       </MacGlassPanel>
     )

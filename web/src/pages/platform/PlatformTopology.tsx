@@ -113,7 +113,7 @@ export default function PlatformTopology() {
           action={<Link to="/platform/enroll" className="btn-primary text-sm">Enroll a host</Link>}
         />
       )}
-      <MacGlassPanel title="Similar incidents" subtitle="GET /api/v1/ai/memory/similar">
+      <MacGlassPanel title="Similar incidents">
         <div className="flex flex-wrap gap-2 mb-3">
           <input className="input text-sm flex-1 min-w-[12rem]" aria-label="Incident search query" value={incidentQuery} onChange={(e) => setIncidentQuery(e.target.value)} />
           <button

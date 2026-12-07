@@ -1,6 +1,7 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
+import { countAlertNotices } from '../../../utils/fleetAlerts'
 import { AlertTriangle, Search } from 'lucide-react'
 import { Link } from 'react-router'
 import { formatFleetDisplayTitle } from '../../../utils/fleetDisplayName'
@@ -35,6 +36,15 @@ export default function MissionControlHero({ state, warnings, onCreateVm }: Prop
     operational: needsAttention > 0 ? 'Up and running.' : 'All systems go.',
   }[status]
 
+  const offline = hosts.length - onlineHosts
+  const noticeCount = countAlertNotices(state.notices)
+  const reasons = status !== 'degraded' || standalone ? [] : [
+    ...(hosts.length === 0 ? [{ to: '/platform/enroll', text: 'No hosts yet' }] : []),
+    ...(offline > 0 ? [{ to: '/platform/hosts', text: `${offline} host${offline === 1 ? '' : 's'} offline` }] : []),
+    ...(state.failedTasks > 0 ? [{ to: '/platform/tasks', text: `${state.failedTasks} failed task${state.failedTasks === 1 ? '' : 's'}` }] : []),
+    ...(noticeCount > 0 ? [{ to: '/platform/notifications', text: `${noticeCount} unread alert${noticeCount === 1 ? '' : 's'}` }] : []),
+  ]
+
   const hour = new Date().getHours()
   const hello = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening'
 
@@ -50,6 +60,15 @@ export default function MissionControlHero({ state, warnings, onCreateVm }: Prop
             ? 'Machina controller is unreachable — inventory and fleet metrics are unavailable until it recovers.'
             : `${hello}. Your private cloud, on one calm screen.`}
         </p>
+        {reasons.length > 0 && (
+          <p className="apple-cta-row" data-testid="attention-reasons">
+            {reasons.map((r) => (
+              <Link key={r.to} to={r.to} className="apple-text-link">
+                {r.text} <span aria-hidden>›</span>
+              </Link>
+            ))}
+          </p>
+        )}
         <div className="apple-cta-row">
           <button type="button" onClick={onCreateVm} className="btn-primary">
             New VM

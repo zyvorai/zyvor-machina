@@ -1050,7 +1050,7 @@ export default function CreateVMPage() {
             <LayoutTemplate className="w-5 h-5 text-[var(--accent)]" aria-hidden />
             Libvirt template catalog
           </h2>
-          <p className="text-xs text-[var(--text-muted)]">GET /api/v1/templates — distinct from saved golden templates below.</p>
+          <p className="text-xs text-[var(--text-muted)]">Built-in templates, separate from your saved golden templates below.</p>
           <ul className="text-sm text-[var(--text-secondary)] space-y-1">
             {libvirtTemplates.slice(0, 8).map((t) => (
               <li key={t.name} className="font-mono text-[var(--accent)]">

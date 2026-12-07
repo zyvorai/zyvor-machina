@@ -10,6 +10,11 @@
   snapshot dialog shows name and description, with the rest under **Advanced options**. The VM page no longer repeats
   the machine's name over the display, RDP and **Save state** are under **More**, and **SPICE→VNC** appears only for a
   SPICE guest.
+- **Restart, Scale and Stop ask first** on Kubernetes Workloads; scaling to 0 says it takes the app offline.
+- **Apps on the home page**, with a new default **App down** alert when a deployment has no ready pod.
+- **"Needs attention" says why**, with links. The setup checklist no longer marks failover done on a single host.
+- **Plainer pages.** Alerts are titled in words, Tasks hides routine upkeep, API paths are off screen, the Templates
+  page is titled Templates, and the host page has one Sync and one Validate button.
 - **Fewer repeats in the menus.** Workloads no longer lists Overview, Machine Finder or Create VM, and Infra no longer
   lists Host Storage (now linked from Storage). The top bar's Machine Finder and New VM, and search, are unchanged.
 - **Security score.** The 0–100 figure labelled "Fleet threat" or "Threat" is higher when things are safer, so it is

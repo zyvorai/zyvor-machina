@@ -1,6 +1,7 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
+import MissionControlApps from './MissionControlApps'
 import { fleetAlertCount } from '../../../utils/fleetAlerts'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
@@ -88,6 +89,8 @@ export default function MissionControlPage() {
         <UpdateBanner />
 
         <MissionControlGetStarted state={state} onCreateVm={openQuickCreateVm} />
+
+        <MissionControlApps />
 
         <MissionControlPulse state={state} warnings={warnings} />
 

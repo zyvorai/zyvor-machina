@@ -3,7 +3,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router'
-import { GitBranch, Loader2, Package, Plus, RefreshCw, Star, Upload } from 'lucide-react'
+import { GitBranch, Loader2, Package, Plus, Star, Upload } from 'lucide-react'
 import { readSshPubkeyFile } from '../../utils/sshPubkeyImport'
 import DetailTabs from '../../components/platform/DetailTabs'
 import PlatformPageChrome, { PlatformBackLink, PlatformRefreshButton, platformStatSubtitle } from '../../components/platform/PlatformPageChrome'
@@ -276,8 +276,8 @@ export default function PlatformTemplates() {
       error={error}
       onErrorRetry={() => void load(false)}
       loading={loading && rows.length === 0}
-      prepend={<PlatformBackLink to="/platform/infrastructure" label="Infrastructure" />}
-      title="Marketplace"
+      prepend={<PlatformBackLink to="/platform/workloads" label="Workloads" />}
+      title="Templates"
       subtitle={
         <span className="flex flex-col gap-1">
           <span className="text-[var(--text-muted)]">Golden image templates and platform integration plugins.</span>
@@ -293,16 +293,13 @@ export default function PlatformTemplates() {
         <>
           {tab === 'templates' && (
             <>
-              <button type="button" aria-label="Refresh" className="btn-secondary text-sm" onClick={() => void load(false)} disabled={loading}>
-                <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-              </button>
               <button type="button" className="btn-secondary text-sm" onClick={() => void seedDefaultTemplates().then((r) => { setRows(r.templates); toast.success(`Catalog: ${r.templates.length} templates`) }).catch((e) => toast.error(formatUserError(e)))}>
                 Restore defaults
               </button>
               <button
                 type="button"
                 className="btn-secondary text-sm flex items-center gap-1.5"
-                title="POST /api/v1/templates/sync-git — pull from configured git remote"
+                title="Pull templates from the configured git repository"
                 onClick={() =>
                   void syncGitTemplates()
                     .then((r) => toast.success(`Synced ${r.synced} template(s) from git`))
@@ -314,7 +311,7 @@ export default function PlatformTemplates() {
               <button
                 type="button"
                 className="btn-secondary text-sm flex items-center gap-1.5"
-                title="CI webhook: POST /api/v1/templates/sync-git/webhook with X-Machina-Template-Sync-Token"
+                title="Run the same sync your CI webhook triggers"
                 onClick={() =>
                   void syncGitTemplatesWebhook()
                     .then((r) => toast.success(`Webhook sync: ${r.synced} template(s)${r.source ? ` (${r.source})` : ''}`))
@@ -330,11 +327,6 @@ export default function PlatformTemplates() {
                 <Plus className="w-4 h-4" /> Publish
               </button>
             </>
-          )}
-          {tab === 'plugins' && (
-            <button type="button" className="btn-secondary text-sm flex items-center gap-1.5" disabled={pluginLoading} onClick={() => void loadPlugins()}>
-              <RefreshCw className={`w-4 h-4 ${pluginLoading ? 'animate-spin' : ''}`} /> Refresh
-            </button>
           )}
           <PlatformRefreshButton onClick={() => void (tab === 'plugins' ? loadPlugins() : load(false))} />
         </>
@@ -370,7 +362,7 @@ export default function PlatformTemplates() {
       {!loading && rows.length === 0 && (
         <TahoeListEmpty
           icon={Package}
-          title="Marketplace is empty"
+          title="No templates yet"
           description="Load the bundled Zyvor template catalog — Ubuntu, Debian, Windows, PostgreSQL, and more."
           primaryAction={{ label: 'Load default templates', onClick: () => void load(true) }}
         />
@@ -411,7 +403,7 @@ export default function PlatformTemplates() {
             <p className="text-center text-[var(--text-muted)] py-8">No templates match — try another category or search.</p>
           ) : (
             <TahoeTableWrap>
-              <table className="apple-table w-full text-sm" aria-label="Marketplace templates">
+              <table className="apple-table w-full text-sm" aria-label="Templates">
                 <thead>
                   <tr>
                     <th scope="col">Template</th>

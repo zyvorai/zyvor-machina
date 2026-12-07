@@ -115,7 +115,11 @@ async fn evaluate_rule(state: &AppState, rule: &Rule) -> anyhow::Result<Vec<(Str
 }
 
 async fn fire(state: &AppState, rule: &Rule, violations: &[(String, f64)]) -> anyhow::Result<()> {
+    let subjects: Vec<&str> = violations.iter().map(|(s, _)| s.as_str()).collect();
     let payload = serde_json::json!({
+        "message": format!("{}: {}", rule.name, subjects.join(", ")),
+        // Repeats of one rule count as one alert until read.
+        "alert_id": rule.id.to_string(),
         "rule_id": rule.id.to_string(),
         "rule": rule.name,
         "metric": rule.metric,
@@ -150,11 +154,12 @@ async fn fire(state: &AppState, rule: &Rule, violations: &[(String, f64)]) -> an
 }
 
 /// Metrics about the fleet itself rather than about one VM (the default rules use these; scope is ignored).
-pub const FLEET_METRICS: [&str; 4] = [
+pub const FLEET_METRICS: [&str; 5] = [
     "host_offline",
     "storage_pool_percent",
     "backup_failed_24h",
     "failed_task_burst",
+    "apps_down",
 ];
 
 pub fn is_fleet_metric(metric: &str) -> bool {
@@ -212,8 +217,45 @@ async fn fleet_values(pool: &crate::db::DbPool, metric: &str) -> anyhow::Result<
             .await?;
             vec![("failed tasks in the last 15 min".into(), n as f64)]
         }
+        // Kubernetes deployments that should be running and have no ready pod.
+        "apps_down" => apps_down(&deployments_json().await),
         _ => Vec::new(),
     })
+}
+
+/// `kubectl get deployments -A -o json`, or empty where there is no cluster to ask.
+async fn deployments_json() -> String {
+    let (program, prefix) = machina_core::kubectl::program();
+    let run = tokio::process::Command::new(program)
+        .args(prefix)
+        .args(["get", "deployments", "-A", "-o", "json", "--request-timeout=10s"])
+        .kill_on_drop(true)
+        .output();
+    match tokio::time::timeout(std::time::Duration::from_secs(15), run).await {
+        Ok(Ok(out)) if out.status.success() => String::from_utf8_lossy(&out.stdout).into_owned(),
+        _ => String::new(),
+    }
+}
+
+/// One `(namespace/name, 1)` per deployment that wants pods and has none ready.
+/// Scaled-to-zero is deliberate and a rolling update keeps a ready pod, so neither fires.
+fn apps_down(json: &str) -> Vec<(String, f64)> {
+    let parsed: serde_json::Value = serde_json::from_str(json).unwrap_or_default();
+    let Some(items) = parsed["items"].as_array() else {
+        return Vec::new();
+    };
+    items
+        .iter()
+        .filter(|d| {
+            d["spec"]["replicas"].as_i64().unwrap_or(1) > 0
+                && d["status"]["readyReplicas"].as_i64().unwrap_or(0) == 0
+        })
+        .map(|d| {
+            let ns = d["metadata"]["namespace"].as_str().unwrap_or("default");
+            let name = d["metadata"]["name"].as_str().unwrap_or("?");
+            (format!("{ns}/{name}"), 1.0)
+        })
+        .collect()
 }
 
 #[cfg(test)]
@@ -276,6 +318,17 @@ mod tests {
         assert_eq!(tasks[0].1, 0.0);
         assert!(!breaches("gt", tasks[0].1, 5.0));
         assert_eq!(fleet_values(&pool, "cpu_percent").await.unwrap().len(), 0);
+    }
+
+    #[test]
+    fn only_apps_with_no_ready_pod_are_down() {
+        let json = r#"{"items":[
+            {"metadata":{"namespace":"website","name":"website"},"spec":{"replicas":1},"status":{}},
+            {"metadata":{"namespace":"a","name":"partly"},"spec":{"replicas":2},"status":{"readyReplicas":1}},
+            {"metadata":{"namespace":"a","name":"stopped"},"spec":{"replicas":0},"status":{}}
+        ]}"#;
+        assert_eq!(apps_down(json), vec![("website/website".to_string(), 1.0)]);
+        assert!(apps_down("").is_empty());
     }
 
     #[test]

@@ -41,7 +41,6 @@ import {
   fenceHost,
   patchHost,
   deleteHost,
-  enqueueValidateHost,
   runHostHealthCheck,
   validateHost,
   type PlatformHostDetail,
@@ -296,7 +295,9 @@ export default function PlatformHostDetailPage() {
       subtitle={host ? (
         <span className="flex flex-wrap items-center gap-2 text-sm">
           <span className={statusPillClasses(hostTone)}>{host.state}</span>
-          <span className={statusPillClasses(host.validation_status === 'valid' ? 'ok' : 'warn')}>{host.validation_status || 'pending'}</span>
+          <span className={statusPillClasses(host.validation_status === 'passed' ? 'ok' : 'warn')} title="Validation checks that this host is ready to run VMs. Run it with Validate now on the General tab.">
+            {host.validation_status === 'passed' ? 'Validated' : host.validation_status === 'failed' ? 'Validation failed' : 'Not validated yet'}
+          </span>
           <span className={statusPillClasses(host.schedulable ? 'ok' : 'warn')}>{host.schedulable ? 'Schedulable' : 'Cordoned'}</span>
           {host.fenced && <span className={statusPillClasses('error')}>Fenced</span>}
           <span className="text-[var(--text-muted)]">·</span>
@@ -361,7 +362,6 @@ export default function PlatformHostDetailPage() {
                 )}
                 <MacSettingsGroup title="Actions">
                   <div className="p-3 flex flex-wrap gap-2">
-                    <button type="button" className="btn-secondary text-sm" onClick={() => void syncHost(id).then(() => toast.success('Sync queued')).catch((e: unknown) => setError(formatUserError(e)))}>Sync</button>
                     <button
                       type="button"
                       className="btn-secondary text-sm"
@@ -390,7 +390,6 @@ export default function PlatformHostDetailPage() {
                     >
                       Validate now
                     </button>
-                    <button type="button" className="btn-secondary text-sm" onClick={() => void enqueueValidateHost(id).then(() => { toast.success('Validation queued'); return load() }).catch((e: unknown) => toast.error(formatUserError(e)))}>Queue validate</button>
                     <button type="button" className="btn-secondary text-sm" onClick={() => void hostMaintenance(id, 'enter').then(() => { toast.success('Maintenance mode entered'); return load() }).catch((e: unknown) => toast.error(formatUserError(e)))}>Maintenance</button>
                     <button type="button" className="btn-destructive text-sm" onClick={() => setShowFenceConfirm(true)}>Fence</button>
                   </div>

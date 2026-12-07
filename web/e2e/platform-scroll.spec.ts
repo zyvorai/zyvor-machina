@@ -15,7 +15,7 @@ test.describe('platform pages document scroll', () => {
     ['/platform/hosts', /hosts/i],
     ['/platform/settings', /settings/i],
     ['/platform/network-canvas', /network canvas/i],
-    ['/platform/templates', /marketplace/i],
+    ['/platform/templates', /templates/i],
     ['/platform/networks', /networks/i],
     ['/platform/zeus/security', /security center/i],
     ['/platform/vms?lens=topology', /machine finder|topology/i],

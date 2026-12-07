@@ -157,7 +157,7 @@ export default function PlatformEvents({ embedded }: { embedded?: boolean } = {}
 
       <section>
         <h2 className="text-sm font-semibold text-[var(--text-secondary)] mb-2">Platform events</h2>
-        <p className="text-xs text-[var(--text-muted)] mb-3">GET /api/v1/events — controller event bus</p>
+        <p className="text-xs text-[var(--text-muted)] mb-3">What the controller has seen happen</p>
         {platformEvents.length === 0 ? (
           <TahoeListEmpty
             icon={ScrollText}
@@ -238,7 +238,7 @@ export default function PlatformEvents({ embedded }: { embedded?: boolean } = {}
       {controllerAudit.length > 0 && (
         <section>
           <h2 className="text-sm font-semibold text-[var(--text-secondary)] mb-2">Controller audit log</h2>
-          <p className="text-xs text-[var(--text-muted)] mb-3">GET /api/v1/audit — {controllerAudit.length} entries</p>
+          <p className="text-xs text-[var(--text-muted)] mb-3">{controllerAudit.length} entries</p>
           <TahoeTableWrap>
             <table className="apple-table w-full font-mono text-xs" aria-label="Controller audit log">
               <thead>

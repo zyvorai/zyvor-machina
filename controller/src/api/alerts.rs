@@ -95,7 +95,7 @@ pub async fn create_alert_rule(
         && !crate::engine::alert_evaluator::is_fleet_metric(&body.metric)
     {
         return Err(ApiError::bad_request(
-            "metric must be cpu_percent, mem_percent, host_offline, storage_pool_percent, backup_failed_24h or failed_task_burst",
+            "metric must be cpu_percent, mem_percent, host_offline, storage_pool_percent, backup_failed_24h, failed_task_burst or apps_down",
         ));
     }
     if !matches!(body.comparator.as_str(), "gt" | "lt") {

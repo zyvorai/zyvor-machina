@@ -1,6 +1,7 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
+import { noticeDescription, noticeTitle } from '../../utils/noticeText'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { useFocusTrap } from '../../hooks/useFocusTrap'
@@ -105,24 +106,13 @@ export default function PlatformNotifications() {
         <ul id={list.listId} className="space-y-3">
           {list.shown.map((n) => {
             const act = actionForKind(n.kind, n.payload, tier)
-            // Most notification producers set `payload.message`, but SOC
-            // detection alerts (engine/soc/detection.rs) and native eBPF
-            // security alerts (engine/zeus_security.rs) set `payload.title`
-            // instead — without this fallback, every one of those rows
-            // rendered as just the bare `kind` ("soc.alert") with no
-            // description at all.
-            const description =
-              typeof n.payload.message === 'string'
-                ? n.payload.message
-                : typeof n.payload.title === 'string'
-                  ? n.payload.title
-                  : null
+            const description = noticeDescription(n.payload)
             return (
               <li key={n.id} className={`rounded-2xl border p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition ${
                 n.delivered ? 'border-white/[0.04] bg-[var(--apple-fill-tertiary)] opacity-70' : statusSurfaceClasses('warn')
               }`}>
                 <div>
-                  <span className={n.delivered ? 'text-[var(--text-muted)]' : `${statusToneClass('warn')} font-medium`}>{n.kind}</span>
+                  <span className={n.delivered ? 'text-[var(--text-muted)]' : `${statusToneClass('warn')} font-medium`} title={n.kind}>{noticeTitle(n.kind)}</span>
                   <div className="text-xs text-[var(--text-muted)] mt-1">{new Date(n.created_at).toLocaleString()}</div>
                   {description && <p className="text-sm text-[var(--text-muted)] mt-1">{description}</p>}
                 </div>

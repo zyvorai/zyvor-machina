@@ -10,7 +10,7 @@ import type { MissionControlFleetState } from './useMissionControlFleet'
 
 const DISMISS_KEY = 'machina-get-started-dismissed'
 
-type Step = { id: string; title: string; hint: string; done: boolean; to?: string; onClick?: () => void; cta: string }
+type Step = { id: string; title: string; hint: string; done: boolean; unavailable?: boolean; to?: string; onClick?: () => void; cta: string }
 
 function agentOk(status?: string | null): boolean {
   return /^(ok|running|active|ready|installed|connected)/i.test(status ?? '')
@@ -56,14 +56,16 @@ export default function MissionControlGetStarted({ state, onCreateVm }: { state:
         to: '/platform/alert-rules',
         cta: 'Add channel',
       }]),
-      { id: 'ha', title: 'Keep machines running', hint: hosts.length < 2 ? 'Needs a second host — add one to enable failover.' : 'Restart VMs on another host if one fails.', done: haOn || hosts.length < 2, to: '/platform/ha', cta: 'High availability' },
+      { id: 'ha', title: 'Keep machines running', hint: hosts.length < 2 ? 'Needs a second host — add one to enable failover.' : 'Restart VMs on another host if one fails.', done: haOn, unavailable: !haOn && hosts.length < 2, to: '/platform/ha', cta: 'High availability' },
     ]
   }, [hosts.length, vms, unprotected, onCreateVm, hasChannel])
 
   if (dismissed || loading || error) return null
-  const doneCount = steps.filter((s) => s.done).length
-  if (doneCount === steps.length) return null
-  const next = steps.find((s) => !s.done)
+  // Steps that cannot be done yet are listed but not counted.
+  const possible = steps.filter((s) => !s.unavailable)
+  const doneCount = possible.filter((s) => s.done).length
+  if (doneCount === possible.length) return null
+  const next = possible.find((s) => !s.done)
 
   return (
     <Reveal>
@@ -72,7 +74,7 @@ export default function MissionControlGetStarted({ state, onCreateVm }: { state:
           <header className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0">
               <p className="apple-eyebrow">Get started</p>
-              <h2 className="apple-display apple-display--sm">{doneCount} of {steps.length} done</h2>
+              <h2 className="apple-display apple-display--sm">{doneCount} of {possible.length} done</h2>
             </div>
             <button
               type="button"
@@ -83,8 +85,8 @@ export default function MissionControlGetStarted({ state, onCreateVm }: { state:
               <X className="h-3.5 w-3.5" /> Dismiss
             </button>
           </header>
-          <div className="nl-getstarted-bar" role="progressbar" aria-label="Setup progress" aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={doneCount}>
-            <i style={{ width: `${(doneCount / steps.length) * 100}%` }} />
+          <div className="nl-getstarted-bar" role="progressbar" aria-label="Setup progress" aria-valuemin={0} aria-valuemax={possible.length} aria-valuenow={doneCount}>
+            <i style={{ width: `${(doneCount / possible.length) * 100}%` }} />
           </div>
           <ol className="nl-getstarted-list">
             {steps.map((s) => {
@@ -101,7 +103,7 @@ export default function MissionControlGetStarted({ state, onCreateVm }: { state:
                     <span className="block text-sm font-medium text-[var(--text-primary)]">{s.title}</span>
                     <span className="block text-xs text-[var(--text-muted)]">{s.hint}</span>
                   </span>
-                  {!s.done ? action : <span className="text-xs text-emerald-600">Done</span>}
+                  {s.unavailable ? <span className="text-xs text-[var(--text-muted)]">Not available yet</span> : !s.done ? action : <span className="text-xs text-emerald-600">Done</span>}
                 </li>
               )
             })}

@@ -189,6 +189,7 @@ export default function PlatformAlertRules() {
               <option value="storage_pool_percent">storage_pool_percent (fleet)</option>
               <option value="backup_failed_24h">backup_failed_24h (fleet)</option>
               <option value="failed_task_burst">failed_task_burst (fleet)</option>
+                <option value="apps_down">apps_down (fleet)</option>
             </select>
             <select className="input text-sm" aria-label="Comparator" value={comparator} onChange={(e) => setComparator(e.target.value as AlertComparator)}>
               <option value="gt">greater than (gt)</option>

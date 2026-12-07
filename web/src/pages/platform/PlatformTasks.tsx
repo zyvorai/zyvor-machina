@@ -1,6 +1,7 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
+import { isRoutineSuccess } from '../../utils/routineTasks'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { ClipboardList, X } from 'lucide-react'
@@ -92,6 +93,12 @@ export default function PlatformTasks() {
     return () => window.clearTimeout(t)
   }, [highlightRow, searchParams, setSearchParams])
 
+  const [showRoutine, setShowRoutine] = useState(false)
+  // An operation filter or a linked task shows everything it asked for.
+  const hideRoutine = !showRoutine && !opFilter && !highlightTaskId
+  const visible = hideRoutine ? rows.filter((t) => !isRoutineSuccess(t)) : rows
+  const hiddenCount = rows.length - visible.length
+
   const statusCounts = {
     '': rows.length,
     pending: rows.filter((t) => t.status === 'pending').length,
@@ -115,7 +122,7 @@ export default function PlatformTasks() {
     >
       <TaskFailuresPanel onShowOperation={(op) => { setOpFilter(op); setFilter('failed') }} onChanged={() => void load()} />
       {controllerHealth && (
-        <MacGlassPanel title="Controller health" subtitle="GET /api/v1/health">
+        <MacGlassPanel title="Controller health">
           <dl className="grid gap-2 text-sm sm:grid-cols-3">
             <div>
               <dt className="text-xs text-[var(--text-muted)]">Status</dt>
@@ -188,11 +195,17 @@ export default function PlatformTasks() {
           </button>
         )}
       </div>
-      {rows.length === 0 && !error ? (
+      {(hiddenCount > 0 || showRoutine) && (
+        <label className="flex items-center gap-2 text-sm text-[var(--text-muted)]">
+          <input type="checkbox" checked={showRoutine} onChange={(e) => setShowRoutine(e.target.checked)} />
+          Show routine upkeep{hiddenCount > 0 ? ` (${hiddenCount} hidden)` : ''}
+        </label>
+      )}
+      {visible.length === 0 && !error ? (
         <PlatformEmptyState title="No tasks" subtitle="Operations like VM create, migrate, and backup appear here." />
       ) : (
         <ul className="space-y-2">
-          {rows.map((t) => {
+          {visible.map((t) => {
             const highlighted = highlightRow?.id === t.id
             return (
             <li

@@ -292,6 +292,34 @@ spec:
     }
   }, [load, toast, ctxTrim])
 
+  const [pendingRun, setPendingRun] = useState<{ title: string; message: string; label: string; run: () => void } | null>(null)
+
+  const askAction = useCallback((payload: Parameters<typeof runK8sAction>[0]) => {
+    const target = `${payload.namespace ?? 'default'}/${payload.name}`
+    const scaling = payload.action === 'scale_deployment'
+    const replicas = scaling ? payload.replicas ?? 0 : null
+    setPendingRun({
+      title: scaling ? 'Scale deployment' : 'Restart workload',
+      message: !scaling
+        ? `Restart ${target}? Its pods are replaced, which can interrupt service.`
+        : replicas === 0
+          ? `Scale ${target} to 0? This takes it offline until you scale it up again.`
+          : `Scale ${target} to ${replicas} replica${replicas === 1 ? '' : 's'}?`,
+      label: scaling ? 'Scale' : 'Restart',
+      run: () => void runAction(payload),
+    })
+  }, [runAction])
+
+  const askKubevirt = useCallback((namespace: string, name: string, action: 'stop' | 'restart') => {
+    const label = action === 'stop' ? 'Stop' : 'Restart'
+    setPendingRun({
+      title: `${label} virtual machine`,
+      message: `${label} ${namespace}/${name}? Anything running on it is interrupted.`,
+      label,
+      run: () => void runKubevirtLifecycle(namespace, name, action),
+    })
+  }, [runKubevirtLifecycle])
+
   const byNs = useMemo(() => {
     const m: Record<string, { pods: number; deployments: number; services: number; kubevirtVms: number }> = {}
     const touch = (ns: string) => {
@@ -471,7 +499,7 @@ spec:
                         <button
                           className="px-2 py-1 rounded-md text-xs bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent)]/30 hover:bg-[var(--accent-soft)] disabled:opacity-50"
                           disabled={acting !== null}
-                          onClick={() => void runAction({
+                          onClick={() => askAction({
                             action: 'rollout_restart_deployment',
                             name: d.metadata.name ?? '',
                             namespace: d.metadata.namespace || 'default',
@@ -482,7 +510,7 @@ spec:
                         <button
                           className="px-2 py-1 rounded-md text-xs bg-purple-500/20 text-purple-600 border border-[var(--apple-hairline)] hover:bg-purple-500/30 disabled:opacity-50"
                           disabled={acting !== null}
-                          onClick={() => void runAction({
+                          onClick={() => askAction({
                             action: 'scale_deployment',
                             name: d.metadata.name ?? '',
                             namespace: d.metadata.namespace || 'default',
@@ -520,7 +548,7 @@ spec:
                       <td className="px-3 py-2 text-[var(--text-primary)]">{d.metadata?.name}</td>
                       <td className="px-3 py-2 text-[var(--text-muted)]">{d.metadata?.namespace || 'default'}</td>
                       <td className="px-3 py-2 text-right">
-                        <button type="button" className="text-xs px-2 py-1 rounded bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent)]/30 disabled:opacity-50" disabled={acting !== null} onClick={() => void runAction({ action: 'rollout_restart_stateful_set', name: d.metadata?.name ?? '', namespace: d.metadata?.namespace || 'default' })}>Restart</button>
+                        <button type="button" className="text-xs px-2 py-1 rounded bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent)]/30 disabled:opacity-50" disabled={acting !== null} onClick={() => askAction({ action: 'rollout_restart_stateful_set', name: d.metadata?.name ?? '', namespace: d.metadata?.namespace || 'default' })}>Restart</button>
                       </td>
                     </tr>
                   )
@@ -547,7 +575,7 @@ spec:
                       <td className="px-3 py-2 text-[var(--text-primary)]">{d.metadata?.name}</td>
                       <td className="px-3 py-2 text-[var(--text-muted)]">{d.metadata?.namespace || 'default'}</td>
                       <td className="px-3 py-2 text-right">
-                        <button type="button" className="text-xs px-2 py-1 rounded bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent)]/30 disabled:opacity-50" disabled={acting !== null} onClick={() => void runAction({ action: 'rollout_restart_daemon_set', name: d.metadata?.name ?? '', namespace: d.metadata?.namespace || 'default' })}>Restart</button>
+                        <button type="button" className="text-xs px-2 py-1 rounded bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent)]/30 disabled:opacity-50" disabled={acting !== null} onClick={() => askAction({ action: 'rollout_restart_daemon_set', name: d.metadata?.name ?? '', namespace: d.metadata?.namespace || 'default' })}>Restart</button>
                       </td>
                     </tr>
                   )
@@ -907,7 +935,7 @@ spec:
                           title="Stop VM"
                           disabled={kubevirtVmBusy != null}
                           className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs bg-[var(--surface-hover)]/80 text-[var(--text-primary)] border border-[var(--apple-hairline)] hover:bg-[var(--surface-hover)] disabled:opacity-50"
-                          onClick={() => void runKubevirtLifecycle(v.namespace, v.name, 'stop')}
+                          onClick={() => askKubevirt(v.namespace, v.name, 'stop')}
                         >
                           <Square className="w-3.5 h-3.5" /> Stop
                         </button>
@@ -916,7 +944,7 @@ spec:
                           title="Restart VM"
                           disabled={kubevirtVmBusy != null}
                           className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs bg-amber-500/15 text-amber-700 border border-amber-500/35 hover:bg-amber-500/25 disabled:opacity-50"
-                          onClick={() => void runKubevirtLifecycle(v.namespace, v.name, 'restart')}
+                          onClick={() => askKubevirt(v.namespace, v.name, 'restart')}
                         >
                           <RotateCw className="w-3.5 h-3.5" /> Restart
                         </button>
@@ -1077,6 +1105,19 @@ spec:
           } finally {
             setKubevirtVmBusy(null)
           }
+        }}
+      />
+      <ConfirmDialog
+        open={pendingRun !== null}
+        title={pendingRun?.title ?? ''}
+        message={pendingRun?.message ?? ''}
+        confirmLabel={pendingRun?.label}
+        variant="warning"
+        onCancel={() => setPendingRun(null)}
+        onConfirm={() => {
+          const next = pendingRun
+          setPendingRun(null)
+          next?.run()
         }}
       />
       <ConfirmDialog
