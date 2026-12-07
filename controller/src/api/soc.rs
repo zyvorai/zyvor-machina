@@ -188,6 +188,9 @@ pub async fn patch_alert(
         .bind(id)
         .execute(&mut *tx)
         .await?;
+        if status == "closed" {
+            mark_alert_notices_read(&mut tx, id).await?;
+        }
     }
     if let Some(assignee) = &body.assigned_to {
         crate::db::query(
@@ -200,6 +203,22 @@ pub async fn patch_alert(
     }
     tx.commit().await?;
     fetch_alert(&state.pool, id).await
+}
+
+/// A closed alert needs no action, so its unread notices stop counting as alerts.
+async fn mark_alert_notices_read(
+    conn: &mut crate::db::DbConn,
+    alert_id: Uuid,
+) -> Result<(), sqlx::Error> {
+    crate::db::query(
+        "UPDATE notification_outbox SET delivered = TRUE, delivered_at = datetime('now')
+         WHERE kind = 'soc.alert' AND delivered = FALSE
+           AND json_extract(payload, '$.alert_id') = ?",
+    )
+    .bind(alert_id.to_string())
+    .execute(conn)
+    .await?;
+    Ok(())
 }
 
 async fn fetch_alert(pool: &DbPool, id: Uuid) -> Result<Json<SocAlertRow>, ApiError> {
@@ -1103,4 +1122,38 @@ async fn splunk_integration_id(pool: &DbPool) -> Result<Uuid, ApiError> {
         .await
         .map_err(|e| ApiError::internal(e.to_string()))?
         .ok_or_else(|| ApiError::not_found("Splunk integration not configured — add it via the SOC integrations page"))
+}
+
+#[cfg(test)]
+mod notice_tests {
+    use super::*;
+
+    #[tokio::test]
+    async fn closing_reads_only_that_alerts_notices() {
+        let db = crate::db::testing::pool().await;
+        let (closed, open) = (Uuid::new_v4(), Uuid::new_v4());
+        for alert in [closed, closed, open] {
+            let payload = serde_json::json!({ "alert_id": alert.to_string(), "severity": "high" });
+            crate::db::query(
+                "INSERT INTO notification_outbox (id, kind, payload) VALUES (?, 'soc.alert', ?)",
+            )
+            .bind(Uuid::new_v4())
+            .bind(payload)
+            .execute(&db)
+            .await
+            .unwrap();
+        }
+        let mut tx = db.begin().await.unwrap();
+        mark_alert_notices_read(&mut tx, closed).await.unwrap();
+        tx.commit().await.unwrap();
+
+        let unread: Vec<String> = crate::db::query_scalar(
+            "SELECT json_extract(payload, '$.alert_id') FROM notification_outbox
+             WHERE delivered = FALSE",
+        )
+        .fetch_all(&db)
+        .await
+        .unwrap();
+        assert_eq!(unread, vec![open.to_string()]);
+    }
 }
