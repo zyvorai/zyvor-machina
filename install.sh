@@ -912,6 +912,17 @@ install_rust() {
         fi
     done
 
+    # A system-wide install (the one made below) keeps its toolchains outside any home directory.
+    # Without these variables its cargo reports "no default toolchain" and Rust was downloaded and
+    # run from /tmp again on every deploy.
+    local system_cargo="${MACHINA_SYSTEM_CARGO_HOME:-/usr/local/cargo}"
+    local system_rustup="${MACHINA_SYSTEM_RUSTUP_HOME:-/usr/local/rustup}"
+    if [ -n "$CARGO_BIN" ] && [ -d "$system_rustup/toolchains" ] \
+        && [[ "$(readlink -f "$CARGO_BIN")" == "$(readlink -f "$system_cargo")"/bin/* ]]; then
+        export RUSTUP_HOME="$system_rustup" CARGO_HOME="$system_cargo"
+        CARGO_BIN="$system_cargo/bin/cargo"
+    fi
+
     if [ -n "$CARGO_BIN" ]; then
         local cargo_dir
         cargo_dir="$(dirname "$(dirname "$CARGO_BIN")")"

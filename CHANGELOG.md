@@ -10,6 +10,8 @@
   snapshot dialog shows name and description, with the rest under **Advanced options**. The VM page no longer repeats
   the machine's name over the display, RDP and **Save state** are under **More**, and **SPICE→VNC** appears only for a
   SPICE guest.
+- **Redeploys reuse the system Rust.** `install.sh` no longer downloads and runs `rustup-init` from `/tmp` when Rust is
+  already installed in `/usr/local`, which raised a high-severity security alert on every deploy.
 - **Zyvor Kubeza is detected.** On a host without `kubectl`, the Kubernetes pages use `zkube kubectl`, with the same
   rights as the daemon, show the cluster as Kubeza and hide the k3s install and uninstall panel.
 - **One alert count.** The home page and Control Center now show the same number: offline hosts, unacknowledged failed
