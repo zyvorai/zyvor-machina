@@ -1211,14 +1211,19 @@ pub async fn get_lldp(
 ) -> anyhow::Result<machina_core::libvirt::host_network::LldpInventory> {
     let normalized = normalize_agent_addr(agent_console_addr);
     let url = format!("http://{normalized}/api/v1/host/lldp");
-    let resp = reqwest::Client::builder()
+    let mut request = reqwest::Client::builder()
         .timeout(std::time::Duration::from_secs(8))
         .build()?
-        .get(&url)
-        .send()
-        .await?;
+        .get(&url);
+    if let Some(token) = token_for(agent_console_addr) {
+        request = request.bearer_auth(token);
+    }
+    let resp = request.send().await?;
+    if resp.status() == reqwest::StatusCode::NOT_FOUND {
+        anyhow::bail!("this host's agent is too old to report switch neighbours; update it");
+    }
     if !resp.status().is_success() {
-        anyhow::bail!("agent LLDP HTTP {}", resp.status());
+        anyhow::bail!("the host's agent answered {}", resp.status());
     }
     Ok(resp.json().await?)
 }

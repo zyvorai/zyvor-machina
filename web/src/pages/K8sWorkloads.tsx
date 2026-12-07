@@ -1,6 +1,8 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
+import K8sNotSetUp from '../components/K8sNotSetUp'
+import { isKubectlMissing } from '../utils/k8sErrors'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import ConfirmDialog from '../components/ConfirmDialog'
 import { Link } from 'react-router'
@@ -321,6 +323,8 @@ spec:
   if (loading) {
     return <PageSkeleton />
   }
+
+  if (isKubectlMissing(connectionError)) return <K8sNotSetUp detail={connectionError} onRetry={() => void load()} />
 
   return (
     <PageLayout

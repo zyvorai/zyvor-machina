@@ -24,6 +24,7 @@ pub mod identity_settings;
 pub mod iso_upload;
 pub mod k3s_node;
 pub mod k8s_top;
+pub mod kubectl;
 pub mod kubevirt;
 pub mod ldap_role;
 pub mod ldap_settings;

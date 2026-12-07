@@ -9,6 +9,9 @@ import {
   getClusterSummary,
   getFleetFinder,
   listPlatformHosts,
+  listNotifications,
+  getTaskFailures,
+  type NotificationRow,
   listPlatformVms,
   vmPower,
   type CapacityReport,
@@ -38,6 +41,8 @@ export function useMissionControlFleet() {
   const [notConfigured, setNotConfigured] = useState(false)
   const [loading, setLoading] = useState(true)
   const [updatedAt, setUpdatedAt] = useState<number | null>(null)
+  const [notices, setNotices] = useState<NotificationRow[]>([])
+  const [failedTasks, setFailedTasks] = useState(0)
   const [sampleTick, setSampleTick] = useState(0)
   const [selectedVmId, setSelectedVmId] = useState<string | null>(null)
   const [attentionMode, setAttentionMode] = useState(false)
@@ -52,18 +57,22 @@ export function useMissionControlFleet() {
     setError(null)
     if (!quiet) setLoading(true)
     try {
-      const [h, v, f, c, cap] = await Promise.all([
+      const [h, v, f, c, cap, notes, failures] = await Promise.all([
         listPlatformHosts(),
         listPlatformVms(),
         getFleetFinder().catch(() => null),
         getClusterSummary().catch(() => null),
         getCapacityReport().catch(() => null),
+        listNotifications(true).catch(() => []),
+        getTaskFailures(24).catch(() => null),
       ])
       setHosts(Array.isArray(h) ? h : [])
       setVms(Array.isArray(v) ? v : [])
       setFinder(f)
       setCluster(c)
       setCapacity(cap)
+      setNotices(Array.isArray(notes) ? notes : [])
+      setFailedTasks(failures?.unacknowledged ?? 0)
       setUpdatedAt(Date.now())
       setSampleTick((n) => n + 1)
     } catch (e: unknown) {
@@ -184,6 +193,8 @@ export function useMissionControlFleet() {
   }
 
   return {
+    notices,
+    failedTasks,
     hosts,
     vms,
     displayVms,

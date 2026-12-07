@@ -55,3 +55,8 @@ export const TLS_K8S_HINTS: string[] = [
   'Quick check on the machina host: kubectl config view --minify --raw and kubectl cluster-info.',
   'Lab-only (not for production): you can set insecure-skip-tls-verify: true on the cluster entry — understand the security trade-off.',
 ]
+
+/** The host has no `kubectl` to run, as opposed to a cluster that cannot be reached. */
+export function isKubectlMissing(message: string | null | undefined): message is string {
+  return /failed to start kubectl\b.*(no such file|not found)/i.test(message ?? '')
+}

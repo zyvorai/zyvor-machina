@@ -1,6 +1,8 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
+import K8sNotSetUp from '../components/K8sNotSetUp'
+import { isKubectlMissing } from '../utils/k8sErrors'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import ConfirmDialog from '../components/ConfirmDialog'
 import { Link } from 'react-router'
@@ -594,6 +596,8 @@ export default function K8sOverviewPage() {
   if (loading) {
     return <PageSkeleton />
   }
+
+  if (isKubectlMissing(loadError)) return <K8sNotSetUp detail={loadError} onRetry={() => void load()} />
 
   return (
     <PageLayout hideHeader className="min-w-0 !space-y-0">
@@ -1256,7 +1260,7 @@ export default function K8sOverviewPage() {
               API {environment.kubectl_server_reachable ? 'reachable' : 'unreachable'}
             </span>
             <span className="px-2 py-1 rounded-md bg-[var(--accent-soft)] border border-[var(--accent)]/40 text-[var(--accent)]">
-              cluster: <span className="font-mono">{environment.cluster_distribution}</span>
+              cluster: <span className="font-mono">{environment.host.kubeza_systemd === 'active' ? 'Kubeza (k3s)' : environment.cluster_distribution}</span>
             </span>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm text-[var(--text-secondary)]">
@@ -1274,10 +1278,15 @@ export default function K8sOverviewPage() {
             </div>
             <div className="space-y-1 text-xs">
               <div className="text-[var(--text-muted)] font-medium">k3s / RKE2 on this host</div>
+              {environment.host.kubeza_systemd === 'active' && (
+                <div>Zyvor Kubeza (<span className="font-mono">zkube-server</span>) manages this cluster. Use <span className="font-mono">zkube</span> to install, upgrade or remove it.</div>
+              )}
               <div>k3s config / data: {environment.host.k3s_config_present ? 'yes' : 'no'} / {environment.host.k3s_data_dir_present ? 'yes' : 'no'} · systemd k3s: <span className="font-mono">{environment.host.k3s_systemd}</span> · agent: <span className="font-mono">{environment.host.k3s_agent_systemd}</span></div>
               <div>RKE2 config / data: {environment.host.rke2_config_present ? 'yes' : 'no'} / {environment.host.rke2_data_dir_present ? 'yes' : 'no'} · server: <span className="font-mono">{environment.host.rke2_server_systemd}</span></div>
               <div>k3s binary: {environment.host.k3s_binary_version ?? '—'} · rke2 binary: {environment.host.rke2_binary_version ?? '—'}</div>
               <div>helm: {environment.host.helm_version ?? '—'} · crictl: {environment.host.crictl_version ?? '—'}</div>
+              {/* Kubeza owns its install; the k3s scripts would destroy it. */}
+              {environment.host.kubeza_systemd !== 'active' && (
               <details className={`group mt-2 rounded-lg border bg-[var(--apple-surface)]/50 ${statusBorderClass('warn')}`}>
                 <summary className={`cursor-pointer list-none px-2 py-1.5 text-[11px] hover:bg-[var(--apple-surface)] rounded-md ${statusToneClass('warn')}`}>
                   <span className="font-medium">Host:</span> install / uninstall k3s (get.k3s.io and upstream scripts)
@@ -1336,6 +1345,7 @@ export default function K8sOverviewPage() {
                   </div>
                 </div>
               </details>
+              )}
               <details className="group mt-2 rounded-lg border border-[var(--accent)]/40 bg-[var(--apple-surface)]/50">
                 <summary className="cursor-pointer list-none px-2 py-1.5 text-[11px] text-[var(--text-primary)] hover:bg-[var(--apple-surface)] rounded-md">
                   <span className="font-medium">Cluster bootstrap:</span> k3s (default CNI) → metrics → KubeVirt/CDI; machina-cni optional (daemon, phased)

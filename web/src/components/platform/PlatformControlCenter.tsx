@@ -1,6 +1,7 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
+import { countAlertNotices } from '../../utils/fleetAlerts'
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import {
@@ -69,7 +70,7 @@ export default function PlatformControlCenter() {
   const [openFailures, setOpenFailures] = useState<number | null>(null)
   const [cluster, setCluster] = useState<ClusterSummary | null>(null)
   const [capacity, setCapacity] = useState<CapacityReport | null>(null)
-  const [unreadAlerts, setUnreadAlerts] = useState(0)
+  const [noticeAlerts, setNoticeAlerts] = useState(0)
   const [zyra, setZyra] = useState<{ firewall_critical_hosts?: number; firewall_drift_hosts?: number; baremetal_critical_count?: number } | null>(null)
   const [operatorSummary, setOperatorSummary] = useState<string | null>(null)
   const [segmentCount, setSegmentCount] = useState(0)
@@ -101,7 +102,7 @@ export default function PlatformControlCenter() {
       setOpenFailures(failures ? failures.unacknowledged : null)
       setCluster(c)
       setCapacity(cap)
-      setUnreadAlerts(alerts.length)
+      setNoticeAlerts(countAlertNotices(alerts))
       setZyra(zs)
       setOperatorSummary(op?.summary ?? null)
       setSegmentCount(segs.segments?.length ?? 0)
@@ -182,10 +183,10 @@ export default function PlatformControlCenter() {
       case 'operations':
         return {
           value: `${activeTasks} active task${activeTasks === 1 ? '' : 's'}`,
-          spark: [unreadAlerts ? `${unreadAlerts} alert(s)` : null, failedTasks ? `${failedTasks} failed` : null]
+          spark: [noticeAlerts ? `${noticeAlerts} security alert(s)` : null, failedTasks ? `${failedTasks} failed` : null]
             .filter(Boolean)
             .join(' · ') || undefined,
-          tone: unreadAlerts || failedTasks ? 'warn' : 'ok',
+          tone: noticeAlerts || failedTasks ? 'warn' : 'ok',
         }
       case 'security':
         return {
@@ -342,9 +343,9 @@ export default function PlatformControlCenter() {
               <Row
                 icon={<AlertTriangle className={`w-4 h-4 ${statusToneClass('warn')}`} />}
                 label="Alerts"
-                value={!loaded ? 'Checking…' : unreadAlerts ? `${unreadAlerts} unread` : warnings ? `${warnings} item(s)` : 'None'}
-                href={operationsHubHref(tier)}
-                tone={unreadAlerts || warnings ? 'warn' : 'ok'}
+                value={!loaded ? 'Checking…' : warnings + noticeAlerts ? String(warnings + noticeAlerts) : 'None'}
+                href={noticeAlerts ? '/platform/notifications' : operationsHubHref(tier)}
+                tone={warnings + noticeAlerts ? 'warn' : 'ok'}
                 onNavigate={closePanel}
               />
             </div>

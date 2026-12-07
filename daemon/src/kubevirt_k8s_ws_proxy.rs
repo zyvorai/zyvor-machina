@@ -88,7 +88,9 @@ async fn try_spawn_kubectl_proxy_once() -> Result<KubectlProxy, String> {
         format!("--port={port}"),
         "--disable-filter".into(),
     ]);
-    let mut child = tokio::process::Command::new("kubectl")
+    let (program, leading) = machina_core::kubectl::program();
+    let mut child = tokio::process::Command::new(program)
+        .args(leading)
         .args(&proxy_args)
         .stderr(std::process::Stdio::piped())
         .stdout(std::process::Stdio::null())

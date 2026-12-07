@@ -33,7 +33,9 @@ fn cache() -> &'static Mutex<Option<KubeconfigChoice>> {
 }
 
 async fn raw_version_ok(kubeconfig: Option<&Path>) -> bool {
-    let mut cmd = Command::new("kubectl");
+    let (program, leading) = machina_core::kubectl::program();
+    let mut cmd = Command::new(program);
+    cmd.args(leading);
     cmd.args(["get", "--raw", "/version", "--request-timeout=5s"]);
     if let Some(p) = kubeconfig {
         let Some(ps) = p.to_str() else {

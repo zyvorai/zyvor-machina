@@ -1,9 +1,9 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
+use crate::db::DbPool;
 use chrono::{Duration, Utc};
 use serde_json::Value;
-use crate::db::DbPool;
 use uuid::Uuid;
 
 use super::playbooks;
@@ -185,7 +185,8 @@ async fn upsert_alert(
         .bind(id)
         .execute(pool)
         .await?;
-        return Ok(Some(id));
+        // Already announced: no second notification or playbook run for the same alert.
+        return Ok(None);
     }
 
     let id = Uuid::new_v4();

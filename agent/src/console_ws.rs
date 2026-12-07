@@ -6,10 +6,11 @@ use std::time::Duration;
 
 use axum::extract::ws::{Message, WebSocket, WebSocketUpgrade};
 use axum::extract::{Path, Query, State};
-use axum::http::StatusCode;
+use axum::http::header::AUTHORIZATION;
+use axum::http::{HeaderMap, StatusCode};
 use axum::response::{IntoResponse, Response};
 use axum::routing::get;
-use axum::Router;
+use axum::{Json, Router};
 use futures_util::{SinkExt, StreamExt};
 use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt};
 
@@ -55,7 +56,26 @@ pub fn vnc_router(state: ConsoleProxyState) -> Router {
         .route("/ws/vnc/{name}", get(vnc_ws))
         .route("/ws/spice/{name}", get(spice_ws))
         .route("/ws/serial/{name}", get(serial_ws))
+        .route("/api/v1/host/lldp", get(host_lldp))
         .with_state(state)
+}
+
+/// Switch neighbours of this host, for the controller's network map.
+async fn host_lldp(State(st): State<ConsoleProxyState>, headers: HeaderMap) -> Response {
+    let token = headers
+        .get(AUTHORIZATION)
+        .and_then(|v| v.to_str().ok())
+        .and_then(|v| v.strip_prefix("Bearer "))
+        .unwrap_or_default();
+    if !console_authorized(&st.secret, token) {
+        return (StatusCode::UNAUTHORIZED, "invalid agent token").into_response();
+    }
+    match tokio::task::spawn_blocking(machina_core::libvirt::host_network::gather_lldp_neighbors)
+        .await
+    {
+        Ok(inventory) => Json(inventory).into_response(),
+        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()).into_response(),
+    }
 }
 
 async fn vnc_ws(

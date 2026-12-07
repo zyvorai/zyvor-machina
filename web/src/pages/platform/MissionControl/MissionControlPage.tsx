@@ -1,6 +1,7 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
+import { fleetAlertCount } from '../../../utils/fleetAlerts'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import PageLayout from '../../../components/PageLayout'
@@ -53,10 +54,10 @@ export default function MissionControlPage() {
     }
   }, [searchParams])
 
-  const warnings = useMemo(() => {
-    const offline = state.hosts.length - state.onlineHosts
-    return offline
-  }, [state.hosts.length, state.onlineHosts])
+  const warnings = useMemo(
+    () => fleetAlertCount(state.hosts.length - state.onlineHosts, state.failedTasks, state.notices),
+    [state.hosts.length, state.onlineHosts, state.failedTasks, state.notices],
+  )
 
   return (
     <PageLayout

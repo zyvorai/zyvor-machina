@@ -26,6 +26,7 @@ interface K8sHostSignals {
   rke2_data_dir_present: boolean
   k3s_systemd: string
   k3s_agent_systemd: string
+  kubeza_systemd?: string
   rke2_server_systemd: string
   rke2_agent_systemd: string
   k3s_binary_version: string | null

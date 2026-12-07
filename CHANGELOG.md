@@ -10,6 +10,14 @@
   snapshot dialog shows name and description, with the rest under **Advanced options**. The VM page no longer repeats
   the machine's name over the display, RDP and **Save state** are under **More**, and **SPICE→VNC** appears only for a
   SPICE guest.
+- **Zyvor Kubeza is detected.** On a host without `kubectl`, the Kubernetes pages use `zkube kubectl`, with the same
+  rights as the daemon, show the cluster as Kubeza and hide the k3s install and uninstall panel.
+- **One alert count.** The home page and Control Center now show the same number: offline hosts, unacknowledged failed
+  tasks and unread security alerts. A security alert sends one notification when it opens, not one every minute (its
+  playbooks also run once).
+- **Clearer missing-feature states.** Kubernetes pages explain that `kubectl` is not installed instead of showing zero
+  counts under a raw error. The network map's switch neighbours work again: the agent now serves the route the
+  controller was calling.
 - **New look.** The sign-in screen follows the apple.com account sign-in; the home page has a plain headline, an
   illustration of hosts and running machines, and bento tiles for the fleet figures; the app icon is now blue.
 - **Web console fixes.** VM and Create VM pages no longer open scrolled past their header; tall dialogs can be

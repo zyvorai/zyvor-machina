@@ -340,6 +340,8 @@ struct K8sHostSignals {
     rke2_data_dir_present: bool,
     k3s_systemd: String,
     k3s_agent_systemd: String,
+    /// Zyvor Kubeza runs K3s from its own unit, `zkube-server`.
+    kubeza_systemd: String,
     rke2_server_systemd: String,
     rke2_agent_systemd: String,
     k3s_binary_version: Option<String>,
@@ -555,8 +557,9 @@ async fn run_kubectl_timeout(
     }
     full.extend_from_slice(args);
 
-    let mut cmd = Command::new("kubectl");
-    cmd.args(&full);
+    let (program, leading) = machina_core::kubectl::program();
+    let mut cmd = Command::new(program);
+    cmd.args(leading).args(&full);
     let command_text = format!("kubectl {}", full.join(" "));
     let output = timeout(Duration::from_secs(timeout_secs), cmd.output())
         .await
@@ -763,6 +766,7 @@ async fn collect_host_signals() -> K8sHostSignals {
         r2_ver,
         helm_v,
         cri_v,
+        u_kubeza,
     ) = tokio::join!(
         path_exists_async("/etc/rancher/k3s/k3s.yaml"),
         path_exists_async("/var/lib/rancher/k3s"),
@@ -776,6 +780,7 @@ async fn collect_host_signals() -> K8sHostSignals {
         cmd_first_line_timeout("rke2", &["--version"], 5),
         cmd_first_line_timeout("helm", &["version", "--short"], 5),
         cmd_first_line_timeout("crictl", &["--version"], 5),
+        systemctl_line("zkube-server"),
     );
     K8sHostSignals {
         k3s_config_present: k3s_cfg,
@@ -784,6 +789,7 @@ async fn collect_host_signals() -> K8sHostSignals {
         rke2_data_dir_present: r2_data,
         k3s_systemd: u_k3s,
         k3s_agent_systemd: u_k3sa,
+        kubeza_systemd: u_kubeza,
         rke2_server_systemd: u_r2s,
         rke2_agent_systemd: u_r2a,
         k3s_binary_version: k3s_ver,
