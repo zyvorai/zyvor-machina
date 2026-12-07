@@ -22,11 +22,7 @@ pub fn nocloud_meta_data(instance_id: &str, hostname: &str) -> String {
 
 fn pick_seed_dir() -> PathBuf {
     // Prefer a common ISO pool location if present; otherwise fall back to machina-owned dir.
-    let candidates = [
-        "/data/iso/machina-cloud-init",
-        "/var/lib/machina/cloud-init",
-        "/var/tmp/machina-cloud-init",
-    ];
+    let candidates = super::delete_files::SEED_DIRS;
     for c in candidates {
         let p = Path::new(c);
         if p.is_dir() {
@@ -43,7 +39,7 @@ fn ensure_dir(p: &Path) -> Result<(), LibvirtError> {
     Ok(())
 }
 
-fn sanitize_vm_name_for_file(name: &str) -> String {
+pub(super) fn sanitize_vm_name_for_file(name: &str) -> String {
     // VM names are already validated elsewhere, but keep filenames conservative.
     name.chars()
         .map(|c| {

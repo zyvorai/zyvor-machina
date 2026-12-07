@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Deleting a VM with its disks now removes everything it made.** After a snapshot the original disk image, the
+  snapshot's memory file and the cloud-init seed stayed on the host. Shared base images and files another VM uses are
+  kept. Machine Finder says "1 machine", not "1 machines".
 - **New look.** The sign-in screen follows the apple.com account sign-in; the home page has a plain headline, an
   illustration of hosts and running machines, and bento tiles for the fleet figures; the app icon is now blue.
 - **Web console fixes.** VM and Create VM pages no longer open scrolled past their header; tall dialogs can be

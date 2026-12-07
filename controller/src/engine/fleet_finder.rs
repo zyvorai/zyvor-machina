@@ -3,8 +3,8 @@
 
 // Finder smart folders + tag index (Phase 39).
 
-use serde::Serialize;
 use crate::db::DbPool;
+use serde::Serialize;
 
 #[derive(Debug, Clone, Serialize)]
 pub struct SmartFolder {
@@ -263,7 +263,9 @@ pub async fn overview(pool: &DbPool) -> anyhow::Result<FleetFinderOverview> {
 
     Ok(FleetFinderOverview {
         summary: format!(
-            "{all} machines · {running} running · {stopped} stopped · {unprotected} need backup · libvirt {libvirt_src} · kubevirt {kubevirt_src} · vmware {vmware_src}",
+            "{all} machine{} · {running} running · {stopped} stopped · {unprotected} need{} backup · libvirt {libvirt_src} · kubevirt {kubevirt_src} · vmware {vmware_src}",
+            if all == 1 { "" } else { "s" },
+            if unprotected == 1 { "s" } else { "" },
         ),
         smart_folders,
         tags,

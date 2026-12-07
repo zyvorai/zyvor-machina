@@ -572,6 +572,19 @@ pub fn delete_vm_with_options(
         (Vec::new(), Vec::new())
     };
 
+    // Snapshot overlays, memory files and the generated seed; read while the records exist.
+    let extra = if opts.delete_disks {
+        super::delete_files::collect(conn, &domain, name)
+    } else {
+        Default::default()
+    };
+    let mut disk_paths = disk_paths;
+    for path in extra.files {
+        if !disk_paths.contains(&path) {
+            disk_paths.push(path);
+        }
+    }
+
     let info = domain
         .get_info()
         .map_err(|e| LibvirtError::Operation(format!("Failed to get VM '{name}' info: {e}")))?;
@@ -583,7 +596,7 @@ pub fn delete_vm_with_options(
             .map_err(|e| LibvirtError::Operation(format!("Failed to stop VM '{name}': {e}")))?;
 
         if !persistent {
-            delete_disk_files(&disk_paths, name);
+            delete_disk_files(&disk_paths, &extra.seed_dirs, name);
             return Ok(leaked_network_disks);
         }
 
@@ -593,17 +606,25 @@ pub fn delete_vm_with_options(
             Err(e) => return Err(e),
         };
         undefine_persistent(&domain, name, flags)?;
-        delete_disk_files(&disk_paths, name);
+        delete_disk_files(&disk_paths, &extra.seed_dirs, name);
         return Ok(leaked_network_disks);
     }
 
     undefine_persistent(&domain, name, flags)?;
-    delete_disk_files(&disk_paths, name);
+    delete_disk_files(&disk_paths, &extra.seed_dirs, name);
     Ok(leaked_network_disks)
 }
 
 /// Delete disk image files on the host filesystem, logging but not propagating individual errors.
-fn delete_disk_files(paths: &[String], vm_name: &str) {
+fn delete_disk_files(paths: &[String], seed_dirs: &[String], vm_name: &str) {
+    for dir in seed_dirs {
+        match std::fs::remove_dir_all(dir) {
+            Err(e) if e.kind() != std::io::ErrorKind::NotFound => {
+                tracing::warn!("Could not delete seed directory for VM '{vm_name}' at {dir}: {e}");
+            }
+            _ => {}
+        }
+    }
     for path in paths {
         match std::fs::remove_file(path) {
             Ok(()) => tracing::info!("Deleted disk image for VM '{vm_name}': {path}"),
