@@ -23,7 +23,12 @@ export default function MachineFinderBriefing({ state }: Props) {
     void getFleetSummary()
       .then((r) => {
         setSummaryText(
-          `${r.aggregate_vm_count} VMs across ${r.reachable_peers}/${r.peer_count} peers · $${r.aggregate_monthly_usd.toFixed(0)}/mo est.`,
+          [
+            `${r.aggregate_vm_count} VM${r.aggregate_vm_count === 1 ? '' : 's'}`,
+            // A single controller has no peers; "0/0 peers" read as an outage.
+            r.peer_count > 0 ? ` across ${r.reachable_peers}/${r.peer_count} peers` : '',
+            ` · $${r.aggregate_monthly_usd.toFixed(0)}/mo est.`,
+          ].join(''),
         )
         setAlerts([])
       })

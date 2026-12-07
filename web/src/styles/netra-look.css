@@ -31,6 +31,8 @@
   --nl-hit-min: 44px;
   --nl-ease: cubic-bezier(0.28, 0.11, 0.32, 1);
   --nl-danger: #ff3b30;
+  --nl-skeleton: #e8e8ed;
+  --nl-skeleton-hi: #f5f5f7;
 }
 
 /* ---- Light: neutral tokens ------------------------------------------------ */
@@ -41,6 +43,8 @@ html.apple-light,
 html.light-theme {
   --nl-hairline: rgba(0, 0, 0, 0.1);
   --nl-fill: rgba(0, 0, 0, 0.04);
+  --nl-skeleton: #e8e8ed;
+  --nl-skeleton-hi: #f5f5f7;
   --nl-fill-hover: #f5f5f7;
   --nl-bar-bg: rgba(251, 251, 253, 0.93);
   /* WCAG AA (4.5:1) on white and on the #f5f5f7 / status tints. The Apple shop greys these replace
@@ -91,6 +95,8 @@ html[data-ui-shell='default'],
 #root[data-ui-shell='default'] {
   --nl-hairline: rgba(255, 255, 255, 0.12);
   --nl-fill: rgba(255, 255, 255, 0.08);
+  --nl-skeleton: #1d1d1f;
+  --nl-skeleton-hi: #2c2c2e;
   --nl-fill-hover: #2c2c2e;
   --nl-bar-bg: rgba(22, 22, 23, 0.92);
   --nl-danger: #ff453a;
@@ -205,72 +211,6 @@ html.light-theme .btn-secondary:hover:not(:disabled) {
 .input {
   min-height: var(--nl-hit-min);
   border-radius: var(--nl-radius-control);
-}
-
-/* ---- Login: one centered composition ------------------------------------- */
-/* The page was two 100dvh scroll-snap chapters (white hero, then a parchment band with the
-   form). Netra's login is a single column: wordmark, title, tagline, then the card. The markup
-   is unchanged (Login.tsx and the e2e specs address #login-sign-in and the roles inside it);
-   only the chapter geometry is dissolved. The page stays light in every theme. */
-.login-store-page {
-  height: auto;
-  max-height: none;
-  min-height: 100dvh;
-  overflow: visible;
-  background: #ffffff;
-}
-.login-store-scroll {
-  overflow: visible;
-  scroll-snap-type: none;
-}
-.login-chapter {
-  min-height: 0;
-  scroll-snap-align: none;
-  padding-left: clamp(1.25rem, 5vw, 3rem);
-  padding-right: clamp(1.25rem, 5vw, 3rem);
-}
-.login-chapter-hero {
-  padding-top: clamp(3rem, 10vh, 6rem);
-  padding-bottom: clamp(1.5rem, 4vh, 2.5rem);
-  justify-content: flex-start;
-}
-.login-chapter-sign-in {
-  background: transparent;
-  padding-top: 0;
-  padding-bottom: clamp(3rem, 10vh, 6rem);
-  justify-content: flex-start;
-}
-.login-hero-title {
-  /* !important: main.css compacts every h1 to 1.25rem (<=768px) / 1.1rem (<=480px) with
-     `!important`, which left the login title at ~18px on phones. */
-  font-size: clamp(2.25rem, 9vw, 3.75rem) !important;
-}
-.login-chapter-note {
-  margin-top: 1.25rem;
-}
-.login-form-heading {
-  font-size: 1.25rem;
-}
-.login-card {
-  border-radius: var(--nl-radius-card);
-  border-color: rgba(0, 0, 0, 0.1);
-}
-
-.login-host-badge {
-  color: #6e6e73;
-  background: rgba(0, 0, 0, 0.04);
-  border: 1px solid rgba(0, 0, 0, 0.1);
-}
-.login-error {
-  background: #fff1f0;
-  border: 1px solid #ffd2cf;
-}
-.login-error-icon,
-.login-error-message {
-  color: #b3261e;
-}
-.login-error-title {
-  color: #8c1d18;
 }
 
 /* ---- Shell: flyout + links ------------------------------------------------ */
@@ -1235,4 +1175,93 @@ html[data-theme='tahoe-light'] :is([class~='text-red-700'], [class*='text-red-70
   --machina-status-error: #ff6961;
   --machina-status-info: #2997ff;
   color: var(--text-primary);
+}
+
+/* ---- Home: apple.com product-page hero + bento tiles ---------------------- */
+.mc-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding-top: clamp(2.5rem, 7vh, 4.5rem);
+}
+.mc-hero-eyebrow {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--text-secondary);
+}
+/* !important: main.css shrinks every h1 on narrow screens. */
+.mc-hero-title {
+  margin: 0.35rem 0 0;
+  font-size: clamp(2.5rem, 7vw, 5rem) !important;
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  color: var(--text-primary);
+  text-wrap: balance;
+}
+.mc-hero .apple-lede { margin-inline: auto; }
+
+.mc-art {
+  width: min(32rem, 100%);
+  height: auto;
+  margin: 2rem auto 0.5rem;
+  overflow: visible;
+  filter: drop-shadow(0 28px 28px rgba(0, 0, 0, 0.12));
+}
+.mc-art-top { fill: #f5f5f7; stroke: #fff; stroke-width: 2; }
+.mc-art-left { fill: #d2d2d7; }
+.mc-art-right { fill: #b9b9c0; }
+.mc-art-led { fill: #30d158; }
+.mc-art-slab[data-online='false'] .mc-art-led { fill: #ff9f0a; }
+.mc-art-guest-top { fill: #2997ff; }
+.mc-art-guest-left { fill: #0071e3; }
+.mc-art-guest-right { fill: #0058b0; }
+.mc-art-guest-empty { fill: none; stroke: #c7c7cc; stroke-width: 1.5; stroke-dasharray: 5 5; }
+.mc-art-guest[data-on='true'] { animation: mc-art-drop 0.6s var(--nl-ease) both; }
+@keyframes mc-art-drop {
+  from { opacity: 0; transform: translateY(-18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+html[data-theme='tahoe'] .mc-art-top { fill: #3a3a3c; stroke: #48484a; }
+html[data-theme='tahoe'] .mc-art-left { fill: #2c2c2e; }
+html[data-theme='tahoe'] .mc-art-right { fill: #1d1d1f; }
+html[data-theme='tahoe'] .mc-art-guest-empty { stroke: #636366; }
+@media (prefers-reduced-motion: reduce) { .mc-art-guest[data-on='true'] { animation: none; } }
+
+/* Fleet pulse as bento tiles. */
+.mission-control-page .nl-pulse {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+}
+.mission-control-page .nl-pulse-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr));
+  gap: 0.75rem;
+}
+.mission-control-page .nl-pulse-figure {
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem 1.5rem 1.125rem;
+  border: 0;
+  border-radius: 28px;
+  background: var(--nl-fill-hover);
+}
+.mission-control-page .nl-pulse-label { order: -1; font-size: 0.9375rem; font-weight: 600; color: var(--text-secondary); }
+.mission-control-page .nl-pulse-value { margin-top: 0.25rem; font-size: clamp(2.25rem, 4vw, 3.25rem); font-weight: 600; letter-spacing: -0.03em; }
+
+/* ---- Hand-rolled dialog backdrops ----------------------------------------- */
+/* A dialog taller than the window was centred past both edges, so its title and first fields
+   could not be reached. `safe` centring keeps the top visible and the backdrop scrolls. */
+.fixed.inset-0.flex.items-center.justify-center {
+  align-items: safe center;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* Clear the global bar: page transitions give dialogs their own stacking context, so a higher
+     z-index cannot lift them above it. */
+  padding-block: calc(var(--gnb-bar-h, 48px) + 0.75rem) 1rem;
 }

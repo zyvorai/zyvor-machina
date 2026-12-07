@@ -205,7 +205,7 @@ The UI follows **apple.com / Zeus OS** contracts — see [docs/design/APPLE-UX-C
 - **Interactive blue:** apple.com `#0071e3` (CTAs, links, focus, active nav). Dark links `#2997ff`.
 - **Box fonts:** Apple shop `.form-selector` 1:1 — `--text-primary/secondary/muted` (`#1d1d1f` / `#6e6e73` / `#86868b` light; `#f5f5f7` / `#a1a1a6` / `#86868b` dark) in `zeus-parity.css`.
 - **Story type:** AirPods-scale `.apple-display` / `.apple-lede` (SF Pro Display).
-- **Login:** [`PremiumLoginShell`](web/src/components/PremiumLoginShell.tsx) + [`zyvor-premium-login.css`](web/src/styles/zyvor-premium-login.css) — one centered composition, hero wordmark **machina**.
+- **Login:** [`PremiumLoginShell`](web/src/components/PremiumLoginShell.tsx) + [`zyvor-premium-login.css`](web/src/styles/zyvor-premium-login.css) — apple.com account sign-in: one centred column, stacked floating-label fields.
 - Glass primitives remain in `web/src/components/glass/`. Framer Motion handles spring animations on modals/toasts.
 
 Platform desktop has three density tiers (Normal / Power User / Advanced), switchable via Settings → Appearance. The `usePlatformDesktopTier` hook reads the current tier.

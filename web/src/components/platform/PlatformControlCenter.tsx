@@ -59,6 +59,8 @@ export default function PlatformControlCenter() {
   const [tier] = usePlatformDesktopTier()
   const { info } = usePlatformInfo()
   const [open, setOpen] = useState(false)
+  // Until the first load finishes the empty lists must not read as "healthy, 0/0 hosts".
+  const [loaded, setLoaded] = useState(false)
   const { desktop, linuxHealth } = useFleetDesktop(open, 0)
   const [hosts, setHosts] = useState<PlatformHost[]>([])
   const [vms, setVms] = useState<{ observed_state: string }[]>([])
@@ -93,6 +95,7 @@ export default function PlatformControlCenter() {
         getTaskFailures(24).catch(() => null),
       ])
       setHosts(h)
+      setLoaded(true)
       setVms(v)
       setTasks(t)
       setOpenFailures(failures ? failures.unacknowledged : null)
@@ -239,9 +242,9 @@ export default function PlatformControlCenter() {
                 <ModuleTile
                   icon={<Server className={`w-4 h-4 ${statusToneClass(offlineCount === 0 ? 'ok' : 'warn')}`} />}
                   label="Cluster"
-                  value={offlineCount === 0 ? 'Healthy' : `${offlineCount} offline`}
+                  value={!loaded ? 'Checking…' : offlineCount === 0 ? 'Healthy' : `${offlineCount} offline`}
                   href="/platform"
-                  tone={offlineCount === 0 ? 'ok' : 'warn'}
+                  tone={!loaded ? undefined : offlineCount === 0 ? 'ok' : 'warn'}
                   spark={memPct != null ? `${memPct}% mem` : undefined}
                   onNavigate={closePanel}
                 />
@@ -339,7 +342,7 @@ export default function PlatformControlCenter() {
               <Row
                 icon={<AlertTriangle className={`w-4 h-4 ${statusToneClass('warn')}`} />}
                 label="Alerts"
-                value={unreadAlerts ? `${unreadAlerts} unread` : warnings ? `${warnings} item(s)` : 'None'}
+                value={!loaded ? 'Checking…' : unreadAlerts ? `${unreadAlerts} unread` : warnings ? `${warnings} item(s)` : 'None'}
                 href={operationsHubHref(tier)}
                 tone={unreadAlerts || warnings ? 'warn' : 'ok'}
                 onNavigate={closePanel}
@@ -383,7 +386,9 @@ export default function PlatformControlCenter() {
               )}
             </div>
             <div className="px-4 pb-3 text-xs text-[var(--text-muted)]">
-              {running} VMs running · {hosts.filter((h) => h.state === 'online').length}/{hosts.length} hosts online
+              {loaded
+                ? `${running} VMs running · ${hosts.filter((h) => h.state === 'online').length}/${hosts.length} hosts online`
+                : 'Loading fleet status…'}
             </div>
           </div>
         </>

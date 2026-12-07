@@ -3,7 +3,7 @@
 
 export default function PageSkeleton() {
   return (
-    <div className="space-y-6 animate-fade-in" role="status" aria-busy="true" aria-live="polite">
+    <div className="mx-auto w-full max-w-5xl space-y-6 px-6 py-8 animate-fade-in" role="status" aria-busy="true" aria-live="polite">
       <span className="sr-only">Loading…</span>
       <div className="h-8 w-48 skeleton" />
       <div className="h-12 w-full skeleton" />

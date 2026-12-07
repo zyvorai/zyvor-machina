@@ -33,7 +33,14 @@ export function useMissingH1(pathname: string): boolean {
     const check = () => setMissing(!document.querySelector(`h1:not([${ROUTE_HEADING_ATTR}])`))
     const d = debounced(check, 150)
     check()
-    const mo = new MutationObserver(d.run)
+    // Debounce only adding the fallback. Drop it as soon as a real heading appears: a page that
+    // keeps updating would otherwise reset the timer for ever and stay with two `<h1>`s.
+    const mo = new MutationObserver(() => {
+      if (document.querySelector(`h1:not([${ROUTE_HEADING_ATTR}])`)) {
+        d.cancel()
+        setMissing(false)
+      } else d.run()
+    })
     mo.observe(document.body, { childList: true, subtree: true })
     return () => {
       mo.disconnect()

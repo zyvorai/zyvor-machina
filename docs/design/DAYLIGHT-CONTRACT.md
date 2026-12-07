@@ -17,10 +17,13 @@ It now follows the Netra dark theme: a flat `#000` canvas (no ambient wash or me
 cards, and the same apple.com `#0071e3` CTA as light — the old "Mist Blue on graphite" CTAs are
 gone.
 
-Login is one centered composition ([`PremiumLoginShell`](../../web/src/components/PremiumLoginShell.tsx)
-+ [`zyvor-premium-login.css`](../../web/src/styles/zyvor-premium-login.css), chapter geometry
-overridden in `netra-look.css`): hero wordmark **machina**, title, tagline, then the sign-in card, on
-white. The page stays light in every theme.
+Login follows the apple.com account sign-in ([`PremiumLoginShell`](../../web/src/components/PremiumLoginShell.tsx)
++ [`zyvor-premium-login.css`](../../web/src/styles/zyvor-premium-login.css)): slim header, one centred
+column (app icon, title, stacked fields with floating labels and an arrow button), quiet footer. The
+password row appears under the username after **Continue**. The page stays light in every theme.
+
+The home page opens like an apple.com product page: large plain headline, pill CTA, an isometric
+host-and-guests illustration (`MissionControlHeroArt`) and the fleet pulse as bento tiles.
 
 Shell / nav / tiers: [APPLE-UX-CONTRACT.md](APPLE-UX-CONTRACT.md).
 

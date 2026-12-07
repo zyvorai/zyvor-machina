@@ -1114,62 +1114,9 @@ div.fixed.inset-0 { margin-block: 0 !important; }
   border: none !important;
   box-shadow: none !important;
 }
-/* Owned by zyvor-premium-login.css — keep these as no-op fallbacks only */
-.login-input {
-  /* intentional: see .login-page .login-input in zyvor-premium-login.css */
-}
-.login-input:focus {
-  outline: none;
-}
-.login-field-icon {
-  position: absolute;
-  left: 0.875rem;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 1rem;
-  height: 1rem;
-  color: var(--login-ink-muted, #6e6e73);
-  transition: color 0.2s;
-}
-.group:focus-within .login-field-icon {
-  color: #0071e3;
-}
-.login-btn-primary {
-  position: relative;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  width: 100%;
-  margin-top: 1.5rem;
-  padding: 0.85rem 1.25rem;
-  font-size: 1.0625rem;
-  font-weight: 510;
-  letter-spacing: -0.01em;
-  color: #fff;
-  border-radius: 980px;
-  border: none;
-  background: #0071e3;
-  box-shadow: none;
-  transition: background 0.18s ease, opacity 0.15s ease;
-}
-.login-btn-primary:hover:not(:disabled) {
-  transform: none;
-  background: #0077ed;
-  box-shadow: none;
-}
-.login-btn-primary:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-.login-btn-primary::after {
-  display: none;
-}
-
 /* Skeleton loading */
 .skeleton {
-  background: linear-gradient(90deg, var(--apple-fill-tertiary) 25%, var(--apple-fill-secondary, var(--apple-fill-tertiary)) 50%, var(--apple-fill-tertiary) 75%);
+  background: linear-gradient(90deg, var(--nl-skeleton) 25%, var(--nl-skeleton-hi) 50%, var(--nl-skeleton) 75%);
   background-size: 200% 100%;
   animation: shimmer 1.5s infinite;
   border-radius: 0.5rem;

@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **New look.** The sign-in screen follows the apple.com account sign-in; the home page has a plain headline, an
+  illustration of hosts and running machines, and bento tiles for the fleet figures; the app icon is now blue.
+- **Web console fixes.** VM and Create VM pages no longer open scrolled past their header; tall dialogs can be
+  scrolled to the top; **Stop** on the VM page asks before powering off; the loading placeholder is visible; Control
+  Center no longer reports "0/0 hosts" while loading; no duplicate page headings; Launchpad no longer shows an error;
+  the paused-VM and wizard wording and layout are corrected.
 - **App icon.** Machina has its own icon in place of the shared orange "Z": console favicon, apple-touch-icon and
   header mark, the landing page, the docs site and `docs/brand/`.
 - **Web console.** Dialogs on the Core pages were clipped to the page and see-through; network creation moves the DHCP

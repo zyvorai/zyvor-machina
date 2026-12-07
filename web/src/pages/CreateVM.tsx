@@ -152,8 +152,12 @@ export default function CreateVMPage() {
   const [installWizardStep, setInstallWizardStep] = useState(0)
   const [osDetectBusy, setOsDetectBusy] = useState(false)
 
+  // Follow the wizard only when the user changes step: scrolling on first load hid the page header.
+  const scrolledStepRef = useRef(installWizardStep)
   useEffect(() => {
     if (!useInstallWizard || pageFlow !== 'install') return
+    if (scrolledStepRef.current === installWizardStep) return
+    scrolledStepRef.current = installWizardStep
     document.getElementById(`create-vm-step-${installWizardStep}`)?.scrollIntoView({
       behavior: 'smooth',
       block: 'start',
@@ -1456,33 +1460,6 @@ export default function CreateVMPage() {
       </div>
       )}
 
-      {useInstallWizard && (
-        <div className="flex flex-wrap justify-between items-center gap-2 bg-[var(--apple-fill-tertiary)]/30 rounded-lg px-3 py-2 border border-[var(--apple-hairline)]/40">
-          <button
-            type="button"
-            disabled={installWizardStep === 0}
-            onClick={() => setInstallWizardStep((s) => Math.max(0, s - 1))}
-            className="px-4 py-2 rounded-lg bg-[var(--surface-hover)] hover:bg-[var(--surface-hover)] disabled:opacity-40 text-sm"
-          >
-            Back
-          </button>
-          <span className="text-sm text-[var(--text-muted)]">
-            Step {installWizardStep + 1} of {INSTALL_WIZARD_STEPS.length}
-          </span>
-          {installWizardStep < 4 ? (
-            <button
-              type="button"
-              onClick={() => setInstallWizardStep((s) => Math.min(4, s + 1))}
-              className="btn-primary text-sm"
-            >
-              Next
-            </button>
-          ) : (
-            <span className="w-20 sm:w-24" aria-hidden />
-          )}
-        </div>
-      )}
-
       {useInstallWizard && installWizardStep === 4 && (
         <div id="create-vm-step-4" className="scroll-mt-28 bg-[var(--apple-surface)] rounded-xl p-6 border border-[var(--accent)]/40 space-y-2 text-sm text-[var(--text-secondary)]">
           <h2 className="text-lg font-semibold text-[var(--text-primary)]">Review</h2>
@@ -1526,6 +1503,33 @@ export default function CreateVMPage() {
         >
           {submitting ? 'Creating…' : 'Create VM (install continues in Console)'}
         </button>
+      )}
+
+      {useInstallWizard && (
+        <div className="flex flex-wrap justify-between items-center gap-2 bg-[var(--apple-fill-tertiary)]/30 rounded-lg px-3 py-2 border border-[var(--apple-hairline)]/40">
+          <button
+            type="button"
+            disabled={installWizardStep === 0}
+            onClick={() => setInstallWizardStep((s) => Math.max(0, s - 1))}
+            className="px-4 py-2 rounded-lg bg-[var(--surface-hover)] hover:bg-[var(--surface-hover)] disabled:opacity-40 text-sm"
+          >
+            Back
+          </button>
+          <span className="text-sm text-[var(--text-muted)]">
+            Step {installWizardStep + 1} of {INSTALL_WIZARD_STEPS.length}
+          </span>
+          {installWizardStep < 4 ? (
+            <button
+              type="button"
+              onClick={() => setInstallWizardStep((s) => Math.min(4, s + 1))}
+              className="btn-primary text-sm"
+            >
+              Next
+            </button>
+          ) : (
+            <span className="w-20 sm:w-24" aria-hidden />
+          )}
+        </div>
       )}
         </>
       )}

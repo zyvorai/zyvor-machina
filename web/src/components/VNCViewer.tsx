@@ -350,7 +350,6 @@ export default function VNCViewer({
                 },
               })
             }
-            scrollRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
             setTimeout(() => {
               if (!cancelled) {
                 syncGuestSize(rfb)

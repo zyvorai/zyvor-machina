@@ -48,6 +48,7 @@ export default function VmConsoleHeroPreview({
   const [loadError, setLoadError] = useState<string | null>(null)
   const [spiceOnly, setSpiceOnly] = useState(false)
   const running = vmState === 'running'
+  const paused = vmState === 'paused'
 
   const load = useCallback(async () => {
     if (!running) {
@@ -107,7 +108,9 @@ export default function VmConsoleHeroPreview({
   }, [load])
 
   const lede = !running
-    ? 'Start the guest to see its display here.'
+    ? paused
+      ? 'Resume the guest to see its display here.'
+      : 'Start the guest to see its display here.'
     : spiceOnly
       ? 'This guest uses SPICE — open Cinema for the full session.'
       : loadError
@@ -151,7 +154,7 @@ export default function VmConsoleHeroPreview({
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 px-6 text-center">
             <Power className="w-7 h-7 text-white/45" />
             <p className="text-sm text-white/70 max-w-sm">
-              Power on the VM to preview the guest screen.
+              {paused ? 'Resume the VM to preview the guest screen.' : 'Power on the VM to preview the guest screen.'}
             </p>
           </div>
         ) : loadError ? (

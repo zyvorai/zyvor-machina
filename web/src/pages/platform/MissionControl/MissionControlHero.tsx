@@ -5,6 +5,7 @@ import { AlertTriangle, Search } from 'lucide-react'
 import { Link } from 'react-router'
 import { formatFleetDisplayTitle } from '../../../utils/fleetDisplayName'
 import { dispatchOpenSpotlight } from '../../../utils/platformJarvisShell'
+import MissionControlHeroArt from './MissionControlHeroArt'
 import type { MissionControlFleetState } from './useMissionControlFleet'
 
 type Props = {
@@ -30,8 +31,8 @@ export default function MissionControlHero({ state, warnings, onCreateVm }: Prop
   const word = standalone ? 'Single-host mode' : {
     connecting: 'Connecting…',
     offline: 'Control plane offline',
-    degraded: 'Degraded',
-    operational: 'Operational',
+    degraded: 'Needs attention.',
+    operational: needsAttention > 0 ? 'Up and running.' : 'All systems go.',
   }[status]
 
   const hour = new Date().getHours()
@@ -39,17 +40,15 @@ export default function MissionControlHero({ state, warnings, onCreateVm }: Prop
 
   return (
     <>
-      <header className="apple-section apple-hero-band mc-hero mc-hero-ribbon nl-aurora-host" data-testid="mission-control-hero" data-status={status}>
-        <span className="nl-aurora" aria-hidden />
-        <p className="apple-eyebrow">Machina · {fleetTitle}</p>
-        <p className="text-[17px] text-[var(--text-secondary)] tracking-tight mb-2 text-center">{hello}</p>
-        <h1 className="apple-display">{word}</h1>
+      <header className="apple-section apple-hero-band mc-hero" data-testid="mission-control-hero" data-status={status}>
+        <p className="mc-hero-eyebrow">Machina · {fleetTitle}</p>
+        <h1 className="mc-hero-title">{word}</h1>
         <p className="apple-lede">
           {standalone
             ? 'No platform controller is configured on this host, so fleet inventory is not shown. VM management on this host works as usual.'
             : controlPlaneDown
             ? 'Machina controller is unreachable — inventory and fleet metrics are unavailable until it recovers.'
-            : 'Your private cloud control plane. Guests live in Machine Finder — this home stays calm.'}
+            : `${hello}. Your private cloud, on one calm screen.`}
         </p>
         <div className="apple-cta-row">
           <button type="button" onClick={onCreateVm} className="btn-primary">
@@ -76,9 +75,12 @@ export default function MissionControlHero({ state, warnings, onCreateVm }: Prop
           )}
         </div>
         {!state.loading && !controlPlaneDown && !standalone ? (
+          <MissionControlHeroArt hosts={hosts.length} online={onlineHosts} running={running} />
+        ) : null}
+        {!state.loading && !controlPlaneDown && !standalone ? (
           <ul className="nl-chip-row" aria-label="Fleet status">
             <li className="nl-chip" data-tone={onlineHosts === hosts.length && hosts.length > 0 ? 'ok' : 'warn'}><i aria-hidden />{onlineHosts}/{hosts.length} hosts online</li>
-            <li className="nl-chip" data-tone="info"><i aria-hidden />{running} VMs running</li>
+            <li className="nl-chip" data-tone="info"><i aria-hidden />{running} VM{running === 1 ? '' : 's'} running</li>
             <li className="nl-chip" data-tone={warnings > 0 ? 'warn' : 'ok'}><i aria-hidden />{warnings > 0 ? `${warnings} alert${warnings === 1 ? '' : 's'}` : 'No alerts'}</li>
           </ul>
         ) : null}

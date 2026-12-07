@@ -153,6 +153,7 @@ export default function VMDetailsPage() {
   const [vmXml, setVmXml] = useState('')
   const [backingUp, setBackingUp] = useState(false)
   const [confirmBackup, setConfirmBackup] = useState(false)
+  const [confirmForceStop, setConfirmForceStop] = useState(false)
   const [tab, setTab] = usePlatformTabState(VM_DETAIL_TABS, { defaultTab: 'overview' })
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState<string | null>(null)
@@ -1389,7 +1390,7 @@ export default function VMDetailsPage() {
             <>
               <button onClick={() => action(shutdownVM, 'Shutdown')} className="btn-secondary text-sm inline-flex items-center gap-1"><Power className="w-4 h-4" /> Shutdown</button>
               <button onClick={() => action(rebootVM, 'Reboot')} className="btn-primary text-sm inline-flex items-center gap-1"><RotateCcw className="w-4 h-4" /> Reboot</button>
-              <button onClick={() => action(stopVM, 'Force Stop')} className="btn-destructive text-sm inline-flex items-center gap-1"><Square className="w-4 h-4" /> Stop</button>
+              <button onClick={() => setConfirmForceStop(true)} className="btn-destructive text-sm inline-flex items-center gap-1"><Square className="w-4 h-4" /> Stop</button>
               <button onClick={() => action(pauseVM, 'Pause')} className="px-3 py-1.5 bg-[var(--apple-fill-secondary)] hover:bg-[var(--surface-hover)] rounded-lg text-sm transition flex items-center gap-1"><Pause className="w-4 h-4" /> Pause</button>
               {!isFluxvm && <button onClick={() => action(managedSave, 'Managed Save')} className="btn-secondary text-sm inline-flex items-center gap-1"><Save className="w-4 h-4" /> Save</button>}
             </>
@@ -3544,6 +3545,18 @@ export default function VMDetailsPage() {
         confirmLabel="Revert"
         onConfirm={confirmRevertSnapshot}
         onCancel={() => setRevertSnapName(null)}
+      />
+      <ConfirmDialog
+        open={confirmForceStop}
+        variant="warning"
+        title="Force stop VM"
+        message={`'${vm.name}' will be powered off immediately, like pulling the plug. Unsaved data in the guest is lost. Use Shutdown to stop it cleanly.`}
+        confirmLabel="Force Stop"
+        onConfirm={() => {
+          setConfirmForceStop(false)
+          void action(stopVM, 'Force Stop')
+        }}
+        onCancel={() => setConfirmForceStop(false)}
       />
       <ConfirmDialog
         open={confirmBackup}
