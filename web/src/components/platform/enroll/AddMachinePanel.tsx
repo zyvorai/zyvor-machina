@@ -1,7 +1,7 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { AlertTriangle, CheckCircle2, RefreshCw, ShieldCheck } from 'lucide-react'
 import CopyButton from '../../CopyButton'
@@ -52,7 +52,6 @@ export default function AddMachinePanel({ onTokenCreated, terminalHeight = 360 }
   const [checkRun, setCheckRun] = useState(0)
   const [problems, setProblems] = useState<Problem[]>([])
   const [now, setNow] = useState(() => Date.now())
-  const started = useRef(false)
 
   const generate = useCallback(async (hours: number) => {
     setBusy(true)
@@ -70,13 +69,6 @@ export default function AddMachinePanel({ onTokenCreated, terminalHeight = 360 }
       setBusy(false)
     }
   }, [onTokenCreated])
-
-  useEffect(() => {
-    if (started.current) return
-    started.current = true
-    void generate(ttl)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
 
   useEffect(() => {
     const t = window.setInterval(() => setNow(Date.now()), 1000)
@@ -157,7 +149,7 @@ export default function AddMachinePanel({ onTokenCreated, terminalHeight = 360 }
                 {left != null && <span data-testid="token-countdown" className="tabular-nums">{formatLeft(left)}</span>}
               </div>
               <div className="flex items-start gap-2">
-                <pre data-testid="join-command" className="flex-1 whitespace-pre-wrap break-all rounded-lg bg-[var(--apple-surface)] p-3 text-xs text-[var(--text-secondary)]">{command || (busy ? 'Creating a token…' : '')}</pre>
+                <pre data-testid="join-command" className="flex-1 whitespace-pre-wrap break-all rounded-lg bg-[var(--apple-surface)] p-3 text-xs text-[var(--text-secondary)]">{command || (busy ? 'Creating a token…' : 'Create a token to get the command.')}</pre>
                 {command && <CopyButton text={command} label="Copy" />}
               </div>
             </div>
@@ -169,8 +161,8 @@ export default function AddMachinePanel({ onTokenCreated, terminalHeight = 360 }
                   {TTLS.map((h) => <option key={h} value={h}>{h} h</option>)}
                 </select>
               </label>
-              <button type="button" className="btn-secondary text-sm inline-flex items-center gap-1.5" disabled={busy} onClick={() => void generate(ttl)}>
-                <RefreshCw className="w-3.5 h-3.5" aria-hidden /> {busy ? 'Creating…' : 'New token'}
+              <button type="button" className={`${token ? 'btn-secondary' : 'btn-primary'} text-sm inline-flex items-center gap-1.5`} disabled={busy} onClick={() => void generate(ttl)}>
+                <RefreshCw className="w-3.5 h-3.5" aria-hidden /> {busy ? 'Creating…' : token ? 'New token' : 'Create token'}
               </button>
             </div>
 
@@ -181,6 +173,10 @@ export default function AddMachinePanel({ onTokenCreated, terminalHeight = 360 }
               <li>• One token joins one machine, once.</li>
             </ul>
           </div>
+        )}
+
+        {section === 'automation' && !code && (
+          <p className="text-sm text-[var(--text-secondary)]">Create a token on the Run a command tab first.</p>
         )}
 
         {section === 'automation' && code && (

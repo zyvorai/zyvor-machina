@@ -38,10 +38,20 @@ beforeEach(() => {
 })
 afterEach(() => { cleanup(); vi.clearAllMocks() })
 
-const panel = () => render(<MemoryRouter><AddMachinePanel /></MemoryRouter>)
+const create = () => fireEvent.click(screen.getByRole('button', { name: 'Create token' }))
+const panel = () => {
+  render(<MemoryRouter><AddMachinePanel /></MemoryRouter>)
+  create()
+}
 
 describe('AddMachinePanel', () => {
-  it('creates a token on open and shows the join command with a countdown (waiting state)', async () => {
+  it('creates no token until asked', () => {
+    render(<MemoryRouter><AddMachinePanel /></MemoryRouter>)
+    expect(createEnrollmentToken).not.toHaveBeenCalled()
+    expect(screen.getByTestId('join-command').textContent).toBe('Create a token to get the command.')
+  })
+
+  it('creates a token when asked and shows the join command with a countdown (waiting state)', async () => {
     panel()
     await waitFor(() => expect(screen.getByTestId('join-command').textContent).toBe(JOIN))
     expect(createEnrollmentToken).toHaveBeenCalledTimes(1)
@@ -90,7 +100,7 @@ describe('AddMachinePanel', () => {
 
   it('offers Ansible, cloud-init and Terraform snippets built from the same command', async () => {
     panel()
-    await screen.findByTestId('join-command')
+    await screen.findByTestId('token-countdown')
     fireEvent.click(screen.getByRole('tab', { name: 'Automation' }))
     const tab = screen.getByTestId('automation-tab')
     expect(tab.textContent).toContain('deploy/ansible/site.yml')
@@ -100,7 +110,7 @@ describe('AddMachinePanel', () => {
 
   it('switches the operating-system note', async () => {
     panel()
-    await screen.findByTestId('join-command')
+    await screen.findByTestId('token-countdown')
     expect(screen.getByText(/apt-get/)).toBeTruthy()
     fireEvent.click(screen.getByRole('tab', { name: 'RHEL family' }))
     expect(screen.getByText(/dnf/)).toBeTruthy()
@@ -132,6 +142,7 @@ describe('shells', () => {
   it('the wizard renders the same panel', async () => {
     render(<MemoryRouter><HostEnrollWizard open onClose={() => {}} /></MemoryRouter>)
     await waitFor(() => expect(screen.getByTestId('add-machine-panel')).toBeTruthy())
+    create()
     await waitFor(() => expect(screen.getByTestId('join-command').textContent).toBe(JOIN))
   })
   it('the Enroll page renders the panel and the tokens table, and revokes through the API', async () => {

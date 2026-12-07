@@ -40,7 +40,7 @@ export default function PlatformEnroll() {
       contentClassName="space-y-4"
     >
       <OperatingSurfaceLayout testId="platform-enroll-page">
-        <MacGlassPanel title="Join a machine" subtitle="A token is created for you. Run the command, then watch the map and the log.">
+        <MacGlassPanel title="Join a machine" subtitle="Create a token, run the command, then watch the map and the log.">
           <AddMachinePanel onTokenCreated={() => void load()} />
         </MacGlassPanel>
 

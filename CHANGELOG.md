@@ -10,6 +10,8 @@
   snapshot dialog shows name and description, with the rest under **Advanced options**. The VM page no longer repeats
   the machine's name over the display, RDP and **Save state** are under **More**, and **SPICE→VNC** appears only for a
   SPICE guest.
+- **Join tokens only on request.** Opening **Add a machine** no longer creates an enrollment token; press
+  **Create token**. The Machine Finder search hint is no longer cut off.
 - **One page heading.** The hidden fallback heading is dropped as soon as the page's own heading appears, so screen
   readers never hear two.
 - **Quieter menus.** Containers, Storage (Atlas) and Kubernetes clusters are left out of menus and search until they

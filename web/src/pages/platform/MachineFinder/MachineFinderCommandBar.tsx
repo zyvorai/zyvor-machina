@@ -46,7 +46,7 @@ export default function MachineFinderCommandBar({ state }: Props) {
                 dispatchOpenSpotlight(search.trim() || undefined)
               }
             }}
-            placeholder="Search machines… (⌘K)"
+            placeholder="Search machines…"
             className="input-field w-full pl-9 pr-3 py-2.5 text-sm"
             style={{ paddingLeft: '2.25rem' }}
             data-testid="machine-finder-search"
