@@ -55,6 +55,7 @@ function FleetCloudFlavorDetailContent() {
     return (
       <div className="space-y-4">
         <FleetCloudSubNav />
+        <p className="text-[var(--text-muted)]">Flavor not found.</p>
         <Link to="/fleet-cloud/flavors" className="text-[var(--accent)] hover:underline">Back</Link>
       </div>
     )

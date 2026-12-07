@@ -15,6 +15,8 @@ import PlatformMacMenuDropdown, { PlatformMacMenuItem } from '../platform/mac/Pl
 import { integrationNavItems } from '../../utils/platformIntegrationsNav'
 import { menubarProductGroupsForTier, type MenubarProductGroup } from '../../utils/platformMacMenus'
 import { navItemActive } from '../../utils/routes'
+import { useNavFacts } from '../../hooks/useNavFacts'
+import { menuHiddenPaths, withoutPaths } from '../../utils/navAvailability'
 import { navBlurb } from '../../utils/navBlurbs'
 import {
   PLATFORM_DESKTOP_TIER_LABELS,
@@ -42,9 +44,10 @@ export default function GlobalBar({ onBurger, needsAttention = 0 }: { onBurger: 
   const [flyoutX, setFlyoutX] = useState<number | null>(null)
   const closeTimer = useRef<number | null>(null)
 
+  const facts = useNavFacts()
   const groups = useMemo(
-    () => menubarProductGroupsForTier(tier, integrationNavItems(info)),
-    [tier, info],
+    () => withoutPaths(menubarProductGroupsForTier(tier, integrationNavItems(info)), menuHiddenPaths(facts)),
+    [tier, info, facts],
   )
 
   const cancelClose = useCallback(() => {

@@ -10,6 +10,12 @@
   snapshot dialog shows name and description, with the rest under **Advanced options**. The VM page no longer repeats
   the machine's name over the display, RDP and **Save state** are under **More**, and **SPICE→VNC** appears only for a
   SPICE guest.
+- **Quieter menus.** Containers, Storage (Atlas) and Kubernetes clusters are left out of menus and search until they
+  are set up. With the controller present, menus list only the platform Virtual Machines and Networks pages; the host
+  ones are linked from those pages (and Host settings from Platform settings) and appear in search as "Host …".
+- **Page sweep fixes.** Floating IPs no longer spins forever with no instances; an error's advice is no longer printed
+  twice; singular counts read "1 host", "1 machine"; KubeVirt deploys also work through `zkube kubectl`; and a cluster
+  without KubeVirt is checked hourly instead of adding a no-op task every sync.
 - **Redeploys reuse the system Rust.** `install.sh` no longer downloads and runs `rustup-init` from `/tmp` when Rust is
   already installed in `/usr/local`, which raised a high-severity security alert on every deploy.
 - **Zyvor Kubeza is detected.** On a host without `kubectl`, the Kubernetes pages use `zkube kubectl`, with the same

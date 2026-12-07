@@ -64,6 +64,7 @@ function FleetCloudVolumeSnapshotDetailContent() {
     return (
       <div className="space-y-4">
         <FleetCloudSubNav />
+        <p className="text-[var(--text-muted)]">Volume snapshot not found.</p>
         <Link to="/fleet-cloud/volume-snapshots" className="text-[var(--accent)] hover:underline">Back</Link>
       </div>
     )

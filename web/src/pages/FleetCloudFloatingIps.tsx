@@ -53,8 +53,10 @@ function FleetCloudFloatingIpsContent() {
       const list = await listVms()
       setVms(list)
       if (!vmId && list.length > 0) setVmId(list[0].id)
+      if (list.length === 0) setLoading(false)
     } catch (e: unknown) {
       toast.error(formatUserError(e))
+      setLoading(false)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [toast])
@@ -188,7 +190,7 @@ function FleetCloudFloatingIpsContent() {
                 {filteredForwards.length === 0 && (
                   <tr>
                     <td colSpan={5} className="text-center text-[var(--text-muted)]">
-                      {search.trim() ? 'No forwards match your search.' : 'No port forwards for this instance.'}
+                      {search.trim() ? 'No forwards match your search.' : vms.length === 0 ? 'No instances yet. Create one to add a port forward.' : 'No port forwards for this instance.'}
                     </td>
                   </tr>
                 )}

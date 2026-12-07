@@ -84,7 +84,7 @@ export default function InfrastructureEarthView({ mission }: { mission: FleetMis
       <div className="flex flex-wrap items-center gap-3 text-xs text-[var(--text-muted)]">
         <span className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.08] px-3 py-1">
           <Server className="w-3.5 h-3.5" />
-          {mission.summary.hosts} hosts · {mission.summary.vms} VMs · {mission.summary.health_pct}% healthy
+          {mission.summary.hosts} {mission.summary.hosts === 1 ? 'host' : 'hosts'} · {mission.summary.vms} {mission.summary.vms === 1 ? 'VM' : 'VMs'} · {mission.summary.health_pct}% healthy
         </span>
         <Link
           to="/platform/vms?lens=topology"

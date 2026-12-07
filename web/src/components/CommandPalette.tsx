@@ -14,6 +14,8 @@ import { listAllSnapshots, SnapshotInfo } from '../api/snapshot'
 import { useToastContext } from '../contexts/ToastContext'
 import { useKeyboardShortcut } from '../hooks/useKeyboardShortcut'
 import { navGroups, navItemVisible, navGroupItems, TOP_BAR_QUICK_LINKS } from '../utils/routes'
+import { useNavFacts } from '../hooks/useNavFacts'
+import { unavailablePaths } from '../utils/navAvailability'
 import { usePlatformInfoSlow } from '../contexts/PlatformInfoContext'
 import { useAi } from '../contexts/AiContext'
 import { useAuth } from '../contexts/AuthContext'
@@ -90,6 +92,7 @@ export default function CommandPalette({ onOpenHelp, spotlight = false }: Comman
   const [pinnedPages, setPinnedPages] = useState<string[]>(() => getPinnedPages())
   const { info } = usePlatformInfoSlow()
   const { username } = useAuth()
+  const unavailable = unavailablePaths(useNavFacts(open))
   const { openCopilotWithQuery } = useAi()
 
   const toggle = useCallback(() => {
@@ -533,7 +536,7 @@ export default function CommandPalette({ onOpenHelp, spotlight = false }: Comman
   if (!onPlatformDesktop) {
     for (const group of navGroups) {
       for (const item of navGroupItems(group)) {
-        if (!navItemVisible(item, username)) continue
+        if (!navItemVisible(item, username) || unavailable.has(item.to)) continue
         items.push({
           id: `nav-${item.to}`,
           icon: item.icon,

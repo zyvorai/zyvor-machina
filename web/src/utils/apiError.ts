@@ -40,7 +40,8 @@ export function unwrapJsonEnvelope(text: string): string {
 
 /** Strip HTML pages and trim noisy API text for UI display. */
 export function sanitizeErrorText(text: string): string {
-  const t = unwrapJsonEnvelope(text).trim()
+  // libvirt appends "[code nodomain (42), domain qemu (10)]", which says nothing to a person.
+  const t = unwrapJsonEnvelope(text).replace(/\s*\[code \w+ \(\d+\), domain [^\]]*\]/g, '').trim()
   if (!t) return ''
 
   if (/<!DOCTYPE\s+html/i.test(t) || /<html[\s>]/i.test(t) || t.includes('</html>')) {
@@ -147,7 +148,8 @@ export function formatUserError(e: unknown): string {
   if (e && typeof e === 'object' && 'remediation' in e) {
     const remediation = (e as { remediation?: string }).remediation
     const base = e instanceof Error ? sanitizeErrorText(e.message) : ''
-    if (remediation && base) return `${base} — ${remediation}`
+    // A parsed response body already carries the remediation in its message.
+    if (remediation && base) return base.includes(remediation) ? base : `${base} — ${remediation}`
     if (remediation) return remediation
   }
   if (e instanceof Error) {

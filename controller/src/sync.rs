@@ -98,6 +98,19 @@ async fn sync_kubevirt_inventory(state: &AppState) -> anyhow::Result<()> {
     let Some(cluster_id) = cluster_id else {
         return Ok(());
     };
+    // A cluster without KubeVirt would otherwise add a no-op task on every sync
+    // interval; look again hourly instead.
+    let without_kubevirt: i64 = crate::db::query_scalar(
+        "SELECT COUNT(*) FROM tasks WHERE resource_id = ? AND operation = 'kubevirt.inventory' \
+         AND message LIKE '%CRD unavailable%' AND created_at > datetime('now', '-1 hours')",
+    )
+    .bind(cluster_id)
+    .fetch_one(&state.pool)
+    .await
+    .unwrap_or(0);
+    if without_kubevirt > 0 {
+        return Ok(());
+    }
     // Same anti-backlog guard as host.inventory, with the same staleness bound so an
     // orphaned pending row can't wedge kubevirt sync forever.
     let inflight: i64 = crate::db::query_scalar(

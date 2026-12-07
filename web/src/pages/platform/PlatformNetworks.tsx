@@ -293,6 +293,7 @@ export default function PlatformNetworks() {
       icon={<Network className="w-6 h-6 text-[var(--text-muted)]" />}
       actions={
         <>
+          <Link to="/networks" className="btn-secondary text-sm">This host's networks</Link>
           {tab === 'networks' && (
             <>
               <button type="button" className="btn-secondary text-sm flex items-center gap-1.5" disabled={discovering} onClick={() => void runDiscover()}>

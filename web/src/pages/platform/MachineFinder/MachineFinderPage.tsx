@@ -73,6 +73,7 @@ export default function MachineFinderPage() {
     <PageLayout compact hideHeader contentClassName="machine-finder-page pb-[calc(var(--dock-height,0px)+5rem)]">
       <section className="machine-finder-root flex flex-col gap-4 min-h-0" data-testid="machine-finder-page">
         <MachineFinderCommandBar state={state} />
+        <Link to="/vms" className="self-end text-xs text-[var(--link)] hover:underline">This host's virtual machines ›</Link>
 
         {error && (
           <div className="space-y-2">

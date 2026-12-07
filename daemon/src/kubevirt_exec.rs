@@ -38,7 +38,14 @@ pub async fn kubectl_apply_yaml(
             "kubevirt.kubectl_binary is empty".into(),
         ));
     }
-    let mut cmd = Command::new(bin);
+    // The default name also covers hosts whose kubectl is `zkube kubectl`.
+    let (program, leading) = if bin == "kubectl" {
+        machina_core::kubectl::program()
+    } else {
+        (bin, &[][..])
+    };
+    let mut cmd = Command::new(program);
+    cmd.args(leading);
     cmd.arg("apply").arg("-f").arg(yaml_path);
     cmd.stdout(std::process::Stdio::piped())
         .stderr(std::process::Stdio::piped());

@@ -60,6 +60,7 @@ function FleetCloudServerGroupDetailContent() {
     return (
       <div className="space-y-4">
         <FleetCloudSubNav />
+        <p className="text-[var(--text-muted)]">Server group not found.</p>
         <Link to="/fleet-cloud/server-groups" className="text-[var(--accent)] hover:underline">Back</Link>
       </div>
     )

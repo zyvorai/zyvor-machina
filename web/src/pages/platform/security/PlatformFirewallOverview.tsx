@@ -202,7 +202,7 @@ export default function PlatformFirewallOverview() {
                 {overview.critical_count} critical
               </span>
               <span className="text-[var(--text-muted)]">
-                {targets.length} machines · {targets.filter((t) => t.risk === 'low').length} compliant
+                {targets.length} {targets.length === 1 ? 'machine' : 'machines'} · {targets.filter((t) => t.risk === 'low').length} compliant
               </span>
             </>
           )}

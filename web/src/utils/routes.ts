@@ -125,7 +125,7 @@ export function navGroupItems(group: NavGroup): NavItem[] {
 
 /** Always-visible toolbar shortcuts beside the main nav icons. */
 export const TOP_BAR_QUICK_LINKS: NavItem[] = [
-  { to: '/settings', icon: React.createElement(Settings, { className: 'w-4 h-4' }), label: 'Settings' },
+  { to: '/settings', icon: React.createElement(Settings, { className: 'w-4 h-4' }), label: 'Host Settings' },
   { to: '/host-ssh', icon: React.createElement(Terminal, { className: 'w-4 h-4' }), label: 'Host SSH' },
   { to: '/api-docs', icon: React.createElement(BookOpen, { className: 'w-4 h-4' }), label: 'API Docs' },
 ]
@@ -136,7 +136,7 @@ export const navGroups: NavGroup[] = [
     barIcon: Home,
     items: [
       { to: '/', icon: React.createElement(Home, { className: 'w-4 h-4' }), label: 'Dashboard' },
-      { to: '/vms', icon: React.createElement(Server, { className: 'w-4 h-4' }), label: 'Virtual Machines' },
+      { to: '/vms', icon: React.createElement(Server, { className: 'w-4 h-4' }), label: 'Host Virtual Machines' },
       { to: '/create', icon: React.createElement(Plus, { className: 'w-4 h-4' }), label: 'Create VM' },
       { to: '/import', icon: React.createElement(Upload, { className: 'w-4 h-4' }), label: 'Import VM' },
       { to: '/sprites', icon: React.createElement(Zap, { className: 'w-4 h-4' }), label: 'Sprites' },
@@ -269,7 +269,7 @@ export const navGroups: NavGroup[] = [
       {
         label: 'Network',
         items: [
-          { to: '/networks', icon: React.createElement(Network, { className: 'w-4 h-4' }), label: 'Networks' },
+          { to: '/networks', icon: React.createElement(Network, { className: 'w-4 h-4' }), label: 'Host Networks' },
           { to: '/nwfilters', icon: React.createElement(Shield, { className: 'w-4 h-4' }), label: 'Network Filters' },
           { to: '/host-networking', icon: React.createElement(Globe, { className: 'w-4 h-4' }), label: 'Host Networking' },
         ],

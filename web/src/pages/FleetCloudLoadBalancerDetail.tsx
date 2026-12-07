@@ -84,6 +84,7 @@ function FleetCloudLoadBalancerDetailContent() {
     return (
       <div className="space-y-4">
         <FleetCloudSubNav />
+        <p className="text-[var(--text-muted)]">Load balancer not found.</p>
         <Link to="/fleet-cloud/load-balancers" className="text-[var(--accent)] hover:underline">Back</Link>
       </div>
     )

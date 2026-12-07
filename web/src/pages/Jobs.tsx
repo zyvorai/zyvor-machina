@@ -32,6 +32,7 @@ export default function JobsPage() {
   const toast = useToastContext()
   const [jobs, setJobs] = useState<JobSummary[]>([])
   const [detail, setDetail] = useState<JobDetail | null>(null)
+  const [detailError, setDetailError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState<string | null>(null)
 
@@ -85,8 +86,8 @@ export default function JobsPage() {
     }
     const reqId = ++detailReqRef.current
     getJob(selectedId)
-      .then((d) => { if (detailReqRef.current === reqId) setDetail(d) })
-      .catch((e: unknown) => { if (detailReqRef.current === reqId) toast.error(formatUserError(e)) })
+      .then((d) => { if (detailReqRef.current === reqId) { setDetail(d); setDetailError(null) } })
+      .catch((e: unknown) => { if (detailReqRef.current === reqId) setDetailError(formatUserError(e)) })
   }, [selectedId, toast])
 
   useEffect(() => {
@@ -103,6 +104,7 @@ export default function JobsPage() {
     // Clear the previous job's detail immediately on switch so its logs/status
     // don't linger under the new selection while the fetch is in flight.
     setDetail(null)
+    setDetailError(null)
     refreshDetail()
   }, [refreshDetail])
 
@@ -201,7 +203,7 @@ export default function JobsPage() {
           {!selectedId ? (
             <p className="text-[var(--text-muted)] text-sm">Select a job from the list to view logs.</p>
           ) : !detail ? (
-            <p className="text-[var(--text-muted)] text-sm">Loading job…</p>
+            <p className="text-[var(--text-muted)] text-sm">{detailError ? `Could not load this job: ${detailError}` : 'Loading job…'}</p>
           ) : (
             <>
               <div className="flex flex-wrap items-start justify-between gap-2 mb-3">

@@ -10,6 +10,8 @@ import { integrationNavItems } from '../../utils/platformIntegrationsNav'
 import { menubarProductGroupsForTier } from '../../utils/platformMacMenus'
 import { dispatchOpenSpotlight } from '../../utils/platformJarvisShell'
 import { navItemActive } from '../../utils/routes'
+import { useNavFacts } from '../../hooks/useNavFacts'
+import { menuHiddenPaths, withoutPaths } from '../../utils/navAvailability'
 import { openQuickCreateVm } from '../../hooks/usePlatformVmCreate'
 
 /**
@@ -30,7 +32,8 @@ export default function MobileNavSheet({
   const navigate = useNavigate()
   const { info } = usePlatformInfo()
   const [tier] = usePlatformDesktopTier()
-  const groups = useMemo(() => menubarProductGroupsForTier(tier, integrationNavItems(info)), [tier, info])
+  const facts = useNavFacts(open)
+  const groups = useMemo(() => withoutPaths(menubarProductGroupsForTier(tier, integrationNavItems(info)), menuHiddenPaths(facts)), [tier, info, facts])
   const panelRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {

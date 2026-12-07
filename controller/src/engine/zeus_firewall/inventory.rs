@@ -1,13 +1,13 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
+use crate::db::DbPool;
 use machina_core::{
     builtin_profiles, gather_firewall_inventory, FirewallBackend, FirewallInventory,
     FirewallPlanRequest, FirewallPlanResult, FirewallPosture, FirewallScore, OpenPort,
     StealthLevel,
 };
 use serde::Serialize;
-use crate::db::DbPool;
 use uuid::Uuid;
 
 use crate::agent_client;
@@ -44,10 +44,7 @@ pub struct FirewallTargetDetail {
     pub inventory: FirewallInventory,
 }
 
-pub async fn overview(
-    pool: &DbPool,
-    cfg: &ControllerConfig,
-) -> anyhow::Result<FirewallOverview> {
+pub async fn overview(pool: &DbPool, cfg: &ControllerConfig) -> anyhow::Result<FirewallOverview> {
     let hosts: Vec<(Uuid, String, String, String)> = crate::db::query_as(
         "SELECT id, hostname, COALESCE(agent_grpc_addr, ''), state FROM hosts ORDER BY hostname",
     )
@@ -117,10 +114,16 @@ pub async fn overview(
 
     let profiles: Vec<String> = builtin_profiles().into_iter().map(|p| p.name).collect();
     let summary = format!(
-        "{} machines scanned · {} critical · {} warnings",
+        "{} {} scanned · {} critical · {} {}",
         targets.len(),
+        if targets.len() == 1 {
+            "machine"
+        } else {
+            "machines"
+        },
         critical,
-        warning
+        warning,
+        if warning == 1 { "warning" } else { "warnings" }
     );
     Ok(FirewallOverview {
         targets,

@@ -124,7 +124,7 @@ export default function MissionControlOverlay() {
           <div>
             <h1 className="text-xl font-bold text-[var(--text-primary)]">Mission Control</h1>
             <p className="text-sm text-[var(--text-muted)]">
-              Infrastructure Earth · {fleetTitle} · {hosts.length} hosts · {vms.length} VMs
+              Infrastructure Earth · {fleetTitle} · {hosts.length} {hosts.length === 1 ? 'host' : 'hosts'} · {vms.length} {vms.length === 1 ? 'VM' : 'VMs'}
             </p>
           </div>
           <button type="button" className="btn-secondary text-sm flex items-center gap-2" onClick={closeMissionControl}>

@@ -22,6 +22,8 @@ pub async fn health(State(state): State<AppState>) -> Json<serde_json::Value> {
     };
     Json(json!({
         "atlas": atlas,
+        // lets the UI leave the fleet k3s page out of menus while it is switched off
+        "k8s_fleet": { "enabled": crate::engine::k8s_clusters::enabled() },
         "status": if db_ok { "ok" } else { "degraded" },
         "component": "machina-controller",
         "version": env!("CARGO_PKG_VERSION"),
