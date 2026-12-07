@@ -1,6 +1,7 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
+import { storageTotals } from '../../utils/storageTotals'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import ConfirmDialog from '../../components/ConfirmDialog'
 import { Link } from 'react-router'
@@ -279,8 +280,7 @@ export default function PlatformStorage() {
     }
   }
 
-  const totalCap = rows.reduce((s, p) => s + p.capacity_gib, 0)
-  const totalUsed = rows.reduce((s, p) => s + p.used_gib, 0)
+  const { capacity: totalCap, used: totalUsed } = storageTotals(rows)
 
   return (
     <PlatformPageChrome

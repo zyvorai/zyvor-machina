@@ -215,6 +215,18 @@ async fn fetch_local_sprites() -> anyhow::Result<Vec<SpriteSummary>> {
         .collect())
 }
 
+/// Device number of the filesystem under an active directory pool, or empty.
+/// Inactive pools report no capacity and may point at an unmounted directory.
+fn filesystem_id(backend: &str, path: &str, capacity_gb: f64) -> String {
+    use std::os::unix::fs::MetadataExt;
+    if backend != "directory" || path.is_empty() || capacity_gb <= 0.0 {
+        return String::new();
+    }
+    std::fs::metadata(path)
+        .map(|m| m.dev().to_string())
+        .unwrap_or_default()
+}
+
 #[tonic::async_trait]
 impl HostAgent for AgentService {
     async fn register(
@@ -464,6 +476,7 @@ impl HostAgent for AgentService {
             pools: pools
                 .into_iter()
                 .map(|(p, path, backend)| StoragePoolSummary {
+                    filesystem_id: filesystem_id(&backend, &path, p.capacity_gb),
                     name: p.name,
                     uuid: p.uuid,
                     state: p.state,

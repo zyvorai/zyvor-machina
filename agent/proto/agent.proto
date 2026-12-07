@@ -206,6 +206,9 @@ message StoragePoolSummary {
   bool autostart = 7;
   string path = 8;
   string backend = 9;
+  // Filesystem a directory pool lives on; pools with the same value share its
+  // space. Empty for other backends and from older agents.
+  string filesystem_id = 10;
 }
 
 message ListStoragePoolsRequest {}

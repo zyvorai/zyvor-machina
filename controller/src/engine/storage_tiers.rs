@@ -36,6 +36,9 @@ pub struct TierOverviewItem {
 
 #[derive(Debug, Clone, Serialize)]
 pub struct TiersOverview {
+    /// Space behind all tiered pools; a disk used by two tiers counts once.
+    pub total_capacity_gib: i64,
+    pub total_used_gib: i64,
     pub tiers: Vec<TierOverviewItem>,
     pub summary: String,
 }
@@ -84,6 +87,8 @@ pub async fn tiers_overview(pool: &DbPool) -> anyhow::Result<TiersOverview> {
             tracing::warn!("storage tiers query: {e}");
             return Ok(TiersOverview {
                 tiers: vec![],
+                total_capacity_gib: 0,
+                total_used_gib: 0,
                 summary: "Storage tiers schema not ready — run controller migrations".into(),
             });
         }
@@ -91,15 +96,19 @@ pub async fn tiers_overview(pool: &DbPool) -> anyhow::Result<TiersOverview> {
 
     let mut tiers = Vec::new();
     for row in rows {
-        let stats: (i64, i64, i64) = match crate::db::query_as(
-            "SELECT COUNT(*), COALESCE(SUM(capacity_gib), 0), COALESCE(SUM(used_gib), 0)
-             FROM storage_pools WHERE tier_id = ?",
+        let stats: (usize, i64, i64) = match crate::db::query_as::<_, (Option<String>, i64, i64)>(
+            "SELECT backing_id, capacity_gib, used_gib FROM storage_pools WHERE tier_id = ?",
         )
         .bind(row.id)
-        .fetch_one(pool)
+        .fetch_all(pool)
         .await
         {
-            Ok(s) => s,
+            Ok(pools) => {
+                let (cap, used) = crate::engine::storage_sync::totals(
+                    pools.iter().map(|(b, c, u)| (b.as_deref(), *c, *u)),
+                );
+                (pools.len(), cap, used)
+            }
             Err(e) => {
                 tracing::warn!("storage tier pool stats for {}: {e}", row.name);
                 (0, 0, 0)
@@ -115,7 +124,7 @@ pub async fn tiers_overview(pool: &DbPool) -> anyhow::Result<TiersOverview> {
             snapshot_retention_days: row.snapshot_retention_days,
             backup_rpo_hours: row.backup_rpo_hours,
             description: row.description,
-            pool_count: stats.0 as usize,
+            pool_count: stats.0,
             capacity_gib: stats.1,
             used_gib: stats.2,
         });
@@ -127,7 +136,21 @@ pub async fn tiers_overview(pool: &DbPool) -> anyhow::Result<TiersOverview> {
         tiers.iter().map(|t| t.pool_count).sum::<usize>()
     );
 
-    Ok(TiersOverview { tiers, summary })
+    let assigned: Vec<(Option<String>, i64, i64)> = crate::db::query_as(
+        "SELECT backing_id, capacity_gib, used_gib FROM storage_pools WHERE tier_id IS NOT NULL",
+    )
+    .fetch_all(pool)
+    .await?;
+    let (total_capacity_gib, total_used_gib) = crate::engine::storage_sync::totals(
+        assigned.iter().map(|(b, c, u)| (b.as_deref(), *c, *u)),
+    );
+
+    Ok(TiersOverview {
+        total_capacity_gib,
+        total_used_gib,
+        tiers,
+        summary,
+    })
 }
 
 pub async fn bind_pool_tier(pool: &DbPool, pool_id: Uuid, tier_id: Uuid) -> anyhow::Result<()> {

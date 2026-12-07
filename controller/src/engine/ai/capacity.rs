@@ -36,12 +36,9 @@ pub async fn plan(pool: &DbPool) -> anyhow::Result<CapacityPlan> {
     .await?;
     let memory_headroom_mib = mem.0.saturating_sub(mem.1);
 
-    let (storage_used, storage_cap): (i64, i64) = crate::db::query_as(
-        "SELECT COALESCE(SUM(used_gib), 0), COALESCE(SUM(capacity_gib), 0) FROM storage_pools",
-    )
-    .fetch_one(pool)
-    .await
-    .unwrap_or((0, 0));
+    let (storage_cap, storage_used) = crate::engine::storage_sync::fleet_totals(pool)
+        .await
+        .unwrap_or((0, 0));
 
     let storage_runway_days = if storage_used > 0 && storage_cap > storage_used {
         let daily_growth = (storage_used as f64 * 0.02).max(1.0);

@@ -57,6 +57,8 @@ pub async fn overview(
             tracing::warn!("fleet storage tiers rollup: {e}");
             storage_tiers::TiersOverview {
                 tiers: vec![],
+                total_capacity_gib: 0,
+                total_used_gib: 0,
                 summary: "Storage tiers unavailable".into(),
             }
         });
@@ -84,14 +86,12 @@ pub async fn overview(
         .await?,
     };
 
-    let mut total_capacity_gib = 0_i64;
-    let mut total_used_gib = 0_i64;
+    let (total_capacity_gib, total_used_gib) =
+        crate::engine::storage_sync::fleet_totals(pool).await?;
     let mut pools_over_85_pct = 0usize;
     let mut pools = Vec::new();
 
     for (id, name, storage_class, used_gib, capacity_gib, tier_id) in rows {
-        total_capacity_gib += capacity_gib;
-        total_used_gib += used_gib;
         let used_pct = if capacity_gib > 0 {
             (used_gib as f64 / capacity_gib as f64) * 100.0
         } else {

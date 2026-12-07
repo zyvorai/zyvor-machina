@@ -22,6 +22,7 @@ pub struct StoragePoolRow {
     pub capacity_gib: i64,
     pub used_gib: i64,
     pub tier_id: Option<Uuid>,
+    pub backing_id: Option<String>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -54,7 +55,7 @@ pub async fn discover_storage_pools(
         .await
         .map_err(|e| ApiError::internal(e.to_string()))?;
     let rows = crate::db::query_as::<_, StoragePoolRow>(
-        "SELECT id, name, storage_class, backend, path, capacity_gib, used_gib, tier_id
+        "SELECT id, name, storage_class, backend, path, capacity_gib, used_gib, tier_id, backing_id
          FROM storage_pools ORDER BY name",
     )
     .fetch_all(&state.pool)
@@ -72,7 +73,7 @@ pub async fn get_storage_pool(
 ) -> Result<Json<StoragePoolRow>, ApiError> {
     require_operator(&actor)?;
     let row = crate::db::query_as::<_, StoragePoolRow>(
-        "SELECT id, name, storage_class, backend, path, capacity_gib, used_gib, tier_id FROM storage_pools WHERE id = ?",
+        "SELECT id, name, storage_class, backend, path, capacity_gib, used_gib, tier_id, backing_id FROM storage_pools WHERE id = ?",
     )
     .bind(id)
     .fetch_one(&state.pool)
@@ -87,7 +88,7 @@ pub async fn list_storage_pools(
 ) -> Result<Json<Vec<StoragePoolRow>>, ApiError> {
     require_operator(&actor)?;
     let rows = crate::db::query_as::<_, StoragePoolRow>(
-        "SELECT id, name, storage_class, backend, path, capacity_gib, used_gib, tier_id
+        "SELECT id, name, storage_class, backend, path, capacity_gib, used_gib, tier_id, backing_id
          FROM storage_pools ORDER BY name",
     )
     .fetch_all(&state.pool)
@@ -121,7 +122,7 @@ pub async fn create_storage_pool(
     .await?;
 
     let row = crate::db::query_as::<_, StoragePoolRow>(
-        "SELECT id, name, storage_class, backend, path, capacity_gib, used_gib, tier_id FROM storage_pools WHERE id = ?",
+        "SELECT id, name, storage_class, backend, path, capacity_gib, used_gib, tier_id, backing_id FROM storage_pools WHERE id = ?",
     )
     .bind(id)
     .fetch_one(&state.pool)
@@ -196,7 +197,7 @@ pub async fn patch_storage_pool(
             .map_err(|e| ApiError::bad_request(e.to_string()))?;
     }
     let row = crate::db::query_as::<_, StoragePoolRow>(
-        "SELECT id, name, storage_class, backend, path, capacity_gib, used_gib, tier_id FROM storage_pools WHERE id = ?",
+        "SELECT id, name, storage_class, backend, path, capacity_gib, used_gib, tier_id, backing_id FROM storage_pools WHERE id = ?",
     )
     .bind(id)
     .fetch_one(&state.pool)

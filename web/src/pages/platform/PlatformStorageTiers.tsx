@@ -29,8 +29,8 @@ export default function PlatformStorageTiers() {
   useEffect(() => { void load() }, [load])
 
   const tiers: StorageTierOverview[] = data?.tiers ?? []
-  const totalCapacity = tiers.reduce((s, t) => s + t.capacity_gib, 0)
-  const totalUsed = tiers.reduce((s, t) => s + t.used_gib, 0)
+  const totalCapacity = data?.total_capacity_gib ?? 0
+  const totalUsed = data?.total_used_gib ?? 0
 
   return (
     <PlatformPageChrome

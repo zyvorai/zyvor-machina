@@ -12,6 +12,8 @@ export interface StoragePool {
   capacity_gib: number
   used_gib: number
   tier_id?: string | null
+  /** Pools with the same value share one filesystem. */
+  backing_id?: string | null
 }
 
 export interface StorageTierOverview {
@@ -29,6 +31,8 @@ export interface StorageTierOverview {
 }
 
 export interface StorageTiersOverview {
+  total_capacity_gib?: number
+  total_used_gib?: number
   tiers: StorageTierOverview[]
   summary: string
 }
