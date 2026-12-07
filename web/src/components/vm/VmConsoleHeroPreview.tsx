@@ -14,7 +14,6 @@ import {
 import { getClassicConsoleHubPlan } from '../../api/vm'
 import VNCViewer from '../VNCViewer'
 import { embeddedVncPreviewProps } from '../../utils/embeddedVnc'
-import { statusBadgeClasses, vmStateTone } from '../../utils/semanticColors'
 
 type Props = {
   vmName: string
@@ -33,8 +32,7 @@ function classicWsUrl(pathTemplate: string, token: string): string {
 }
 
 /**
- * apple.com chapter hero — full-bleed display plane, no card chrome.
- * Story first: eyebrow + lede + one CTA, then edge-to-edge VNC.
+ * Live view of the guest display, with a way into the full console.
  */
 export default function VmConsoleHeroPreview({
   vmName,
@@ -108,9 +106,7 @@ export default function VmConsoleHeroPreview({
   }, [load])
 
   const lede = !running
-    ? paused
-      ? 'Resume the guest to see its display here.'
-      : 'Start the guest to see its display here.'
+    ? 'Display'
     : spiceOnly
       ? 'This guest uses SPICE — open Cinema for the full session.'
       : loadError
@@ -119,37 +115,23 @@ export default function VmConsoleHeroPreview({
           ? 'Live view of the guest display.'
           : 'Connecting to the guest display…'
 
-  const stateLabel = vmState.charAt(0).toUpperCase() + vmState.slice(1).replace(/_/g, ' ')
-
   return (
-    <section className="apple-story-stack" data-testid="vm-console-hero-preview">
-      <div className="apple-hero-band apple-hero-band--dark">
-        <span
-          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold uppercase tracking-wide ${statusBadgeClasses(vmStateTone(vmState))}`}
-        >
-          <span className="w-1.5 h-1.5 rounded-full bg-current" aria-hidden />
-          {stateLabel}
-        </span>
-        <h2 className="apple-display mt-4">{vmName}</h2>
-        <p className="apple-lede mt-2 max-w-2xl">{lede}</p>
-        <div className="apple-cta-row">
-          <Link
-            to={consoleHref}
-            className={`btn-primary text-sm inline-flex items-center gap-1.5 ${!running ? 'pointer-events-none opacity-50' : ''}`}
-            aria-disabled={!running}
-          >
+    <section data-testid="vm-console-hero-preview">
+      {/* The page header already names the VM and its state; this is only the display. */}
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-2">
+        <p className="text-sm text-[var(--text-secondary)]">{lede}</p>
+        {running ? (
+          <Link to={consoleHref} className="btn-secondary text-sm inline-flex items-center gap-1.5">
             <Maximize2 className="w-4 h-4" /> Open Cinema
           </Link>
-          {running && !wsUrl && !spiceOnly && !loadError ? null : running && (spiceOnly || loadError) ? (
-            <Link to={consoleHref} className="apple-text-link text-sm">
-              Full console <span aria-hidden>›</span>
-            </Link>
-          ) : null}
-        </div>
+        ) : null}
       </div>
 
-      {/* Full-bleed media plane — no card radius / border / glass */}
-      <div className="relative -mx-1 sm:mx-0 bg-[#000] aspect-video w-full max-h-[min(58vh,34rem)] min-h-[12rem]">
+      <div
+        className={`relative w-full overflow-hidden rounded-xl bg-[#000] ${
+          running ? 'aspect-video max-h-[min(58vh,34rem)] min-h-[12rem]' : 'h-40'
+        }`}
+      >
         {!running ? (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 px-6 text-center">
             <Power className="w-7 h-7 text-white/45" />

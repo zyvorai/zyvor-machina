@@ -45,6 +45,7 @@ import VmHardwareDrawer from '../vm/VmHardwareDrawer'
 import VmKubevirtHardwareDrawer from '../vm/VmKubevirtHardwareDrawer'
 import { useKubevirtHardware } from '../../hooks/useKubevirtHardware'
 import VmNetworkDrawer from '../vm/VmNetworkDrawer'
+import { useForceStopConfirm } from '../../hooks/useForceStopConfirm'
 
 type MachineCockpitProps = {
   vmId: string
@@ -275,6 +276,7 @@ function CockpitInner({
     }
   }
 
+  const [askForceStop, forceStopDialog] = useForceStopConfirm()
   const handlePower = async (action: 'shutdown' | 'reboot' | 'stop' | 'start') => {
     if (!access.canPower) {
       toast.info('Read-only session — power actions disabled')
@@ -593,7 +595,11 @@ function CockpitInner({
           onSwitchLens={(l) => switchLens(l as ConsoleLens)}
           onCtrlAltDel={() => void sendCtrlAltDel()}
           onSendKey={(p) => void sendKeyPreset(p as 'esc' | 'ctrl_alt_del' | 'alt_tab')}
-          onPower={(a) => void handlePower(a)}
+          onPower={(a) =>
+            a === 'stop' && access.canPower
+              ? askForceStop('This VM', () => void handlePower(a))
+              : void handlePower(a)
+          }
           onScreenshot={handleScreenshot}
           onSnapshot={() => void handleSnapshot()}
           onExposeSsh={plan?.guest_access?.guest_ip_private ? exposeSsh : undefined}
@@ -766,6 +772,7 @@ function CockpitInner({
         )}
       </MachineCanvas>
       {opsShelf}
+      {forceStopDialog}
     </div>
   )
 }

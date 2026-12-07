@@ -17,7 +17,7 @@ use virt::connect::Connect;
 
 use machina_core::libvirt::domain::UndefineOptions;
 use machina_core::libvirt::resize::{CpuTuneInfo, MemTuneInfo};
-use machina_core::libvirt::{block_jobs, clone, create, device, domain, resize};
+use machina_core::libvirt::{block_jobs, clone, create, delete_files, device, domain, resize};
 use machina_core::{
     audit, kubevirt_bundle_from_libvirt_vm, AttachDiskRequest, AuditEvent, CloneVmRequest,
     CreateVmRequest, KubeVirtBundle, KubeVirtConfig, LibvirtError, LibvirtManager, MachinaConfig,
@@ -539,6 +539,21 @@ struct DeleteVmQuery {
     /// Also delete backing disk image files from the host filesystem.
     #[serde(default)]
     delete_disks: bool,
+}
+
+/// Files that "delete with disks" would remove and keep.
+async fn delete_preview_handler(
+    Extension(actor): Extension<RequestActor>,
+    State(manager): State<LibvirtManager>,
+    Path(name): Path<String>,
+    Query(conn_q): Query<ConnQuery>,
+) -> Result<Json<delete_files::DeletePreview>, AppError> {
+    require_destroy_vm(&actor)?;
+    let preview = spawn_libvirt_actor(manager, Some(&actor), conn_q, move |conn| {
+        delete_files::preview(conn, &name)
+    })
+    .await?;
+    Ok(Json(preview))
 }
 
 async fn delete_vm_handler(
@@ -1242,9 +1257,7 @@ async fn detach_disk_handler(
 ) -> Result<Json<serde_json::Value>, AppError> {
     require_write(&actor, "vms:write")?;
     if targets_fluxvm(&manager, &actor, &conn_q, &name).await {
-        super::fluxvm::client()?
-            .detach_disk(&name, &target)
-            .await?;
+        super::fluxvm::client()?.detach_disk(&name, &target).await?;
         return Ok(Json(serde_json::json!({
             "status": "detached",
             "name": name,
@@ -1311,7 +1324,11 @@ async fn resize_disk_handler(
     require_write(&actor, "vms:write")?;
     if targets_fluxvm(&manager, &actor, &conn_q, &name).await {
         // FluxVM uses "root" for the boot disk; Machina details show it as vda.
-        let disk = if target == "vda" { "root" } else { target.as_str() };
+        let disk = if target == "vda" {
+            "root"
+        } else {
+            target.as_str()
+        };
         super::fluxvm::client()?
             .resize_disk(&name, disk, req.size_gb)
             .await?;
@@ -1534,6 +1551,7 @@ pub fn vm_routes() -> Router<LibvirtManager> {
         .route("/vms/stream", post(create_vm_stream_handler))
         .route("/vms/{name}", get(get_vm_details))
         .route("/vms/{name}", delete(delete_vm_handler))
+        .route("/vms/{name}/delete-preview", get(delete_preview_handler))
         .route("/vms/{name}/xml", get(get_vm_xml))
         .route("/vms/{name}/kubevirt-bundle", get(kubevirt_bundle_handler))
         .route("/vms/{name}/kubevirt/apply", post(kubevirt_apply_handler))

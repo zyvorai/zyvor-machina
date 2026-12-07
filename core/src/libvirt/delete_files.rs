@@ -39,6 +39,105 @@ pub(super) struct ExtraFiles {
     pub files: Vec<String>,
     /// Generated `<vm>-seed.d` directories (user-data may hold a password).
     pub seed_dirs: Vec<String>,
+    /// Backing chain of the VM's disks, and what other domains use.
+    chain: HashSet<String>,
+    in_use: HashSet<String>,
+}
+
+/// What "delete with disks" would do, for the confirmation dialog.
+#[derive(Debug, Default, serde::Serialize)]
+pub struct DeletePreview {
+    pub remove: Vec<PreviewFile>,
+    pub keep: Vec<KeptFile>,
+}
+
+#[derive(Debug, serde::Serialize)]
+pub struct PreviewFile {
+    pub path: String,
+    pub size_bytes: u64,
+    /// Set when another VM uses a file that is about to be removed.
+    pub warning: Option<&'static str>,
+}
+
+#[derive(Debug, serde::Serialize)]
+pub struct KeptFile {
+    pub path: String,
+    pub reason: &'static str,
+}
+
+/// `size_of` returns `None` for a file that does not exist.
+fn describe(
+    current_xml: &str,
+    network_targets: &[String],
+    extra: &ExtraFiles,
+    size_of: impl Fn(&str) -> Option<u64>,
+) -> DeletePreview {
+    let current = file_disks(current_xml);
+    let remove: BTreeSet<&str> = current
+        .iter()
+        .filter(|d| d.device == "disk")
+        .map(|d| d.path.as_str())
+        .chain(extra.files.iter().map(String::as_str))
+        .collect();
+
+    let media: HashSet<&str> = current
+        .iter()
+        .filter(|d| d.device != "disk")
+        .map(|d| d.path.as_str())
+        .collect();
+    let others: BTreeSet<&str> = media
+        .iter()
+        .copied()
+        .chain(extra.chain.iter().map(String::as_str))
+        .filter(|p| !remove.contains(p))
+        .collect();
+
+    let mut keep: Vec<KeptFile> = others
+        .into_iter()
+        .map(|path| KeptFile {
+            path: path.to_string(),
+            reason: if extra.in_use.contains(path) {
+                "used by another VM"
+            } else if media.contains(path) {
+                "CD / ISO image"
+            } else {
+                "base image this VM was built on"
+            },
+        })
+        .collect();
+    keep.extend(network_targets.iter().map(|target| KeptFile {
+        path: format!("disk {target}"),
+        reason: "network volume: remove it in its storage system",
+    }));
+
+    DeletePreview {
+        remove: remove
+            .into_iter()
+            .filter_map(|path| {
+                Some(PreviewFile {
+                    path: path.to_string(),
+                    size_bytes: size_of(path)?,
+                    warning: extra
+                        .in_use
+                        .contains(path)
+                        .then_some("another VM uses this file"),
+                })
+            })
+            .collect(),
+        keep,
+    }
+}
+
+/// List what deleting `vm` together with its disks would remove and keep. Changes nothing.
+pub fn preview(conn: &Connect, vm: &str) -> Result<DeletePreview, crate::LibvirtError> {
+    let domain = super::domain::lookup_domain(conn, vm)?;
+    let xml = domain.get_xml_desc(0).unwrap_or_default();
+    Ok(describe(
+        &xml,
+        &super::domain::collect_network_disk_targets(&xml),
+        &collect(conn, &domain, vm),
+        |path| std::fs::metadata(path).ok().map(|m| m.len()),
+    ))
 }
 
 /// `<disk>` elements, keeping a self-closing `<disk .../>` separate from the one after it.
@@ -157,6 +256,8 @@ fn plan(
     ExtraFiles {
         files: files.into_iter().collect(),
         seed_dirs: seed_dirs.into_iter().collect(),
+        chain: chain.clone(),
+        in_use: in_use.clone(),
     }
 }
 
@@ -290,6 +391,28 @@ mod tests {
         assert!(!used.files.iter().any(|f| f == "/img/vm1.qcow2"));
         let unknown = run(&[], &[]);
         assert!(!unknown.files.iter().any(|f| f == "/img/vm1.qcow2"));
+    }
+
+    #[test]
+    fn preview_lists_what_goes_and_says_why_the_rest_stays() {
+        let extra = run(
+            &["/img/vm1.1700", "/img/vm1.qcow2", "/img/golden.qcow2"],
+            &["/img/golden.qcow2"],
+        );
+        let shown = describe(CURRENT, &["vdb".to_string()], &extra, |p| {
+            (!p.ends_with("vm1.s1")).then_some(10)
+        });
+        let removed: Vec<&str> = shown.remove.iter().map(|f| f.path.as_str()).collect();
+        assert!(removed.contains(&"/img/vm1.1700") && removed.contains(&"/img/vm1.qcow2"));
+        // A file that is already gone is not listed.
+        assert!(!removed.contains(&"/img/vm1.s1"));
+        let kept: Vec<(&str, &str)> = shown
+            .keep
+            .iter()
+            .map(|f| (f.path.as_str(), f.reason))
+            .collect();
+        assert!(kept.contains(&("/img/golden.qcow2", "used by another VM")));
+        assert!(kept.iter().any(|(path, _)| *path == "disk vdb"));
     }
 
     #[test]

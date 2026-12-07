@@ -163,6 +163,7 @@ import VmWindowsReadinessPanel from '../../components/vm/VmWindowsReadinessPanel
 import VmEditHardwareDrawer from '../../components/vm/VmEditHardwareDrawer'
 import { listVmSchedules, createVmSchedule, deleteVmSchedule, type VmSchedule, type VmScheduleAction } from '../../api/platformVmSchedules'
 import { useBreadcrumbName } from '../../contexts/BreadcrumbNameContext'
+import { useForceStopConfirm } from '../../hooks/useForceStopConfirm'
 
 export default function PlatformVmDetail() {
   const location = useLocation()
@@ -846,6 +847,7 @@ export default function PlatformVmDetail() {
 
   const metricSeries = useVmMetricSeries(id, vm?.observed_state === 'running' && vm?.inventory_source !== 'kubevirt', metrics)
 
+  const [askForceStop, forceStopDialog] = useForceStopConfirm()
   if (!id) return null
 
   const sshUser = (() => {
@@ -1014,7 +1016,7 @@ export default function PlatformVmDetail() {
                 ? () => void act('NMI injected', () => injectVmNmi(id))
                 : undefined,
               onForceStop: (vm.observed_state === 'running' || vm.observed_state === 'paused')
-                ? () => void act('Force stop queued', () => vmPower(id, 'stop'))
+                ? () => askForceStop(`'${vm.name}'`, () => void act('Force stop queued', () => vmPower(id, 'stop')))
                 : undefined,
             }}
           />
@@ -2874,6 +2876,7 @@ export default function PlatformVmDetail() {
           snapActionRef.current = null
         }}
       />
+      {forceStopDialog}
     </PageLayout>
   )
 }

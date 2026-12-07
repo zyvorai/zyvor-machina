@@ -32,6 +32,7 @@ import { useToastContext } from '../contexts/ToastContext'
 import { formatUserError } from '../utils/apiError'
 import { instanceStatusTone, statusBadgeClasses, statusActionLinkClasses } from '../utils/semanticColors'
 import { useBreadcrumbName } from '../contexts/BreadcrumbNameContext'
+import { useForceStopConfirm } from '../hooks/useForceStopConfirm'
 
 // Native VM detail used as the "instance" detail page — no old external-cloud gate
 // component to gate it behind any more (the daemon's external-cloud-client
@@ -85,6 +86,7 @@ function FleetCloudInstanceDetailContent() {
 
   useEffect(() => { void load() }, [load])
 
+  const [askForceStop, forceStopDialog] = useForceStopConfirm()
   if (loading && vm?.id !== id) return <PageSkeleton />
   if (!vm) {
     return (
@@ -123,7 +125,7 @@ function FleetCloudInstanceDetailContent() {
         <div className="flex gap-2">
           <button type="button" title="Start" onClick={() => void runAction(startVm, 'Start')}
             className="p-2 rounded border border-[var(--apple-hairline)] hover:bg-[var(--apple-fill-tertiary)]"><Play className="w-4 h-4" /></button>
-          <button type="button" title="Stop" onClick={() => void runAction(stopVm, 'Stop')}
+          <button type="button" title="Stop" onClick={() => askForceStop(`'${vm.name}'`, () => void runAction(stopVm, 'Stop'))}
             className="p-2 rounded border border-[var(--apple-hairline)] hover:bg-[var(--apple-fill-tertiary)]"><Square className="w-4 h-4" /></button>
           <button type="button" title="Reboot" onClick={() => void runAction(rebootVm, 'Reboot')}
             className="p-2 rounded border border-[var(--apple-hairline)] hover:bg-[var(--apple-fill-tertiary)]"><RotateCcw className="w-4 h-4" /></button>
@@ -232,6 +234,7 @@ function FleetCloudInstanceDetailContent() {
           }
         }}
       />
+      {forceStopDialog}
     </PageLayout>
   )
 }

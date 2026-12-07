@@ -11,7 +11,7 @@ pub mod clone;
 pub mod cloud_init;
 pub mod connection;
 pub mod cpu_memory;
-mod delete_files;
+pub mod delete_files;
 pub mod create;
 pub mod device;
 pub mod device_tune;

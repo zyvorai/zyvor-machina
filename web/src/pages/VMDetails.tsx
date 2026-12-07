@@ -35,6 +35,8 @@ import { sessionBadgeClasses, statusActionLinkClasses, statusBadgeClasses, statu
 import { loadVmSshPrefs } from '../utils/vmSshPrefs'
 import VmDailyAccessStrip from '../components/vm/VmDailyAccessStrip'
 import VmConsoleHeroPreview from '../components/vm/VmConsoleHeroPreview'
+import VmMoreMenu from '../components/vm/VmMoreMenu'
+import DeleteFilesPreview from '../components/vm/DeleteFilesPreview'
 import ClassicVmPlatformHardware from './classic/ClassicVmPlatformHardware'
 import ClassicVmSpiceToVncButton from './classic/ClassicVmSpiceToVncButton'
 import VmPortForwardPanel from '../components/vm/VmPortForwardPanel'
@@ -1369,7 +1371,6 @@ export default function VMDetailsPage() {
         </div>
         <div className="flex items-center gap-2 flex-wrap justify-end">
           <Link to={vmConsoleRoute(vm.name, conn)} className="btn-secondary text-sm inline-flex items-center gap-1"><Terminal className="w-4 h-4" /> Console</Link>
-          {!isFluxvm && <RdpConsoleLink vmName={vm.name} connection={conn} />}
           {!isFluxvm && <ClassicVmSpiceToVncButton
             vmName={vm.name}
             connection={conn}
@@ -1389,14 +1390,19 @@ export default function VMDetailsPage() {
           {vm.state === 'running' && (
             <>
               <button onClick={() => action(shutdownVM, 'Shutdown')} className="btn-secondary text-sm inline-flex items-center gap-1"><Power className="w-4 h-4" /> Shutdown</button>
-              <button onClick={() => action(rebootVM, 'Reboot')} className="btn-primary text-sm inline-flex items-center gap-1"><RotateCcw className="w-4 h-4" /> Reboot</button>
+              <button onClick={() => action(rebootVM, 'Reboot')} className="btn-secondary text-sm inline-flex items-center gap-1"><RotateCcw className="w-4 h-4" /> Reboot</button>
               <button onClick={() => setConfirmForceStop(true)} className="btn-destructive text-sm inline-flex items-center gap-1"><Square className="w-4 h-4" /> Stop</button>
               <button onClick={() => action(pauseVM, 'Pause')} className="px-3 py-1.5 bg-[var(--apple-fill-secondary)] hover:bg-[var(--surface-hover)] rounded-lg text-sm transition flex items-center gap-1"><Pause className="w-4 h-4" /> Pause</button>
-              {!isFluxvm && <button onClick={() => action(managedSave, 'Managed Save')} className="btn-secondary text-sm inline-flex items-center gap-1"><Save className="w-4 h-4" /> Save</button>}
             </>
           )}
           {vm.state === 'paused' && <button onClick={() => action(resumeVM, 'Resume')} className="btn-primary text-sm inline-flex items-center gap-1"><RefreshCw className="w-4 h-4" /> Resume</button>}
           {hasSave && <button onClick={() => action(managedSaveRemove, 'Remove Save')} className="btn-secondary text-sm inline-flex items-center gap-1"><Save className="w-4 h-4" /> Remove Save</button>}
+          {!isFluxvm && (
+            <VmMoreMenu>
+              <RdpConsoleLink vmName={vm.name} connection={conn} className="flex flex-col items-stretch gap-1" />
+              {vm.state === 'running' && <button onClick={() => action(managedSave, 'Managed Save')} className="btn-secondary text-sm inline-flex items-center gap-1" title="Save memory to disk and stop; Start resumes where it left off"><Save className="w-4 h-4" /> Save state</button>}
+            </VmMoreMenu>
+          )}
         </div>
       </div>
       </div>
@@ -2808,6 +2814,8 @@ export default function VMDetailsPage() {
               <label htmlFor="dlg-snap-desc" className="block text-sm text-[var(--text-muted)] mb-1 mt-3">Description (optional)</label>
               <input id="dlg-snap-desc" type="text" value={snapDesc} onChange={(e) => setSnapDesc(e.target.value)} className="input-field" placeholder="Snapshot before kernel upgrade" />
 
+              <details className="mt-4">
+              <summary className="cursor-pointer text-sm font-medium text-[var(--link)]">Advanced options</summary>
               <label htmlFor="dlg-snap-mode" className="block text-sm text-[var(--text-muted)] mb-1 mt-3">Storage mode</label>
               <select id="dlg-snap-mode" value={snapStorageMode} onChange={(e) => setSnapStorageMode(e.target.value as 'auto' | 'external' | 'internal')} className="input-field">
                 <option value="auto">Auto (Cockpit-style: external on new libvirt)</option>
@@ -2972,6 +2980,7 @@ export default function VMDetailsPage() {
                   </div>
                 )}
               </div>
+              </details>
             </DialogBox>
           )}
 
@@ -3394,19 +3403,17 @@ export default function VMDetailsPage() {
                   />
                   <div>
                     <span className="text-sm font-medium text-[var(--text-primary)]">Also delete disk image files</span>
-                    <p className="text-xs text-[var(--text-muted)] mt-0.5">Permanently removes the backing <code>.qcow2</code> / <code>.raw</code> files from the host. Cannot be undone.</p>
-                    {deleteUndefine.delete_disks && vm?.disks && vm.disks.filter(d => d.device === 'disk').length > 0 && (
-                      <ul className="mt-1.5 space-y-0.5">
-                        {vm.disks.filter(d => d.device === 'disk').map(d => (
-                          <li key={d.target} className={`flex items-center gap-1.5 text-xs font-mono ${statusToneClass('error')}`}>
-                            <HardDrive className="w-3 h-3 shrink-0" />
-                            {d.source}
-                          </li>
-                        ))}
-                      </ul>
-                    )}
+                    <p className="text-xs text-[var(--text-muted)] mt-0.5">Permanently removes this VM&apos;s disks, snapshot files and cloud-init seed. Cannot be undone.</p>
                   </div>
                 </label>
+                {vm && !isFluxvm && (
+                  <DeleteFilesPreview
+                    vmName={vm.name}
+                    connection={conn}
+                    deleteDisks={!!deleteUndefine.delete_disks}
+                    fallbackPaths={vm.disks.filter((d) => d.device === 'disk').map((d) => d.source)}
+                  />
+                )}
               </div>
 
               <label htmlFor="dlg-delete-vm-confirm" className="block text-xs text-[var(--text-muted)] mb-1">

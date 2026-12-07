@@ -32,6 +32,7 @@ import VmConsoleQuickLinks from './VmConsoleQuickLinks'
 import { cinemaHubPath, studioHubPath } from '../../../utils/consoleExperienceMode'
 import { DetailPanel } from '../DetailPanel'
 import type { FleetCommandCenterProps } from './fleetCommandCenterTypes'
+import { useForceStopConfirm } from '../../../hooks/useForceStopConfirm'
 
 export default function FleetCommandCenter({
   selectedVm,
@@ -83,6 +84,7 @@ export default function FleetCommandCenter({
       .finally(() => setHealthLoading(false))
   }, [selectedVm?.id, healthTick])
 
+  const [askForceStop, forceStopDialog] = useForceStopConfirm()
   if (!selectedVm) {
     return (
       <DetailPanel
@@ -176,7 +178,7 @@ export default function FleetCommandCenter({
         <div className="flex flex-wrap items-center gap-1.5">
           {primaryPowerAction}
           {(running || paused) && (
-            <IconBtn icon={Square} label="Stop" tone="danger" onClick={() => void onPower(selectedVm, 'stop')} />
+            <IconBtn icon={Square} label="Stop" tone="danger" onClick={() => askForceStop(`'${selectedVm.name}'`, () => void onPower(selectedVm, 'stop'))} />
           )}
           {running && (
             <IconBtn icon={Pause} label="Pause" onClick={() => void onPower(selectedVm, 'pause')} />
@@ -291,6 +293,7 @@ export default function FleetCommandCenter({
         osHint={plan?.os_hint}
         sshUser={plan?.ssh_user}
       />
+      {forceStopDialog}
     </DetailPanel>
   )
 }

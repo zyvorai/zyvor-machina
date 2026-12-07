@@ -30,6 +30,7 @@ import { sessionBadgeClasses, statusActionLinkClasses, statusBadgeClasses, statu
 import { usePlatformInfo } from '../contexts/PlatformInfoContext'
 import { useExpandable } from '../hooks/useExpandable'
 import { ExpandableToggle } from '../components/ui/ExpandableToggle'
+import { useForceStopConfirm } from '../hooks/useForceStopConfirm'
 
 export default function VMList() {
   const [vms, setVMs] = useState<VmInfo[]>([])
@@ -86,6 +87,7 @@ export default function VMList() {
     return () => unsubscribe()
   }, [subscribe, load])
 
+  const [askForceStop, forceStopDialog] = useForceStopConfirm()
   const action = async (
     vm: VmInfo,
     fn: (n: string, c?: string | null) => Promise<void>,
@@ -371,7 +373,7 @@ export default function VMList() {
                           <button onClick={() => action(vm, shutdownVM, 'Shutdown')} className={`p-1.5 rounded transition hover:bg-[color-mix(in_srgb,var(--machina-status-warn)_25%,transparent)]`} title="Shutdown" aria-label="Shutdown">
                             <Power className={`w-4 h-4 ${statusToneClass('warn')}`} />
                           </button>
-                          <button onClick={() => action(vm, stopVM, 'Stop')} className={`p-1.5 rounded transition hover:bg-[color-mix(in_srgb,var(--machina-status-error)_25%,transparent)]`} title="Force Stop" aria-label="Force Stop">
+                          <button onClick={() => askForceStop(`'${vm.name}'`, () => void action(vm, stopVM, 'Stop'))} className={`p-1.5 rounded transition hover:bg-[color-mix(in_srgb,var(--machina-status-error)_25%,transparent)]`} title="Force Stop" aria-label="Force Stop">
                             <Square className={`w-4 h-4 ${statusToneClass('error')}`} />
                           </button>
                           <button onClick={() => action(vm, pauseVM, 'Pause')} className={`p-1.5 rounded transition hover:bg-[color-mix(in_srgb,var(--machina-status-info)_25%,transparent)]`} title="Pause" aria-label="Pause">
@@ -439,7 +441,7 @@ export default function VMList() {
                       <button type="button" onClick={async () => { if (await copyText(vm.guest_ip!)) toast.success('Guest IP copied'); else toast.error('Copy failed — check clipboard permissions') }} className="p-1.5 hover:bg-[var(--surface-hover)] rounded transition" title="Copy IP" aria-label="Copy IP"><Copy className="w-4 h-4 text-[var(--text-secondary)]" /></button>
                     )}
                     <button onClick={() => action(vm, shutdownVM, 'Shutdown')} className={`p-1.5 rounded transition hover:bg-[color-mix(in_srgb,var(--machina-status-warn)_25%,transparent)]`} title="Shutdown" aria-label="Shutdown"><Power className={`w-4 h-4 ${statusToneClass('warn')}`} /></button>
-                    <button onClick={() => action(vm, stopVM, 'Stop')} className={`p-1.5 rounded transition hover:bg-[color-mix(in_srgb,var(--machina-status-error)_25%,transparent)]`} title="Force Stop" aria-label="Force Stop"><Square className={`w-4 h-4 ${statusToneClass('error')}`} /></button>
+                    <button onClick={() => askForceStop(`'${vm.name}'`, () => void action(vm, stopVM, 'Stop'))} className={`p-1.5 rounded transition hover:bg-[color-mix(in_srgb,var(--machina-status-error)_25%,transparent)]`} title="Force Stop" aria-label="Force Stop"><Square className={`w-4 h-4 ${statusToneClass('error')}`} /></button>
                     <button onClick={() => action(vm, pauseVM, 'Pause')} className={`p-1.5 rounded transition hover:bg-[color-mix(in_srgb,var(--machina-status-info)_25%,transparent)]`} title="Pause" aria-label="Pause"><Pause className={`w-4 h-4 ${statusToneClass('info')}`} /></button>
                   </>
                 )}
@@ -468,7 +470,7 @@ export default function VMList() {
           <div className="w-px h-5 bg-[var(--surface-hover)]" />
           <button onClick={() => batchRun(startVM, 'Start')} className={`px-3 py-1.5 rounded-lg text-xs font-medium transition ${statusBadgeClasses('ok')}`}>Start</button>
           <button onClick={() => batchRun(shutdownVM, 'Shutdown')} className={`px-3 py-1.5 rounded-lg text-xs font-medium transition ${statusBadgeClasses('warn')}`}>Shutdown</button>
-          <button onClick={() => batchRun(stopVM, 'Stop')} className={`px-3 py-1.5 rounded-lg text-xs font-medium transition ${statusBadgeClasses('error')}`}>Stop</button>
+          <button onClick={() => askForceStop(`${selectedVMs.size} selected VM(s)`, () => void batchRun(stopVM, 'Stop'))} className={`px-3 py-1.5 rounded-lg text-xs font-medium transition ${statusBadgeClasses('error')}`}>Stop</button>
           <button onClick={() => setBatchDeleteConfirm(true)} className={`px-3 py-1.5 rounded-lg text-xs font-medium transition ${statusBadgeClasses('error')}`}>Delete</button>
           <button onClick={() => setSelectedVMs(new Set())} className="p-1.5 hover:bg-[var(--surface-hover)] rounded-lg transition" title="Clear selection" aria-label="Clear selection"><X className="w-4 h-4 text-[var(--text-muted)]" /></button>
         </div>
@@ -505,6 +507,7 @@ export default function VMList() {
           onNotify={(m) => toast.success(m)}
         />
       )}
+      {forceStopDialog}
     </PageLayout>
   )
 }

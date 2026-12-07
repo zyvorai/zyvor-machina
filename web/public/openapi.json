@@ -8603,6 +8603,35 @@
         ]
       }
     },
+    "/api/v1/vms/{name}/delete-preview": {
+      "get": {
+        "summary": "GET /api/v1/vms/{name}/delete-preview",
+        "tags": [
+          "vms"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
     "/api/v1/vms/{name}/devices/serial": {
       "post": {
         "summary": "POST /api/v1/vms/{name}/devices/serial",

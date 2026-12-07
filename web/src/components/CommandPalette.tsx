@@ -39,6 +39,7 @@ import { loadPlatformDesktopTier } from '../utils/platformDesktopTier'
 import { operationsHubHref, tasksHubHref, activityHubHref } from '../utils/platformHubLinks'
 import { groupSpotlightByZone, spotlightNavForTier, spotlightPathSetForTier, spotlightZoneOrder } from '../utils/platformSpotlightNav'
 import { cinemaHubPath } from '../utils/consoleExperienceMode'
+import { useForceStopConfirm } from '../hooks/useForceStopConfirm'
 
 const BACKDROP_INITIAL = { opacity: 0 }
 const BACKDROP_ANIMATE = { opacity: 1 }
@@ -289,6 +290,7 @@ export default function CommandPalette({ onOpenHelp, spotlight = false }: Comman
     }
   }, [close, go, toast])
 
+  const [askForceStop, forceStopDialog] = useForceStopConfirm()
   const vmAction = useCallback(async (name: string, fn: (n: string) => Promise<void>, label: string) => {
     close()
     try {
@@ -580,7 +582,7 @@ export default function CommandPalette({ onOpenHelp, spotlight = false }: Comman
           category: 'Virtual Machines',
         },
         { id: `vm-shutdown-${vm.name}`, icon: <Power className="w-4 h-4" />, label: `${vm.name} — Shutdown`, action: () => vmAction(vm.name, shutdownVM, 'Shutdown'), category: 'Virtual Machines' },
-        { id: `vm-stop-${vm.name}`, icon: <Square className="w-4 h-4" />, label: `${vm.name} — Force Stop`, action: () => vmAction(vm.name, stopVM, 'Stop'), category: 'Virtual Machines' },
+        { id: `vm-stop-${vm.name}`, icon: <Square className="w-4 h-4" />, label: `${vm.name} — Force Stop`, action: () => { close(); askForceStop(`'${vm.name}'`, () => void vmAction(vm.name, stopVM, 'Stop')) }, category: 'Virtual Machines' },
       )
     }
     if (vm.state === 'shutoff') {
@@ -765,6 +767,8 @@ export default function CommandPalette({ onOpenHelp, spotlight = false }: Comman
   let runningIdx = 0
 
   return (
+    <>
+    {forceStopDialog}
     <AnimatePresence>
       {open ? (
         <motion.div
@@ -903,5 +907,6 @@ export default function CommandPalette({ onOpenHelp, spotlight = false }: Comman
         </motion.div>
       ) : null}
     </AnimatePresence>
+    </>
   )
 }

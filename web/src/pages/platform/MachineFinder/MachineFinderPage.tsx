@@ -32,6 +32,7 @@ import MachineFinderLensBar from './MachineFinderLensBar'
 import MachineFinderSmartFolders from './MachineFinderSmartFolders'
 import VmGalleryLauncher, { categorizeVmsForGallery } from '../../../components/platform/VmGalleryLauncher'
 import { useMachineFinder } from './useMachineFinder'
+import { useForceStopConfirm } from '../../../hooks/useForceStopConfirm'
 
 export default function MachineFinderPage() {
   const toast = useToastContext()
@@ -67,6 +68,7 @@ export default function MachineFinderPage() {
   const showSidebar = lens === 'grid' || lens === 'table' || lens === 'migration' || lens === 'gallery'
   const galleryRows = categorizeVmsForGallery(filteredVms)
 
+  const [askForceStop, forceStopDialog] = useForceStopConfirm()
   return (
     <PageLayout compact hideHeader contentClassName="machine-finder-page pb-[calc(var(--dock-height,0px)+5rem)]">
       <section className="machine-finder-root flex flex-col gap-4 min-h-0" data-testid="machine-finder-page">
@@ -154,7 +156,7 @@ export default function MachineFinderPage() {
           <button type="button" className="btn-secondary text-sm inline-flex items-center gap-1" disabled={batchPowerBusy} onClick={() => void handleBatchPower('start')}><Play className="w-4 h-4" /> Start</button>
           <button type="button" className="btn-secondary text-sm inline-flex items-center gap-1" disabled={batchPowerBusy} onClick={() => void handleBatchPower('resume')}><RotateCcw className="w-4 h-4" /> Resume</button>
           <button type="button" className="btn-secondary text-sm inline-flex items-center gap-1" disabled={batchPowerBusy} onClick={() => void handleBatchPower('shutdown')}><Power className="w-4 h-4" /> Shutdown</button>
-          <button type="button" className="btn-secondary text-sm inline-flex items-center gap-1" disabled={batchPowerBusy} onClick={() => void handleBatchPower('stop')}><Square className="w-4 h-4" /> Stop</button>
+          <button type="button" className="btn-secondary text-sm inline-flex items-center gap-1" disabled={batchPowerBusy} onClick={() => askForceStop('The selected VMs', () => void handleBatchPower('stop'))}><Square className="w-4 h-4" /> Stop</button>
           <button type="button" className="btn-secondary text-sm inline-flex items-center gap-1" disabled={batchPowerBusy} onClick={() => void handleBatchPower('pause')}><Pause className="w-4 h-4" /> Pause</button>
           <button type="button" className="btn-secondary text-sm inline-flex items-center gap-1" disabled={batchPowerBusy} onClick={() => void handleBatchSnapshot()}><Camera className="w-4 h-4" /> Snapshot</button>
           <button type="button" className="btn-destructive text-sm inline-flex items-center gap-1" disabled={batchDeleteBusy} onClick={() => setBatchDeleteOpen(true)}><Trash2 className="w-4 h-4" /> Delete</button>
@@ -194,6 +196,7 @@ export default function MachineFinderPage() {
           if (vm) void state.doVmDeleteAction(vm)
         }}
       />
+      {forceStopDialog}
     </PageLayout>
   )
 }

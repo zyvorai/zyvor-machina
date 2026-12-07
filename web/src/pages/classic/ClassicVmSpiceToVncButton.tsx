@@ -1,11 +1,12 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { convertVmSpiceToVnc } from '../../api/platform'
 import { convertGraphicsSpiceToVnc } from '../../api/vm'
 import { formatUserError } from '../../utils/apiError'
 import ConfirmDialog from '../../components/ConfirmDialog'
+import { getClassicConsoleHubPlan } from '../../api/vm'
 
 type Props = {
   vmName: string
@@ -25,6 +26,18 @@ export default function ClassicVmSpiceToVncButton({
   onError,
 }: Props) {
   const [confirm, setConfirm] = useState(false)
+  // Only a guest that actually uses SPICE has anything to convert.
+  const [hasSpice, setHasSpice] = useState(false)
+
+  useEffect(() => {
+    let cancelled = false
+    getClassicConsoleHubPlan(vmName, connection)
+      .then((plan) => {
+        if (!cancelled) setHasSpice(plan.native.console_type === 'spice' || plan.protocols.includes('spice'))
+      })
+      .catch(() => { if (!cancelled) setHasSpice(false) })
+    return () => { cancelled = true }
+  }, [vmName, connection])
 
   const run = () => {
     const task =
@@ -35,6 +48,8 @@ export default function ClassicVmSpiceToVncButton({
       .then(() => { onSuccess() })
       .catch((e: unknown) => onError(formatUserError(e)))
   }
+
+  if (!hasSpice) return null
 
   return (
     <>

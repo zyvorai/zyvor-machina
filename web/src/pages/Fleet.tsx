@@ -29,6 +29,7 @@ import VmStatusBadge from '../components/VmStatusBadge'
 import { hubLinkClasses, statusToneClass } from '../utils/semanticColors'
 import { useTranslation } from 'react-i18next'
 import { AppleStoryHeader } from '../components/platform/apple/AppleStoryKit'
+import { useForceStopConfirm } from '../hooks/useForceStopConfirm'
 
 export default function FleetPage() {
   const { t } = useTranslation()
@@ -112,6 +113,7 @@ export default function FleetPage() {
         .join(' · ')
     : t('fleet.subtitle')
 
+  const [askForceStop, forceStopDialog] = useForceStopConfirm()
   return (
     <PageLayout
       hideHeader
@@ -558,7 +560,7 @@ export default function FleetPage() {
                         <button
                           type="button"
                           disabled={busy != null}
-                          onClick={() => void peerAction(vm.peer, vm.name, 'stop')}
+                          onClick={() => askForceStop(`'${vm.name}' on ${vm.peer}`, () => void peerAction(vm.peer, vm.name, 'stop'))}
                           className={`p-1 rounded hover:bg-[color-mix(in_srgb,var(--machina-status-error)_25%,transparent)]`}
                           title={t('fleet.stop')}
                           aria-label={t('fleet.stop')}
@@ -580,6 +582,7 @@ export default function FleetPage() {
         </div>
       </section>
       </div>
+      {forceStopDialog}
     </PageLayout>
   )
 }

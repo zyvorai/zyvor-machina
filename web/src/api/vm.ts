@@ -343,6 +343,16 @@ export const getVM = (name: string, connection?: string | null) =>
   readJsonObject<VmDetails>(appendVmConnection(`${API}/vms/${encodeURIComponent(name)}`, connection)).then((d) =>
     d.backend === FLUXVM_CONNECTION ? { ...d, libvirt_connection: FLUXVM_CONNECTION } : d,
   )
+export type VmDeletePreview = {
+  remove: { path: string; size_bytes: number; warning: string | null }[]
+  keep: { path: string; reason: string }[]
+}
+/** What deleting the VM together with its disks would remove and keep. */
+export const getVmDeletePreview = (name: string, connection?: string | null) =>
+  readJsonObject<VmDeletePreview>(
+    appendVmConnection(`${API}/vms/${encodeURIComponent(name)}/delete-preview`, connection),
+  )
+
 export const getVMXml = (name: string, connection?: string | null) =>
   apiGetText(appendVmConnection(`${API}/vms/${encodeURIComponent(name)}/xml`, connection))
 
