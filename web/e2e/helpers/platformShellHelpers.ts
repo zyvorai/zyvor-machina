@@ -24,10 +24,13 @@ function isMobile(page: Page) {
 export async function assertShellNavResponsive(page: Page) {
   await assertNoShellClickBlockers(page)
   const groupButton = page.getByRole('navigation', { name: 'Primary' }).getByRole('button').first()
-  await groupButton.click()
   const flyoutLink = page.locator('.gnb-flyout-link').first()
-  await expect(flyoutLink).toBeVisible()
-  await flyoutLink.click()
+  // A menu opened while the previous page is still loading closes when that page arrives,
+  // so open it again. A menu that never works still fails.
+  await expect(async () => {
+    await groupButton.click({ timeout: 2000 })
+    await flyoutLink.click({ timeout: 2000 })
+  }).toPass({ timeout: 15_000 })
   await expect(page).toHaveURL(/\/platform/)
   await assertNoShellClickBlockers(page)
 }
@@ -60,12 +63,17 @@ export async function clickRandomNavLink(page: Page) {
   const triggers = page.getByRole('navigation', { name: 'Primary' }).locator('button.gnb-nav-item')
   await triggers.first().waitFor({ state: 'visible', timeout: 20_000 })
   const n = await triggers.count()
-  await triggers.nth(Math.floor(Math.random() * n)).hover()
+  const trigger = triggers.nth(Math.floor(Math.random() * n))
   const items = page.locator('.gnb-flyout-link')
-  await expect(items.first()).toBeVisible()
-  const count = await items.count()
-  const idx = Math.floor(Math.random() * count)
-  const to = await items.nth(idx).getAttribute('data-to')
-  await items.nth(idx).click()
+  let to: string | null = null
+  // Retried for the same reason as above; the pointer moves away first so hover fires again.
+  await expect(async () => {
+    await page.mouse.move(0, 600)
+    await trigger.hover({ timeout: 2000 })
+    await expect(items.first()).toBeVisible({ timeout: 2000 })
+    const item = items.nth(Math.floor(Math.random() * (await items.count())))
+    to = await item.getAttribute('data-to', { timeout: 2000 })
+    await item.click({ timeout: 2000 })
+  }).toPass({ timeout: 20_000 })
   if (to) await expect(page).toHaveURL(new RegExp(`${to.split('?')[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`))
 }

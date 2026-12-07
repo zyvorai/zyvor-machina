@@ -36,7 +36,7 @@ test('control center tile navigation does not trap clicks', async ({ page }) => 
 
 test('mission control dismiss keeps navigation responsive', async ({ page }) => {
   await page.goto('/platform/hosts')
-  await expect(page.getByRole('heading', { name: /Hosts/i })).toBeVisible({ timeout: 15_000 })
+  await expect(page.locator('h1.page-title', { hasText: /Hosts/i })).toBeVisible({ timeout: 15_000 })
 
   await page.evaluate(() => {
     window.dispatchEvent(new CustomEvent('machina-open-mission-control'))
@@ -79,8 +79,10 @@ test('random top-nav flyout, and menubar clicks stay navigable', async ({ page }
 
     // Top nav: open a different product-group flyout each round and follow a link from it. The
     // dock this used to click through instead is gone by design — see assertShellNavResponsive.
-    await primaryGroups.nth(round % groupCount).click()
-    await page.locator('.gnb-flyout-link').first().click()
+    await expect(async () => {
+      await primaryGroups.nth(round % groupCount).click({ timeout: 2000 })
+      await page.locator('.gnb-flyout-link').first().click({ timeout: 2000 })
+    }).toPass({ timeout: 15_000 })
     await expect(page).toHaveURL(/\/platform/)
     await assertNoShellClickBlockers(page)
   }

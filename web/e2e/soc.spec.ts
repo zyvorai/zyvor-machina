@@ -18,7 +18,7 @@ test('SOC hub overview loads', async ({ page }) => {
 test('SOC alerts tab shows detail panel', async ({ page }) => {
   await page.goto('/platform/soc')
   await expect(page.getByRole('heading', { name: 'Security Operations Center' })).toBeVisible({ timeout: 15_000 })
-  await page.getByRole('button', { name: 'Alerts' }).click()
+  await page.getByRole('tab', { name: 'Alerts' }).click()
   const alertBtn = page.getByRole('button', { name: /critical_anomaly/ })
   await expect(alertBtn).toBeVisible({ timeout: 10_000 })
   await alertBtn.click()
@@ -30,7 +30,7 @@ test('SOC alerts tab shows detail panel', async ({ page }) => {
 
 test('SOC Splunk integration test', async ({ page }) => {
   await page.goto('/platform/soc')
-  await page.getByRole('button', { name: 'Integrations' }).click()
+  await page.getByRole('tab', { name: 'Integrations' }).click()
   await expect(page.getByText('Splunk HTTP Event Collector')).toBeVisible()
   const testReq = page.waitForResponse(
     (r) => r.url().includes('/integrations/splunk/test') && r.request().method() === 'POST' && r.ok(),
@@ -42,7 +42,7 @@ test('SOC Splunk integration test', async ({ page }) => {
 
 test('SOC playbooks tab loads editor', async ({ page }) => {
   await page.goto('/platform/soc')
-  await page.getByRole('button', { name: 'Playbooks' }).click()
+  await page.getByRole('tab', { name: 'Playbooks' }).click()
   await expect(page.getByRole('button', { name: /notify_on_critical/ })).toBeVisible()
   await expect(page.getByRole('heading', { name: /Global webhook/ })).toBeVisible()
   await expect(page.getByRole('heading', { name: /Edit: notify_on_critical/ })).toBeVisible()

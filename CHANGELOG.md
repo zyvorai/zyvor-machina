@@ -10,6 +10,8 @@
   snapshot dialog shows name and description, with the rest under **Advanced options**. The VM page no longer repeats
   the machine's name over the display, RDP and **Save state** are under **More**, and **SPICE→VNC** appears only for a
   SPICE guest.
+- **One page heading.** The hidden fallback heading is dropped as soon as the page's own heading appears, so screen
+  readers never hear two.
 - **Quieter menus.** Containers, Storage (Atlas) and Kubernetes clusters are left out of menus and search until they
   are set up. With the controller present, menus list only the platform Virtual Machines and Networks pages; the host
   ones are linked from those pages (and Host settings from Platform settings) and appear in search as "Host …".

@@ -23,7 +23,7 @@ test('Zeus rightsizing page loads recommendations', async ({ page }) => {
 test('Incident commander page loads fleet RCA', async ({ page }) => {
   await mockPlatformApi(page, { tier: 'power' })
   await page.goto('/platform/zyra/incidents')
-  await expect(page.getByText('Incident Commander')).toBeVisible({ timeout: 15_000 })
+  await expect(page.getByRole('heading', { name: 'Incident Commander' })).toBeVisible({ timeout: 15_000 })
   await expect(page.getByText('Fleet RCA')).toBeVisible()
   await expect(page.getByText(/Network configuration change/)).toBeVisible()
 })

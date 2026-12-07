@@ -1265,3 +1265,9 @@ html[data-theme='tahoe'] .mc-art-guest-empty { stroke: #636366; }
      z-index cannot lift them above it. */
   padding-block: calc(var(--gnb-bar-h, 48px) + 0.75rem) 1rem;
 }
+
+/* The shell's hidden fallback heading gives way the moment a page's own <h1> is in the document,
+   without waiting for React to re-render, so there is never a second level-one heading. */
+body:has(h1:not([data-route-heading])) h1[data-route-heading] {
+  display: none;
+}

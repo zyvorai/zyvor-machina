@@ -34,7 +34,7 @@ test('Runtime enforcement workspace loads', async ({ page }) => {
   await expect(page.getByText('Block reverse-shell listeners')).toBeVisible()
   await expect(page.getByText('Target hosts')).toBeVisible()
   await page.getByRole('button', { name: 'Preview' }).first().click()
-  await expect(page.getByText('TracingPolicy preview')).toBeVisible({ timeout: 10_000 })
+  await expect(page.getByRole('dialog', { name: 'Policy document' })).toBeVisible({ timeout: 10_000 })
 })
 
 test('Threat hunting workspace loads', async ({ page }) => {

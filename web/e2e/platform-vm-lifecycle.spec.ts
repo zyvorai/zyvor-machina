@@ -72,7 +72,8 @@ test('machine finder delete from command center does not crash', async ({ page }
   let vmGone = false
   await mockPlatformApi(page, { tier: 'power' })
   // after deletion, load() refetches the list — return empty list so the card disappears
-  await page.route('**/platform/controller/api/v1/vms?*', async (route) => {
+  // With or without a query string: the list is also fetched as plain `/vms`.
+  await page.route(/\/platform\/controller\/api\/v1\/vms(\?|$)/, async (route) => {
     if (vmGone && route.request().method() === 'GET') {
       return route.fulfill({ json: [] })
     }

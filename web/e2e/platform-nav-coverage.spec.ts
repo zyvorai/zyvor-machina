@@ -11,13 +11,13 @@ test('advanced tier shows sidebar policy', async ({ page }) => {
   // destination-navigation purpose via spotlight instead.
   await mockPlatformApi(page, { tier: 'advanced' })
   await page.goto('/platform/policy')
-  await expect(page.getByRole('heading', { name: /Policy & Quotas/i })).toBeVisible()
+  await expect(page.locator('h1.page-title', { hasText: /Policy & Quotas/i })).toBeVisible()
 })
 
 test('context bar shows security sub-nav on policy studio route', async ({ page }) => {
   await mockPlatformApi(page, { tier: 'advanced' })
   await page.goto('/platform/zeus/security/policies')
-  await expect(page.getByRole('heading', { name: /Policy Studio/i })).toBeVisible({ timeout: 15_000 })
+  await expect(page.locator('h1.page-title', { hasText: /Policy Studio/i })).toBeVisible({ timeout: 15_000 })
   await expect(page.locator('.gnb-chapter')).toBeVisible()
   await expect(page.locator('.gnb-chapter-link', { hasText: 'Policy Studio' })).toBeVisible()
 })
@@ -33,7 +33,7 @@ test('dashboard has no desktop tabs row', async ({ page }) => {
 test('policy studio route loads', async ({ page }) => {
   await mockPlatformApi(page, { tier: 'advanced' })
   await page.goto('/platform/zeus/security/policies')
-  await expect(page.getByRole('heading', { name: /Policy Studio/i })).toBeVisible()
+  await expect(page.locator('h1.page-title', { hasText: /Policy Studio/i })).toBeVisible()
 })
 
 test('shell has no sidebar', async ({ page }) => {
@@ -112,13 +112,13 @@ test('mobile burger nav includes hub sections on power tier', async ({ page }) =
 test('normal tier alerts quick action opens notification center', async ({ page }) => {
   await mockPlatformApi(page, { tier: 'normal' })
   await page.goto('/platform/notifications')
-  await expect(page.getByRole('heading', { name: 'Alerts', exact: true })).toBeVisible({ timeout: 15_000 })
+  await expect(page.locator('h1.page-title', { hasText: /^Alerts$/ })).toBeVisible({ timeout: 15_000 })
 })
 
 test('settings context bar collapses overflow into More menu', { retries: 1 }, async ({ page }) => {
   await mockPlatformApi(page, { tier: 'advanced' })
   await page.goto('/platform/policy')
-  await expect(page.getByRole('heading', { name: /Policy & Quotas/i })).toBeVisible({ timeout: 15_000 })
+  await expect(page.locator('h1.page-title', { hasText: /Policy & Quotas/i })).toBeVisible({ timeout: 15_000 })
   await expect(page.locator('.gnb-chapter')).toBeVisible()
   await expect(page.locator('.gnb-chapter-link', { hasText: 'Policy' })).toBeVisible()
   await expect(page.locator('.gnb-chapter-more')).toBeVisible()
@@ -132,7 +132,7 @@ test('settings context bar collapses overflow into More menu', { retries: 1 }, a
 test('power tier hides context bar on policy workspace', async ({ page }) => {
   await mockPlatformApi(page, { tier: 'power' })
   await page.goto('/platform/policy')
-  await expect(page.getByRole('heading', { name: /Policy & Quotas/i })).toBeVisible({ timeout: 15_000 })
+  await expect(page.locator('h1.page-title', { hasText: /Policy & Quotas/i })).toBeVisible({ timeout: 15_000 })
   await expect(page.locator('.gnb-chapter')).toHaveCount(0)
 })
 
@@ -152,7 +152,7 @@ test('mobile burger nav reaches Settings from the policy workspace', async ({ pa
 test('zeus context bar collapses overflow into More menu', async ({ page }) => {
   await mockPlatformApi(page, { tier: 'advanced' })
   await page.goto('/platform/zeus/security/policies')
-  await expect(page.getByRole('heading', { name: /Policy Studio/i })).toBeVisible({ timeout: 15_000 })
+  await expect(page.locator('h1.page-title', { hasText: /Policy Studio/i })).toBeVisible({ timeout: 15_000 })
   await expect(page.locator('.gnb-chapter')).toBeVisible()
   await expect(page.locator('.gnb-chapter-link', { hasText: 'Policy Studio' })).toBeVisible()
   await expect(page.locator('.gnb-chapter-more')).toBeVisible()

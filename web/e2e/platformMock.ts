@@ -976,6 +976,9 @@ export async function mockPlatformApi(page: Page, opts?: {
         },
       })
     }
+    if (url.match(/\/api\/v1\/baremetal\/images(\?|$)/) && route.request().method() === 'GET') {
+      return route.fulfill({ json: { images: [], catalog: [] } })
+    }
     if (url.includes('/zeus-firewall/baremetal/overview')) {
       return route.fulfill({
         json: { summary: '0 bare-metal targets', targets: [], scans_pending: 0 },
@@ -3520,6 +3523,22 @@ export async function mockPlatformApi(page: Page, opts?: {
       if (vmId === 'sp1') return route.fulfill({ json: spiceVmFixture })
       return route.fulfill({ json: vmFixture })
     }
+    // The instance page's panels; the VM-list catch-all below would answer them with VMs.
+    if (url.match(/\/vms\/[^/]+\/nics(\?|$)/) || url.match(/\/vms\/[^/]+\/security-groups(\?|$)/)) {
+      return route.fulfill({ json: [] })
+    }
+    if (url.match(/\/vms\/[^/]+\/restore-points(\?|$)/)) {
+      return route.fulfill({ json: { vm_id: 'v1', every_minutes: null, keep: 5, points: [], forks: [], fork_of: null } })
+    }
+    if (url.match(/\/vms\/[^/]+\/sleep-policy(\?|$)/)) {
+      return route.fulfill({
+        json: {
+          vm_id: 'v1', desired_state: 'running', observed_state: 'running', sleep_after_minutes: null, project: null,
+          project_default: null, effective_minutes: 0, last_active_at: null, idle_minutes: null, slept_at: null,
+          wakeable: false, events: [],
+        },
+      })
+    }
     if (url.includes('/vms')) {
       const missingVm = { ...vmFixture, id: 'v-missing', name: 'ghost-vm', observed_state: 'missing', last_error: 'domain missing from libvirt' }
       if (url.includes('folder=missing')) {
@@ -3537,6 +3556,10 @@ export async function mockPlatformApi(page: Page, opts?: {
     }
     if (url.includes('/zeus-firewall/policies')) {
       return route.fulfill({ json: [{ id: 'p1', name: 'production-default', profile: 'ProductionServer', enabled: true }] })
+    }
+    // Before the single-task match below, which would otherwise answer with a task.
+    if (url.includes('/api/v1/tasks/failures')) {
+      return route.fulfill({ json: { window_hours: 24, unacknowledged: 0, groups: [] } })
     }
     if (url.match(/\/api\/v1\/tasks\/[^/]+$/) && route.request().method() === 'GET') {
       const taskId = url.split('/').pop() ?? ''
