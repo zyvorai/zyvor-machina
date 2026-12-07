@@ -20,6 +20,14 @@ describe('nav availability', () => {
     expect(menuHiddenPaths({ platform: false }).has('/vms')).toBe(false)
   })
 
+  it('does not offer in menus what the bar or another entry already offers', () => {
+    for (const path of ['/platform/vms', '/create', '/storage', '/platform/workloads']) {
+      expect(menuHiddenPaths({ platform: true }).has(path)).toBe(true)
+      expect(unavailablePaths({ platform: true }).has(path)).toBe(false)
+      expect(menuHiddenPaths({ platform: false }).has(path)).toBe(false)
+    }
+  })
+
   it('drops emptied sections and groups', () => {
     const groups = [
       { id: 'a', sections: [{ items: [{ to: '/vms' }] }] },

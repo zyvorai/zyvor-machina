@@ -10,6 +10,10 @@
   snapshot dialog shows name and description, with the rest under **Advanced options**. The VM page no longer repeats
   the machine's name over the display, RDP and **Save state** are under **More**, and **SPICE→VNC** appears only for a
   SPICE guest.
+- **Fewer repeats in the menus.** Workloads no longer lists Overview, Machine Finder or Create VM, and Infra no longer
+  lists Host Storage (now linked from Storage). The top bar's Machine Finder and New VM, and search, are unchanged.
+- **Security score.** The 0–100 figure labelled "Fleet threat" or "Threat" is higher when things are safer, so it is
+  now called **Security score**.
 - **Closed security alerts stop counting.** Closing an alert now marks its notices read, so the home page no longer
   says "Needs attention" for alerts you have dealt with.
 - **Storage totals count a disk once.** Directory pools on the same filesystem were added together, so one 915 GiB

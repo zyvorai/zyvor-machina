@@ -330,7 +330,7 @@ export default function PlatformSoc() {
               { label: 'Open alerts', value: String(overview?.open_alerts ?? '—') },
               { label: 'Critical / high', value: String(overview?.critical_alerts ?? '—') },
               { label: 'Events (24h)', value: String(overview?.events_24h ?? '—') },
-              { label: 'Fleet threat', value: threatScore != null ? `${threatScore.toFixed(0)}` : '—' },
+              { label: 'Security score', value: threatScore != null ? `${threatScore.toFixed(0)}` : '—' },
             ].map((s) => (
               <div key={s.label} className="min-w-0">
                 <div className="apple-metric-value">{s.value}</div>

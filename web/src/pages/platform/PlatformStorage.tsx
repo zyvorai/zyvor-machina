@@ -305,6 +305,7 @@ export default function PlatformStorage() {
       icon={<HardDrive className="w-6 h-6 text-[var(--text-muted)]" />}
       actions={
         <>
+          <Link to="/storage" className="btn-secondary text-sm">This host's storage</Link>
           {tab === 'pools' && (
             <>
               <button type="button" className="btn-secondary text-sm" disabled={discovering} onClick={() => void runDiscover()}>

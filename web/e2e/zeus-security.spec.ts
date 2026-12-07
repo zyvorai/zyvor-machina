@@ -4,13 +4,12 @@
 import { test, expect } from '@playwright/test'
 import { mockPlatformApi } from './platformMock'
 
-test('Security Center loads with threat score', async ({ page }) => {
+test('Security Center loads with security score', async ({ page }) => {
   await mockPlatformApi(page, { tier: 'power' })
   await page.goto('/platform/zeus/security')
   await expect(page.getByRole('heading', { name: 'Security Center' })).toBeVisible({ timeout: 15_000 })
-  // The old "Fleet threat score" stat-widget label was dropped in the apple.com Story/Browse/Work
-  // redesign in favor of a compact "Threat {score}" subtitle pill (PlatformSecurityCenter.tsx).
-  await expect(page.getByText(/Threat \d+/)).toBeVisible({ timeout: 15_000 })
+  // A compact subtitle pill; higher is safer.
+  await expect(page.getByText(/Security score \d+/)).toBeVisible({ timeout: 15_000 })
   await expect(page.getByText(/4 nodes/)).toBeVisible({ timeout: 15_000 })
 })
 

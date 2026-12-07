@@ -20,12 +20,15 @@ export function unavailablePaths(f: NavFacts): Set<string> {
 }
 
 /**
- * Menus additionally drop the host-only pages that have a platform equivalent; those stay
- * reachable from the platform page and from search.
+ * Menus additionally drop what they would offer twice: host-only pages with a platform
+ * equivalent, the Machine Finder link and New VM button already in the bar, and the
+ * workloads summary. All stay reachable from search and from related pages.
  */
 export function menuHiddenPaths(f: NavFacts): Set<string> {
   const out = unavailablePaths(f)
-  if (f.platform) out.add('/vms').add('/networks')
+  if (f.platform) {
+    for (const path of ['/vms', '/networks', '/storage', '/create', '/platform/vms', '/platform/workloads']) out.add(path)
+  }
   return out
 }
 

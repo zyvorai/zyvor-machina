@@ -144,7 +144,7 @@ export default function PlatformSecurityCenter() {
       title="Security Center"
       subtitle={
         <span className="flex flex-wrap items-center gap-2 text-sm">
-          <span className={statusPillClasses(threatPillTone(score))}>Threat {Math.round(score)}</span>
+          <span className={statusPillClasses(threatPillTone(score))}>Security score {Math.round(score)}</span>
           {threat && (
             <span className="text-[var(--text-muted)]">
               {critical.length} critical · {sensorCount} sensors · {threat.firewall_targets} firewall targets
