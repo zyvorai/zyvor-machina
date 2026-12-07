@@ -13,6 +13,8 @@
 - **Restart, Scale and Stop ask first** on Kubernetes Workloads; scaling to 0 says it takes the app offline.
 - **Apps on the home page**, with a new default **App down** alert when a deployment has no ready pod.
 - **"Needs attention" says why**, with links. The setup checklist no longer marks failover done on a single host.
+- **Task counts.** Failed counts all recent failures, not only those among the newest tasks; KubeVirt inventory runs
+  are hidden as routine; the Templates page no longer links to itself.
 - **Plainer pages.** Alerts are titled in words, Tasks hides routine upkeep, API paths are off screen, the Templates
   page is titled Templates, and the host page has one Sync and one Validate button.
 - **Fewer repeats in the menus.** Workloads no longer lists Overview, Machine Finder or Create VM, and Infra no longer

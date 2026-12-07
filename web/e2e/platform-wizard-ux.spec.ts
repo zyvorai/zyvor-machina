@@ -46,7 +46,7 @@ test('create vm wizard prefetches auto-fetch golden image', async ({ page }) => 
 test('templates page can prefetch missing golden images', async ({ page }) => {
   await mockPlatformApi(page, { tier: 'power' })
   await page.goto('/platform/templates')
-  await expect(page.getByText('Marketplace golden images')).toBeVisible({ timeout: 15_000 })
+  await expect(page.getByText('Golden images', { exact: true })).toBeVisible({ timeout: 15_000 })
   const prefetchReq = page.waitForResponse(
     (r) => r.url().includes('prefetch-missing') && r.request().method() === 'POST',
   )

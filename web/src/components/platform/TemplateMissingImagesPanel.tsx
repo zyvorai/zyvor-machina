@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
 import { useState } from 'react'
-import { Link } from 'react-router'
 import { Download, HardDrive, Loader2 } from 'lucide-react'
 import type { MissingTemplateImage } from '../../api/platform'
 import { prefetchMissingTemplateImages } from '../../api/platform'
@@ -10,7 +9,6 @@ import { useToastContext } from '../../contexts/ToastContext'
 import { formatUserError } from '../../utils/apiError'
 import { toastQueuedOperation } from '../../utils/platformTaskToast'
 import { usePlatformDesktopTier } from '../../hooks/usePlatformDesktopTier'
-import { hubLinkClasses } from '../../utils/semanticColors'
 
 type Props = {
   summary: string
@@ -52,7 +50,7 @@ export default function TemplateMissingImagesPanel({
       <div className="flex items-start gap-2">
         <HardDrive className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-medium text-amber-800">Marketplace golden images</p>
+          <p className="text-sm font-medium text-amber-800">Golden images</p>
           <p className="text-xs text-amber-700/80 mt-0.5">{summary}</p>
           {manualCount > 0 && (
             <p className="text-xs text-amber-700/70 mt-1">
@@ -90,9 +88,6 @@ export default function TemplateMissingImagesPanel({
             Download {fetchable} image{fetchable === 1 ? '' : 's'}
           </button>
         )}
-        <Link to="/platform/templates" className={`text-xs ${hubLinkClasses()}`}>
-          Open Templates →
-        </Link>
       </div>
     </div>
   )

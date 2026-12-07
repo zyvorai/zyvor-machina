@@ -8,6 +8,7 @@ describe('routine tasks', () => {
   it('hides only successful upkeep', () => {
     expect(isRoutineSuccess({ operation: 'host.inventory', status: 'completed' })).toBe(true)
     expect(isRoutineSuccess({ operation: 'host.inventory', status: 'failed' })).toBe(false)
+    expect(isRoutineSuccess({ operation: 'kubevirt.inventory', status: 'completed' })).toBe(true)
     expect(isRoutineSuccess({ operation: 'vm.create', status: 'completed' })).toBe(false)
   })
 })

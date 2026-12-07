@@ -26,6 +26,10 @@ export default function PlatformTasks() {
   const highlightTaskId = searchParams.get('task')?.trim() || null
   const highlightRef = useRef<HTMLLIElement | null>(null)
   const [rows, setRows] = useState<PlatformTask[]>([])
+  // The pills count these, not the filtered list. Failures are asked for on their own:
+  // an old one drops out of the newest tasks long before anyone has dealt with it.
+  const [recent, setRecent] = useState<PlatformTask[]>([])
+  const [failed, setFailed] = useState<PlatformTask[]>([])
   const [filter, setFilter] = useState('')
   const [opFilter, setOpFilter] = useState('')
   const [debouncedOpFilter, setDebouncedOpFilter] = useState('')
@@ -46,12 +50,17 @@ export default function PlatformTasks() {
     const seq = ++loadSeq.current
     setError(null)
     try {
-      const [tasks, health] = await Promise.all([
-        listPlatformTasks({ status: filter || undefined, operation: debouncedOpFilter || undefined }),
+      const operation = debouncedOpFilter || undefined
+      const [tasks, health, all, failures] = await Promise.all([
+        listPlatformTasks({ status: filter || undefined, operation }),
         getPlatformHealth().catch(() => null),
+        filter ? listPlatformTasks({ operation }) : null,
+        filter === 'failed' ? null : listPlatformTasks({ status: 'failed', operation }),
       ])
       if (seq !== loadSeq.current) return // a newer load superseded this one
       setRows(tasks)
+      setRecent(all ?? tasks)
+      setFailed(failures ?? tasks)
       setControllerHealth(health)
     } catch (e: unknown) {
       if (seq !== loadSeq.current) return
@@ -100,11 +109,11 @@ export default function PlatformTasks() {
   const hiddenCount = rows.length - visible.length
 
   const statusCounts = {
-    '': rows.length,
-    pending: rows.filter((t) => t.status === 'pending').length,
-    running: rows.filter((t) => t.status === 'running').length,
-    completed: rows.filter((t) => t.status === 'completed' || t.status === 'succeeded').length,
-    failed: rows.filter((t) => t.status === 'failed').length,
+    '': recent.length,
+    pending: recent.filter((t) => t.status === 'pending').length,
+    running: recent.filter((t) => t.status === 'running').length,
+    completed: recent.filter((t) => t.status === 'completed' || t.status === 'succeeded').length,
+    failed: failed.length,
   }
 
   return (
