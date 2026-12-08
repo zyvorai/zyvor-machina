@@ -44,7 +44,6 @@ import { useK8sContext } from '../hooks/useK8sContext'
 import { formatBytes } from '../utils/vm'
 import { useToastContext } from '../contexts/ToastContext'
 import { formatUserError } from '../utils/apiError'
-import { AppleStoryHeader } from '../components/platform/apple/AppleStoryKit'
 
 type NodeAction = 'node_cordon' | 'node_uncordon' | 'node_drain'
 
@@ -613,59 +612,57 @@ export default function K8sOverviewPage() {
       )}
 
       <div className="apple-story-stack w-full space-y-8">
-        <AppleStoryHeader
-          centered
-          eyebrow="Kubernetes"
-          title="Kubernetes Cluster"
-          lede={clusterLede}
-          cta={
-            <>
-              {fleetMode && (
-                <>
-                  <Link to="/platform" className="btn-secondary text-sm inline-flex items-center gap-1.5">
-                    <LayoutGrid className="w-3.5 h-3.5" /> Platform
-                  </Link>
-                  <Link
-                    to="/platform/settings?section=integrations"
-                    className="btn-secondary text-sm inline-flex items-center gap-1.5"
-                  >
-                    <Puzzle className="w-3.5 h-3.5" /> Integrations
-                  </Link>
-                </>
-              )}
-              <select
-                aria-label="kubectl context"
-                value={context}
-                onChange={(e) => setContext(e.target.value)}
-                className="input-field text-sm max-w-[18rem]"
-                title="kubectl --context"
-              >
-                <option value="">Default kubeconfig context</option>
-                {contextChoices.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
-              </select>
-              <button
-                type="button"
-                onClick={() => void exportAuditJson()}
-                className="btn-secondary text-sm"
-              >
-                Audit JSON
-              </button>
-              <button
-                type="button"
-                onClick={() => void load(true)}
-                className="btn-secondary inline-flex items-center gap-2"
-                aria-label="Refresh"
-              >
-                <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} />
-                Refresh
-              </button>
-            </>
-          }
-        />
+        <header className="nl-page-head">
+          <div className="min-w-0">
+            <h1 className="nl-page-title">Kubernetes Cluster</h1>
+            <p className="nl-usage-text">{clusterLede}</p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            {fleetMode && (
+              <>
+                <Link to="/platform" className="btn-secondary text-sm inline-flex items-center gap-1.5">
+                  <LayoutGrid className="w-3.5 h-3.5" /> Platform
+                </Link>
+                <Link
+                  to="/platform/settings?section=integrations"
+                  className="btn-secondary text-sm inline-flex items-center gap-1.5"
+                >
+                  <Puzzle className="w-3.5 h-3.5" /> Integrations
+                </Link>
+              </>
+            )}
+            <select
+              aria-label="kubectl context"
+              value={context}
+              onChange={(e) => setContext(e.target.value)}
+              className="input-field text-sm !w-auto max-w-[18rem]"
+              title="kubectl --context"
+            >
+              <option value="">Default kubeconfig context</option>
+              {contextChoices.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </select>
+            <button
+              type="button"
+              onClick={() => void exportAuditJson()}
+              className="btn-secondary text-sm"
+            >
+              Audit JSON
+            </button>
+            <button
+              type="button"
+              onClick={() => void load(true)}
+              className="btn-secondary inline-flex items-center gap-2"
+              aria-label="Refresh"
+            >
+              <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} />
+              Refresh
+            </button>
+          </div>
+        </header>
 
         <section aria-label="Cluster summary" className="apple-section apple-section--tight">
           <K8sAppsPicture context={context || undefined} refreshKey={overview} />

@@ -162,44 +162,44 @@ export default function PlatformNetworkCanvas() {
         )}
 
         {hasTraffic && (mapStats || liveConnections != null) && (
-          <div className="apple-metric-band">
+          <div className="nl-figures nl-figures--start">
             {mapStats && (
               <>
                 <div className="min-w-0">
-                  <div className="apple-metric-value">{String(mapStats.services ?? svcNodes.length)}</div>
-                  <div className="apple-metric-label">Endpoints</div>
+                  <span className="nl-figure-value">{String(mapStats.services ?? svcNodes.length)}</span>{' '}
+                  <span className="nl-figure-label">Endpoints</span>
                 </div>
                 <div className="min-w-0">
-                  <div className="apple-metric-value">{String(mapStats.connections ?? svcEdges.length)}</div>
-                  <div className="apple-metric-label">Connections</div>
+                  <span className="nl-figure-value">{String(mapStats.connections ?? svcEdges.length)}</span>{' '}
+                  <span className="nl-figure-label">Connections</span>
                 </div>
                 <div className="min-w-0">
-                  <div className="apple-metric-value">{String(mapStats.blocked ?? 0)}</div>
-                  <div className="apple-metric-label">Blocked edges</div>
+                  <span className="nl-figure-value">{String(mapStats.blocked ?? 0)}</span>{' '}
+                  <span className="nl-figure-label">Blocked edges</span>
                 </div>
               </>
             )}
             {liveConnections != null && (
               <div className="min-w-0">
-                <div className="apple-metric-value">{String(liveConnections)}</div>
-                <div className="apple-metric-label">Live flows</div>
+                <span className="nl-figure-value">{String(liveConnections)}</span>{' '}
+                <span className="nl-figure-label">Live flows</span>
               </div>
             )}
             {dropRate != null && (
               <div className="min-w-0">
-                <div className="apple-metric-value">{(dropRate * 100).toFixed(1)}%</div>
-                <div className="apple-metric-label">Drop rate</div>
+                <span className="nl-figure-value">{(dropRate * 100).toFixed(1)}%</span>{' '}
+                <span className="nl-figure-label">Drop rate</span>
               </div>
             )}
             {(dropped > 0 || forwarded > 0) && (
               <>
                 <div className="min-w-0">
-                  <div className="apple-metric-value">{String(forwarded)}</div>
-                  <div className="apple-metric-label">Forwarded</div>
+                  <span className="nl-figure-value">{String(forwarded)}</span>{' '}
+                  <span className="nl-figure-label">Forwarded</span>
                 </div>
                 <div className="min-w-0">
-                  <div className="apple-metric-value">{String(dropped)}</div>
-                  <div className="apple-metric-label">Dropped</div>
+                  <span className="nl-figure-value">{String(dropped)}</span>{' '}
+                  <span className="nl-figure-label">Dropped</span>
                 </div>
               </>
             )}

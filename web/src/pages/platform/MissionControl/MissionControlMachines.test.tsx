@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import MissionControlMachines from './MissionControlMachines'
+import { useApps } from './useApps'
 
 vi.mock('../../../api/k8s', () => ({ getK8sDeployments: vi.fn() }))
 import { getK8sDeployments } from '../../../api/k8s'
@@ -20,7 +21,10 @@ const show = (state: object) => {
   vi.mocked(getK8sDeployments).mockResolvedValue({
     items: [{ metadata: { name: 'website', namespace: 'website' }, spec: { replicas: 1 }, status: { readyReplicas: 1 } }],
   } as never)
-  return render(<MemoryRouter><MissionControlMachines state={{ ...base, ...state } as never} /></MemoryRouter>)
+  function Harness() {
+    return <MissionControlMachines state={{ ...base, ...state } as never} apps={useApps()} />
+  }
+  return render(<MemoryRouter><Harness /></MemoryRouter>)
 }
 
 describe('MissionControlMachines', () => {
