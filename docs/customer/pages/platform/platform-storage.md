@@ -1,19 +1,19 @@
-# Storage (Disk Utility)
+# Storage (Storage)
 
 ## Purpose
 
-Disk Utility — Machina Platform page at `/platform/storage`.
+Storage — Machina Platform page at `/platform/storage`.
 
 ## When to use it
 
-- Operate **Storage (Disk Utility)** when your job matches this page
-- Use Mission Control (`/platform`) for fleet-wide work; use Core routes for this host only
+- Operate **Storage (Storage)** when your job matches this page
+- Use Overview (`/platform`) for fleet-wide work; use Core routes for this host only
 - Confirm PAM/OIDC login and roles if actions are missing
 
 ## How to get there
 
 - Route: `/platform/storage`
-- Nav: **Platform → Disk Utility** (or spotlight / Finder search)
+- Nav: **Platform → Storage** (or spotlight / Finder search)
 
 ## Operate from the console (UX)
 
@@ -26,7 +26,7 @@ Disk Utility — Machina Platform page at `/platform/storage`.
 7. **Empty:** No storage pools → import/add.
 8. **Success:** Pool active; volume created.
 
-If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Mission Control enrollment.
+If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Overview enrollment.
 
 ## Related pages
 
@@ -35,5 +35,5 @@ If the page stays empty, check daemon health (`/api/v1/health`), libvirt connect
 - [Storage Tiers](platform-storage-tiers.md)
 - [Getting Started](../../getting-started.md)
 - [Dashboard](../core/home.md)
-- [Mission Control](platform.md)
+- [Overview](platform.md)
 - [Page index](../../PAGE_INDEX.md)

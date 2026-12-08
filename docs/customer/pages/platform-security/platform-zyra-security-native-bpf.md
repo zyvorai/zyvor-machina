@@ -81,6 +81,6 @@ the host's agent. Use this page for one host, Security Center for the fleet.
 
 - [Security Center](platform-zeus-security.md)
 - [Guest policy](../core/vm-guest-policy.md)
-- [Network Canvas](../platform/platform-network-canvas.md)
+- [Network Map](../platform/platform-network-canvas.md)
 - [Getting Started](../../getting-started.md)
 - [Page index](../../PAGE_INDEX.md)

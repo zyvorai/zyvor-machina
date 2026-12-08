@@ -80,7 +80,7 @@ export function menubarProductGroupsForTier(
   const workloads = takeItems(
     [
       ...workloadsNavItemsForTier(catalogTier),
-      { to: '/vms', label: 'Virtual Machines' },
+      { to: '/vms', label: 'Host Virtual Machines' },
       { to: '/create', label: 'Create VM' },
       { to: '/containers', label: 'Containers' },
       { to: '/platform/templates', label: 'Templates' },

@@ -1,7 +1,7 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
-// Fleet Disk Utility rollup — pools + SMART (Phase 41).
+// Fleet storage rollup — pools + SMART (Phase 41).
 
 use serde::Serialize;
 use crate::db::DbPool;

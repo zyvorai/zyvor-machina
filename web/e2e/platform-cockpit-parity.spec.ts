@@ -41,9 +41,9 @@ test.describe('Cockpit parity surfaces (mock)', () => {
     await expect(page.getByText('vol-a')).toBeVisible()
   })
 
-  test('Machine Finder shows guest IP from batch fallback', async ({ page }) => {
+  test('Virtual Machines shows guest IP from batch fallback', async ({ page }) => {
     await page.goto('/platform/vms?lens=table')
-    await expect(page.getByRole('heading', { name: /Machine Finder/i })).toBeVisible({ timeout: 15_000 })
+    await expect(page.getByRole('heading', { name: /Virtual Machines/i })).toBeVisible({ timeout: 15_000 })
     await expect(page.getByText('192.168.122.50').first()).toBeVisible({ timeout: 15_000 })
   })
 
@@ -62,7 +62,7 @@ test.describe('Cockpit parity surfaces (mock)', () => {
     await expect(page.getByTestId('vm-usage-memory')).toBeVisible()
   })
 
-  test('Machine Finder resource strip shows pool and network counts', async ({ page }) => {
+  test('Virtual Machines resource strip shows pool and network counts', async ({ page }) => {
     await page.goto('/platform/vms?lens=table')
     const strip = page.getByTestId('machine-finder-resource-strip')
     await expect(strip).toBeVisible({ timeout: 15_000 })

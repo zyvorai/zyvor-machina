@@ -10,7 +10,7 @@ Machina is a source-available private-cloud stack for KVM. It is built from Rust
 ## Bugs and correctness risks
 
 **Controller workers and handlers**
-- **The Zeus firewall worker is not leader-gated.** `controller/src/engine/zeus_firewall/worker.rs` runs these every 300 s without checking leadership:
+- **The Firewall worker is not leader-gated.** `controller/src/engine/zeus_firewall/worker.rs` runs these every 300 s without checking leadership:
   - `expire_temporary_rules`
   - `expire_stale_approvals`
   - `reconcile_gitops_policies`
@@ -103,7 +103,7 @@ These conflicting defaults risk credentials crossing the network in cleartext.
 
 ## Top 5 recommended actions (ordered)
 1. **Remove secrets and stop leaking new ones.** Remove committed lab IPs and credentials and rotate them. Fix `mint-join-command.sh` so the admin password never appears in argv.
-2. **Leader-gate the Zeus firewall worker.** Do the same audit for any other background worker that doesn't check `is_leader()`.
+2. **Leader-gate the Firewall worker.** Do the same audit for any other background worker that doesn't check `is_leader()`.
 3. **Fix PostgreSQL migration 073 and add parity CI.** Replace `json_extract` with PostgreSQL syntax. Add a CI job that applies both `migrations/` and `migrations_pg/` and runs controller tests on each.
 4. **Settle one secure transport default for :5093.** Choose either loopback-only or TLS-by-default. Update the Ansible defaults, SDK READMEs and Terraform examples to match. Warn or refuse when the master key is unset and secrets would be stored in plaintext.
 5. **Fix `api/placement.rs` and the setuid helper.** Add the operator check to the placement list handler and stop writing on GET. Review `run-as-user-helper` caller restrictions. Then resolve the licensing and repo-URL contradictions in the docs.

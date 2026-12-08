@@ -5,7 +5,7 @@
 'use strict';
 
 /**
- * Zeus firewall deep reads + API key / webhook / nwfilter CRUD + host cordon.
+ * Firewall deep reads + API key / webhook / nwfilter CRUD + host cordon.
  */
 
 const { loadConfig } = require('./lib/config');

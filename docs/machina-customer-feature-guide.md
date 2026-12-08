@@ -127,8 +127,8 @@ _Virtual networks, host interfaces, filters, and a visual canvas for wiring the 
   - **How:** Web → Host Networking → port forwarding / firewall rules.
 - **Network filters (nwfilter)** — Manage libvirt nwfilter rules that police guest traffic at the interface. — _Enforce per-VM traffic policy at the hypervisor edge._
   - **How:** Web → NWFilters → create / edit nwfilter rules.
-- **Network canvas & segments** — Visually design network segments and overlays across the fleet on an interactive canvas. — _Plan and understand multi-host networking at a glance._
-  - **How:** Web → Platform → Network Canvas → design segments/overlays.
+- **Network Map & segments** — Visually design network segments and overlays across the fleet on an interactive canvas. — _Plan and understand multi-host networking at a glance._
+  - **How:** Web → Platform → Network Map → design segments/overlays.
 - **Network overlay & sync** — Build overlay networks spanning hosts and keep network state synchronized across the fleet. — _Consistent connectivity for VMs wherever they run._
   - **How:** Web → Platform → Networks → overlay / sync across hosts.
 - **Native eBPF datapath** — `machina-bpfd` on every host loads Machina's own eBPF programs for per-VM flows, DNS and L7 visibility, byte accounting, packet capture and QoS, with no Cilium, Tetragon or other agent to install. — _Deep network visibility on every hypervisor out of the box._
@@ -234,8 +234,8 @@ _Prometheus metrics, history, OTLP export, alerts, events, and scheduled operati
 
 _A firewall control plane, network intelligence, SIEM/SOC tooling, and compliance frameworks harden the fleet._
 
-- **Zeus firewall control plane** — Fleet-wide firewall with profiles, drift detection, lockdown, GitOps sync, approvals, and change checkpoints. — _Consistent, reviewable network policy across every host._
-  - **How:** Web → Platform → Zeus firewall → profiles / lockdown / approvals.
+- **Firewall control plane** — Fleet-wide firewall with profiles, drift detection, lockdown, GitOps sync, approvals, and change checkpoints. — _Consistent, reviewable network policy across every host._
+  - **How:** Web → Platform → Firewall → profiles / lockdown / approvals.
 - **SOC & SIEM** — Security operations center with detection, event ingest, playbooks, and a SIEM pipeline. — _Detect and respond to threats without a separate SOC stack._
   - **How:** Web → Platform → SOC → detections / event ingest / playbooks.
 - **Threat hunting & attack surface** — Threat-hunting workspace and attack-surface-management (ASM) discovery. — _Proactively find exposure before attackers do._
@@ -260,11 +260,11 @@ _A firewall control plane, network intelligence, SIEM/SOC tooling, and complianc
 _A controller-side AI engine adds natural-language ops, autonomous remediation, cost intelligence, and predictive SRE._
 
 - **Natural-language ops** — Drive infrastructure with natural language through an intent router and NL-ops layer. — _Ask for what you want instead of memorizing APIs._
-  - **How:** Web → Platform → AI (Mission Control) → type an intent in natural language.
+  - **How:** Web → Platform → AI (Overview) → type an intent in natural language.
 - **Autopilot & autonomous mode** — Autopilot and autonomous engines that plan and execute multi-step operations, gated by approvals. — _Routine remediation runs itself, with a human veto._
   - **How:** Web → Platform → AI → Autopilot → enable, review/approve planned actions.
 - **Incident commander & root cause** — Coordinates incident response with automated root-cause analysis and service-impact mapping. — _Faster diagnosis and a clear blast radius during outages._
-  - **How:** Web → Platform → Incident Commander → open incident / root-cause view.
+  - **How:** Web → Platform → Incidents → open incident / root-cause view.
 - **Predictive SRE** — Predicts capacity and reliability issues and proposes SRE remediations before they bite. — _Fix tomorrow's problem today._
   - **How:** Web → Platform → AI → Predictive SRE forecasts and proposed remediations.
 - **Cost & FinOps intelligence** — Cost attribution, budgets, exposure FinOps, and rightsizing recommendations. — _Understand and cut infrastructure spend with data._
@@ -293,11 +293,11 @@ _A launchpad, marketplace, blueprints, and cloud-init studio turn raw VMs into r
 - **Blueprints** — Declarative blueprints describing multi-resource stacks to stamp out. — _Reproduce whole environments consistently._
   - **How:** Web → Platform → Blueprints → author and stamp out a stack.
 - **Cloud-init studio** — Author and manage cloud-init configuration to seed guests at first boot. — _Zero-touch first-boot customization for every VM._
-  - **How:** Web → Platform → Cloud-Init Studio → author cloud-init, attach on deploy.
+  - **How:** Web → Platform → Cloud-Init → author cloud-init, attach on deploy.
 - **Content library** — Central content store for images, ISOs, and provisioning artifacts. — _One shared source of truth for boot media._
   - **How:** Web → Platform → Content → upload/manage images and ISOs.
 - **GPU command center** — Discover, assign, and manage GPUs across the fleet. — _Put accelerators where AI and graphics workloads need them._
-  - **How:** Web → Platform → GPU Command Center → discover / assign GPUs.
+  - **How:** Web → Platform → GPUs → discover / assign GPUs.
 - **USB & PCI passthrough** — Pass USB and PCI devices through to guests, gated by RBAC. — _Give VMs direct access to real hardware when required._
   - **How:** Web → Devices → attach USB / PCI device to a VM (RBAC-gated).
 

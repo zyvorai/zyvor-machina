@@ -18,6 +18,11 @@
 - **The home headline counts your apps.** It no longer says "All systems go" while a deployment is down or only
   partly ready, and it names the problem. The Kubernetes page header is compact, and the network canvas figures
   take one short strip instead of a screenful.
+- **Plainer names.** Zeus Firewall → Firewall, Zeus Security → Security Center, Disk Utility → Storage, Machine
+  Finder → Virtual Machines, Mission Control → Overview, Activity Monitor → Monitoring, Machina Zyra OS → Zyra
+  Assistant, Incident Commander → Incidents, GPU Command Center → GPUs, Cloud-Init Studio → Cloud-Init, Blueprint
+  Studio → Blueprints, Keychain → Key Inventory, Stage Manager → Projects, Network canvas → Network Map, Network
+  Lens → Network Analysis, Upgrade Matrix → Agent Upgrades. Page addresses and API paths are unchanged.
 - **Security score card warns about firewall risk.** The score counts eBPF events only, so it could read 100 while
   Zeus Firewall reported a machine at critical risk. Also: the event filter on Logs & Audit no longer wraps, its
   repeated summary line is gone, and the empty bare-metal firewall panel is hidden.

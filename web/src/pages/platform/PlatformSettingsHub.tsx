@@ -117,8 +117,8 @@ const SECTIONS: Array<{ id: SettingsSection; label: string; icon: React.ReactNod
   { id: 'security', label: 'Security', icon: <Shield className="w-4 h-4" /> },
   { id: 'network', label: 'Network', icon: <Network className="w-4 h-4" /> },
   { id: 'users', label: 'Users & Groups', icon: <Users className="w-4 h-4" />, fullPath: '/platform/users' },
-  { id: 'stage-manager', label: 'Stage Manager', icon: <LayoutGrid className="w-4 h-4" />, fullPath: '/platform/projects' },
-  { id: 'keychain', label: 'Keychain', icon: <Lock className="w-4 h-4" />, fullPath: '/platform/enterprise' },
+  { id: 'stage-manager', label: 'Projects', icon: <LayoutGrid className="w-4 h-4" />, fullPath: '/platform/projects' },
+  { id: 'keychain', label: 'Key Inventory', icon: <Lock className="w-4 h-4" />, fullPath: '/platform/enterprise' },
   { id: 'policy', label: 'Policy & Quotas', icon: <Shield className="w-4 h-4" />, fullPath: '/platform/policy' },
   { id: 'api-keys', label: 'API Keys', icon: <Key className="w-4 h-4" />, fullPath: '/platform/api-keys' },
   { id: 'webhooks', label: 'Webhooks', icon: <Workflow className="w-4 h-4" />, fullPath: '/platform/webhooks' },
@@ -313,9 +313,9 @@ export default function PlatformSettingsHub() {
           </MacSettingsGroup>
 
           {enterprise && (
-            <MacSettingsGroup title="Keychain">
+            <MacSettingsGroup title="Key Inventory">
               <p className="text-xs text-[var(--text-muted)] mb-2">Fleet secrets inventory — API keys, air-gap bundles.</p>
-              <Link to="/platform/enterprise?tab=keychain" className={`text-sm ${hubLinkClasses()}`}>Open Keychain →</Link>
+              <Link to="/platform/enterprise?tab=keychain" className={`text-sm ${hubLinkClasses()}`}>Open Key Inventory →</Link>
             </MacSettingsGroup>
           )}
 
@@ -398,10 +398,10 @@ export default function PlatformSettingsHub() {
             )}
           </MacSettingsGroup>
 
-          <MacSettingsGroup title="Zeus Firewall">
+          <MacSettingsGroup title="Firewall">
             {firewallOverview ? (
               <MacListRow
-                title="Zeus Firewall"
+                title="Firewall"
                 subtitle={`${firewallOverview.summary} · ${firewallOverview.targets.length} targets · ${firewallOverview.critical_count} critical`}
                 href="/platform/zeus/security/firewall"
               />
@@ -410,7 +410,7 @@ export default function PlatformSettingsHub() {
             )}
             {firewallOverview && firewallOverview.critical_count > 0 && (
               <p className={`text-xs px-1 mt-2 ${statusToneClass('warn')}`}>
-                {firewallOverview.critical_count} machine(s) need attention — open Zeus Firewall for detail.
+                {firewallOverview.critical_count} machine(s) need attention — open Firewall for detail.
               </p>
             )}
           </MacSettingsGroup>
@@ -457,9 +457,9 @@ export default function PlatformSettingsHub() {
             </>
           )}
 
-          <MacSettingsGroup title="Network Lens">
+          <MacSettingsGroup title="Network Analysis">
             <p className="text-sm text-[var(--text-muted)] mb-2">macOS-style reachability explain — why can&apos;t VM A reach VM B?</p>
-            <Link to="/platform/networks?tab=lens" className={`text-sm block ${hubLinkClasses()}`}>Open Network Lens →</Link>
+            <Link to="/platform/networks?tab=lens" className={`text-sm block ${hubLinkClasses()}`}>Open Network Analysis →</Link>
             <Link to="/platform/topology" className={`text-sm block mt-1 ${hubLinkClasses()}`}>Topology & digital twin →</Link>
           </MacSettingsGroup>
 
@@ -521,7 +521,7 @@ export default function PlatformSettingsHub() {
               Save SLA
             </button>
             <Link to="/platform/zeus/security/firewall" className={`text-sm block mt-3 ${hubLinkClasses()}`}>
-              Open Zeus Firewall hub →
+              Open Firewall hub →
             </Link>
           </MacSettingsGroup>
         </div>
@@ -543,14 +543,14 @@ export default function PlatformSettingsHub() {
 
       {section === 'stage-manager' && (
         <div>
-          <SettingsWorkspaceLink to="/platform/projects" label="Open full Stage Manager workspace" />
+          <SettingsWorkspaceLink to="/platform/projects" label="Open Projects" />
           <PlatformProjects embedded />
         </div>
       )}
 
       {section === 'keychain' && (
         <div>
-          <SettingsWorkspaceLink to="/platform/enterprise" label="Open full Keychain workspace" />
+          <SettingsWorkspaceLink to="/platform/enterprise" label="Open Key Inventory" />
           <PlatformEnterprise embedded />
         </div>
       )}

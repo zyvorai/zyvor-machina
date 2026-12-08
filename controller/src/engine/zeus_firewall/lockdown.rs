@@ -19,7 +19,7 @@ pub struct LockdownPreview {
 
 pub fn lockdown_preview(capture: bool) -> LockdownPreview {
     LockdownPreview {
-        summary: "Emergency Isolation will block all traffic except Zeus management, console, and backup/forensics networks".into(),
+        summary: "Emergency Isolation will block all traffic except Machina management, console, and backup/forensics networks".into(),
         actions: vec![
             "Apply EmergencyIsolation profile".into(),
             "Preserve current logs".into(),
@@ -53,7 +53,7 @@ pub async fn lockdown_target(
             "INSERT INTO events (id, kind, message, resource_type, resource_id, payload) VALUES (?, 'security', ?, 'host', ?, '{\"severity\":\"critical\"}')",
         )
         .bind(uuid::Uuid::new_v4())
-        .bind("Zeus Lockdown enabled — Emergency Isolation")
+        .bind("Machina Lockdown enabled — Emergency Isolation")
         .bind(host_id)
         .execute(pool)
         .await;

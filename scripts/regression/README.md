@@ -42,7 +42,7 @@ npm run lifecycle
 # Platform console/precheck/host-sync/pause + KubeVirt console guard
 npm run platform
 
-# Networks/node/metrics/platform inventory/AI/Zeus firewall
+# Networks/node/metrics/platform inventory/AI/Firewall
 npm run infra
 
 # Devices/services/catalog/batch power/Fleet Cloud+K8s status
@@ -72,13 +72,13 @@ npm run fluxvm
 # Hardware inventory/compat/SOC/K8s/send-key
 npm run hardware
 
-# Host stats/PCI/USB/secrets CRUD/rightsizing/Zeus firewall
+# Host stats/PCI/USB/secrets CRUD/rightsizing/Firewall
 npm run host
 
 # Health/session + storage/network live inventory + discover
 npm run storage
 
-# Zeus firewall deep + API keys/webhooks/nwfilter/cordon
+# Firewall deep + API keys/webhooks/nwfilter/cordon
 npm run zeus
 
 # Audit/templates/compliance/simulate/terminal session

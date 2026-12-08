@@ -7,7 +7,7 @@ Security Operations — Machina Platform page at `/platform/soc`.
 ## When to use it
 
 - Operate **Security Operations Center** when your job matches this page
-- Use Mission Control (`/platform`) for fleet-wide work; use Core routes for this host only
+- Use Overview (`/platform`) for fleet-wide work; use Core routes for this host only
 - Confirm PAM/OIDC login and roles if actions are missing
 
 ## How to get there
@@ -25,12 +25,12 @@ Security Operations — Machina Platform page at `/platform/soc`.
 6. **Empty:** —.
 7. **Success:** Alerts/detections populate.
 
-If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Mission Control enrollment.
+If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Overview enrollment.
 
 ## Related pages
 
 - [Security Center](../platform-security/platform-zeus-security.md)
-- [Mission Control](platform.md)
+- [Overview](platform.md)
 - [Getting Started](../../getting-started.md)
 - [Dashboard](../core/home.md)
 - [Page index](../../PAGE_INDEX.md)

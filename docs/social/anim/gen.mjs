@@ -34,7 +34,7 @@ const scenes = {
       { id: 'c', x: 1120, y: 250, w: 400, h: 100, label: 'machina-controller', sub: 'fleet · cloud · AI  :5093', c: C.amber, t: 6 },
       { id: 'a', x: 700, y: 390, w: 380, h: 100, label: 'machina-agent', sub: 'gRPC  :50051', c: C.green, t: 7 },
       { id: 'b', x: 1120, y: 390, w: 400, h: 100, label: 'machina-bpfd', sub: 'eBPF datapath', c: C.teal, t: 8 },
-      { id: 'u', x: 700, y: 130, w: 820, h: 80, label: 'Browser: Mission Control', sub: 'sign in with a local (PAM) account', c: C.violet, t: 10 },
+      { id: 'u', x: 700, y: 130, w: 820, h: 80, label: 'Browser: web UI', sub: 'sign in with a local (PAM) account', c: C.violet, t: 10 },
     ],
   },
   'deploy-fleet': {

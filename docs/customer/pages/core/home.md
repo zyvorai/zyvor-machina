@@ -7,7 +7,7 @@ Host dashboard — VM inventory pulse, Vessel container shortcuts when Podman/Do
 ## When to use it
 
 - Operate **Dashboard** when your job matches this page
-- Use Mission Control (`/platform`) for fleet-wide work; use Core routes for this host only
+- Use Overview (`/platform`) for fleet-wide work; use Core routes for this host only
 - Confirm PAM/OIDC login and roles if actions are missing
 
 ## How to get there
@@ -17,7 +17,7 @@ Host dashboard — VM inventory pulse, Vessel container shortcuts when Podman/Do
 
 ## Notes
 
-- If control-plane proxy URL is set, `/` may redirect to `/platform` (Mission Control).
+- If control-plane proxy URL is set, `/` may redirect to `/platform` (Overview).
 
 ## Operate from the console (UX)
 
@@ -32,13 +32,13 @@ Host dashboard — VM inventory pulse, Vessel container shortcuts when Podman/Do
 9. **Empty:** Stats show 0 guests — use Create VM.
 10. **Success:** Guests count + running badge update; metrics populate.
 
-If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Mission Control enrollment.
+If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Overview enrollment.
 
 ## Related pages
 
 - [Virtual Machines](vms.md)
 - [Create new guest VM](create.md)
-- [Mission Control](../platform/platform.md)
+- [Overview](../platform/platform.md)
 - [System Check](../monitoring/system-check.md)
 - [Containers](../infrastructure/containers.md)
 - [Getting Started](../../getting-started.md)

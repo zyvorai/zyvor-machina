@@ -4,11 +4,11 @@
 import { test, expect } from '@playwright/test'
 import { mockPlatformApi } from './platformMock'
 
-test('Machine Finder command center shows actions for selected VM', async ({ page }) => {
+test('Virtual Machines command center shows actions for selected VM', async ({ page }) => {
   await mockPlatformApi(page, { tier: 'normal' })
   await page.goto('/platform/vms')
-  await expect(page.getByRole('heading', { name: 'Machine Finder', exact: true })).toBeVisible({ timeout: 15_000 })
-  // The Machine Finder list fixture names this VM "web-01" (id v1) — a differently-named fixture
+  await expect(page.getByRole('heading', { name: 'Virtual Machines', exact: true })).toBeVisible({ timeout: 15_000 })
+  // The Virtual Machines list fixture names this VM "web-01" (id v1) — a differently-named fixture
   // backs its own detail page.
   await expect(page.getByText('web-01').first()).toBeVisible({ timeout: 15_000 })
   await page.getByText('web-01').first().click()
@@ -18,7 +18,7 @@ test('Machine Finder command center shows actions for selected VM', async ({ pag
   await expect(inspector.getByText('Command Center')).toBeVisible()
 })
 
-test('Machine Finder topology lens shows geography labels', async ({ page }) => {
+test('Virtual Machines topology lens shows geography labels', async ({ page }) => {
   await mockPlatformApi(page, { tier: 'normal' })
   await page.goto('/platform/vms?lens=topology')
   await expect(page.getByTestId('machine-finder-topology')).toBeVisible({ timeout: 15_000 })

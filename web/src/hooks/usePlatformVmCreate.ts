@@ -10,7 +10,7 @@ import { formatUserError } from '../utils/apiError'
 import { toastQueuedOperation } from '../utils/platformTaskToast'
 import { usePlatformDesktopTier } from './usePlatformDesktopTier'
 
-/** Shared "create a VM from the wizard payload" action (quick dialog, full wizard, Mission Control). */
+/** Shared "create a VM from the wizard payload" action (quick dialog, full wizard, Overview). */
 export function usePlatformVmCreate() {
   const toast = useToastContext()
   const navigate = useNavigate()

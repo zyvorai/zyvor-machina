@@ -5,7 +5,7 @@
 'use strict';
 
 /**
- * CDP UI smoke: classic power controls + platform VM tabs + Machine Finder.
+ * CDP UI smoke: classic power controls + platform VM tabs + Virtual Machines.
  * Requires Chrome CDP (chrome-launch.sh).
  */
 

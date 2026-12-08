@@ -566,7 +566,7 @@ API ops via SSH tunnel `https://127.0.0.1:15092` → host daemon (avoids PAM rat
 | `ops-platform.js` | **15/15 PASS** — boot/mem/cpu tune, tags, snapshots, pause/resume, host-sync, KubeVirt console guard |
 | `ops-lifecycle.js` | **11/11 PASS** — disk/NIC lifecycle, stop/start, rename roundtrip, linked-clone cleanup |
 | `ops-storage.js` | **23/23 PASS** — pools live/discover, tiers, backup-SLA, networks discover, metrics |
-| `ops-host.js` | **34/34 PASS** — host stats/PCI/USB/IOMMU, secrets CRUD, Zeus firewall status, rightsizing |
+| `ops-host.js` | **34/34 PASS** — host stats/PCI/USB/IOMMU, secrets CRUD, Firewall status, rightsizing |
 | `ops-zeus.js` | **32/32 PASS** — overview/profiles/k8s/finops/targets, cordon toggle, API keys, webhooks, nwfilter |
 | `ops-audit.js` | **23/23 PASS** — audit/templates/users, terminal session, Zeus simulate/compliance, SIEM export |
 | `ops-volume.js` | **22/22 PASS** — console/metrics/observability, volume CRUD, finops/fleet activity |

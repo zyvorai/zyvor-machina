@@ -54,5 +54,5 @@ profile panels are hidden when the controller predates the image catalog.
 - [Hosts](platform-hosts.md)
 - [Security Center](../platform-security/platform-zeus-security.md)
 - [Getting Started](../../getting-started.md)
-- [Mission Control](platform.md)
+- [Overview](platform.md)
 - [Page index](../../PAGE_INDEX.md)

@@ -42,7 +42,7 @@ test('F02 — action bar exposes Cinema, SSH, and power overflow', async ({ page
   await expect(bar.getByRole('button', { name: 'SSH' })).toBeVisible()
   await openPowerOverflow(page)
   await expect(page.getByTestId('vm-force-reboot-button')).toBeVisible()
-  // SideNav also has its own "Cloud-Init Studio" link, which substring-matches an unscoped "Studio" query.
+  // SideNav also has its own "Cloud-Init" link, which substring-matches an unscoped "Studio" query.
   await expect(bar.getByRole('link', { name: 'Studio' })).toBeVisible()
 })
 
@@ -128,9 +128,9 @@ test('F11 — Cinema ConsoleHub shell, ops shelf, and serial recovery', async ({
   await expect(page.getByTestId('ops-shelf')).toBeVisible({ timeout: 15_000 })
 })
 
-test('F12 — Machine Finder table SSH and gallery Cinema', async ({ page }) => {
+test('F12 — Virtual Machines table SSH and gallery Cinema', async ({ page }) => {
   await page.goto('/platform/vms?lens=table')
-  await expect(page.getByRole('heading', { name: /Machine Finder/i })).toBeVisible({ timeout: 15_000 })
+  await expect(page.getByRole('heading', { name: /Virtual Machines/i })).toBeVisible({ timeout: 15_000 })
   await page.getByRole('button', { name: 'SSH' }).first().click()
   await expect(page.getByTestId('vm-ssh-connect-dialog')).toBeVisible()
   await page.goto('/platform/vms?lens=gallery')
@@ -139,12 +139,12 @@ test('F12 — Machine Finder table SSH and gallery Cinema', async ({ page }) => 
   await expect(page).toHaveURL(/\/consolehub/)
 })
 
-test('F13 — Mission Control command center opens SSH dialog', async ({ page }) => {
-  // FleetCommandCenter only ever renders from Machine Finder (MachineFinderPage.tsx), not from the
-  // bare Mission Control dashboard — go there directly. Every current caller overrides its default
+test('F13 — Overview command center opens SSH dialog', async ({ page }) => {
+  // FleetCommandCenter only ever renders from Virtual Machines (MachineFinderPage.tsx), not from the
+  // bare Overview dashboard — go there directly. Every current caller overrides its default
   // testId prop ('fleet-command-center') — MachineFinderCommandCenter.tsx uses
   // 'machine-finder-command-center' instead, so that's what actually appears in the DOM.
-  // The Machine Finder list fixture names this VM "web-01" (id v1).
+  // The Virtual Machines list fixture names this VM "web-01" (id v1).
   await page.goto('/platform/vms')
   await page.getByText('web-01').first().click({ timeout: 15_000 })
   await expect(page.getByTestId('machine-finder-command-center')).toBeVisible()

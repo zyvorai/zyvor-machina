@@ -6,7 +6,7 @@ import { expect, type Page } from '@playwright/test'
 /** Invisible full-screen layers that swallow clicks after partial dismiss. */
 export async function assertNoShellClickBlockers(page: Page) {
   await expect(page.locator('.fixed.inset-0.z-40[aria-hidden="true"]')).toHaveCount(0)
-  await expect(page.getByRole('dialog', { name: 'Mission Control' })).toHaveCount(0)
+  await expect(page.getByRole('dialog', { name: 'Overview' })).toHaveCount(0)
   await expect(page.locator('[aria-labelledby="dock-editor-title"]')).toHaveCount(0)
 }
 

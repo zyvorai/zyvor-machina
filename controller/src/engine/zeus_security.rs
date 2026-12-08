@@ -1,7 +1,7 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
-// Zeus Security Fabric — fleet risk aggregation over native eBPF telemetry.
+// Security Fabric — fleet risk aggregation over native eBPF telemetry.
 
 use serde::Serialize;
 use crate::db::DbPool;

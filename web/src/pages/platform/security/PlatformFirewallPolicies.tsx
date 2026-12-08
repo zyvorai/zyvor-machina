@@ -113,7 +113,7 @@ export default function PlatformFirewallPolicies() {
         </Link>
       }
       title="Policy Studio"
-      subtitle={`${rows.length} polic${rows.length === 1 ? 'y' : 'ies'} · create, simulate, and manage Zeus firewall policies`}
+      subtitle={`${rows.length} polic${rows.length === 1 ? 'y' : 'ies'} · create, simulate, and manage Firewall policies`}
       icon={<Shield className="w-6 h-6 text-[var(--text-muted)]" />}
       actions={
         <div className="flex gap-2">

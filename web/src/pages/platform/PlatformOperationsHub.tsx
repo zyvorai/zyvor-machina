@@ -8,7 +8,7 @@ import { AppleDestinationList } from '../../components/platform/apple/AppleStory
 const DESTINATIONS = [
   { to: '/platform/tasks', icon: <ListTodo className="w-5 h-5" />, title: 'Tasks', subtitle: 'Async task queue and status' },
   { to: '/platform/events', icon: <Radio className="w-5 h-5" />, title: 'Events', subtitle: 'Fleet lifecycle event stream' },
-  { to: '/platform/activity', icon: <Activity className="w-5 h-5" />, title: 'Activity Monitor', subtitle: 'Real-time host and VM activity' },
+  { to: '/platform/activity', icon: <Activity className="w-5 h-5" />, title: 'Monitoring', subtitle: 'Real-time host and VM activity' },
   { to: '/platform/maintenance', icon: <Wrench className="w-5 h-5" />, title: 'Maintenance', subtitle: 'Scheduled maintenance windows' },
   { to: '/platform/reports', icon: <BarChart2 className="w-5 h-5" />, title: 'Reports', subtitle: 'Fleet usage and cost reports' },
 ]

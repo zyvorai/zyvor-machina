@@ -10,7 +10,7 @@ const { browser, context, page } = await openLoggedIn("raw/seg02-dashboard-conso
 await goPlatform(page);
 mark("post-login-ready");
 
-// Platform home IS Mission Control / Command Center (not /platform/mission-control)
+// Platform home IS Overview / Command Center (not /platform/mission-control)
 await page.mouse.move(700, 280);
 await page.waitForTimeout(2800);
 mark("hero-hold-done");
@@ -21,8 +21,8 @@ await page.mouse.wheel(0, 280);
 await page.waitForTimeout(1600);
 mark("hosts-hold-done");
 
-// Machine Finder / VMs gallery
-await page.getByText("Machine Finder", { exact: false }).first().click({ timeout: 8000 }).catch(async () => {
+// Virtual Machines / VMs gallery
+await page.getByText("Virtual Machines", { exact: false }).first().click({ timeout: 8000 }).catch(async () => {
   await page.goto(page.url().replace(/\/platform.*/, "/platform/vms"), {
     waitUntil: "domcontentloaded",
     timeout: 30000,

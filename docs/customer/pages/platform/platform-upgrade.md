@@ -1,4 +1,4 @@
-# Upgrade Matrix
+# Agent Upgrades
 
 ## Purpose
 
@@ -12,11 +12,11 @@ Version compatibility between the controller and host agents (controller version
 ## How to get there
 
 - Route: `/platform/upgrade`
-- Nav: **Platform → Upgrade Matrix** (or spotlight / Finder search)
+- Nav: **Platform → Agent Upgrades** (or spotlight / Finder search)
 
 ## What you can do
 
-1. **Upgrade Matrix** shows the controller version, the minimum and the recommended agent version.
+1. **Agent Upgrades** shows the controller version, the minimum and the recommended agent version.
 2. **Hosts** lists each host's agent version against that matrix.
 3. Follow the **Upgrade Guide** for each host:
    1. Put the host into maintenance mode from [Hosts](platform-hosts.md).
@@ -37,5 +37,5 @@ Version compatibility between the controller and host agents (controller version
 - [Tasks](platform-tasks.md)
 - [Getting Started](../../getting-started.md)
 - [Dashboard](../core/home.md)
-- [Mission Control](platform.md)
+- [Overview](platform.md)
 - [Page index](../../PAGE_INDEX.md)

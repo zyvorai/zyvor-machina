@@ -137,7 +137,7 @@ export default function PlatformGpuCommandCenter() {
       onErrorRetry={() => void load()}
       contentLoading={loading && !overview}
       prepend={<PlatformBackLink to="/platform/infrastructure" label="Infrastructure" />}
-      title="GPU Command Center"
+      title="GPUs"
       subtitle={
         <span className="flex flex-col gap-1">
           <span className="text-[var(--text-muted)]">MIG, vGPU, and CUDA placement</span>

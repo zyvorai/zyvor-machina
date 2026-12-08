@@ -138,7 +138,7 @@ export default function MachineFinderTopologyLens({ state }: Props) {
   return (
     <div className="space-y-4" data-testid="machine-finder-topology">
       <div className="flex flex-wrap items-center gap-2">
-        <Link to="/platform?mission=1" className="btn-secondary text-sm">Mission Control</Link>
+        <Link to="/platform?mission=1" className="btn-secondary text-sm">Overview</Link>
         <button type="button" className="btn-secondary text-sm" onClick={() => void load()}>Refresh</button>
       </div>
 

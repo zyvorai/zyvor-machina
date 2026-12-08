@@ -2,7 +2,7 @@
 
 Every primary navigable dashboard route.
 
-_Generated: 2026-11-18 · 118 routes_
+_Generated: 2026-12-08 · 118 routes_
 
 Regenerate: `node scripts/customer-docs/generate-page-index.mjs`
 
@@ -25,21 +25,21 @@ Regenerate: `node scripts/customer-docs/generate-page-index.mjs`
 
 | Page | Route | Purpose | Guide |
 |------|-------|---------|-------|
-| Mission Control | `/platform` | Mission Control — multi-host platform overview. | [Open](pages/platform/platform.md) |
+| Overview | `/platform` | Overview — multi-host platform overview. | [Open](pages/platform/platform.md) |
 | Virtual Machines | `/platform/vms` | Fleet VM finder across enrolled hosts. | [Open](pages/platform/platform-vms.md) |
 | Hosts | `/platform/hosts` | Hosts — Machina Platform page at `/platform/hosts`. | [Open](pages/platform/platform-hosts.md) |
-| Machine Finder | `/platform/hosts/finder` | Machine Finder: opens the fleet VM list in its topology lens (/platform/vms?lens=topology) to find any VM by host, network or name. | [Open](pages/platform/platform-hosts-finder.md) |
+| Virtual Machines | `/platform/hosts/finder` | Virtual Machines: opens the fleet VM list in its topology lens (/platform/vms?lens=topology) to find any VM by host, network or name. | [Open](pages/platform/platform-hosts-finder.md) |
 | Applications | `/platform/applications` | Applications — Machina Platform page at `/platform/applications`. | [Open](pages/platform/platform-applications.md) |
-| Launchpad (Mission Control) | `/platform/launchpad` | Launchpad tiles live on Mission Control (`/platform`) — there is no separate `/platform/launchpad` route. | [Open](pages/platform/platform-launchpad.md) |
+| Launchpad (Overview) | `/platform/launchpad` | Launchpad tiles live on Overview (`/platform`) — there is no separate `/platform/launchpad` route. | [Open](pages/platform/platform-launchpad.md) |
 | Datacenter View | `/platform/datacenter` | Datacenter View — Machina Platform page at `/platform/datacenter`. | [Open](pages/platform/platform-datacenter.md) |
-| Disk Utility | `/platform/storage` | Disk Utility — Machina Platform page at `/platform/storage`. | [Open](pages/platform/platform-storage.md) |
+| Storage | `/platform/storage` | Storage — Machina Platform page at `/platform/storage`. | [Open](pages/platform/platform-storage.md) |
 | Storage (Atlas) | `/platform/storage-atlas` | Storage (Atlas) — Machina Platform page at `/platform/storage-atlas`. | [Open](pages/platform/platform-storage-atlas.md) |
 | Storage Tiers | `/platform/storage-tiers` | Storage Tiers — Machina Platform page at `/platform/storage-tiers`. | [Open](pages/platform/platform-storage-tiers.md) |
 | vGPU Partitions | `/platform/vgpu` | vGPU Partitions — split a GPU into mediated-device partitions, give each to a VM, and see which VMs are pinned to a host by one. Page at `/platform/vgpu`. | [Open](pages/platform/platform-vgpu.md) |
 | Networks | `/platform/networks` | Networks — Machina Platform page at `/platform/networks`. | [Open](pages/platform/platform-networks.md) |
 | Images & ISOs | `/platform/content` | Images & ISOs — Machina Platform page at `/platform/content`. | [Open](pages/platform/platform-content.md) |
 | Templates | `/platform/templates` | Templates — Machina Platform page at `/platform/templates`. | [Open](pages/platform/platform-templates.md) |
-| Cloud-Init Studio | `/platform/cloud-init` | Cloud-Init Studio — Machina Platform page at `/platform/cloud-init`. | [Open](pages/platform/platform-cloud-init.md) |
+| Cloud-Init | `/platform/cloud-init` | Cloud-Init — Machina Platform page at `/platform/cloud-init`. | [Open](pages/platform/platform-cloud-init.md) |
 | Create ISO | `/platform/create-iso` | Create ISO — Machina Platform page at `/platform/create-iso`. | [Open](pages/platform/platform-create-iso.md) |
 | Bare Metal | `/platform/baremetal` | Bare Metal — Machina Platform page at `/platform/baremetal`. | [Open](pages/platform/platform-baremetal.md) |
 | Migration Assistant | `/platform/migration` | Migration Assistant — Machina Platform page at `/platform/migration`. | [Open](pages/platform/platform-migration.md) |
@@ -47,7 +47,7 @@ Regenerate: `node scripts/customer-docs/generate-page-index.mjs`
 | Advanced Create | `/platform/create-advanced` | Advanced Create — Machina Platform page at `/platform/create-advanced`. | [Open](pages/platform/platform-create-advanced.md) |
 | Blueprints | `/platform/blueprints` | Blueprints — Machina Platform page at `/platform/blueprints`. | [Open](pages/platform/platform-blueprints.md) |
 | Tasks | `/platform/tasks` | Tasks — Machina Platform page at `/platform/tasks`. | [Open](pages/platform/platform-tasks.md) |
-| Network Canvas | `/platform/network-canvas` | Network Canvas — Machina Platform page at `/platform/network-canvas`. | [Open](pages/platform/platform-network-canvas.md) |
+| Network Map | `/platform/network-canvas` | Network Map — Machina Platform page at `/platform/network-canvas`. | [Open](pages/platform/platform-network-canvas.md) |
 | Security Operations | `/platform/soc` | Security Operations — Machina Platform page at `/platform/soc`. | [Open](pages/platform/platform-soc.md) |
 | Policy | `/platform/policy` | Policy — Machina Platform page at `/platform/policy`. | [Open](pages/platform/platform-policy.md) |
 | Webhooks | `/platform/webhooks` | Webhooks — Machina Platform page at `/platform/webhooks`. | [Open](pages/platform/platform-webhooks.md) |
@@ -60,20 +60,20 @@ Regenerate: `node scripts/customer-docs/generate-page-index.mjs`
 | Migration Waves | `/platform/migration-waves` | Migration Waves — plan a batch of VMs for Transiva, start them a few at a time, follow each job and record cutover. Page at `/platform/migration-waves`. | [Open](pages/platform/platform-migration-waves.md) |
 | Disaster Recovery | `/platform/placement` | Disaster Recovery — Machina Platform page at `/platform/placement`. | [Open](pages/platform/platform-placement.md) |
 | High Availability | `/platform/ha` | High Availability — Machina Platform page at `/platform/ha`. | [Open](pages/platform/platform-ha.md) |
-| Upgrade Matrix | `/platform/upgrade` | Upgrade Matrix — Machina Platform page at `/platform/upgrade`. | [Open](pages/platform/platform-upgrade.md) |
+| Agent Upgrades | `/platform/upgrade` | Agent Upgrades — Machina Platform page at `/platform/upgrade`. | [Open](pages/platform/platform-upgrade.md) |
 | Maintenance | `/platform/maintenance` | Maintenance — Machina Platform page at `/platform/maintenance`. | [Open](pages/platform/platform-maintenance.md) |
 | Recommendations | `/platform/recommendations` | Recommendations — Machina Platform page at `/platform/recommendations`. | [Open](pages/platform/platform-recommendations.md) |
 | Alerts | `/platform/notifications` | Alerts — Machina Platform page at `/platform/notifications`. | [Open](pages/platform/platform-notifications.md) |
 | Alert Rules | `/platform/alert-rules` | Threshold alert rules on VM CPU and memory: notify (via Alerts / webhooks) when a metric crosses a bound. | [Open](pages/platform/platform-alert-rules.md) |
 | Scheduled Jobs | `/platform/scheduled-jobs` | Recurring controller operations from a whitelist, for example periodic host inventory refresh. | [Open](pages/platform/platform-scheduled-jobs.md) |
 | Observability | `/platform/observability` | Observability — Machina Platform page at `/platform/observability`. | [Open](pages/platform/platform-observability.md) |
-| Activity Monitor | `/platform/activity` | Activity Monitor — Machina Platform page at `/platform/activity`. | [Open](pages/platform/platform-activity.md) |
+| Monitoring | `/platform/activity` | Monitoring — Machina Platform page at `/platform/activity`. | [Open](pages/platform/platform-activity.md) |
 | Topology | `/platform/topology` | Topology — Machina Platform page at `/platform/topology`. | [Open](pages/platform/platform-topology.md) |
 | Reports | `/platform/reports` | Reports — Machina Platform page at `/platform/reports`. | [Open](pages/platform/platform-reports.md) |
-| GPU Command Center | `/platform/gpu` | GPU Command Center — Machina Platform page at `/platform/gpu`. | [Open](pages/platform/platform-gpu.md) |
+| GPUs | `/platform/gpu` | GPUs — Machina Platform page at `/platform/gpu`. | [Open](pages/platform/platform-gpu.md) |
 | Settings | `/platform/settings` | Settings — Machina Platform page at `/platform/settings`. | [Open](pages/platform/platform-settings.md) |
 | Users & Groups | `/platform/users` | Users & Groups — Machina Platform page at `/platform/users`. | [Open](pages/platform/platform-users.md) |
-| Stage Manager | `/platform/projects` | Stage Manager — Machina Platform page at `/platform/projects`. | [Open](pages/platform/platform-projects.md) |
+| Projects | `/platform/projects` | Projects — Machina Platform page at `/platform/projects`. | [Open](pages/platform/platform-projects.md) |
 | Add Host | `/platform/enroll` | Add Host — Machina Platform page at `/platform/enroll`. | [Open](pages/platform/platform-enroll.md) |
 | API Keys | `/platform/api-keys` | API Keys — Machina Platform page at `/platform/api-keys`. | [Open](pages/platform/platform-api-keys.md) |
 | Marketplace | `/platform/marketplace` | Marketplace — Machina Platform page at `/platform/marketplace`. | [Open](pages/platform/platform-marketplace.md) |
@@ -91,9 +91,9 @@ Regenerate: `node scripts/customer-docs/generate-page-index.mjs`
 |------|-------|---------|-------|
 | Zyra AI | `/platform/zyra` | Zyra AI assistant for Machina operations. | [Open](pages/platform-security/platform-zyra.md) |
 | Configure Zyra | `/platform/zyra/configure` | Configure Zyra — Machina Platform / Security page at `/platform/zyra/configure`. | [Open](pages/platform-security/platform-zyra-configure.md) |
-| Zeus Security | `/platform/zeus/security` | Zeus Security — Machina Platform / Security page at `/platform/zeus/security`. | [Open](pages/platform-security/platform-zeus-security.md) |
+| Security Center | `/platform/zeus/security` | Security Center — Machina Platform / Security page at `/platform/zeus/security`. | [Open](pages/platform-security/platform-zeus-security.md) |
 | Native eBPF | `/platform/zyra/security/native-bpf` | Native eBPF: per-host machina-bpfd status, observe/enforce mode under a lease, deny/allow policies, flows, DNS, L7, load balancing, CNI and guest policy across 22 tabs. | [Open](pages/platform-security/platform-zyra-security-native-bpf.md) |
-| Incident Commander | `/platform/zyra/incidents` | Incident Commander — Machina Platform / Security page at `/platform/zyra/incidents`. | [Open](pages/platform-security/platform-zyra-incidents.md) |
+| Incidents | `/platform/zyra/incidents` | Incidents — Machina Platform / Security page at `/platform/zyra/incidents`. | [Open](pages/platform-security/platform-zyra-incidents.md) |
 | Approvals | `/platform/zyra/approvals` | Approvals — Machina Platform / Security page at `/platform/zyra/approvals`. | [Open](pages/platform-security/platform-zyra-approvals.md) |
 | Rightsizing | `/platform/zyra/rightsizing` | Rightsizing — Machina Platform / Security page at `/platform/zyra/rightsizing`. | [Open](pages/platform-security/platform-zyra-rightsizing.md) |
 | VM Network Policies | `/platform/zyra/security/network-policies` |  | [Open](pages/platform-security/platform-zyra-security-network-policies.md) |

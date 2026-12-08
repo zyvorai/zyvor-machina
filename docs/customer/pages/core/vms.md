@@ -7,7 +7,7 @@ Virtual machine inventory for this libvirt host.
 ## When to use it
 
 - Operate **Virtual Machines** when your job matches this page
-- Use Mission Control (`/platform`) for fleet-wide work; use Core routes for this host only
+- Use Overview (`/platform`) for fleet-wide work; use Core routes for this host only
 - Confirm PAM/OIDC login and roles if actions are missing
 
 ## How to get there
@@ -28,15 +28,15 @@ Virtual machine inventory for this libvirt host.
 9. **Empty:** No guests → Create VM / Import.
 10. **Success:** VM appears running; console opens.
 
-If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Mission Control enrollment.
+If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Overview enrollment.
 
 ## Related pages
 
 - [Create new guest VM](create.md)
 - [Import guest VM](import.md)
 - [VM detail: Guest policy](vm-guest-policy.md)
-- [Machine Finder](../platform/platform-vms.md)
+- [Virtual Machines](../platform/platform-vms.md)
 - [Getting Started](../../getting-started.md)
 - [Dashboard](home.md)
-- [Mission Control](../platform/platform.md)
+- [Overview](../platform/platform.md)
 - [Page index](../../PAGE_INDEX.md)

@@ -1,19 +1,19 @@
-# Machine Finder
+# Virtual Machines
 
 ## Purpose
 
-Machine Finder: opens the fleet VM list in its topology lens (/platform/vms?lens=topology) to find any VM by host, network or name.
+Virtual Machines: opens the fleet VM list in its topology lens (/platform/vms?lens=topology) to find any VM by host, network or name.
 
 ## When to use it
 
 - Open this page when the job matches the purpose above
-- Use Mission Control (`/platform`) for fleet-wide work; use Core routes for this host only
+- Use Overview (`/platform`) for fleet-wide work; use Core routes for this host only
 - Confirm PAM/OIDC login and roles if actions are missing
 
 ## How to get there
 
 - Route: `/platform/hosts/finder`
-- Nav: **Platform → Machine Finder** (or spotlight / Finder search)
+- Nav: **Platform → Virtual Machines** (or spotlight / Finder search)
 
 ## What you can do
 
@@ -28,5 +28,5 @@ If the page stays empty, check daemon health (`/api/v1/health`), libvirt connect
 
 - [Getting Started](../../getting-started.md)
 - [Dashboard](../core/home.md)
-- [Mission Control](../platform/platform.md)
+- [Overview](../platform/platform.md)
 - [Page index](../../PAGE_INDEX.md)

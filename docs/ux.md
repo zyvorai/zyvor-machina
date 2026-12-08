@@ -45,15 +45,15 @@ Gate destructive or cloud-side actions on `phase === 'live'`. Nav and command pa
 
 **Help — Platform guide:** GlobalBar's **Machina** dropdown ("Platform guide…") opens the in-app Help dialog **Platform** tab via `dispatchOpenHelp('platform')` — the old separate menubar/classic Navbar Help menus (`PlatformMacAppMenus`, `Navbar`) are gone; both were unimported dead code and have been deleted.
 
-**Machine Finder geography:** Mission Control ([`InfrastructureEarthView`](../web/src/components/platform/InfrastructureEarthView.tsx)) links to `/platform/hosts/finder` — four-column site → rack → host → VM browser aligned with `GET /api/v1/fleet/mission`.
+**Virtual Machines geography:** Overview ([`InfrastructureEarthView`](../web/src/components/platform/InfrastructureEarthView.tsx)) links to `/platform/hosts/finder` — four-column site → rack → host → VM browser aligned with `GET /api/v1/fleet/mission`.
 
-**GPU Command Center:** [`PlatformGpuCommandCenter`](../web/src/pages/platform/PlatformGpuCommandCenter.tsx) at `/platform/gpu` — MIG/vGPU/CUDA profile chips from host tags, GPU VM inventory, and CUDA placement advisor (`GET /api/v1/fleet/gpu` + `GET /api/v1/ai/fleet/gpu-placement`).
+**GPUs:** [`PlatformGpuCommandCenter`](../web/src/pages/platform/PlatformGpuCommandCenter.tsx) at `/platform/gpu` — MIG/vGPU/CUDA profile chips from host tags, GPU VM inventory, and CUDA placement advisor (`GET /api/v1/fleet/gpu` + `GET /api/v1/ai/fleet/gpu-placement`).
 
 **Maintenance Mission:** [`PlatformMaintenance`](../web/src/pages/platform/PlatformMaintenance.tsx) **Mission** tab (`?tab=mission`) — 7-step [`BuildStepTimeline`](../web/src/components/BuildStepTimeline.tsx) per host from `GET /api/v1/fleet/maintenance-mission`; operator-confirmed schedule / enter / exit / agent upgrade (no autonomous package apply). Default tab when fleet has pending updates.
 
-**Infrastructure DNA:** [`InfrastructureDnaStrip`](../web/src/components/platform/InfrastructureDnaStrip.tsx) — score ring + grade + pillar chips from `GET /api/v1/fleet/dna` on Platform dashboard (power tier+) and Mission Control header.
+**Infrastructure DNA:** [`InfrastructureDnaStrip`](../web/src/components/platform/InfrastructureDnaStrip.tsx) — score ring + grade + pillar chips from `GET /api/v1/fleet/dna` on Platform dashboard (power tier+) and Overview header.
 
-**Infrastructure Earth globe (Phase 58 v3):** [`InfrastructureEarthGlobe`](../web/src/components/platform/InfrastructureEarthGlobe.tsx) — **WebGL** globe (lazy `three.js`) with **canvas 2D fallback**, per-site health markers, and a site legend (links to Machine Finder) on Mission Control and Machine Finder topology lens.
+**Infrastructure Earth globe (Phase 58 v3):** [`InfrastructureEarthGlobe`](../web/src/components/platform/InfrastructureEarthGlobe.tsx) — **WebGL** globe (lazy `three.js`) with **canvas 2D fallback**, per-site health markers, and a site legend (links to Virtual Machines) on Overview and Virtual Machines topology lens.
 
 **Enterprise security strip:** [`EnterpriseSecurityStrip`](../web/src/components/platform/EnterpriseSecurityStrip.tsx) on advanced dashboard; vault sync failures use persistent [`ErrorBanner`](../web/src/components/ErrorBanner.tsx) on [`PlatformEnterprise`](../web/src/pages/platform/PlatformEnterprise.tsx).
 
@@ -142,7 +142,7 @@ The Mac menubar, desktop tabs, sidebar / icon rail and dock described in earlier
 
 | Layer | Role | When visible |
 |-------|------|--------------|
-| **GlobalBar** (`components/nav/GlobalBar.tsx`) | The only navigation: Z mark + wordmark, Machine Finder link (attention dot), six product groups with Netra mega-panel flyouts, Search (⌘K), Control Center, New VM, **Machina** dropdown (About, Settings, Mission Control, tier switch, Add Host, Sign Out) | Always on authenticated routes |
+| **GlobalBar** (`components/nav/GlobalBar.tsx`) | The only navigation: Z mark + wordmark, Virtual Machines link (attention dot), six product groups with Netra mega-panel flyouts, Search (⌘K), Control Center, New VM, **Machina** dropdown (About, Settings, Overview, tier switch, Add Host, Sign Out) | Always on authenticated routes |
 | **MobileNavSheet** (`components/nav/MobileNavSheet.tsx`) | The same groups as collapsible sections in a full-height sheet | ≤1024px, opened from the burger |
 | **ChapterBar** (`components/nav/ChapterBar.tsx`) | Cross-links between hubs | **Normal:** hidden · **Power:** hub roots only · **Advanced:** unless route uses in-page [`DetailTabs`](../web/src/components/platform/DetailTabs.tsx) — see [`shouldShowContextBar`/`suppressContextBar`](../web/src/utils/platformNavRegistry.ts) |
 | **Page header** | [`PlatformPageChrome`](../web/src/components/platform/PlatformPageChrome.tsx) → [`PageLayout`](../web/src/components/PageLayout.tsx) | Every platform page |
@@ -193,7 +193,7 @@ Product themes map to Zeus: **Tahoe Light** (`light`, **default**), **Classic Bl
 
 - [`Login.tsx`](../web/src/pages/Login.tsx) — apple.com **machina** wordmark via [`PremiumLoginShell`](../web/src/components/PremiumLoginShell.tsx); Zyvor mark icon-only; SSO when OIDC enabled; host label from `window.location.hostname`
 - Login CSS: [`zyvor-premium-login.css`](../web/src/styles/zyvor-premium-login.css) (Apple Account paper + SF Pro / system display stack)
-- Top bar (authenticated): the Zyvor mark links home; the **Machina** dropdown holds About, Settings, Mission Control, tier switch, Add Host and Sign Out
+- Top bar (authenticated): the Zyvor mark links home; the **Machina** dropdown holds About, Settings, Overview, tier switch, Add Host and Sign Out
 - Dialogs restore focus to their trigger via [`useCaptureTrigger`](../web/src/hooks/useCaptureTrigger.ts) (used by `useFocusTrap`, `GlassModal`, `ConfirmDialog`); capture happens during render because a child's `autoFocus` moves focus before effects run
 - **URL behavior:** the login page renders outside `BrowserRouter` when unauthenticated. `/` and `/login` both work. After auth, [`AuthContext`](../web/src/contexts/AuthContext.tsx) replaces `/login` with `/`, and authenticated routes register `<Navigate from="/login" to="/" />` so bookmarked `/login` never shows 404
 - **Zyra AI shell:** [`AiProvider`](../web/src/contexts/AiContext.tsx) must stay **inside** `BrowserRouter` (uses `useLocation` / `useParams` for ambient route context)

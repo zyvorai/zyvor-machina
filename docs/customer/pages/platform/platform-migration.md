@@ -28,8 +28,8 @@ Migration Radar: bring VMs into Machina from OVF/OVA, VMDK or cloud images. Gues
 
 - [Import guest VM](../core/import.md)
 - [Placement & HA](platform-placement.md)
-- [Machine Finder](platform-vms.md)
+- [Virtual Machines](platform-vms.md)
 - [Getting Started](../../getting-started.md)
 - [Dashboard](../core/home.md)
-- [Mission Control](platform.md)
+- [Overview](platform.md)
 - [Page index](../../PAGE_INDEX.md)

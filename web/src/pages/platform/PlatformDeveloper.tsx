@@ -83,7 +83,7 @@ export default function PlatformDeveloper() {
             {zyraDaemon && (
               <div className="min-w-0">
                 <div className="apple-metric-value">{zyraDaemon.enabled === false ? 'Disabled' : 'Active'}</div>
-                <div className="apple-metric-label">Zeus Firewall</div>
+                <div className="apple-metric-label">Firewall</div>
               </div>
             )}
           </div>

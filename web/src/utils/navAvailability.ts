@@ -21,7 +21,7 @@ export function unavailablePaths(f: NavFacts): Set<string> {
 
 /**
  * Menus additionally drop what they would offer twice: host-only pages with a platform
- * equivalent, the Machine Finder link and New VM button already in the bar, and the
+ * equivalent, the Virtual Machines link and New VM button already in the bar, and the
  * workloads summary. All stay reachable from search and from related pages.
  */
 export function menuHiddenPaths(f: NavFacts): Set<string> {

@@ -761,7 +761,7 @@ pub async fn provision_preview(pool: &DbPool, id: Uuid) -> anyhow::Result<Bareme
         ),
         "Match hardware profile to image catalog (Ubuntu 24.04 / RHEL 9)".into(),
         format!(
-            "Apply Zeus profile {} on provisioning network",
+            "Apply firewall profile {} on provisioning network",
             row.firewall_profile
         ),
         "Register host in Machina fleet after first boot".into(),

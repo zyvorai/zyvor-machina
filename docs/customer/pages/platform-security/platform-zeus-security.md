@@ -19,7 +19,7 @@ Fleet security overview: the infrastructure security graph, critical findings, n
 
 1. **Critical** / **Requires attention** summarise findings that need action.
 2. **Infrastructure security graph** links hosts, VMs, networks and findings.
-3. **Zeus security search** takes a natural-language query and returns matching events.
+3. **Security search** takes a natural-language query and returns matching events.
 4. **eBPF sensor matrix** / **Sensor registry** list each host's `machina-bpfd` (version, mode, health). A host shown as **machina-bpfd unreachable** has no running bpfd or no agent link.
 5. **Open Native eBPF** goes to the per-host console. The sub-nav also has Kubernetes, Cloud SGs, Connectivity, Policy Studio, Threat Hunting and Enforcement.
 
@@ -32,8 +32,8 @@ Fleet security overview: the infrastructure security graph, critical findings, n
 
 - [Native eBPF](platform-zyra-security-native-bpf.md)
 - [Security Operations Center](../platform/platform-soc.md)
-- [Machina Zyra OS](platform-zyra.md)
+- [Zyra Assistant](platform-zyra.md)
 - [Getting Started](../../getting-started.md)
 - [Dashboard](../core/home.md)
-- [Mission Control](../platform/platform.md)
+- [Overview](../platform/platform.md)
 - [Page index](../../PAGE_INDEX.md)

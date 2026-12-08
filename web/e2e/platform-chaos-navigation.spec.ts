@@ -11,7 +11,7 @@ import {
 
 // Each test below gets its own fresh page/context and depends on none of the others, so there's
 // no need for `mode: 'serial'` — and serial mode's retry semantics restart the *whole group* from
-// test 1 rather than just the failing test, which made the occasional Mission Control close race
+// test 1 rather than just the failing test, which made the occasional Overview close race
 // (see the retries note below) waste a full group re-run. Plain per-test retries fix that.
 test.describe.configure({ retries: 1 })
 
@@ -22,7 +22,7 @@ test.beforeEach(async ({ page }) => {
 
 test('control center tile navigation does not trap clicks', async ({ page }) => {
   await page.goto('/platform/vms')
-  await expect(page.getByRole('heading', { level: 1, name: 'Machine Finder' })).toBeVisible({
+  await expect(page.getByRole('heading', { level: 1, name: 'Virtual Machines' })).toBeVisible({
     timeout: 15_000,
   })
 
@@ -41,7 +41,7 @@ test('mission control dismiss keeps navigation responsive', async ({ page }) => 
   await page.evaluate(() => {
     window.dispatchEvent(new CustomEvent('machina-open-mission-control'))
   })
-  await expect(page.getByRole('dialog', { name: 'Mission Control' })).toBeVisible({ timeout: 5000 })
+  await expect(page.getByRole('dialog', { name: 'Overview' })).toBeVisible({ timeout: 5000 })
   // Occasionally races (rare, pre-existing, not reproduced by a second Escape or isolated run) —
   // retried like the other chaos-navigation tests rather than masked with an arbitrary wait.
   await page.keyboard.press('Escape')

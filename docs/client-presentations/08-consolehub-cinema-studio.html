@@ -47,7 +47,7 @@ code { background: rgba(124,58,237,0.1); padding: 2px 6px; border-radius: 4px; f
   <div class="badge">ConsoleHub · Machina Cinema &amp; Studio</div>
   <h1>Machina <span>Cinema</span></h1>
   <p style="font-size:1.4em;font-weight:700;margin-bottom:0.4em;">Player-style VM display + engineer Studio layout</p>
-  <p>Three operator experiences: Cinema for full-screen display, Studio for serial/shell/recovery, Mission Control wall for fleet live preview.</p>
+  <p>Three operator experiences: Cinema for full-screen display, Studio for serial/shell/recovery, Overview wall for fleet live preview.</p>
 </div>
 
 <div class="page page-dark">
@@ -58,7 +58,7 @@ code { background: rgba(124,58,237,0.1); padding: 2px 6px; border-radius: 4px; f
     <tr><th>Mode</th><th>URL</th><th>Best for</th></tr>
     <tr><td><strong>Machina Cinema</strong></td><td><code>/platform/vms/:id/consolehub?mode=cinema</code></td><td>VNC, SPICE, WebRTC — full-screen player HUD</td></tr>
     <tr><td><strong>Machina Studio</strong></td><td><code>?mode=studio</code></td><td>Serial, Shell, split panes, recovery cards, lens bar</td></tr>
-    <tr><td><strong>Mission Control wall</strong></td><td><code>/platform/mission-control/live</code></td><td>Fleet live preview grid (max 6 thumbnails)</td></tr>
+    <tr><td><strong>Overview wall</strong></td><td><code>/platform/mission-control/live</code></td><td>Fleet live preview grid (max 6 thumbnails)</td></tr>
   </table>
   <div class="flow">
     <div class="step">VM detail → Open Cinema</div><span class="arrow">→</span>
@@ -92,7 +92,7 @@ code { background: rgba(124,58,237,0.1); padding: 2px 6px; border-radius: 4px; f
       </ul>
     </div>
   </div>
-  <p><strong>Entry points:</strong> VM detail Open Cinema, Machine Finder gallery, Fleet Command Center, Spotlight, Live Preview Wall.</p>
+  <p><strong>Entry points:</strong> VM detail Open Cinema, Virtual Machines gallery, Fleet Command Center, Spotlight, Live Preview Wall.</p>
   <div class="page-footer"><span>HyperSDK / machina</span><span>ConsoleHub Cinema &amp; Studio</span></div>
 </div>
 
@@ -117,15 +117,15 @@ code { background: rgba(124,58,237,0.1); padding: 2px 6px; border-radius: 4px; f
 <div class="page page-light">
   <span class="section-label">Fleet</span>
   <h2>Fleet <span>Surfaces</span></h2>
-  <p class="subtitle">Cinema entry from gallery rows and Mission Control live wall.</p>
+  <p class="subtitle">Cinema entry from gallery rows and Overview live wall.</p>
   <div class="card-grid card-grid-2">
     <div class="card">
-      <h3>Machine Finder gallery</h3>
+      <h3>Virtual Machines gallery</h3>
       <p>Gallery lens → Netflix-style rows with poster screenshots → Open Cinema per VM tile.</p>
     </div>
     <div class="card">
       <h3>Live Preview Wall</h3>
-      <p>Mission Control launchpad → <code>/platform/mission-control/live</code> — up to 6 concurrent live thumbnails.</p>
+      <p>Overview launchpad → <code>/platform/mission-control/live</code> — up to 6 concurrent live thumbnails.</p>
     </div>
     <div class="card">
       <h3>Graphics (VNC + SPICE)</h3>

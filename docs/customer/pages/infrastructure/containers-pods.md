@@ -7,7 +7,7 @@ Podman pods via Vessel — create and manage shared-namespace container groups (
 ## When to use it
 
 - Operate **Container Pods** when your job matches this page
-- Use Mission Control (`/platform`) for fleet-wide work; use Core routes for this host only
+- Use Overview (`/platform`) for fleet-wide work; use Core routes for this host only
 - Confirm PAM/OIDC login and roles if actions are missing
 
 ## How to get there
@@ -24,12 +24,12 @@ Podman pods via Vessel — create and manage shared-namespace container groups (
 5. **Empty:** No pods.
 6. **Success:** Pod running.
 
-If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Mission Control enrollment.
+If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Overview enrollment.
 
 ## Related pages
 
 - [Containers](containers.md)
 - [Getting Started](../../getting-started.md)
 - [Dashboard](../core/home.md)
-- [Mission Control](../platform/platform.md)
+- [Overview](../platform/platform.md)
 - [Page index](../../PAGE_INDEX.md)

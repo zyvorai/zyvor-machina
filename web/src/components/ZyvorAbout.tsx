@@ -71,7 +71,7 @@ export default function ZyvorAbout({ className = '' }: { className?: string }) {
             {ZYVOR_BRAND}
           </a>{' '}
           product family — <span className="text-[var(--text-primary)]">{ZEUS_OS_PRODUCT}</span> is the enterprise virtualization platform.
-          {MACHINA_PRODUCT} is the AI-native infrastructure operating system (Machina Zyra OS): libvirt/KVM and Fleet Cloud control,
+          {MACHINA_PRODUCT} is the AI-native infrastructure operating system (Zyra Assistant): libvirt/KVM and Fleet Cloud control,
           fleet, observability, and Zyra (Spotlight, assistant, SRE, Autopilot, Digital Twin, Root Cause).
         </p>
         <p className="text-xs text-[var(--text-muted)] leading-relaxed">

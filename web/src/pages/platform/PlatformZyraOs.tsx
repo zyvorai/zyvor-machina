@@ -268,13 +268,13 @@ export default function PlatformZyraOs() {
       error={error}
       onErrorRetry={() => void load()}
       prepend={<PlatformBackLink to="/platform" label="Dashboard" />}
-      title="Machina Zyra OS"
+      title="Zyra Assistant"
       subtitle="Fleet intelligence · security graph · knowledge · services · bare metal"
       icon={<Cpu className="w-6 h-6 text-orange-400/80" />}
       actions={
         <>
           <PlatformRefreshButton onClick={() => void load()} />
-          <Link to="/mission-control" className="btn-secondary text-sm">Mission Control</Link>
+          <Link to="/mission-control" className="btn-secondary text-sm">Overview</Link>
         </>
       }
       contentClassName="space-y-4"
@@ -316,7 +316,7 @@ export default function PlatformZyraOs() {
               </div>
               <p className="text-sm text-[var(--text-secondary)]">{linuxHealth.summary}</p>
               <div className="flex flex-wrap gap-3 text-xs mt-2">
-                <Link to="/platform/activity" className={hubLinkClasses()}>Activity Monitor →</Link>
+                <Link to="/platform/activity" className={hubLinkClasses()}>Monitoring →</Link>
                 <Link to="/platform/maintenance?tab=mission" className={hubLinkClasses()}>Maintenance mission →</Link>
               </div>
               {(linuxHealth.hosts ?? []).length > 0 && (
@@ -419,7 +419,7 @@ export default function PlatformZyraOs() {
                 Security Center
               </Link>
               <Link to="/platform/zeus/security/firewall" className="btn-secondary text-sm">
-                Zeus Firewall
+                Firewall
               </Link>
             </div>
             <p className="text-xs text-[var(--text-muted)] mt-3">
@@ -471,7 +471,7 @@ export default function PlatformZyraOs() {
 
       {tab === 'baremetal' && !tabContentLoading && (
         <div className="space-y-4">
-          <MacGlassPanel title="Bare metal servers" subtitle="Redfish / IPMI inventory + Zeus Firewall policy">
+          <MacGlassPanel title="Bare metal servers" subtitle="Redfish / IPMI inventory + Firewall policy">
             <div className="flex flex-wrap gap-2 mb-3">
               <input className="input text-sm" aria-label="Hostname" placeholder="hostname" value={bmcHost} onChange={(e) => setBmcHost(e.target.value)} />
               <input className="input text-sm" aria-label="BMC address" placeholder="BMC address" value={bmcAddr} onChange={(e) => setBmcAddr(e.target.value)} />
@@ -535,13 +535,13 @@ export default function PlatformZyraOs() {
                 <PlatformEmptyState
                   icon={Server}
                   title="No bare-metal servers"
-                  subtitle="Register BMC targets from Zeus Firewall to manage power, PXE, and firewall profiles."
-                  action={<Link to="/platform/zeus/security/firewall" className="btn-primary text-sm">Open Zeus Firewall</Link>}
+                  subtitle="Register BMC targets from Firewall to manage power, PXE, and firewall profiles."
+                  action={<Link to="/platform/zeus/security/firewall" className="btn-primary text-sm">Open Firewall</Link>}
                 />
               )}
             </div>
             <Link to="/platform/zeus/security/firewall" className={`text-xs mt-3 inline-block ${hubLinkClasses()}`}>
-              Open Zeus Firewall fleet →
+              Open Firewall fleet →
             </Link>
           </MacGlassPanel>
           <MacGlassPanel title="AI capacity planner" subtitle="How many servers for N engineers?">

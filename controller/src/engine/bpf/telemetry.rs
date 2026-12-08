@@ -441,7 +441,7 @@ pub async fn icmp_errors(pool: &DbPool) -> Value {
 }
 
 /// Workload → peer service map plus threats / timeline, in the shape the
-/// Network Canvas renders.
+/// Network Map renders.
 pub async fn network_pulse(pool: &DbPool) -> Value {
     let all = fan_out_items(
         pool,

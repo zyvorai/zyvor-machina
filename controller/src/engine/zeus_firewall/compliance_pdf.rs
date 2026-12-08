@@ -29,7 +29,7 @@ pub async fn export_compliance_pdf(
                 .unwrap_or(0)
         ),
         String::new(),
-        "See Zeus Firewall compliance UI for machine-level detail.".into(),
+        "See Firewall compliance UI for machine-level detail.".into(),
     ];
-    Ok(simple_text_pdf(&format!("Zeus Firewall — {kind}"), &lines))
+    Ok(simple_text_pdf(&format!("Firewall — {kind}"), &lines))
 }

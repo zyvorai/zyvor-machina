@@ -7,7 +7,7 @@ Load Balancers — Machina Fleet Cloud page at `/fleet-cloud/load-balancers`.
 ## When to use it
 
 - Operate **Load Balancers** when your job matches this page
-- Use Mission Control (`/platform`) for fleet-wide work; use Core routes for this host only
+- Use Overview (`/platform`) for fleet-wide work; use Core routes for this host only
 - Confirm PAM/OIDC login and roles if actions are missing
 
 ## How to get there
@@ -23,12 +23,12 @@ Load Balancers — Machina Fleet Cloud page at `/fleet-cloud/load-balancers`.
 4. **Empty:** No load balancers.
 5. **Success:** LB listening with members.
 
-If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Mission Control enrollment.
+If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Overview enrollment.
 
 ## Related pages
 
 - [Fleet Cloud Instances](fleet-cloud-instances.md)
 - [Getting Started](../../getting-started.md)
 - [Dashboard](../core/home.md)
-- [Mission Control](../platform/platform.md)
+- [Overview](../platform/platform.md)
 - [Page index](../../PAGE_INDEX.md)

@@ -22,7 +22,7 @@ Every hypervisor enrolled with the controller: online/offline state, agent heart
 2. **Sync all** asks every agent to refresh its VM, storage and network inventory.
 3. Select a host and **Open host** for its detail page (VMs, capacity, maintenance mode, agent version).
 4. **Validate** runs host join validation (agent reachable, libvirt connected, versions compatible) and shows the result under **Validation**.
-5. **Open in Machine Finder** jumps to the fleet VM list filtered to that host.
+5. **Open in Virtual Machines** jumps to the fleet VM list filtered to that host.
 
 ## If something is wrong
 
@@ -33,10 +33,10 @@ Every hypervisor enrolled with the controller: online/offline state, agent heart
 ## Related pages
 
 - [Host Enrollment](platform-enroll.md)
-- [Machine Finder](platform-vms.md)
+- [Virtual Machines](platform-vms.md)
 - [High Availability](platform-ha.md)
-- [Upgrade Matrix](platform-upgrade.md)
+- [Agent Upgrades](platform-upgrade.md)
 - [Getting Started](../../getting-started.md)
 - [Dashboard](../core/home.md)
-- [Mission Control](platform.md)
+- [Overview](platform.md)
 - [Page index](../../PAGE_INDEX.md)

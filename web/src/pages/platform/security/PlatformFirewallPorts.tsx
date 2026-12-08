@@ -72,7 +72,7 @@ export default function PlatformFirewallPorts() {
         { label: 'Warning', value: String(warningCount), tone: warningCount > 0 ? 'warn' : 'default' },
       ]}
       insight={explain ? (
-        <MacGlassPanel title="Zeus insight" subtitle="Exposure recommendation">
+        <MacGlassPanel title="Zyra insight" subtitle="Exposure recommendation">
           <p className="text-sm text-[var(--text-secondary)]">{explain}</p>
         </MacGlassPanel>
       ) : undefined}
@@ -86,7 +86,7 @@ export default function PlatformFirewallPorts() {
       panelTitle={`${filtered.length} open ports`}
       isEmpty={filtered.length === 0}
       emptyTitle={ports.length === 0 ? 'No open ports detected' : 'No ports match this filter'}
-      emptySubtitle={ports.length === 0 ? 'Zeus Firewall will list listening ports when agents report inventory.' : 'Try a different risk filter.'}
+      emptySubtitle={ports.length === 0 ? 'Firewall will list listening ports when agents report inventory.' : 'Try a different risk filter.'}
     >
       <div className="rounded-xl border border-white/[0.06] overflow-hidden" id={portList.listId}>
         {portList.shown.map((p) => (

@@ -11,14 +11,14 @@ const SHORT_VIEWPORT = 400
 test.describe('platform pages document scroll', () => {
   test.describe.configure({ retries: 1 })
   for (const [path, heading] of [
-    ['/platform/vms', /machine finder/i],
+    ['/platform/vms', /virtual machines/i],
     ['/platform/hosts', /hosts/i],
     ['/platform/settings', /settings/i],
-    ['/platform/network-canvas', /network canvas/i],
+    ['/platform/network-canvas', /network map/i],
     ['/platform/templates', /templates/i],
     ['/platform/networks', /networks/i],
     ['/platform/zeus/security', /security center/i],
-    ['/platform/vms?lens=topology', /machine finder|topology/i],
+    ['/platform/vms?lens=topology', /virtual machines|topology/i],
     ['/platform/zyra/rightsizing', /vm rightsizing/i],
     ['/platform/create-iso', /create vm from iso/i],
     ['/platform/create-advanced', /advanced vm install/i],

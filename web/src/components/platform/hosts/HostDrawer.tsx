@@ -113,7 +113,7 @@ export default function HostDrawer({ host, busy, run, onClose, now }: Props) {
 
       <div className="flex flex-col gap-2">
         <Link to={`/platform/hosts/${host.id}`} className="btn-primary text-sm text-center">Open host</Link>
-        <Link to={`/platform/vms?lens=topology&host=${encodeURIComponent(host.id)}`} className="btn-secondary text-xs text-center">Open in Machine Finder</Link>
+        <Link to={`/platform/vms?lens=topology&host=${encodeURIComponent(host.id)}`} className="btn-secondary text-xs text-center">Open in Virtual Machines</Link>
         <button type="button" className="btn-secondary text-xs" disabled={busy} onClick={() => void act('Sync queued', () => syncHost(host.id))}>Sync</button>
         {host.maintenance_mode ? (
           <button type="button" className="btn-secondary text-xs" disabled={busy} onClick={() => void act('Maintenance ended', () => hostMaintenance(host.id, 'exit'))}>Exit maintenance</button>

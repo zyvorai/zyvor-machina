@@ -89,7 +89,7 @@ fn template(
         "firewall_drift" => (
             "Firewall drift remediation",
             &[
-                "Review Zeus Firewall drift report for affected hosts",
+                "Review Firewall drift report for affected hosts",
                 "Compare live inventory to last checkpoint",
                 "Apply ProductionServer or Emergency profile",
                 "Create rollback checkpoint before apply",

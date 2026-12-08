@@ -5,7 +5,7 @@
 'use strict';
 
 /**
- * Deep Zeus firewall reads + simulate + dry-run profile.
+ * Deep Firewall reads + simulate + dry-run profile.
  * Never applies real lockdown / non-dry profile.
  */
 

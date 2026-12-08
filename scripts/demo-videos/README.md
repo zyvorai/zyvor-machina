@@ -47,7 +47,7 @@ Saved templates live on the hypervisor under `/var/lib/machina/templates/`
 node render-cards.mjs
 rm -rf raw/seg01-login raw/seg02-dashboard-console raw/seg03-cinema-wall
 node seg01-login.mjs                # -> raw/seg01-login/*.webm
-node seg02-dashboard-console.mjs    # Mission Control + Linux VM
+node seg02-dashboard-console.mjs    # Overview + Linux VM
 node seg03-cinema-wall.mjs          # Cinema Linux + Windows + Live Wall
 ./build.sh                          # -> out/machina-wow-reel.mp4 (+ linkedin-1080p)
 cp out/machina-wow-reel*.mp4 ~/Desktop/

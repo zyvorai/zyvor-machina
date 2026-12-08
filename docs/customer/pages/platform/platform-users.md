@@ -7,7 +7,7 @@ Users & Groups — Machina Platform page at `/platform/users`.
 ## When to use it
 
 - Operate **Users & Groups** when your job matches this page
-- Use Mission Control (`/platform`) for fleet-wide work; use Core routes for this host only
+- Use Overview (`/platform`) for fleet-wide work; use Core routes for this host only
 - Confirm PAM/OIDC login and roles if actions are missing
 
 ## How to get there
@@ -21,17 +21,17 @@ Users & Groups — Machina Platform page at `/platform/users`.
 2. Filters / tabs: **Workspaces**.
 3. Add user.
 4. Delete.
-5. Open Machine Finder.
+5. Open Virtual Machines.
 6. **Empty:** No workspaces yet.
 7. **Success:** User listed.
 
-If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Mission Control enrollment.
+If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Overview enrollment.
 
 ## Related pages
 
-- [Stage Manager](platform-projects.md)
+- [Projects](platform-projects.md)
 - [API keys](platform-api-keys.md)
 - [Getting Started](../../getting-started.md)
 - [Dashboard](../core/home.md)
-- [Mission Control](platform.md)
+- [Overview](platform.md)
 - [Page index](../../PAGE_INDEX.md)

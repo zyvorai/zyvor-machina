@@ -31,8 +31,8 @@ The controller's orchestration queue. Every long-running operation (VM create, m
 ## Related pages
 
 - [Platform events](platform-events.md)
-- [Activity Monitor](platform-activity.md)
+- [Monitoring](platform-activity.md)
 - [Getting Started](../../getting-started.md)
 - [Dashboard](../core/home.md)
-- [Mission Control](platform.md)
+- [Overview](platform.md)
 - [Page index](../../PAGE_INDEX.md)

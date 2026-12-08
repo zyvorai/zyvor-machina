@@ -53,7 +53,7 @@ function CardImage({src, title, onOpen}: {src: string; title: string; onOpen: ()
 export default function Gallery(): ReactNode {
   const [open, setOpen] = useState<Open>(null);
   return (
-    <Layout title="Gallery" description="Screens from a live Machina deployment: Mission Control, VMs, live console, HA, Fleet Cloud and Zyra AI.">
+    <Layout title="Gallery" description="Screens from a live Machina deployment: the overview page, VMs, live console, HA, Fleet Cloud and Zyra AI.">
       <header className={styles.header}>
         <div className="container">
           <div className="mx-eyebrow">Gallery</div>

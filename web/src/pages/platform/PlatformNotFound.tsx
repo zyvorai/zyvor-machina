@@ -25,7 +25,7 @@ export default function PlatformNotFound() {
           <div><dt className="inline text-[var(--text-faint)]">Path: </dt><dd className="inline text-[var(--text-secondary)]">{location.pathname}</dd></div>
         </dl>
         <div className="flex flex-wrap justify-center gap-2 pt-2">
-          <Link to="/platform" className="btn-primary text-sm inline-flex items-center gap-1"><Home className="w-4 h-4" /> Mission Control</Link>
+          <Link to="/platform" className="btn-primary text-sm inline-flex items-center gap-1"><Home className="w-4 h-4" /> Overview</Link>
           <button type="button" className="btn-secondary text-sm inline-flex items-center gap-1" onClick={() => dispatchOpenSpotlight()}><Search className="w-4 h-4" /> Spotlight</button>
           <button type="button" className="btn-secondary text-sm inline-flex items-center gap-1" onClick={() => openCopilot()}><Sparkles className="w-4 h-4" /> Ask Zyra</button>
         </div>

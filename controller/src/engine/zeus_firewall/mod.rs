@@ -1,7 +1,7 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
-// Zeus Firewall — fleet orchestration for machine protection.
+// Firewall — fleet orchestration for machine protection.
 
 pub mod approvals;
 pub mod checkpoint;

@@ -1,6 +1,6 @@
 # Using the Dashboard
 
-Machina’s UI has a **classic host shell** (Core / Infrastructure / Fleet Cloud / Monitoring) and a **Platform** Mission Control experience for fleets.
+Machina’s UI has a **classic host shell** (Core / Infrastructure / Fleet Cloud / Monitoring) and a **Platform** Overview experience for fleets.
 
 ## Surfaces
 
@@ -8,7 +8,7 @@ Machina’s UI has a **classic host shell** (Core / Infrastructure / Fleet Cloud
 |---------|---------|
 | **Core nav** | This-host VMs, create/import, fleet list |
 | **Infrastructure** | Storage, networks, **Containers** (Vessel / Podman or Docker), Podman pods |
-| **Platform** | Multi-host Mission Control, **Zyra AI**, **Zeus Security**, backups, SOC |
+| **Platform** | Multi-host Overview, **Zyra AI**, **Security Center**, backups, SOC |
 | **Top-bar quick links** | Settings, Host SSH, API Docs |
 | **Consoles** | VNC, SPICE, SSH PTY, serial, RDP from VM detail |
 

@@ -1,7 +1,7 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
-// Zeus Firewall — unified machine firewall abstraction.
+// Firewall — unified machine firewall abstraction.
 
 pub mod adapters;
 pub mod apply;

@@ -52,7 +52,7 @@ function Hero() {
           <CopyCommand command={INSTALL} />
         </div>
         <div className={styles.heroMedia}>
-          <BrowserFrame src="/machina-dashboard-dark.png" alt="Machina Mission Control dashboard" eager className={styles.heroFrame} />
+          <BrowserFrame src="/machina-dashboard-dark.png" alt="Machina overview dashboard" eager className={styles.heroFrame} />
           <p className={styles.heroCaption}>Live capture from a real Ubuntu 26.04 deployment, not a mockup.</p>
         </div>
       </div>

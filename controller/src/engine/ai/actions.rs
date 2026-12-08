@@ -461,7 +461,7 @@ pub async fn approve_and_execute(
         // through the dedicated `firewall_approvals` table/workflow
         // (engine/zeus_firewall), which this handler never touches — an
         // ai_actions row of this type had no executor at all, so the old
-        // branch claimed "delegated to Zeus Firewall workflow" and still
+        // branch claimed "delegated to Firewall workflow" and still
         // marked it 'executed', reporting success for a change that never
         // happened.
         "create_vm" | "migrate_vm" | "vm.snapshot_quiesce" | "firewall_change" => {

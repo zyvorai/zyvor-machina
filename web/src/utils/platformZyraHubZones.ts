@@ -33,7 +33,7 @@ export const ZYRA_HUB_GROUPS: ZyraHubGroup[] = [
     tiles: [
       { id: 'soc', label: 'SOC', description: 'Alerts, detections, ASM, Splunk HEC', to: '/platform/soc' },
       { id: 'security-center', label: 'Security Center', description: 'Threat hunting and enforcement', to: '/platform/zeus/security' },
-      { id: 'firewall', label: 'Zeus Firewall', description: 'Host firewall posture and policy', to: '/platform/zeus/security/firewall' },
+      { id: 'firewall', label: 'Firewall', description: 'Host firewall posture and policy', to: '/platform/zeus/security/firewall' },
       { id: 'security-tab', label: 'Attack paths', description: 'Graph analysis inside Zyra OS', to: '/platform/zyra', tab: 'security' },
       { id: 'knowledge', label: 'Knowledge engine', description: 'Runbooks and NL search', to: '/platform/zyra', tab: 'knowledge' },
     ],
@@ -42,7 +42,7 @@ export const ZYRA_HUB_GROUPS: ZyraHubGroup[] = [
     label: 'Mission tools',
     subtitle: 'Desktop-wide fleet views',
     tiles: [
-      { id: 'mission', label: 'Mission Control', description: 'Infrastructure Earth and inventory', to: '/mission-control' },
+      { id: 'mission', label: 'Overview', description: 'Infrastructure Earth and inventory', to: '/mission-control' },
       { id: 'topology', label: 'Digital Twin', description: 'Topology and service graph', to: '/platform/topology' },
       { id: 'rightsizing', label: 'Rightsizing', description: 'FinOps VM recommendations', to: '/platform/zyra/rightsizing' },
       { id: 'incidents', label: 'Incidents', description: 'War room for active outages', to: '/platform/zyra/incidents' },

@@ -322,7 +322,7 @@ fn synthetic_monthly_trend(current_exposure: f64, current_idle: f64) -> Vec<Expo
 pub async fn export_csv(pool: &DbPool, cfg: &ControllerConfig) -> anyhow::Result<String> {
     let report = exposure_rollup(pool, cfg).await?;
     let mut csv = String::from(
-        "Machina Zeus Firewall Exposure Cost Export\n\
+        "Machina Firewall Exposure Cost Export\n\
 Metric,USD\n\
 Fleet exposure monthly,",
     );

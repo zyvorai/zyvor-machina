@@ -3,7 +3,7 @@
 
 import { Navigate, useSearchParams } from 'react-router'
 
-/** Legacy route — merged into Machine Finder topology lens. */
+/** Legacy route — merged into Virtual Machines topology lens. */
 export default function PlatformMachineFinder() {
   const [searchParams] = useSearchParams()
   const p = new URLSearchParams(searchParams)

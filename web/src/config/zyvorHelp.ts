@@ -31,7 +31,7 @@ export type HelpDocLink = {
 
 export const MACHINA_HELP: ProductHelpMeta = {
   name: 'Machina',
-  tagline: 'Machina Zyra OS — AI-native infrastructure operating system',
+  tagline: 'Zyra Assistant for your infrastructure',
   version: '0.2.0',
   productUrl: 'https://zyvor.dev/machina',
 };

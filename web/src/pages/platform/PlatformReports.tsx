@@ -589,7 +589,7 @@ export default function PlatformReports({ embedded }: { embedded?: boolean } = {
         </MacGlassPanel>
       )}
       {!loading && tab === 'reports' && exposureFinops && (
-        <MacGlassPanel title="FinOps × Zeus Firewall" subtitle={exposureFinops.summary}>
+        <MacGlassPanel title="FinOps × Firewall" subtitle={exposureFinops.summary}>
           <div className="apple-metric-band -mt-2">
             {[
               { label: 'Fleet exposure', value: `$${exposureFinops.fleet_exposure_monthly_usd.toFixed(0)}/mo` },

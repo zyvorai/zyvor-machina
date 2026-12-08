@@ -657,7 +657,7 @@ fn check_device_posture(posture_header: Option<&str>) -> Result<(), ApiError> {
         _ => Err(ApiError::bad_request("device posture check failed")
             .with_code("console_posture_required")
             .with_remediation(
-                "Connect from a managed device with valid Zeus posture attestation.",
+                "Connect from a managed device with valid device posture attestation.",
             )),
     }
 }
@@ -684,7 +684,7 @@ async fn check_jit_approval(
     }
     Err(ApiError::bad_request("console access requires approval")
         .with_code("console_approval_required")
-        .with_remediation("Platform → Zeus → Approvals — request JIT console access for this VM."))
+        .with_remediation("Platform → Zyra → Approvals — request JIT console access for this VM."))
 }
 
 pub async fn create_session(
@@ -1364,7 +1364,7 @@ pub async fn create_access_request(
     Ok(Json(serde_json::json!({
         "request_id": request_id.to_string(),
         "status": "pending",
-        "message": "JIT console access request submitted — await approval in Zeus → Approvals."
+        "message": "JIT console access request submitted — await approval in Zyra → Approvals."
     })))
 }
 

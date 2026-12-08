@@ -12,14 +12,14 @@ test('mission control landing shows hero and launchpad', async ({ page }) => {
   await expect(page.getByTestId('mission-control-launchpad')).toBeVisible()
   // The fleet title is an eyebrow <p> ("Machina · {fleetTitle}"), not a heading (MissionControlHero.tsx).
   await expect(
-    page.getByTestId('mission-control-hero').getByText(/e2e-cluster|host-1|Mission Control|Machina fleet|Machina ·/i),
+    page.getByTestId('mission-control-hero').getByText(/e2e-cluster|host-1|Overview|Machina fleet|Machina ·/i),
   ).toBeVisible()
 })
 
 test('mission control card opens command center', async ({ page }) => {
-  // FleetCommandCenter (testId "fleet-command-center") isn't reachable from the bare Mission Control
-  // dashboard — it only ever renders from Machine Finder, which overrides the testid to
-  // "machine-finder-command-center". The Machine Finder list fixture names this VM "web-01" (id v1).
+  // FleetCommandCenter (testId "fleet-command-center") isn't reachable from the bare Overview
+  // dashboard — it only ever renders from Virtual Machines, which overrides the testid to
+  // "machine-finder-command-center". The Virtual Machines list fixture names this VM "web-01" (id v1).
   await mockPlatformApi(page, { tier: 'normal' })
   await page.goto('/platform/vms')
   await page.getByText('web-01').first().click({ timeout: 15_000 })

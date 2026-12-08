@@ -87,7 +87,7 @@ sudo machinactl host remove NODE                # its token and certificate stop
 |---|---|
 | A machine will not install or join | `sudo machina-preflight --role agent --controller https://<controller>:5094` (add `--fix` to install libvirt/QEMU) |
 | A host shows failed validation | Platform → Hosts → the host: each failed check says how to fix it |
-| "failed tasks" on Mission Control | Platform → Tasks: grouped by cause, with a suggested fix |
+| "failed tasks" on Overview | Platform → Tasks: grouped by cause, with a suggested fix |
 | Forgot the generated `admin` (controller API) password | `sudo machinactl show-login` |
 | Console rejects `admin` | Expected: use a Linux account ([above](#sign-in-to-the-console)) |
 

@@ -24,7 +24,7 @@ hr{border:none;border-top:1px solid #e5e7eb;margin:1.2em 0}
 <section class="cover"><div class="kicker">ZyvorAI Labs · Customer Documentation</div>
 <h1>Mach<span>ina</span></h1>
 <div class="sub">Feature Guide</div>
-<div class="badge">2026-10-03</div>
+<div class="badge">2026-12-08</div>
 <div class="foot">zyvor.dev · Confidential — for licensed customers</div></section>
 <main><blockquote>
 <p><strong>Enterprise Linux hypervisor management platform.</strong></p>
@@ -36,18 +36,18 @@ hr{border:none;border-top:1px solid #e5e7eb;margin:1.2em 0}
 <h2>Contents</h2>
 <ol start="0">
 <li><a href="#getting-started">Getting started — access &amp; first workflows</a></li>
-<li><a href="#1-vm-lifecycle-compute">VM Lifecycle &amp; Compute</a></li>
-<li><a href="#2-storage-disk-management">Storage &amp; Disk Management</a></li>
+<li><a href="#1-vm-lifecycle--compute">VM Lifecycle &amp; Compute</a></li>
+<li><a href="#2-storage--disk-management">Storage &amp; Disk Management</a></li>
 <li><a href="#3-networking">Networking</a></li>
-<li><a href="#4-consoles-remote-access">Consoles &amp; Remote Access</a></li>
-<li><a href="#5-snapshots,-backup-recovery">Snapshots, Backup &amp; Recovery</a></li>
-<li><a href="#6-fleet,-ha-multi-host-control-plane">Fleet, HA &amp; Multi-Host Control Plane</a></li>
-<li><a href="#7-observability-operations">Observability &amp; Operations</a></li>
-<li><a href="#8-security,-compliance-soc">Security, Compliance &amp; SOC</a></li>
+<li><a href="#4-consoles--remote-access">Consoles &amp; Remote Access</a></li>
+<li><a href="#5-snapshots-backup--recovery">Snapshots, Backup &amp; Recovery</a></li>
+<li><a href="#6-fleet-ha--multi-host-control-plane">Fleet, HA &amp; Multi-Host Control Plane</a></li>
+<li><a href="#7-observability--operations">Observability &amp; Operations</a></li>
+<li><a href="#8-security-compliance--soc">Security, Compliance &amp; SOC</a></li>
 <li><a href="#9-ai--automation-zyra-ai">AI &amp; Automation (Zyra AI)</a></li>
-<li><a href="#10-applications,-templates-provisioning">Applications, Templates &amp; Provisioning</a></li>
-<li><a href="#11-integrations-migration">Integrations &amp; Migration</a></li>
-<li><a href="#12-interfaces-administration">Interfaces &amp; Administration</a></li>
+<li><a href="#10-applications-templates--provisioning">Applications, Templates &amp; Provisioning</a></li>
+<li><a href="#11-integrations--migration">Integrations &amp; Migration</a></li>
+<li><a href="#12-interfaces--administration">Interfaces &amp; Administration</a></li>
 </ol>
 <h2>Getting started</h2>
 <p><strong>How to access it</strong></p>
@@ -95,7 +95,7 @@ hr{border:none;border-top:1px solid #e5e7eb;margin:1.2em 0}
 </ol>
 </li>
 <li><strong>Wire up Prometheus / OTLP observability</strong><ol>
-<li>Point your scraper at the native <code>/prometheus</code> endpoint on the host.</li>
+<li>Point your scraper at the authenticated <code>GET /api/v1/prometheus</code> endpoint on the host (Bearer API token required).</li>
 <li>Or export metrics, logs, and traces over OTLP/HTTP to Grafana Alloy / an OTel Collector.</li>
 <li>Watch live activity at Web → Events (SSE/WebSocket streams).</li>
 <li>Configure alert rules and outbound webhooks at Web → Platform → Alert Rules / Webhooks.</li>
@@ -200,8 +200,8 @@ hr{border:none;border-top:1px solid #e5e7eb;margin:1.2em 0}
 <li><strong>How:</strong> Web → NWFilters → create / edit nwfilter rules.</li>
 </ul>
 </li>
-<li><strong>Network canvas &amp; segments</strong> — Visually design network segments and overlays across the fleet on an interactive canvas. — <em>Plan and understand multi-host networking at a glance.</em><ul>
-<li><strong>How:</strong> Web → Platform → Network Canvas → design segments/overlays.</li>
+<li><strong>Network Map &amp; segments</strong> — Visually design network segments and overlays across the fleet on an interactive canvas. — <em>Plan and understand multi-host networking at a glance.</em><ul>
+<li><strong>How:</strong> Web → Platform → Network Map → design segments/overlays.</li>
 </ul>
 </li>
 <li><strong>Network overlay &amp; sync</strong> — Build overlay networks spanning hosts and keep network state synchronized across the fleet. — <em>Consistent connectivity for VMs wherever they run.</em><ul>
@@ -216,8 +216,28 @@ hr{border:none;border-top:1px solid #e5e7eb;margin:1.2em 0}
 <li><strong>How:</strong> Web → Native eBPF → Service LB / QUIC LB / Shield; Fleet Cloud → Load Balancers.</li>
 </ul>
 </li>
-<li><strong>Kubernetes CNI</strong> — <code>machina-cni</code> gives Kubernetes pods eBPF routing, NetworkPolicy (and compiled Cilium policies) and socket-level service load balancing. — <em>One datapath for VMs and containers.</em><ul>
-<li><strong>How:</strong> Install <code>machina-cni</code> on the node (see docs/ebpf/cni.md).</li>
+<li><strong>Kubernetes CNI (opt-in)</strong> — <code>machina-cni</code> gives Kubernetes pods eBPF routing, NetworkPolicy (and compiled Cilium policies) and socket-level service load balancing. — <em>One datapath for VMs and containers.</em><ul>
+<li><strong>How:</strong> Kubernetes → Cluster bootstrap → tick <strong>Use machina-cni</strong> (k3s otherwise keeps flannel + kube-proxy). It never replaces a CNI that is already configured (see docs/ebpf/cni.md).</li>
+</ul>
+</li>
+<li><strong>VM network policy</strong> — Decide which VM may talk to which, ingress and egress, in CiliumNetworkPolicy YAML enforced on each VM tap by <code>machina-bpfd</code>, without Cilium or Envoy: L3/L4, DNS names, L7 (HTTP, gRPC, Kafka, DNS, TLS SNI), TLS interception with header rewrites, CIDR groups and mutual authentication between hosts. — <em>Zero-trust segmentation between VMs, fleet-wide.</em><ul>
+<li><strong>How:</strong> Web → Security → VM Network Policies (policies, tester, live Flows terminal); VM detail → Network tab; CLI <code>machinactl netpol</code> / <code>machinactl flow</code> (see docs/ebpf/vm-network-policy.md).</li>
+</ul>
+</li>
+<li><strong>VM traffic insight and response</strong> — Flow history with a live service map and denied edges, learn mode (least-privilege policy from observed traffic), replay of a draft against past flows, L7 latency/error/rate per VM pair, port-scan and lateral-movement alerts with SIEM export, DNS threat feeds, one-click quarantine under a lease, and just-in-time access with approval and expiry. — <em>See what talks to what, then lock it down or cut off a suspect VM in seconds.</em><ul>
+<li><strong>How:</strong> VM Network Policies → Service map / Learn / Alerts tabs, Quarantine on a VM; CLI <code>machinactl netpol learn|replay|jit|threat|quarantines</code>, <code>machinactl vm quarantine VM --for 1h</code>, <code>machinactl flow history|alerts</code>.</li>
+</ul>
+</li>
+<li><strong>Plain-English VM policies</strong> — Describe the rule (&quot;web may reach db on 5432&quot;); Zyvor drafts the CiliumNetworkPolicy YAML, dry-runs it against past traffic and applies it only after approval. — <em>Policy without learning YAML.</em><ul>
+<li><strong>How:</strong> VM Network Policies → YAML editor → Draft policy; CLI <code>machinactl netpol draft &quot;…&quot;</code> (fleet: <code>netpol draft pending|approve|reject</code>).</li>
+</ul>
+</li>
+<li><strong>Project isolation and egress control</strong> — Fleet Cloud projects are isolated from each other by default (the host stays reachable), with per-project egress allowlists (domains, CIDRs, ports) and a per-project egress IP. — <em>Multi-tenant segmentation and predictable source IPs for partner allowlists.</em><ul>
+<li><strong>How:</strong> VM Network Policies → Projects; CLI <code>machinactl --fleet netpol projects</code>, <code>netpol project isolate|assign …</code>, <code>netpol egress P allow|ip …</code>.</li>
+</ul>
+</li>
+<li><strong>Segmentation evidence</strong> — A sealed (SHA-256 digest) JSON or Markdown report: policies with hashes, project isolation, the reachability matrix, denied traffic, quarantines and egress settings per host. — <em>Audit-ready proof that segmentation is in force.</em><ul>
+<li><strong>How:</strong> VM Network Policies → Export evidence; CLI <code>machinactl netpol evidence -o md --out ev.md</code>, <code>machinactl netpol evidence verify ev.json</code>.</li>
 </ul>
 </li>
 </ul>
@@ -324,8 +344,8 @@ hr{border:none;border-top:1px solid #e5e7eb;margin:1.2em 0}
 <li><strong>How:</strong> Web → Dashboard / Platform → Observability; API <code>/api/v1/metrics</code>.</li>
 </ul>
 </li>
-<li><strong>Prometheus scrape</strong> — A native /prometheus endpoint plus remote-write ingest for existing monitoring stacks. — <em>Drop Machina into your Grafana dashboards immediately.</em><ul>
-<li><strong>How:</strong> Point your scraper at <code>https://&lt;host&gt;:5092/prometheus</code>.</li>
+<li><strong>Prometheus scrape</strong> — A native <code>/api/v1/prometheus</code> endpoint plus remote-write ingest for existing monitoring stacks. — <em>Drop Machina into your Grafana dashboards immediately.</em><ul>
+<li><strong>How:</strong> Point your scraper at <code>https://&lt;host&gt;:5092/api/v1/prometheus</code> with a Bearer API token.</li>
 </ul>
 </li>
 <li><strong>OTLP export</strong> — Export metrics, logs, and traces over OTLP/HTTP to Grafana Alloy or an OpenTelemetry Collector. — <em>Feed one open pipeline instead of a bespoke agent.</em><ul>
@@ -364,8 +384,8 @@ hr{border:none;border-top:1px solid #e5e7eb;margin:1.2em 0}
 <h2>8. Security, Compliance &amp; SOC</h2>
 <p><em>A firewall control plane, network intelligence, SIEM/SOC tooling, and compliance frameworks harden the fleet.</em></p>
 <ul>
-<li><strong>Zeus firewall control plane</strong> — Fleet-wide firewall with profiles, drift detection, lockdown, GitOps sync, approvals, and change checkpoints. — <em>Consistent, reviewable network policy across every host.</em><ul>
-<li><strong>How:</strong> Web → Platform → Zeus firewall → profiles / lockdown / approvals.</li>
+<li><strong>Firewall control plane</strong> — Fleet-wide firewall with profiles, drift detection, lockdown, GitOps sync, approvals, and change checkpoints. — <em>Consistent, reviewable network policy across every host.</em><ul>
+<li><strong>How:</strong> Web → Platform → Firewall → profiles / lockdown / approvals.</li>
 </ul>
 </li>
 <li><strong>SOC &amp; SIEM</strong> — Security operations center with detection, event ingest, playbooks, and a SIEM pipeline. — <em>Detect and respond to threats without a separate SOC stack.</em><ul>
@@ -409,7 +429,7 @@ hr{border:none;border-top:1px solid #e5e7eb;margin:1.2em 0}
 <p><em>A controller-side AI engine adds natural-language ops, autonomous remediation, cost intelligence, and predictive SRE.</em></p>
 <ul>
 <li><strong>Natural-language ops</strong> — Drive infrastructure with natural language through an intent router and NL-ops layer. — <em>Ask for what you want instead of memorizing APIs.</em><ul>
-<li><strong>How:</strong> Web → Platform → AI (Mission Control) → type an intent in natural language.</li>
+<li><strong>How:</strong> Web → Platform → AI (Overview) → type an intent in natural language.</li>
 </ul>
 </li>
 <li><strong>Autopilot &amp; autonomous mode</strong> — Autopilot and autonomous engines that plan and execute multi-step operations, gated by approvals. — <em>Routine remediation runs itself, with a human veto.</em><ul>
@@ -417,7 +437,7 @@ hr{border:none;border-top:1px solid #e5e7eb;margin:1.2em 0}
 </ul>
 </li>
 <li><strong>Incident commander &amp; root cause</strong> — Coordinates incident response with automated root-cause analysis and service-impact mapping. — <em>Faster diagnosis and a clear blast radius during outages.</em><ul>
-<li><strong>How:</strong> Web → Platform → Incident Commander → open incident / root-cause view.</li>
+<li><strong>How:</strong> Web → Platform → Incidents → open incident / root-cause view.</li>
 </ul>
 </li>
 <li><strong>Predictive SRE</strong> — Predicts capacity and reliability issues and proposes SRE remediations before they bite. — <em>Fix tomorrow&#39;s problem today.</em><ul>
@@ -469,7 +489,7 @@ hr{border:none;border-top:1px solid #e5e7eb;margin:1.2em 0}
 </ul>
 </li>
 <li><strong>Cloud-init studio</strong> — Author and manage cloud-init configuration to seed guests at first boot. — <em>Zero-touch first-boot customization for every VM.</em><ul>
-<li><strong>How:</strong> Web → Platform → Cloud-Init Studio → author cloud-init, attach on deploy.</li>
+<li><strong>How:</strong> Web → Platform → Cloud-Init → author cloud-init, attach on deploy.</li>
 </ul>
 </li>
 <li><strong>Content library</strong> — Central content store for images, ISOs, and provisioning artifacts. — <em>One shared source of truth for boot media.</em><ul>
@@ -477,7 +497,7 @@ hr{border:none;border-top:1px solid #e5e7eb;margin:1.2em 0}
 </ul>
 </li>
 <li><strong>GPU command center</strong> — Discover, assign, and manage GPUs across the fleet. — <em>Put accelerators where AI and graphics workloads need them.</em><ul>
-<li><strong>How:</strong> Web → Platform → GPU Command Center → discover / assign GPUs.</li>
+<li><strong>How:</strong> Web → Platform → GPUs → discover / assign GPUs.</li>
 </ul>
 </li>
 <li><strong>USB &amp; PCI passthrough</strong> — Pass USB and PCI devices through to guests, gated by RBAC. — <em>Give VMs direct access to real hardware when required.</em><ul>

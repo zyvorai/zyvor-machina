@@ -86,7 +86,7 @@ Every route is also listed in the [complete page index](../PAGE_INDEX.md).
 | Page | What it covers |
 |------|----------------|
 | [API Docs](platform/api-docs.md) | API Docs — Platform surface. |
-| [Activity Monitor](platform/platform-activity.md) | Activity Monitor — Machina Platform page at `/platform/activity`. |
+| [Monitoring](platform/platform-activity.md) | Monitoring — Machina Platform page at `/platform/activity`. |
 | [AI Providers](platform/platform-ai-providers.md) | AI Providers — Machina Platform page at `/platform/ai-providers`. |
 | [Alert Rules](platform/platform-alert-rules.md) | Threshold alert rules on VM CPU and memory: notify (via Alerts / webhooks) when a metric crosses a bound. |
 | [API keys](platform/platform-api-keys.md) | API Keys — Machina Platform page at `/platform/api-keys`. |
@@ -94,8 +94,8 @@ Every route is also listed in the [complete page index](../PAGE_INDEX.md).
 | [Backup Replication](platform/platform-backup-replication.md) | Backup Replication — copy completed backups to an S3-compatible store at another site, see which copies are verified, and fetch one back onto a host. Page at `/platform/backup-replication`. |
 | [Backup & Restore](platform/platform-backups.md) | Fleet backups: a timeline of backup runs, backup destinations (NFS, S3/MinIO or local), recurring schedules by project or tag, and one-off backups of a single VM. |
 | [Bare Metal](platform/platform-baremetal.md) | Bare Metal — Machina Platform page at `/platform/baremetal`. It takes physical servers |
-| [Blueprint Studio](platform/platform-blueprints.md) | Blueprints — Machina Platform page at `/platform/blueprints`. |
-| [Cloud-Init Studio](platform/platform-cloud-init.md) | Cloud-Init Studio — Machina Platform page at `/platform/cloud-init`. |
+| [Blueprints](platform/platform-blueprints.md) | Blueprints — Machina Platform page at `/platform/blueprints`. |
+| [Cloud-Init](platform/platform-cloud-init.md) | Cloud-Init — Machina Platform page at `/platform/cloud-init`. |
 | [Content Library](platform/platform-content.md) | Images & ISOs — Machina Platform page at `/platform/content`. |
 | [Advanced VM install](platform/platform-create-advanced.md) | Advanced Create — Machina Platform page at `/platform/create-advanced`. |
 | [Create VM from ISO](platform/platform-create-iso.md) | Create ISO — Machina Platform page at `/platform/create-iso`. |
@@ -107,23 +107,23 @@ Every route is also listed in the [complete page index](../PAGE_INDEX.md).
 | [Platform events](platform/platform-events.md) | Event Log — Machina Platform page at `/platform/events`. |
 | [Failure Domains](platform/platform-failure-domains.md) | Failure Domains — racks defined by host site and rack labels, and whether HA could re-home each rack if it were lost. Page at `/platform/failure-domains`. |
 | [Fleet snapshot schedules](platform/platform-fleet-snapshots.md) | Fleet Snapshots — Machina Platform page at `/platform/fleet-snapshots`. |
-| [GPU Command Center](platform/platform-gpu.md) | GPU Command Center — Machina Platform page at `/platform/gpu`. |
+| [GPUs](platform/platform-gpu.md) | GPUs — Machina Platform page at `/platform/gpu`. |
 | [High Availability](platform/platform-ha.md) | Fleet high availability: which hosts are healthy, fence events, and HA restarts of VMs from failed hosts. The controller fences a failed host before it restarts that host's VMs elsewhere, so a VM never runs twice. |
-| [Machine Finder](platform/platform-hosts-finder.md) | Machine Finder: opens the fleet VM list in its topology lens (/platform/vms?lens=topology) to find any VM by host, network or name. |
+| [Virtual Machines](platform/platform-hosts-finder.md) | Virtual Machines: opens the fleet VM list in its topology lens (/platform/vms?lens=topology) to find any VM by host, network or name. |
 | [Hosts](platform/platform-hosts.md) | Every hypervisor enrolled with the controller: online/offline state, agent heartbeat, capacity and the VMs it runs. This is where you start any host-level task in the fleet. |
 | [Kubernetes Clusters](platform/platform-k8s-clusters.md) | Kubernetes Clusters — create, scale, upgrade and delete k3s clusters across enrolled hosts (opt-in on the controller and each host). Page at `/platform/k8s-clusters`. |
-| [Launchpad (on Mission Control)](platform/platform-launchpad.md) | Launchpad tiles live on Mission Control (`/platform`) — there is no separate `/platform/launchpad` route. |
+| [Launchpad (on Overview)](platform/platform-launchpad.md) | Launchpad tiles live on Overview (`/platform`) — there is no separate `/platform/launchpad` route. |
 | [Maintenance](platform/platform-maintenance.md) | Maintenance — Machina Platform page at `/platform/maintenance`. |
 | [Marketplace](platform/platform-marketplace.md) | Marketplace — Machina Platform page at `/platform/marketplace`. |
 | [Migration Waves](platform/platform-migration-waves.md) | Migration Waves — plan a batch of VMs for Transiva, start them a few at a time, follow each job and record cutover. Page at `/platform/migration-waves`. |
 | [Migration Assistant](platform/platform-migration.md) | Migration Radar: bring VMs into Machina from OVF/OVA, VMDK or cloud images. GuestKit checks disks offline before and after conversion. |
-| [Network canvas](platform/platform-network-canvas.md) | Network Canvas — Machina Platform page at `/platform/network-canvas`. |
+| [Network Map](platform/platform-network-canvas.md) | Network Map — Machina Platform page at `/platform/network-canvas`. |
 | [Networks](platform/platform-networks.md) | The fleet network pane: libvirt networks across hosts, overlay segments with east-west policy, and IPAM pools that hand out addresses from a segment CIDR. |
 | [Alerts](platform/platform-notifications.md) | Alerts — Machina Platform page at `/platform/notifications`. |
 | [Observability](platform/platform-observability.md) | Observability — Machina Platform page at `/platform/observability`. |
 | [Placement & HA](platform/platform-placement.md) | Disaster Recovery — Machina Platform page at `/platform/placement`. |
 | [Policy rules](platform/platform-policy.md) | Policy — Machina Platform page at `/platform/policy`. |
-| [Stage Manager](platform/platform-projects.md) | Stage Manager — Machina Platform page at `/platform/projects`. |
+| [Projects](platform/platform-projects.md) | Projects — Machina Platform page at `/platform/projects`. |
 | [Recommendations](platform/platform-recommendations.md) | Recommendations — Machina Platform page at `/platform/recommendations`. |
 | [Runbook catalog](platform/platform-reports.md) | Reports — Machina Platform page at `/platform/reports`. |
 | [Scheduled Jobs](platform/platform-scheduled-jobs.md) | Recurring controller operations from a whitelist, for example periodic host inventory refresh. |
@@ -131,18 +131,18 @@ Every route is also listed in the [complete page index](../PAGE_INDEX.md).
 | [Security Operations Center](platform/platform-soc.md) | Security Operations — Machina Platform page at `/platform/soc`. |
 | [Storage (Atlas)](platform/platform-storage-atlas.md) | Storage (Atlas) — Machina Platform page at `/platform/storage-atlas`. |
 | [Storage Tiers](platform/platform-storage-tiers.md) | Storage Tiers — Machina Platform page at `/platform/storage-tiers`. |
-| [Storage (Disk Utility)](platform/platform-storage.md) | Disk Utility — Machina Platform page at `/platform/storage`. |
+| [Storage (Storage)](platform/platform-storage.md) | Storage — Machina Platform page at `/platform/storage`. |
 | [Support Assistant](platform/platform-support.md) | Support — Machina Platform page at `/platform/support`. |
 | [Tasks](platform/platform-tasks.md) | The controller's orchestration queue. Every long-running operation (VM create, migrate, backup, agent upgrade, …) is a task with an operation name, status, progress and message. |
 | [Marketplace (Templates)](platform/platform-templates.md) | Templates — Machina Platform page at `/platform/templates`. |
 | [Topology](platform/platform-topology.md) | Topology — Machina Platform page at `/platform/topology`. |
-| [Upgrade Matrix](platform/platform-upgrade.md) | Version compatibility between the controller and host agents (controller version, minimum and recommended agent) and a per-host Upgrade Agent action. |
+| [Agent Upgrades](platform/platform-upgrade.md) | Version compatibility between the controller and host agents (controller version, minimum and recommended agent) and a per-host Upgrade Agent action. |
 | [Users & Groups](platform/platform-users.md) | Users & Groups — Machina Platform page at `/platform/users`. |
 | [vGPU Partitions](platform/platform-vgpu.md) | vGPU Partitions — split a GPU into mediated-device partitions, give each to a VM, and see which VMs are pinned to a host by one. Page at `/platform/vgpu`. |
 | [AI VM Builder](platform/platform-vm-builder.md) | VM Builder — Machina Platform page at `/platform/vm-builder`. |
-| [Machine Finder](platform/platform-vms.md) | Fleet VM finder across enrolled hosts. |
+| [Virtual Machines](platform/platform-vms.md) | Fleet VM finder across enrolled hosts. |
 | [Webhooks](platform/platform-webhooks.md) | Webhooks — Machina Platform page at `/platform/webhooks`. |
-| [Mission Control](platform/platform.md) | Mission Control — multi-host platform overview. |
+| [Overview](platform/platform.md) | Overview — multi-host platform overview. |
 | [Settings](platform/settings.md) | Daemon and UI settings, including Fleet Cloud wiring. |
 
 ## Platform Security
@@ -152,11 +152,11 @@ Every route is also listed in the [complete page index](../PAGE_INDEX.md).
 | [Security Center](platform-security/platform-zeus-security.md) | Fleet security overview: the infrastructure security graph, critical findings, natural-language event search, and the eBPF sensor matrix showing `machina-bpfd` on every host as reported through its agent. |
 | [Zyra Approvals](platform-security/platform-zyra-approvals.md) | Approvals — Machina Platform / Security page at `/platform/zyra/approvals`. |
 | [Configure Zyra](platform-security/platform-zyra-configure.md) | Configure Zyra — Machina Platform / Security page at `/platform/zyra/configure`. |
-| [Incident Commander](platform-security/platform-zyra-incidents.md) | Incident Commander — Machina Platform / Security page at `/platform/zyra/incidents`. |
+| [Incidents](platform-security/platform-zyra-incidents.md) | Incidents — Machina Platform / Security page at `/platform/zyra/incidents`. |
 | [VM Rightsizing](platform-security/platform-zyra-rightsizing.md) | Rightsizing — Machina Platform / Security page at `/platform/zyra/rightsizing`. |
 | [Native eBPF](platform-security/platform-zyra-security-native-bpf.md) | Operate Machina's built-in eBPF datapath on a host. One root service, `machina-bpfd`, loads Machina's own kernel programs for flow visibility, policy enforcement, load balancing, DDoS protection, VM isolation and scheduling. This page is the console for it; there is no separate Cilium, Tetragon, Netra or PacketWolf agent to install. |
 | [VM Network Policies](platform-security/platform-zyra-security-network-policies.md) | VM network policies decide which VM may talk to which, in both directions, using the CiliumNetworkPolicy schema. They compile into the eBPF edge Machina attaches to each VM's network interface; Cilium does not need to be installed. |
-| [Machina Zyra OS](platform-security/platform-zyra.md) | Zyra AI assistant for Machina operations. |
+| [Zyra Assistant](platform-security/platform-zyra.md) | Zyra AI assistant for Machina operations. |
 
 ---
 

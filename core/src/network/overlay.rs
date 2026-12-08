@@ -180,7 +180,7 @@ pub fn compile_micro_segment_rules(
             action: "allow".into(),
             temporary: false,
             expires_at: None,
-            description: Some(format!("Zeus profile {prof} admin path (stub)")),
+            description: Some(format!("Firewall profile {prof} admin path (stub)")),
             scope: "segment".into(),
             backend_ref: None,
         });

@@ -1,6 +1,6 @@
 # Machina — Customer Documentation
 
-**Machina** manages libvirt VMs, storage, networks, and consoles on Linux KVM hosts — with a native Fleet Cloud layer, fleet Mission Control, and enterprise auth.
+**Machina** manages libvirt VMs, storage, networks, and consoles on Linux KVM hosts — with a native Fleet Cloud layer, a fleet overview, and enterprise auth.
 
 | You want to… | Open |
 |--------------|------|
@@ -41,7 +41,7 @@ Output lands in [`pdf/`](pdf/):
 | Need | Typical path |
 |------|----------------|
 | This host VMs | `/vms`, `/create` |
-| Fleet / Mission Control | `/platform` |
+| Fleet / Overview | `/platform` |
 | Consoles | VM detail → ConsoleHub / VNC / SSH / RDP |
 | Storage / networks | `/storage`, `/networks` or `/platform/storage` |
 | Fleet Cloud | `/fleet-cloud` (native, no wiring required) |

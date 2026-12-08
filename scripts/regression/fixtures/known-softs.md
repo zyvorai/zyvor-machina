@@ -5,7 +5,7 @@ Observed during continuous page sweeps (Chrome CDP). These are **not** hard fail
 
 | Path | Notes |
 |------|--------|
-| `/platform/hosts/finder` | Machine Finder hydrate race |
+| `/platform/hosts/finder` | Virtual Machines hydrate race |
 | `/platform/zeus/security/hunt` | Zeus hunt panel slow hydrate |
 | `/platform/settings` | Settings shell slow hydrate |
 | `/capabilities` | Classic capabilities empty briefly |

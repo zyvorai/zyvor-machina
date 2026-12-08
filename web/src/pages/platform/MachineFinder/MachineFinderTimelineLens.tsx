@@ -23,7 +23,7 @@ export default function MachineFinderTimelineLens() {
     <div className="card p-4 space-y-3" data-testid="machine-finder-timeline">
       <div className="flex items-center justify-between">
         <h2 className="font-medium text-[var(--text-primary)]">Fleet timeline</h2>
-        <Link to="/platform/activity" className="btn-secondary text-xs">Open Activity Monitor</Link>
+        <Link to="/platform/activity" className="btn-secondary text-xs">Open Monitoring</Link>
       </div>
       <p className="text-sm text-[var(--text-muted)]">{data.summary}</p>
       <ul className="space-y-2 text-sm">

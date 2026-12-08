@@ -1,19 +1,19 @@
-# Cloud-Init Studio
+# Cloud-Init
 
 ## Purpose
 
-Cloud-Init Studio — Machina Platform page at `/platform/cloud-init`.
+Cloud-Init — Machina Platform page at `/platform/cloud-init`.
 
 ## When to use it
 
-- Operate **Cloud-Init Studio** when your job matches this page
-- Use Mission Control (`/platform`) for fleet-wide work; use Core routes for this host only
+- Operate **Cloud-Init** when your job matches this page
+- Use Overview (`/platform`) for fleet-wide work; use Core routes for this host only
 - Confirm PAM/OIDC login and roles if actions are missing
 
 ## How to get there
 
 - Route: `/platform/cloud-init`
-- Nav: **Platform → Cloud-Init Studio** (or spotlight / Finder search)
+- Nav: **Platform → Cloud-Init** (or spotlight / Finder search)
 
 ## Operate from the console (UX)
 
@@ -23,7 +23,7 @@ Cloud-Init Studio — Machina Platform page at `/platform/cloud-init`.
 4. **Empty:** —.
 5. **Success:** Validation OK.
 
-If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Mission Control enrollment.
+If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Overview enrollment.
 
 ## Related pages
 
@@ -32,5 +32,5 @@ If the page stays empty, check daemon health (`/api/v1/health`), libvirt connect
 - [Create Fleet Cloud instance](../fleet-cloud/fleet-cloud-create.md)
 - [Getting Started](../../getting-started.md)
 - [Dashboard](../core/home.md)
-- [Mission Control](platform.md)
+- [Overview](platform.md)
 - [Page index](../../PAGE_INDEX.md)

@@ -6,7 +6,7 @@ Machina ConsoleHub ships three operator experiences for VM access:
 |------|-----|----------|
 | **Machina Cinema** | `/platform/vms/:id/consolehub?mode=cinema` | VNC, SPICE, WebRTC display — full-screen, player-style HUD |
 | **Machina Studio** | `/platform/vms/:id/consolehub?mode=studio` | Serial, Shell, split panes, recovery cards, lens bar |
-| **Mission Control wall** | `/platform/mission-control/live` | Fleet live preview grid (max 6 concurrent thumbnails) |
+| **Overview wall** | `/platform/mission-control/live` | Fleet live preview grid (max 6 concurrent thumbnails) |
 
 Public UI copy uses **Machina Cinema**, **Machina Studio**, and **Ops Shelf** — not “Netflix mode” or generic “ConsoleHub tabs.”
 
@@ -16,7 +16,7 @@ Public UI copy uses **Machina Cinema**, **Machina Studio**, and **Ops Shelf** �
 - **Access Note pill:** Guest/NAT/SSH warnings collapse into one expandable pill (`AccessNotePill`).
 - **Control strip:** Bottom HUD with power, scale (Fit/Fill/Native/Scroll/Stretch), screenshot, Studio toggle, Ops Shelf handle. **Labels use dark ink on light glass** (`text-slate-900`) — the strip must not inherit light-theme `--text-primary` on its frosted buttons. Auto-hides after ~3.5s idle; move mouse to reveal.
 - **Command palette:** ⌘K scoped console actions (`ConsoleCommandPalette`).
-- **Entry points:** VM detail “Open Cinema”, Machine Finder gallery tiles, Fleet Command Center, Spotlight, Live Preview Wall.
+- **Entry points:** VM detail “Open Cinema”, Virtual Machines gallery tiles, Fleet Command Center, Spotlight, Live Preview Wall.
 
 Helper paths live in [`web/src/utils/consoleExperienceMode.ts`](../web/src/utils/consoleExperienceMode.ts):
 
@@ -41,8 +41,8 @@ Operators who prefer Studio get their choice restored per VM:
 
 ## Fleet surfaces
 
-- **Gallery lens** — Machine Finder → Gallery → Netflix-style rows with poster screenshots
-- **Live Preview Wall** — Mission Control launchpad → `/platform/mission-control/live`
+- **Gallery lens** — Virtual Machines → Gallery → Netflix-style rows with poster screenshots
+- **Live Preview Wall** — Overview launchpad → `/platform/mission-control/live`
 
 ## Graphics (VNC + SPICE)
 

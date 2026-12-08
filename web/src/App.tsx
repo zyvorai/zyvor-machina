@@ -302,7 +302,7 @@ function HomeRoute() {
   return <Dashboard />
 }
 
-/** Authenticated visit to `/login?next=…` must honor `next` (not drop to `/` → Mission Control). */
+/** Authenticated visit to `/login?next=…` must honor `next` (not drop to `/` → Overview). */
 function PostLoginRedirect() {
   const [params] = useSearchParams()
   const dest = safePostLoginPath(params.get('next'), '/')

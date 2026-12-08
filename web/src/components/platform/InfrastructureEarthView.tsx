@@ -91,7 +91,7 @@ export default function InfrastructureEarthView({ mission }: { mission: FleetMis
           className={`inline-flex items-center gap-1.5 rounded-full border border-white/[0.08] px-3 py-1 transition hover:border-white/[0.14] ${hubLinkClasses()}`}
         >
           <MapPin className="w-3.5 h-3.5" />
-          Open Machine Finder
+          Open Virtual Machines
         </Link>
       </div>
 

@@ -7,7 +7,7 @@ Local Podman/Docker containers via Vessel — list, create, lifecycle, and live 
 ## When to use it
 
 - Operate **Containers** when your job matches this page
-- Use Mission Control (`/platform`) for fleet-wide work; use Core routes for this host only
+- Use Overview (`/platform`) for fleet-wide work; use Core routes for this host only
 - Confirm PAM/OIDC login and roles if actions are missing
 
 ## How to get there
@@ -24,12 +24,12 @@ Local Podman/Docker containers via Vessel — list, create, lifecycle, and live 
 5. **Empty:** No containers (Vessel/Podman/Docker).
 6. **Success:** Container running.
 
-If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Mission Control enrollment.
+If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Overview enrollment.
 
 ## Related pages
 
 - [Container Pods](containers-pods.md)
 - [Dashboard](../core/home.md)
 - [Getting Started](../../getting-started.md)
-- [Mission Control](../platform/platform.md)
+- [Overview](../platform/platform.md)
 - [Page index](../../PAGE_INDEX.md)

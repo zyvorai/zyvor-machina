@@ -347,7 +347,7 @@ fn infer_root_cause(
     if network_hit {
         factors.push("Network or firewall change detected in timeline.".into());
         actions.push("Review recent network policy and route changes.".into());
-        actions.push("Run Network Lens reachability check.".into());
+        actions.push("Run Network Analysis reachability check.".into());
         return (
             "Network configuration change likely caused connectivity loss.".into(),
             0.76,

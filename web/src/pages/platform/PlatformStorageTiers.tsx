@@ -37,7 +37,7 @@ export default function PlatformStorageTiers() {
       eyebrow="Platform"
       error={error}
       onErrorRetry={() => void load()}
-      prepend={<PlatformBackLink to="/platform/storage" label="Disk Utility" />}
+      prepend={<PlatformBackLink to="/platform/storage" label="Storage" />}
       title="Storage Tiers"
       subtitle={
         <span className="flex flex-col gap-1">

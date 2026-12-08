@@ -66,7 +66,7 @@ pub async fn overview(
     let slo_breach_count = obs.slos.iter().filter(|s| s.status == "breach").count();
     Ok(FleetDesktopOverview {
         summary: format!(
-            "Zeus {} · {} SLO(s) · {} hosts · {} VMs · {} active tasks · {}",
+            "Zyra {} · {} SLO(s) · {} hosts · {} VMs · {} active tasks · {}",
             zeus.status,
             obs.slos.len(),
             zeus.hosts_online,

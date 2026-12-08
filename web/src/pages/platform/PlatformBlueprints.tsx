@@ -96,7 +96,7 @@ export default function PlatformBlueprints() {
       error={error}
       onErrorRetry={() => void load()}
       prepend={<PlatformBackLink to="/platform/operations" label="Operations" />}
-      title="Blueprint Studio"
+      title="Blueprints"
       subtitle={
         fleet
           ? `${fleet.summary} · ${fleet.blueprint_count} shortcuts · ${fleet.total_vms_covered} VMs covered · ${fleet.executions_24h} runbooks (24h)`

@@ -219,7 +219,7 @@ export default function PlatformTopology() {
         <Link to="/platform/zyra?tab=brain" className={`inline-flex items-center gap-1 ${hubLinkClasses()}`}>
           <GitBranch className="w-4 h-4" /> Infrastructure Graph Brain
         </Link>
-        <Link to="/platform/zyra/incidents" className={hubLinkClasses()}>Incident Commander →</Link>
+        <Link to="/platform/zyra/incidents" className={hubLinkClasses()}>Incidents →</Link>
       </div>
     </PlatformPageChrome>
   )

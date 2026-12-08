@@ -7,7 +7,7 @@ Disk Images — Machina Infrastructure page at `/disk-images`.
 ## When to use it
 
 - Operate **Disk Images** when your job matches this page
-- Use Mission Control (`/platform`) for fleet-wide work; use Core routes for this host only
+- Use Overview (`/platform`) for fleet-wide work; use Core routes for this host only
 - Confirm PAM/OIDC login and roles if actions are missing
 
 ## How to get there
@@ -24,7 +24,7 @@ Disk Images — Machina Infrastructure page at `/disk-images`.
 5. **Empty:** No disk images found.
 6. **Success:** Image path usable in create/import.
 
-If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Mission Control enrollment.
+If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Overview enrollment.
 
 ## Related pages
 
@@ -33,5 +33,5 @@ If the page stays empty, check daemon health (`/api/v1/health`), libvirt connect
 - [Daemon Jobs](../monitoring/jobs.md)
 - [Getting Started](../../getting-started.md)
 - [Dashboard](../core/home.md)
-- [Mission Control](../platform/platform.md)
+- [Overview](../platform/platform.md)
 - [Page index](../../PAGE_INDEX.md)

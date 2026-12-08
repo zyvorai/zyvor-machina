@@ -36,7 +36,7 @@ import { riskTone, statusBadgeClasses, statusPillClasses, statusToneClass, hubLi
 import { useToastContext } from '../../contexts/ToastContext'
 
 const SECURITY_DESTINATIONS = [
-  { to: '/platform/zeus/security/firewall', title: 'Zeus Firewall', subtitle: 'Host firewall profiles, ports, lockdown', icon: <Shield className="w-5 h-5" /> },
+  { to: '/platform/zeus/security/firewall', title: 'Firewall', subtitle: 'Host firewall profiles, ports, lockdown', icon: <Shield className="w-5 h-5" /> },
   { to: '/platform/soc', title: 'SOC', subtitle: 'Security operations center and alert triage', icon: <Radar className="w-5 h-5" /> },
   { to: '/platform/zyra/security/hunt', title: 'Threat hunting', subtitle: 'Interactive hunt workspace', icon: <Search className="w-5 h-5" /> },
   { to: '/platform/zyra/security/enforcement', title: 'Runtime enforcement', subtitle: 'Fleet eBPF deny / allow rules', icon: <Lock className="w-5 h-5" /> },
@@ -145,7 +145,7 @@ export default function PlatformSecurityCenter() {
       error={error}
       onErrorRetry={() => void load()}
       contentLoading={loading && !threat}
-      prepend={<PlatformBackLink to="/platform/zyra" label="Machina Zyra OS" />}
+      prepend={<PlatformBackLink to="/platform/zyra" label="Zyra Assistant" />}
       title="Security Center"
       subtitle="Native eBPF · observe, understand, secure"
       icon={<Shield className="w-6 h-6 text-[var(--text-muted)]" />}
@@ -291,10 +291,10 @@ export default function PlatformSecurityCenter() {
             <SecurityGraphViz graph={graph} />
           </MacGlassPanel>
 
-          <MacGlassPanel title="Zeus security search" subtitle="Natural language event search">
+          <MacGlassPanel title="Security search" subtitle="Natural language event search">
             <div className="flex flex-wrap gap-2 mb-2">
               <input
-                aria-label="Zeus security search query"
+                aria-label="Security search query"
                 className="input text-sm flex-1 min-w-[14rem]"
                 placeholder="Show every process that opened port 8080 last week"
                 value={nlQuery}

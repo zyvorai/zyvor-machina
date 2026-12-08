@@ -128,7 +128,7 @@ pub fn merge_firewall_migration(
     ));
     report
         .remediation
-        .push("Apply matching Zeus Firewall profile on target VM before migration cutover".into());
+        .push("Apply matching Firewall profile on target VM before migration cutover".into());
     for dep in dependencies.iter().take(5) {
         report.safe.push(format!("Firewall dependency: {dep}"));
     }

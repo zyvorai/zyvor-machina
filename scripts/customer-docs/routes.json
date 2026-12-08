@@ -31,7 +31,7 @@
       "category": "Core"
     },
     {
-      "label": "Mission Control",
+      "label": "Overview",
       "path": "/platform",
       "category": "Platform"
     },
@@ -46,7 +46,7 @@
       "category": "Platform"
     },
     {
-      "label": "Machine Finder",
+      "label": "Virtual Machines",
       "path": "/platform/hosts/finder",
       "category": "Platform"
     },
@@ -56,7 +56,7 @@
       "category": "Platform"
     },
     {
-      "label": "Launchpad (Mission Control)",
+      "label": "Launchpad (Overview)",
       "path": "/platform/launchpad",
       "category": "Platform"
     },
@@ -66,7 +66,7 @@
       "category": "Platform"
     },
     {
-      "label": "Disk Utility",
+      "label": "Storage",
       "path": "/platform/storage",
       "category": "Platform"
     },
@@ -101,7 +101,7 @@
       "category": "Platform"
     },
     {
-      "label": "Cloud-Init Studio",
+      "label": "Cloud-Init",
       "path": "/platform/cloud-init",
       "category": "Platform"
     },
@@ -141,7 +141,7 @@
       "category": "Platform"
     },
     {
-      "label": "Network Canvas",
+      "label": "Network Map",
       "path": "/platform/network-canvas",
       "category": "Platform"
     },
@@ -156,7 +156,7 @@
       "category": "Platform / Security"
     },
     {
-      "label": "Zeus Security",
+      "label": "Security Center",
       "path": "/platform/zeus/security",
       "category": "Platform / Security"
     },
@@ -226,12 +226,12 @@
       "category": "Platform"
     },
     {
-      "label": "Upgrade Matrix",
+      "label": "Agent Upgrades",
       "path": "/platform/upgrade",
       "category": "Platform"
     },
     {
-      "label": "Incident Commander",
+      "label": "Incidents",
       "path": "/platform/zyra/incidents",
       "category": "Platform / Security"
     },
@@ -271,7 +271,7 @@
       "category": "Platform"
     },
     {
-      "label": "Activity Monitor",
+      "label": "Monitoring",
       "path": "/platform/activity",
       "category": "Platform"
     },
@@ -296,7 +296,7 @@
       "category": "Platform"
     },
     {
-      "label": "GPU Command Center",
+      "label": "GPUs",
       "path": "/platform/gpu",
       "category": "Platform"
     },
@@ -311,7 +311,7 @@
       "category": "Platform"
     },
     {
-      "label": "Stage Manager",
+      "label": "Projects",
       "path": "/platform/projects",
       "category": "Platform"
     },

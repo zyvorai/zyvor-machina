@@ -7,7 +7,7 @@ Storage Pools — Machina Infrastructure page at `/storage`.
 ## When to use it
 
 - Operate **Storage pools** when your job matches this page
-- Use Mission Control (`/platform`) for fleet-wide work; use Core routes for this host only
+- Use Overview (`/platform`) for fleet-wide work; use Core routes for this host only
 - Confirm PAM/OIDC login and roles if actions are missing
 
 ## How to get there
@@ -26,13 +26,13 @@ Storage Pools — Machina Infrastructure page at `/storage`.
 7. **Empty:** No storage pools / No volumes.
 8. **Success:** Volume listed.
 
-If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Mission Control enrollment.
+If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Overview enrollment.
 
 ## Related pages
 
-- [Storage (Disk Utility)](../platform/platform-storage.md)
+- [Storage (Storage)](../platform/platform-storage.md)
 - [Disk Images](disk-images.md)
 - [Getting Started](../../getting-started.md)
 - [Dashboard](../core/home.md)
-- [Mission Control](../platform/platform.md)
+- [Overview](../platform/platform.md)
 - [Page index](../../PAGE_INDEX.md)

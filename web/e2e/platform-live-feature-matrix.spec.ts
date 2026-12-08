@@ -147,25 +147,25 @@ test('F11 — live ConsoleHub cinema and serial recovery', async ({ page }) => {
   await expect(page.getByTestId('ops-shelf')).toBeVisible({ timeout: 20_000 })
 })
 
-test('F12 — live Machine Finder SSH entry point', async ({ page }) => {
+test('F12 — live Virtual Machines SSH entry point', async ({ page }) => {
   test.skip(!liveVm?.id, 'no platform VMs on host')
   const live = liveBaseUrl()
   await ensureLoggedIn(page, live, { tier: 'power' })
   await page.goto(`${live}/platform/vms?lens=table`)
-  await expect(page.getByRole('heading', { name: /Machine Finder/i })).toBeVisible({ timeout: 20_000 })
+  await expect(page.getByRole('heading', { name: /Virtual Machines/i })).toBeVisible({ timeout: 20_000 })
   const sshBtn = page.getByTitle('SSH').first()
   test.skip((await sshBtn.count()) === 0, 'no VMs in table')
   await sshBtn.click()
   await expect(page.getByTestId('vm-ssh-connect-dialog')).toBeVisible({ timeout: 10_000 })
 })
 
-test('F13 — live Mission Control SSH dialog', async ({ page }) => {
+test('F13 — live Overview SSH dialog', async ({ page }) => {
   test.skip(!liveVm?.id, 'no platform VMs on host')
   const live = liveBaseUrl()
   await ensureLoggedIn(page, live, { tier: 'power' })
   await page.goto(`${live}/platform`)
   const vmCard = page.getByText(/ubuntu-desktop|vm-/i).first()
-  test.skip((await vmCard.count()) === 0, 'Mission Control VM card not found')
+  test.skip((await vmCard.count()) === 0, 'Overview VM card not found')
   await vmCard.click({ timeout: 15_000 })
   await expect(page.getByTestId('fleet-command-center')).toBeVisible({ timeout: 15_000 })
   await page.getByTestId('fleet-command-center').getByRole('button', { name: 'SSH' }).click()

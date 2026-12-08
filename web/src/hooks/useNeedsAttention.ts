@@ -4,7 +4,7 @@
 import { useEffect, useState } from 'react'
 import { getFleetFinder } from '../api/platform'
 
-/** Number of machines in the Machine Finder "needs attention" smart folder (0 while loading or on error). */
+/** Number of machines in the Virtual Machines "needs attention" smart folder (0 while loading or on error). */
 export function useNeedsAttention(): number {
   const [count, setCount] = useState(0)
   useEffect(() => {

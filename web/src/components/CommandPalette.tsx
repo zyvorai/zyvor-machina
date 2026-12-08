@@ -370,7 +370,7 @@ export default function CommandPalette({ onOpenHelp, spotlight = false }: Comman
     { id: 'plat-iso', icon: <HardDrive className="w-4 h-4" />, label: 'Upload ISO', action: () => go('/platform/content'), category: 'Platform Actions' },
     { id: 'plat-tasks', icon: <ClipboardList className="w-4 h-4" />, label: 'Show running tasks', action: () => go(tasksHubHref(desktopTier)), category: 'Platform Actions' },
     { id: 'plat-alerts', icon: <Bell className="w-4 h-4" />, label: 'Show alerts', action: () => go(operationsHubHref(desktopTier)), category: 'Platform Actions' },
-    { id: 'plat-activity', icon: <Activity className="w-4 h-4" />, label: 'Activity Monitor', action: () => go(activityHubHref(desktopTier)), category: 'Platform Actions' },
+    { id: 'plat-activity', icon: <Activity className="w-4 h-4" />, label: 'Monitoring', action: () => go(activityHubHref(desktopTier)), category: 'Platform Actions' },
     { id: 'plat-settings', icon: <Settings className="w-4 h-4" />, label: 'Platform settings', action: () => go('/platform/settings'), category: 'Platform Actions' },
   ]
   for (const action of platformActions) {

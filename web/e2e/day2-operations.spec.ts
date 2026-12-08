@@ -114,7 +114,7 @@ test('firewall compliance PDF export downloads via fetch through the controller 
   expect(download).toBeTruthy()
 })
 
-test('Live Preview Wall is reachable from the Mission Control launchpad', async ({ page }) => {
+test('Live Preview Wall is reachable from the Overview launchpad', async ({ page }) => {
   // /platform/mission-control/live had no inbound link anywhere in the app.
   await mockPlatformApi(page, { tier: 'power' })
   await page.goto('/platform')

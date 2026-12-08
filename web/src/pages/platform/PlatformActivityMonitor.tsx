@@ -63,8 +63,8 @@ export default function PlatformActivityMonitor() {
       error={error}
       onErrorRetry={() => void load()}
       prepend={<PlatformBackLink to="/platform/operations" label="Operations" />}
-      title="Activity Monitor"
-      subtitle="Fleet-wide CPU, memory, and Linux PSI — macOS Activity Monitor for your hypervisors."
+      title="Monitoring"
+      subtitle="Fleet-wide CPU, memory, and Linux PSI — for your hypervisors."
       icon={<Activity className="w-6 h-6 text-[var(--text-muted)]" />}
       actions={<PlatformRefreshButton onClick={() => void load()} />}
       contentLoading={loading && !data}

@@ -4,10 +4,10 @@
 import { test, expect } from '@playwright/test'
 import { mockPlatformApi } from './platformMock'
 
-test('Network canvas renders native eBPF panels', async ({ page }) => {
+test('Network Map renders native eBPF panels', async ({ page }) => {
   await mockPlatformApi(page, { tier: 'normal' })
   await page.goto('/platform/network-canvas')
-  await expect(page.getByRole('heading', { name: /network canvas/i })).toBeVisible({ timeout: 15_000 })
+  await expect(page.getByRole('heading', { name: /network map/i })).toBeVisible({ timeout: 15_000 })
   await expect(page.getByText(/machina-bpfd healthy on 2\/2 host/i)).toBeVisible()
   await expect(page.getByTestId('network-service-map-graph')).toBeVisible()
   // The service map already draws the workloads, so they are not listed a second time.

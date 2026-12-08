@@ -307,7 +307,7 @@ test('normal tier zyra route renders in place without redirect', async ({ page }
   // "zyra fleet tab loads without JS crash" in platform-full.spec.ts.
   await mockPlatformApi(page, { tier: 'normal' })
   await page.goto('/platform/zyra')
-  await expect(page.getByRole('heading', { name: 'Machina Zyra OS' })).toBeVisible({ timeout: 15_000 })
+  await expect(page.getByRole('heading', { name: 'Zyra Assistant' })).toBeVisible({ timeout: 15_000 })
   await expect(page).toHaveURL(/\/platform\/zyra/)
 })
 

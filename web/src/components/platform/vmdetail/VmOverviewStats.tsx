@@ -16,7 +16,7 @@ function Figure({ label, children, spark }: { label: string; children: React.Rea
   )
 }
 
-/** Live headline numbers for a VM, in the same stat style as Mission Control's pulse band. */
+/** Live headline numbers for a VM, in the same stat style as Overview's pulse band. */
 export default function VmOverviewStats({
   series,
   vcpus,

@@ -1,7 +1,7 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
-// Fleet Stage Manager / workspace spaces rollup (Phase 47).
+// Fleet Projects rollup (Phase 47).
 
 use serde::Serialize;
 use crate::db::DbPool;
@@ -77,7 +77,7 @@ pub async fn overview(pool: &DbPool) -> anyhow::Result<FleetSpacesOverview> {
     let space_count = spaces.len();
     Ok(FleetSpacesOverview {
         summary: format!(
-            "{space_count} workspace space(s) · {running_vms}/{total_vms} VM(s) running"
+            "{space_count} project(s) · {running_vms}/{total_vms} VM(s) running"
         ),
         space_count,
         total_vms,
