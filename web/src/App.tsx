@@ -1,6 +1,8 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
+import { useNavFacts } from './hooks/useNavFacts'
+import { preferredPath } from './utils/navAvailability'
 import { BrowserRouter, Routes, Route, useNavigate, useLocation, Navigate, useSearchParams } from 'react-router'
 import { MotionConfig } from 'framer-motion'
 import { Suspense, useState, useCallback, useMemo, useEffect } from 'react'
@@ -208,22 +210,24 @@ function GlobalShortcuts({
 }) {
   const navigate = useNavigate()
   const location = useLocation()
+  const facts = useNavFacts()
   const shortcuts = useMemo(() => {
+    const open = (path: string) => navigate(preferredPath(path, facts))
     const base: { sequence: [string, string]; handler: () => void }[] = [
       { sequence: ['g', 'd'], handler: () => navigate('/') },
-      { sequence: ['g', 'v'], handler: () => navigate('/vms') },
-      { sequence: ['g', 'n'], handler: () => navigate('/networks') },
-      { sequence: ['g', 's'], handler: () => navigate('/storage') },
-      { sequence: ['g', 'c'], handler: () => navigate('/create') },
+      { sequence: ['g', 'v'], handler: () => open('/vms') },
+      { sequence: ['g', 'n'], handler: () => open('/networks') },
+      { sequence: ['g', 's'], handler: () => open('/storage') },
+      { sequence: ['g', 'c'], handler: () => open('/create') },
       { sequence: ['g', 'e'], handler: () => navigate('/events') },
       { sequence: ['g', 'j'], handler: () => navigate('/jobs') },
-      { sequence: ['g', 'b'], handler: () => navigate('/backups') },
+      { sequence: ['g', 'b'], handler: () => open('/backups') },
       { sequence: ['g', 'i'], handler: () => navigate('/disk-images') },
       { sequence: ['g', 'k'], handler: () => navigate('/k8s/workloads') },
       { sequence: ['g', 'o'], handler: () => navigate('/fleet-cloud') },
     ]
     return base
-  }, [navigate])
+  }, [navigate, facts])
 
   useSequenceShortcuts(shortcuts)
 

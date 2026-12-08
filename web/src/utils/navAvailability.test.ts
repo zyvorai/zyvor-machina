@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
 import { describe, expect, it } from 'vitest'
-import { menuHiddenPaths, unavailablePaths, withoutPaths } from './navAvailability'
+import { menuHiddenPaths, preferredPath, unavailablePaths, withoutPaths } from './navAvailability'
 
 describe('nav availability', () => {
   it('hides nothing while unknown', () => {
@@ -21,11 +21,17 @@ describe('nav availability', () => {
   })
 
   it('does not offer in menus what the bar or another entry already offers', () => {
-    for (const path of ['/platform/vms', '/create', '/storage', '/platform/workloads']) {
+    for (const path of ['/platform/vms', '/create', '/storage', '/backups', '/platform/workloads']) {
       expect(menuHiddenPaths({ platform: true }).has(path)).toBe(true)
       expect(unavailablePaths({ platform: true }).has(path)).toBe(false)
       expect(menuHiddenPaths({ platform: false }).has(path)).toBe(false)
     }
+  })
+
+  it('sends shortcuts to the platform page only when there is a platform', () => {
+    expect(preferredPath('/storage', { platform: true })).toBe('/platform/storage')
+    expect(preferredPath('/storage', {})).toBe('/storage')
+    expect(preferredPath('/events', { platform: true })).toBe('/events')
   })
 
   it('drops emptied sections and groups', () => {

@@ -27,9 +27,22 @@ export function unavailablePaths(f: NavFacts): Set<string> {
 export function menuHiddenPaths(f: NavFacts): Set<string> {
   const out = unavailablePaths(f)
   if (f.platform) {
-    for (const path of ['/vms', '/networks', '/storage', '/create', '/platform/vms', '/platform/workloads']) out.add(path)
+    for (const path of ['/vms', '/networks', '/storage', '/create', '/backups', '/platform/vms', '/platform/workloads']) out.add(path)
   }
   return out
+}
+
+const PLATFORM_PAGE: Record<string, string> = {
+  '/vms': '/platform/vms',
+  '/create': '/platform/vm-builder',
+  '/networks': '/platform/networks',
+  '/storage': '/platform/storage',
+  '/backups': '/platform/backups',
+}
+
+/** Where a shortcut to a host page should land: the platform's page when there is a platform. */
+export function preferredPath(path: string, f: NavFacts): string {
+  return (f.platform && PLATFORM_PAGE[path]) || path
 }
 
 export function withoutPaths<G extends { sections: { items: { to: string }[] }[] }>(
