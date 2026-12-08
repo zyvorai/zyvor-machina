@@ -164,7 +164,7 @@ import VmWindowsReadinessPanel from '../../components/vm/VmWindowsReadinessPanel
 import VmEditHardwareDrawer from '../../components/vm/VmEditHardwareDrawer'
 import { listVmSchedules, createVmSchedule, deleteVmSchedule, type VmSchedule, type VmScheduleAction } from '../../api/platformVmSchedules'
 import { useBreadcrumbName } from '../../contexts/BreadcrumbNameContext'
-import { useForceStopConfirm } from '../../hooks/useForceStopConfirm'
+import { useForceRebootConfirm, useForceStopConfirm } from '../../hooks/useForceStopConfirm'
 import { useConfirmAction } from '../../hooks/useConfirmAction'
 
 export default function PlatformVmDetail() {
@@ -851,6 +851,7 @@ export default function PlatformVmDetail() {
   const metricSeries = useVmMetricSeries(id, vm?.observed_state === 'running' && vm?.inventory_source !== 'kubevirt', metrics)
 
   const [askForceStop, forceStopDialog] = useForceStopConfirm()
+  const [askForceReboot, forceRebootDialog] = useForceRebootConfirm()
   if (!id) return null
 
   const sshUser = (() => {
@@ -1013,7 +1014,7 @@ export default function PlatformVmDetail() {
                   ? () => void act('Graceful reboot queued', () => vmPower(id, 'reboot', { mode: 'agent' }))
                   : undefined,
               onForceReboot: vm.observed_state === 'running'
-                ? () => void act('Force reboot queued', () => vmPower(id, 'reset'))
+                ? () => askForceReboot(`'${vm.name}'`, () => void act('Force reboot queued', () => vmPower(id, 'reset')))
                 : undefined,
               onNmi: vm.observed_state === 'running'
                 ? () => void act('NMI injected', () => injectVmNmi(id))
@@ -2882,6 +2883,7 @@ export default function PlatformVmDetail() {
         }}
       />
       {forceStopDialog}
+      {forceRebootDialog}
       {confirmDialog}
     </PageLayout>
   )
