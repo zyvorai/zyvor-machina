@@ -101,7 +101,7 @@ pub async fn overview(pool: &DbPool) -> anyhow::Result<OperationsOverview> {
         showback_projects: showback_projects as usize,
         compliance_grade: grade.clone(),
         summary: format!(
-            "{} runbook(s) · {} execution(s) in 24h · fleet grade {}",
+            "{} runbook(s) · {} written out in 24h · fleet grade {}",
             runbook_count, executions_24h, grade
         ),
     })
@@ -131,6 +131,8 @@ pub async fn list_executions(
     .map_err(|e| e.into())
 }
 
+/// Writes the steps and commands for an incident and keeps them in history. Nothing is run on
+/// any host, so the record says `generated`: an operator carries the steps out.
 pub async fn execute_runbook(
     pool: &DbPool,
     incident: &str,
@@ -150,7 +152,7 @@ pub async fn execute_runbook(
 
     crate::db::query(
         "INSERT INTO ops_runbook_executions (id, incident, status, steps_json, actor, summary)
-         VALUES (?, ?, 'completed', ?, ?, ?)",
+         VALUES (?, ?, 'generated', ?, ?, ?)",
     )
     .bind(execution_id)
     .bind(incident)

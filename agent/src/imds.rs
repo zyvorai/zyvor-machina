@@ -8,7 +8,7 @@
 //! A guest therefore sees only its own data. Anything on the guest (including a vulnerable web app: SSRF) can read it, exactly
 //! as on EC2, so user-data should not hold long-lived secrets. Disable with `MACHINA_IMDS=0`.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::net::{IpAddr, SocketAddr};
 use std::process::{Command, Stdio};
 use std::sync::RwLock;
@@ -53,13 +53,25 @@ static STORE: RwLock<Option<HashMap<IpAddr, Instance>>> = RwLock::new(None);
 pub fn sync(payload: &Value) -> Result<usize, String> {
     let list: Vec<Instance> = serde_json::from_value(payload.get("instances").cloned().unwrap_or(json!([])))
         .map_err(|e| format!("imds.sync payload: {e}"))?;
-    let mut map = HashMap::new();
+    // The source address is all that says who is asking. Guests on separate networks can share
+    // one, and answering would hand one instance another's keys and user data, so an address
+    // claimed by two instances is served to neither.
+    let mut map: HashMap<IpAddr, Instance> = HashMap::new();
+    let mut shared = HashSet::new();
     for inst in list {
         for ip in &inst.ips {
             if let Ok(a) = ip.parse::<IpAddr>() {
-                map.insert(a, inst.clone());
+                if let Some(other) = map.insert(a, inst.clone()) {
+                    if other.instance_id != inst.instance_id {
+                        shared.insert(a);
+                    }
+                }
             }
         }
+    }
+    for a in &shared {
+        tracing::warn!("imds: {a} is used by more than one instance; not serving metadata to it");
+        map.remove(a);
     }
     let n = map.len();
     *STORE.write().map_err(|_| "imds store poisoned".to_string())? = Some(map);
@@ -257,6 +269,14 @@ mod tests {
         sync(&json!({ "instances": [] })).unwrap();
         assert!(lookup("10.0.0.5".parse().unwrap()).is_none());
         assert!(sync(&json!({ "instances": [{ "hostname": "x" }] })).is_err(), "instance_id is required");
+        // An address two instances claim is served to neither.
+        sync(&json!({ "instances": [
+            { "instance_id": "i-a", "hostname": "a", "ips": ["10.1.0.5", "10.1.0.6"] },
+            { "instance_id": "i-b", "hostname": "b", "ips": ["10.1.0.5"] },
+        ] }))
+        .unwrap();
+        assert!(lookup("10.1.0.5".parse().unwrap()).is_none());
+        assert_eq!(lookup("10.1.0.6".parse().unwrap()).unwrap().instance_id, "i-a");
     }
 
     #[test]
