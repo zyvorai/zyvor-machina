@@ -29,6 +29,7 @@ import {
   type SecurityGraph,
   type ZeusSecurityStatus,
 } from '../../api/zeusSecurity'
+import { getFirewallOverview } from '../../api/zeusFirewall'
 import EbpfActionMenu from '../../components/platform/EbpfActionMenu'
 import { formatUserError } from '../../utils/apiError'
 import { riskTone, statusBadgeClasses, statusPillClasses, statusToneClass, hubLinkClasses } from '../../utils/semanticColors'
@@ -82,6 +83,8 @@ export default function PlatformSecurityCenter() {
   const [nlLlm, setNlLlm] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
+  // The score counts eBPF events only, so firewall risk is shown beside it.
+  const [firewallCritical, setFirewallCritical] = useState(0)
 
   const load = useCallback(async () => {
     setError(null)
@@ -112,6 +115,13 @@ export default function PlatformSecurityCenter() {
   }, [])
 
   useEffect(() => { void load() }, [load])
+  useEffect(() => {
+    let alive = true
+    getFirewallOverview()
+      .then((o) => { if (alive) setFirewallCritical(o.critical_count ?? 0) })
+      .catch(() => {})
+    return () => { alive = false }
+  }, [])
 
   const runNlSearch = () => {
     if (!nlQuery.trim()) return
@@ -151,6 +161,13 @@ export default function PlatformSecurityCenter() {
               {critical.length === 0 ? 'No critical events.' : `${critical.length} critical event${critical.length === 1 ? '' : 's'}.`}
               {' '}{sensorCount} sensor{sensorCount === 1 ? '' : 's'} · {threat.firewall_targets} firewall target{threat.firewall_targets === 1 ? '' : 's'}
             </p>
+            {firewallCritical > 0 && (
+              <p className="nl-usage-text">
+                <Link to="/platform/zeus/security/firewall" className={`underline ${statusToneClass('error')}`}>
+                  {firewallCritical} machine{firewallCritical === 1 ? '' : 's'} at critical firewall risk ›
+                </Link>
+              </p>
+            )}
             {status && (
               <span className={statusPillClasses(status.fabric_reachable ? 'ok' : 'warn')}>
                 {status.fabric_reachable ? 'Fabric online' : 'Fabric unreachable'}

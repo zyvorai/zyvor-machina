@@ -18,6 +18,9 @@
 - **The home headline counts your apps.** It no longer says "All systems go" while a deployment is down or only
   partly ready, and it names the problem. The Kubernetes page header is compact, and the network canvas figures
   take one short strip instead of a screenful.
+- **Security score card warns about firewall risk.** The score counts eBPF events only, so it could read 100 while
+  Zeus Firewall reported a machine at critical risk. Also: the event filter on Logs & Audit no longer wraps, its
+  repeated summary line is gone, and the empty bare-metal firewall panel is hidden.
 - **Platform pages first.** With the fleet controller running, Host Backups leaves the menus like the other host
   pages, and the `g v/c/n/s/b` shortcuts open the platform pages. Host pages stay reachable by address, search
   and links from the platform pages, and are unchanged on a host without the controller.

@@ -123,10 +123,6 @@ export default function PlatformEvents({ embedded }: { embedded?: boolean } = {}
       contentClassName="space-y-4"
     >
       <OperatingSurfaceLayout testId="platform-events-page">
-      {fleet && (
-        <p className="text-sm text-[var(--text-muted)]">{fleet.summary}</p>
-      )}
-
       <DetailTabs
         primary={SOURCE_FILTERS.map((f) => ({ id: f.id, label: f.label }))}
         active={source}
@@ -138,17 +134,17 @@ export default function PlatformEvents({ embedded }: { embedded?: boolean } = {}
         onSearchChange={setQuery}
         placeholder="Filter messages…"
         trailing={
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-2">
             <input
               id="platform-event-kind-filter"
               name="event_kind"
-              className="input text-sm max-w-xs font-mono"
+              className="input text-sm !w-72 font-mono"
               aria-label="Filter by event kind"
               placeholder="Event kind (e.g. host.sync)"
               value={eventKind}
               onChange={(e) => setEventKind(e.target.value)}
             />
-            <button type="button" className="btn-secondary text-xs" onClick={() => void load()}>
+            <button type="button" className="btn-secondary text-xs whitespace-nowrap" onClick={() => void load()}>
               Apply kind
             </button>
           </div>
