@@ -151,6 +151,31 @@ jobs:
         continue-on-error: true
         run: npm run api-ux-coverage:check
 
+  # Browser tests against the built UI with a mocked API. Advisory until they have a record of passing on
+  # CI runners; remove continue-on-error to make them a gate.
+  web-e2e:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e -- --shard=${{ matrix.shard }}/3 --workers=2
+
   license:
     runs-on: ubuntu-latest
     steps:

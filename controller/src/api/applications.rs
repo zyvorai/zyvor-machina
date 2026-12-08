@@ -94,6 +94,9 @@ pub async fn create_application(
     let cluster_id: Uuid = crate::db::query_scalar("SELECT id FROM clusters LIMIT 1")
         .fetch_one(&state.pool)
         .await?;
+    for vm_id in &body.vm_ids {
+        crate::project_rbac::require_change(&state, &actor, *vm_id).await?;
+    }
     let id = Uuid::new_v4();
     let mut tx = state.pool.begin().await?;
     crate::db::query(
@@ -168,6 +171,10 @@ pub async fn run_application_action(
     .await?;
     if vms.is_empty() {
         return Err(ApiError::bad_request("application group has no VMs"));
+    }
+    // Check every machine before queuing anything, so a refused one does not leave the group half done.
+    for (vm_id, _) in &vms {
+        crate::project_rbac::require_change(&state, &actor, *vm_id).await?;
     }
     let mut task_ids = Vec::new();
     for (vm_id, host_id) in vms {

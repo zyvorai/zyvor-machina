@@ -78,7 +78,7 @@ asm() { # name  uses_bootstrap(0|1)  kind(postinst|prerm)
     sh -n "$out" || { echo "generated script has a syntax error: $out" >&2; exit 1; }
 }
 for n in machina machina-controller machina-agent; do
-    boot=0; [ "$n" = machina-controller ] && boot=1
+    boot=0; case "$n" in machina|machina-controller) boot=1 ;; esac
     asm "$n" "$boot" postinst
     asm "$n" 0 prerm
     [ "$n" = machina-controller ] && asm "$n" 0 postrm

@@ -196,6 +196,7 @@ pub struct Associate {
 
 pub async fn associate(State(state): State<AppState>, Extension(actor): Extension<AuthUser>, Path(reference): Path<String>, Json(b): Json<Associate>) -> Result<Json<EipRow>, ApiError> {
     require_operator(&actor)?;
+    crate::project_rbac::require_change(&state, &actor, b.vm_id).await?;
     let eip = find(&state.pool, &reference).await?;
     let host = host_of(&state.pool, &eip).await?;
     let vm: Option<(Option<Uuid>, Option<String>, Option<String>)> =
@@ -226,6 +227,9 @@ pub async fn associate(State(state): State<AppState>, Extension(actor): Extensio
 pub async fn disassociate(State(state): State<AppState>, Extension(actor): Extension<AuthUser>, Path(reference): Path<String>) -> Result<Json<EipRow>, ApiError> {
     require_operator(&actor)?;
     let eip = find(&state.pool, &reference).await?;
+    if let Some(vm) = eip.vm_id {
+        crate::project_rbac::require_change(&state, &actor, vm).await?;
+    }
     let host = host_of(&state.pool, &eip).await?;
     crate::db::query("UPDATE elastic_ips SET vm_id = NULL, associated_at = NULL WHERE id = ?").bind(eip.id).execute(&state.pool).await?;
     let row = find(&state.pool, &eip.id.to_string()).await?;

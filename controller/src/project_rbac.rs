@@ -6,7 +6,8 @@
 //! they have been added to (`project_role_assignments`), and only change them with an `operator`/`admin` project role.
 //! `audit` mode logs what enforce would have denied without blocking anyone, so an existing site can look before it leaps.
 //!
-//! Scope of this layer (v1): every `/api/v1/vms/{id}[/…]` route, the `/api/v1/vms` list and the batch machine actions. Identities that are not
+//! Scope of this layer (v1): every `/api/v1/vms/{id}[/…]` route, the `/api/v1/vms` list, and handlers that call [`require_change`] or
+//! [`check_vm`] because they name a machine another way (batch actions, applications, volumes, ports, addresses…). Identities that are not
 //! rows in `users` (API keys, service accounts) keep their global role: automation is scoped by the key's role,
 //! not by project membership. Platform admins are never restricted.
 
@@ -227,6 +228,11 @@ pub async fn check_vm(state: &AppState, actor: &AuthUser, vm: Uuid, method: &Met
             }
         }
     }
+}
+
+/// [`check_vm`] for a change, for handlers outside `/api/v1/vms/{id}` that act on a machine.
+pub async fn require_change(state: &AppState, actor: &AuthUser, vm: Uuid) -> Result<(), ApiError> {
+    check_vm(state, actor, vm, &Method::POST).await
 }
 
 /// Keep only the machines whose `project` is in `allowed` (the machine list is a JSON array).

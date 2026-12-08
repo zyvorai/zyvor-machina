@@ -28,6 +28,9 @@ machina_bootstrap_platform_env() {
     mkdir -p /etc/machina /etc/default
     [ -f "$PLATFORM_ENV" ] || (umask 077 && : >"$PLATFORM_ENV")
     chmod 600 "$PLATFORM_ENV"
+    # Only on a first install: an existing site may share its database with other controllers,
+    # which would not be able to read secrets encrypted with a key made here.
+    grep -q '^MACHINA_JWT_SECRET=' "$PLATFORM_ENV" 2>/dev/null || _ensure "$PLATFORM_ENV" MACHINA_API_KEY_MASTER_KEY "$(_rand_hex 32)"
     _ensure "$PLATFORM_ENV" MACHINA_JWT_SECRET "$(_rand_hex 48)"
     _ensure "$PLATFORM_ENV" MACHINA_AGENT_TOKEN "$(_rand_hex 32)"
     _ensure "$PLATFORM_ENV" MACHINA_CONTROLLER_ID "ctrl-$(hostname -s 2>/dev/null || echo primary)"
@@ -49,4 +52,29 @@ machina_sync_daemon_env() {
     [ -n "$pw" ] || return 0
     _ensure "$PLATFORM_ENV" MACHINA_PLATFORM_AUTH "admin:$pw"
     _ensure "$PLATFORM_ENV" MACHINA_PLATFORM_CONTROLLER_URL "http://127.0.0.1:5093"
+}
+
+# The packaged daemon config serves HTTPS from these two files. Make a self-signed pair when there is
+# none; existing files (your own certificate) are never touched.
+machina_tls_cert() {
+    dir="${MACHINA_SSL_DIR:-/etc/machina/ssl}"
+    [ -f "$dir/cert.pem" ] && [ -f "$dir/key.pem" ] && return 0
+    if ! command -v openssl >/dev/null 2>&1; then
+        echo "machina: openssl is missing, so no TLS certificate was made: put cert.pem and key.pem in $dir" >&2
+        return 0
+    fi
+    mkdir -p "$dir"
+    name="$(hostname -f 2>/dev/null || hostname)"
+    ip="$(hostname -I 2>/dev/null | cut -d' ' -f1)"
+    san="DNS:$name,DNS:localhost,IP:127.0.0.1"
+    [ -z "$ip" ] || san="$san,IP:$ip"
+    if (umask 077 && openssl req -x509 -newkey rsa:3072 -sha256 -days 3650 -nodes -keyout "$dir/key.pem" -out "$dir/cert.pem" \
+            -subj "/CN=$name/O=machina" -addext "subjectAltName=$san") >/dev/null 2>&1; then
+        chmod 600 "$dir/key.pem"
+        chmod 644 "$dir/cert.pem"
+        echo "machina: made a self-signed TLS certificate in $dir (replace it with your own)" >&2
+    else
+        rm -f "$dir/key.pem" "$dir/cert.pem"
+        echo "machina: could not make a TLS certificate: put cert.pem and key.pem in $dir" >&2
+    fi
 }

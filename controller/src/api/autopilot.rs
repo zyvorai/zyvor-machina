@@ -51,6 +51,7 @@ pub async fn propose_resize(
     Json(body): Json<ResizeBody>,
 ) -> Result<Json<ZyraActionRow>, ApiError> {
     require_operator(&actor)?;
+    crate::project_rbac::require_change(&state, &actor, body.vm_id).await?;
     let (vcpus, memory_mib, why) = match (body.vcpus, body.memory_mib) {
         (None, None) => {
             let recs = rightsizing::recommend(&state.pool)

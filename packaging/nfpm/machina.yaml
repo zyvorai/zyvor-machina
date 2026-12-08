@@ -49,8 +49,8 @@ scripts:
   preremove: ${STAGE}/scripts/machina.prerm
 overrides:
   deb:
-    depends: [libvirt0, libvirt-daemon-system, qemu-system-x86, qemu-utils, libpam0g, libssl3, adduser]
+    depends: [libvirt0, libvirt-daemon-system, qemu-system-x86, qemu-utils, libpam0g, libssl3, openssl, adduser]
     recommends: [machina-controller, machina-agent]
   rpm:
-    depends: [libvirt-libs, libvirt-daemon-kvm, qemu-img, pam, openssl-libs]
+    depends: [libvirt-libs, libvirt-daemon-kvm, qemu-img, pam, openssl-libs, openssl]
     recommends: [machina-controller, machina-agent]

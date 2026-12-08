@@ -42,6 +42,8 @@ export default function PlatformAlertRules() {
   const [saving, setSaving] = useState(false)
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null)
   const [channels, setChannels] = useState<NotificationChannelRow[]>([])
+  // null until the list has really been read: a failed request must not claim there are none.
+  const [hasChannel, setHasChannel] = useState<boolean | null>(null)
   const [chName, setChName] = useState('')
   const [chKind, setChKind] = useState('slack')
   const [chTarget, setChTarget] = useState('')
@@ -54,8 +56,11 @@ export default function PlatformAlertRules() {
     try {
       const r = await listAlertRules()
       if (alive()) setRows(r)
-      const c = await listNotificationChannelRows().catch(() => [] as NotificationChannelRow[])
-      if (alive()) setChannels(Array.isArray(c) ? c : [])
+      const c = await listNotificationChannelRows().catch(() => null)
+      if (alive()) {
+        setChannels(Array.isArray(c) ? c : [])
+        setHasChannel(Array.isArray(c) ? c.some((ch) => ch.enabled !== false) : null)
+      }
     } catch (e: unknown) {
       if (alive()) setError(formatUserError(e))
     } finally {
@@ -178,6 +183,12 @@ export default function PlatformAlertRules() {
             </button>
           </div>
         </MacGlassPanel>
+
+        {hasChannel === false && (
+          <p role="alert" className="text-sm text-[var(--machina-status-warn)]">
+            No notification channel is set up, so alerts are only visible in this console. Add one above to be told about them.
+          </p>
+        )}
 
         <MacGlassPanel title="New alert rule">
           <div className="grid gap-3 md:grid-cols-2 max-w-2xl">
