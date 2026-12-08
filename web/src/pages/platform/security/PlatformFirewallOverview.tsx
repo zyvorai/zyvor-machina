@@ -366,7 +366,8 @@ export default function PlatformFirewallOverview() {
               <JsonInspector data={thresholds} className="mt-3" />
             </MacGlassPanel>
           )}
-          {baremetalFw && (
+          {/* Nothing to roll up until a server has a BMC. */}
+          {Array.isArray(baremetalFw?.servers) && baremetalFw.servers.length > 0 && (
             <MacGlassPanel title="Bare-metal firewall rollup" subtitle="BMC-attached servers under Zeus Firewall">
               <JsonInspector data={baremetalFw} />
             </MacGlassPanel>
