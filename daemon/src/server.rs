@@ -30,10 +30,13 @@ use crate::vessel_handle::VesselHandle;
 
 pub async fn create_app(manager: LibvirtManager, config: MachinaConfig) -> Router {
     let web_dir = find_web_dist();
-    let session_store = SessionStore::new(
+    let mut session_store = SessionStore::new(
         config.auth.max_sessions_global,
         config.auth.max_sessions_per_user,
     );
+    if let Some(path) = auth::session_file_from_env() {
+        session_store = session_store.persist_to(path);
+    }
     let daemon_stats = Arc::new(DaemonStats::new({
         let s = session_store.clone();
         move || s.active_session_count()

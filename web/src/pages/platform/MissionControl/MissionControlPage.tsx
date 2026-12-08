@@ -1,7 +1,6 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
-import MissionControlApps from './MissionControlApps'
 import { fleetAlertCount } from '../../../utils/fleetAlerts'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
@@ -10,17 +9,13 @@ import { StructuredErrorBanner } from '../../../components/StructuredErrorBanner
 import { listMissingTemplateImages } from '../../../api/platform'
 import { usePlatformDesktopTier } from '../../../hooks/usePlatformDesktopTier'
 import { dispatchOpenSpotlight, SCROLL_GEOGRAPHY_EVENT } from '../../../utils/platformJarvisShell'
-import MissionControlBriefing from './MissionControlBriefing'
 import MissionControlGeography from './MissionControlGeography'
 import MissionControlHero from './MissionControlHero'
-import MissionControlCapacity from './MissionControlCapacity'
 import MissionControlGetStarted from './MissionControlGetStarted'
 import UpdateBanner from '../../../components/platform/UpdateBanner'
 import { openQuickCreateVm } from '../../../hooks/usePlatformVmCreate'
 import MissionControlLaunchpad from './MissionControlLaunchpad'
-import MissionControlPulse from './MissionControlPulse'
-import FleetHero from './FleetHero'
-import Reveal from '../../../components/Reveal'
+import MissionControlMachines from './MissionControlMachines'
 import { useMissionControlFleet } from './useMissionControlFleet'
 import EnterpriseSecurityStrip from '../../../components/platform/EnterpriseSecurityStrip'
 
@@ -88,69 +83,9 @@ export default function MissionControlPage() {
 
         <UpdateBanner />
 
+        <MissionControlMachines state={state} missingImagesCount={missingImagesCount} />
+
         <MissionControlGetStarted state={state} onCreateVm={openQuickCreateVm} />
-
-        <MissionControlApps />
-
-        <MissionControlPulse state={state} warnings={warnings} />
-
-        <Reveal>
-          <FleetHero state={state} />
-        </Reveal>
-
-        <MissionControlCapacity state={state} />
-
-        <div className="nl-duo">
-        <MissionControlBriefing
-          state={state}
-          missingImagesCount={missingImagesCount}
-          onAnalyze={() => dispatchOpenSpotlight('analyze fleet health and guest agents')}
-        />
-
-        <section className="apple-section">
-          <p className="apple-eyebrow">Inventory</p>
-          {state.error && !state.loading ? (
-            <>
-              <h2 className="apple-display apple-display--sm">Inventory unavailable</h2>
-              <p className="apple-lede">
-                Host and guest lists come from the platform controller. Fix the control plane, then retry.
-              </p>
-              <div className="apple-cta-row">
-                <button type="button" className="btn-primary" onClick={() => void state.load()}>
-                  Retry inventory
-                </button>
-              </div>
-            </>
-          ) : state.notConfigured ? (
-            <h2 className="apple-display apple-display--sm">Inventory needs a controller</h2>
-          ) : !state.loading && state.hosts.length === 0 ? (
-            <>
-              <h2 className="apple-display apple-display--sm">No hosts yet</h2>
-              <p className="apple-lede">
-                Enroll a hypervisor, then manage guests from Machine Finder.
-              </p>
-              <div className="apple-cta-row">
-                <Link to="/platform/enroll" className="btn-primary">Add host</Link>
-                <Link to="/platform/vms" className="apple-text-link">Machine Finder <span aria-hidden>›</span></Link>
-              </div>
-            </>
-          ) : (
-            <>
-              <h2 className="apple-display apple-display--sm">
-                {state.loading ? '—' : `${state.onlineHosts}/${state.hosts.length}`} hosts online
-              </h2>
-              <p className="apple-lede">
-                {state.loading ? 'Loading inventory…' : `${state.running} VMs running. Open VM Center to operate them.`}
-              </p>
-              <div className="apple-cta-row">
-                <Link to="/platform/vms" className="apple-text-link">
-                  Open Machine Finder <span aria-hidden>›</span>
-                </Link>
-              </div>
-            </>
-          )}
-        </section>
-        </div>
 
         {tier === 'advanced' && (
           <div className="apple-section apple-section--tight">
@@ -173,7 +108,7 @@ export default function MissionControlPage() {
           </section>
         )}
 
-        <MissionControlLaunchpad onCreateVm={openQuickCreateVm} />
+        <MissionControlLaunchpad />
 
         <div className="apple-section apple-section--tight">
           <MissionControlGeography expanded={geoExpanded} onToggle={() => setGeoExpanded((v) => !v)} />

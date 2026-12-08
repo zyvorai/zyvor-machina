@@ -22,6 +22,7 @@ export default function MissionControlGetStarted({ state, onCreateVm }: { state:
     try { return localStorage.getItem(DISMISS_KEY) === '1' } catch { return false }
   })
   const { hosts, vms, unprotected, loading, error } = state
+  const [showAll, setShowAll] = useState(false)
   // null = not known yet (do not nag before the answer arrives, and not when it cannot be read)
   const [hasChannel, setHasChannel] = useState<boolean | null>(null)
   useEffect(() => {
@@ -65,7 +66,40 @@ export default function MissionControlGetStarted({ state, onCreateVm }: { state:
   const possible = steps.filter((s) => !s.unavailable)
   const doneCount = possible.filter((s) => s.done).length
   if (doneCount === possible.length) return null
-  const next = possible.find((s) => !s.done)
+  const next = possible.find((s) => !s.done)!
+  const action = (s: Step, primary: boolean) =>
+    s.onClick ? (
+      <button type="button" className={primary ? 'btn-primary text-xs' : 'btn-secondary text-xs'} onClick={s.onClick}>{s.cta}</button>
+    ) : (
+      <Link to={s.to!} className={primary ? 'btn-primary text-xs' : 'btn-secondary text-xs'}>{s.cta}</Link>
+    )
+  const dismiss = (
+    <button
+      type="button"
+      className="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs text-[var(--text-muted)] hover:bg-[var(--apple-fill-tertiary)] hover:text-[var(--text-primary)]"
+      onClick={() => { try { localStorage.setItem(DISMISS_KEY, '1') } catch { /* private mode */ } setDismissed(true) }}
+      aria-label="Dismiss the getting-started checklist"
+    >
+      <X className="h-3.5 w-3.5" /> Dismiss
+    </button>
+  )
+
+  // Mostly set up: one line with the next step instead of the whole list.
+  if (!showAll && doneCount * 2 > possible.length) {
+    return (
+      <section className="apple-section apple-section--tight" aria-label="Get started" data-testid="mission-control-get-started">
+        <div className="nl-getstarted nl-getstarted--line">
+          <p className="min-w-0 flex-[1_1_16rem] text-sm text-[var(--text-primary)]">
+            <span className="text-[var(--text-muted)]">{doneCount} of {possible.length} done · Next: </span>
+            {next.title}
+          </p>
+          {action(next, true)}
+          <button type="button" className="apple-link text-xs" onClick={() => setShowAll(true)}>Show all</button>
+          {dismiss}
+        </div>
+      </section>
+    )
+  }
 
   return (
     <Reveal>
@@ -76,26 +110,14 @@ export default function MissionControlGetStarted({ state, onCreateVm }: { state:
               <p className="apple-eyebrow">Get started</p>
               <h2 className="apple-display apple-display--sm">{doneCount} of {possible.length} done</h2>
             </div>
-            <button
-              type="button"
-              className="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs text-[var(--text-muted)] hover:bg-[var(--apple-fill-tertiary)] hover:text-[var(--text-primary)]"
-              onClick={() => { try { localStorage.setItem(DISMISS_KEY, '1') } catch { /* private mode */ } setDismissed(true) }}
-              aria-label="Dismiss the getting-started checklist"
-            >
-              <X className="h-3.5 w-3.5" /> Dismiss
-            </button>
+            {dismiss}
           </header>
           <div className="nl-getstarted-bar" role="progressbar" aria-label="Setup progress" aria-valuemin={0} aria-valuemax={possible.length} aria-valuenow={doneCount}>
             <i style={{ width: `${(doneCount / possible.length) * 100}%` }} />
           </div>
           <ol className="nl-getstarted-list">
             {steps.map((s) => {
-              const isNext = next?.id === s.id
-              const action = s.onClick ? (
-                <button type="button" className={isNext ? 'btn-primary text-xs' : 'btn-secondary text-xs'} onClick={s.onClick}>{s.cta}</button>
-              ) : (
-                <Link to={s.to!} className={isNext ? 'btn-primary text-xs' : 'btn-secondary text-xs'}>{s.cta}</Link>
-              )
+              const isNext = next.id === s.id
               return (
                 <li key={s.id} className="nl-getstarted-step" data-done={s.done ? 'true' : 'false'} data-next={isNext ? 'true' : 'false'}>
                   <span className="nl-getstarted-check" aria-hidden>{s.done ? <Check className="h-3.5 w-3.5" /> : null}</span>
@@ -103,7 +125,7 @@ export default function MissionControlGetStarted({ state, onCreateVm }: { state:
                     <span className="block text-sm font-medium text-[var(--text-primary)]">{s.title}</span>
                     <span className="block text-xs text-[var(--text-muted)]">{s.hint}</span>
                   </span>
-                  {s.unavailable ? <span className="text-xs text-[var(--text-muted)]">Not available yet</span> : !s.done ? action : <span className="text-xs text-emerald-600">Done</span>}
+                  {s.unavailable ? <span className="text-xs text-[var(--text-muted)]">Not available yet</span> : !s.done ? action(s, isNext) : <span className="text-xs text-emerald-600">Done</span>}
                 </li>
               )
             })}
