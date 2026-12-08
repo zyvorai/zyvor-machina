@@ -6,7 +6,7 @@
 //! they have been added to (`project_role_assignments`), and only change them with an `operator`/`admin` project role.
 //! `audit` mode logs what enforce would have denied without blocking anyone, so an existing site can look before it leaps.
 //!
-//! Scope of this layer (v1): every `/api/v1/vms/{id}[/…]` route and the `/api/v1/vms` list. Identities that are not
+//! Scope of this layer (v1): every `/api/v1/vms/{id}[/…]` route, the `/api/v1/vms` list and the batch machine actions. Identities that are not
 //! rows in `users` (API keys, service accounts) keep their global role: automation is scoped by the key's role,
 //! not by project membership. Platform admins are never restricted.
 
@@ -180,30 +180,10 @@ pub async fn middleware(
     }
 
     if let Some(vm) = vm_id {
-        let project: Option<String> =
-            crate::db::query_scalar("SELECT COALESCE(project, 'default') FROM vms WHERE id = ?")
-                .bind(vm)
-                .fetch_optional(&state.pool)
-                .await
-                .ok()
-                .flatten();
-        let Some(project) = project else {
-            return next.run(req).await; // unknown id: let the handler answer 404
+        return match check_vm(&state, &actor, vm, &method).await {
+            Ok(()) => next.run(req).await,
+            Err(e) => e.into_response(),
         };
-        let roles = project_roles(&state, &actor.username, &project).await;
-        match decide(&method, &actor.role, strongest(&roles)) {
-            Decision::Allow => return next.run(req).await,
-            Decision::Deny(why) => {
-                tracing::warn!(user = %actor.username, %project, %path, "project RBAC: {why} ({m:?})");
-                if m == Mode::Enforce {
-                    return ApiError::forbidden(why)
-                        .with_code("project_forbidden")
-                        .with_remediation("Ask a project admin to add you to this project.")
-                        .into_response();
-                }
-                return next.run(req).await;
-            }
-        }
     }
 
     // The machine list: show only machines in the user's projects.
@@ -213,6 +193,40 @@ pub async fn middleware(
     }
     let allowed = member_projects(&state, &actor.username).await;
     filter_machine_list(resp, &allowed).await
+}
+
+/// The project check for one machine, for routes that name machines in the request body
+/// (batch actions) and so are not seen by [`middleware`]. Scoped API keys never reach those
+/// routes; `audit` mode logs and allows.
+pub async fn check_vm(state: &AppState, actor: &AuthUser, vm: Uuid, method: &Method) -> Result<(), ApiError> {
+    let m = mode();
+    if m == Mode::Off || actor.role == "admin" || !is_managed_user(state, &actor.username).await {
+        return Ok(()); // API keys and other non-user identities: global role only
+    }
+    let project: Option<String> =
+        crate::db::query_scalar("SELECT COALESCE(project, 'default') FROM vms WHERE id = ?")
+            .bind(vm)
+            .fetch_optional(&state.pool)
+            .await
+            .ok()
+            .flatten();
+    let Some(project) = project else {
+        return Ok(()); // unknown id: let the handler answer
+    };
+    let roles = project_roles(state, &actor.username, &project).await;
+    match decide(method, &actor.role, strongest(&roles)) {
+        Decision::Allow => Ok(()),
+        Decision::Deny(why) => {
+            tracing::warn!(user = %actor.username, %project, %vm, "project RBAC: {why} ({m:?})");
+            if m == Mode::Enforce {
+                Err(ApiError::forbidden(why)
+                    .with_code("project_forbidden")
+                    .with_remediation("Ask a project admin to add you to this project."))
+            } else {
+                Ok(())
+            }
+        }
+    }
 }
 
 /// Keep only the machines whose `project` is in `allowed` (the machine list is a JSON array).

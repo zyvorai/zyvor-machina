@@ -109,11 +109,16 @@ fn parse_basic_username(value: &str) -> Option<String> {
     }
 }
 
-fn rate_limit_key(limiter: &RateLimiter, auth_value: Option<&str>) -> String {
+/// Which bucket a request counts against. Only a verified token names its own bucket: a
+/// username or token nobody has checked is whatever the caller typed, so trusting it would
+/// give a password guesser a fresh limit per guess and let anyone use up someone else's.
+/// Local callers (the daemon's proxy and tools on this host) keep per-account buckets, so
+/// they do not all share the loopback address.
+fn rate_limit_key(limiter: &RateLimiter, auth_value: Option<&str>, local: bool) -> String {
     let Some(value) = auth_value else {
         return String::new();
     };
-    if let Some(user) = parse_basic_username(value) {
+    if let Some(user) = parse_basic_username(value).filter(|_| local) {
         return format!("user:{user}");
     }
     if let Some(token) = value.strip_prefix("Bearer ") {
@@ -121,8 +126,10 @@ fn rate_limit_key(limiter: &RateLimiter, auth_value: Option<&str>) -> String {
         if let Ok(claims) = crate::jwt::verify_token(&limiter.jwt_secret, token) {
             return format!("user:{}", claims.sub);
         }
-        let prefix: String = token.chars().take(12).collect();
-        return format!("bearer:{prefix}");
+        if local {
+            let prefix: String = token.chars().take(12).collect();
+            return format!("bearer:{prefix}");
+        }
     }
     String::new()
 }
@@ -155,11 +162,34 @@ pub async fn rate_limit_middleware(
     // user-controlled and would allow any client to bypass the limit by spoofing that header.
     let ip_key = format!("ip:{}", addr.ip());
     let auth_header = request.headers().get(header::AUTHORIZATION);
-    let key = rate_limit_key(&limiter, auth_header.and_then(|v| v.to_str().ok()));
+    let key = rate_limit_key(
+        &limiter,
+        auth_header.and_then(|v| v.to_str().ok()),
+        addr.ip().is_loopback(),
+    );
     let key = if key.is_empty() { ip_key.clone() } else { key };
 
     if !limiter.check(&key) {
         return Err(StatusCode::TOO_MANY_REQUESTS);
     }
     Ok(next.run(request).await)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn basic(user: &str) -> String {
+        format!("Basic {}", base64::engine::general_purpose::STANDARD.encode(format!("{user}:guess")))
+    }
+
+    #[test]
+    fn unverified_names_do_not_choose_the_bucket_for_remote_callers() {
+        let l = RateLimiter::from_env("secret".into());
+        assert_eq!(rate_limit_key(&l, Some(&basic("admin")), false), "");
+        assert_eq!(rate_limit_key(&l, Some("Bearer made-up-token"), false), "");
+        assert_eq!(rate_limit_key(&l, Some(&basic("admin")), true), "user:admin");
+        let token = crate::jwt::issue_token("secret", "kim", "viewer", 60, None).unwrap();
+        assert_eq!(rate_limit_key(&l, Some(&format!("Bearer {token}")), false), "user:kim");
+    }
 }

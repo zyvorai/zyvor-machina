@@ -100,6 +100,24 @@ pub async fn terminate_guard(state: &AppState, vm: Uuid, eid: &str) -> Result<()
     Ok(())
 }
 
+/// The same protection for the native API: an instance protected through EC2 must not be
+/// deletable from the web console or REST either.
+pub async fn refuse_if_protected(state: &AppState, vm: Uuid) -> Result<(), crate::api::ApiError> {
+    let protected: Option<bool> =
+        crate::db::query_scalar("SELECT disable_api_termination FROM ec2_instance_attrs WHERE vm_id = ?")
+            .bind(vm)
+            .fetch_optional(&state.pool)
+            .await?;
+    if protected == Some(true) {
+        return Err(crate::api::ApiError::conflict(
+            "this machine is protected from termination",
+            "Clear its disableApiTermination attribute (EC2 ModifyInstanceAttribute) and try again.",
+        )
+        .with_code("termination_protected"));
+    }
+    Ok(())
+}
+
 // ---- parameters ------------------------------------------------------------------------------------------------
 
 /// The value of one attribute in either wire form: `DisableApiTermination.Value=true` (SDKs) or
@@ -528,6 +546,8 @@ mod tests {
         save(&state, vm, &a).await.unwrap();
         assert_eq!(load(&state, vm).await.unwrap(), a);
         assert_eq!(terminate_guard(&state, vm, "i-1").await.unwrap_err().code, "OperationNotPermitted");
+        let e = refuse_if_protected(&state, vm).await.unwrap_err();
+        assert_eq!(e.error_code.as_deref(), Some("termination_protected"));
         // saving again replaces the row
         save(&state, vm, &Attrs::default()).await.unwrap();
         assert_eq!(load(&state, vm).await.unwrap(), Attrs::default());

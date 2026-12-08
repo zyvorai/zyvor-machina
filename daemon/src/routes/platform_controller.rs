@@ -12,6 +12,7 @@ use axum::{
     Extension, Router,
 };
 use base64::Engine;
+use machina_core::libvirt::automation::Role;
 use machina_core::{LibvirtError, LibvirtManager};
 use std::sync::LazyLock;
 
@@ -68,8 +69,23 @@ fn platform_service_basic_auth() -> Option<HeaderValue> {
     HeaderValue::from_str(&format!("Basic {encoded}")).ok()
 }
 
-fn forward_headers(src: &HeaderMap) -> HeaderMap {
+/// Tells the controller who is really asking, so it can narrow the service account to
+/// that person's role. The controller only ever lowers a role because of this header.
+const CALLER_ROLE_HEADER: &str = "x-machina-caller-role";
+
+fn caller_role(role: &Role) -> &'static str {
+    match role {
+        Role::Admin => "admin",
+        Role::Operator => "operator",
+        Role::ReadOnly => "readonly",
+    }
+}
+
+/// Only `content-type` and `accept` are copied from the browser, so a caller cannot set
+/// [`CALLER_ROLE_HEADER`] for itself.
+fn forward_headers(src: &HeaderMap, role: &Role) -> HeaderMap {
     let mut h = HeaderMap::new();
+    h.insert(CALLER_ROLE_HEADER, HeaderValue::from_static(caller_role(role)));
     for name in ["content-type", "accept"] {
         if let Some(v) = src.get(name) {
             h.insert(name, v.clone());
@@ -94,9 +110,10 @@ async fn platform_controller_proxy(
 ) -> Result<Response, AppError> {
     // This proxy replaces the caller's credential with the platform service account
     // (see forward_headers when MACHINA_PLATFORM_AUTH is set), so a low-privilege daemon
-    // identity must not drive controller MUTATIONS as that service account. Reads stay
-    // open to any authenticated user (platform dashboards); writes require write role +
-    // the fleet:proxy scope.
+    // identity must not drive controller MUTATIONS as that service account. Writes require
+    // the write role + the fleet:proxy scope, and every request carries the caller's role so
+    // the controller applies it: an operator cannot reach admin-only APIs, and a read-only
+    // user can view dashboards but gets no admin data and no console control.
     if !matches!(*req.method(), Method::GET | Method::HEAD | Method::OPTIONS) {
         require_write(&actor, "fleet:proxy")?;
     }
@@ -119,7 +136,7 @@ async fn platform_controller_proxy(
     let url = format!("{base}{path}{query}");
 
     let method = req.method().clone();
-    let headers = forward_headers(req.headers());
+    let headers = forward_headers(req.headers(), &actor.role);
     let body_bytes = axum::body::to_bytes(req.into_body(), 32 * 1024 * 1024)
         .await
         .map_err(|e| AppError::from(LibvirtError::Internal(format!("read body: {e}"))))?;
@@ -163,4 +180,18 @@ pub fn platform_controller_routes() -> Router<LibvirtManager> {
         "/platform/controller/{*rest}",
         any(platform_controller_proxy),
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_caller_role_is_set_by_the_daemon_not_the_browser() {
+        let mut browser = HeaderMap::new();
+        browser.insert(CALLER_ROLE_HEADER, HeaderValue::from_static("admin"));
+        let out = forward_headers(&browser, &Role::ReadOnly);
+        assert_eq!(out.get_all(CALLER_ROLE_HEADER).iter().count(), 1);
+        assert_eq!(out[CALLER_ROLE_HEADER], "readonly");
+    }
 }

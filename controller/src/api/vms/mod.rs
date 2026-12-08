@@ -1371,6 +1371,7 @@ pub async fn delete_vm(
         }));
     }
 
+    crate::api::ec2::instance_attrs::refuse_if_protected(&state, id).await?;
     let host_id = meta.0;
 
     // Set before the task is even dequeued, not just when the worker picks it
@@ -2367,6 +2368,12 @@ pub async fn batch_vm_parity_summary(
     require_operator(&actor)?;
     let mut items = serde_json::Map::new();
     for vm_id in body.vm_ids.iter().take(64) {
+        if crate::project_rbac::check_vm(&state, &actor, *vm_id, &axum::http::Method::GET)
+            .await
+            .is_err()
+        {
+            continue;
+        }
         let row: Result<(String, Option<Uuid>, String), sqlx::Error> = crate::db::query_as(
             "SELECT name, host_id, COALESCE(inventory_source, 'libvirt') FROM vms WHERE id = ?",
         )
@@ -2457,6 +2464,12 @@ pub async fn batch_vm_guest_ips(
     require_operator(&actor)?;
     let mut items = serde_json::Map::new();
     for vm_id in body.vm_ids.iter().take(64) {
+        if crate::project_rbac::check_vm(&state, &actor, *vm_id, &axum::http::Method::GET)
+            .await
+            .is_err()
+        {
+            continue;
+        }
         let row: Result<(String, Option<Uuid>, String), sqlx::Error> = crate::db::query_as(
             "SELECT name, host_id, COALESCE(inventory_source, 'libvirt') FROM vms WHERE id = ?",
         )
