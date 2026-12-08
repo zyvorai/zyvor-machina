@@ -18,6 +18,9 @@
 - **The home headline counts your apps.** It no longer says "All systems go" while a deployment is down or only
   partly ready, and it names the problem. The Kubernetes page header is compact, and the network canvas figures
   take one short strip instead of a screenful.
+- **Platform pages first.** With the fleet controller running, Host Backups leaves the menus like the other host
+  pages, and the `g v/c/n/s/b` shortcuts open the platform pages. Host pages stay reachable by address, search
+  and links from the platform pages, and are unchanged on a host without the controller.
 - **Counts and sizes.** The top bar's "failed task" badge now drops acknowledged failures, a VM under 1 GiB no
   longer shows "0 GiB" of memory, and "1 need backup" reads "1 needs backup".
 - **Page tidy-up.** A shorter home headline so the machines show on a laptop screen; no repeated summary line on
