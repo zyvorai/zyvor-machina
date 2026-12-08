@@ -108,10 +108,13 @@ export default function PlatformNetworkCanvas() {
   const workloads = data?.network_pulse?.workloads?.workloads ?? []
   const timelineEvents = data?.network_pulse?.timeline?.events ?? []
 
+  const notes = [...new Set((data?.topology.warnings ?? []).filter((w) => w.severity === 'info').map((w) => w.message))]
+
   const localAnomalies = useMemo(() => {
     const found: string[] = []
     for (const w of data?.topology.warnings ?? []) {
-      found.push(w.message)
+      // "info" entries (a switch not advertising LLDP, say) are not anomalies.
+      if (w.severity !== 'info') found.push(w.message)
     }
     const pw = data?.anomalies?.anomalies ?? data?.network_pulse?.anomalies?.anomalies ?? []
     for (const a of pw.slice(0, 8)) {
@@ -296,7 +299,7 @@ export default function PlatformNetworkCanvas() {
           </MacGlassPanel>
         )}
 
-        {workloads.length > 0 && (
+        {svcNodes.length === 0 && workloads.length > 0 && (
           <MacGlassPanel title="Workloads" subtitle="Workloads seen in eBPF flows">
             <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 text-xs">
               {workloads.slice(0, 18).map((w) => (
@@ -381,6 +384,9 @@ export default function PlatformNetworkCanvas() {
               </div>
             ))}
           </div>
+          {notes.map((note) => (
+            <p key={note} className="text-xs text-[var(--text-muted)] mt-3">{note}</p>
+          ))}
           {(data?.topology.edges?.length ?? 0) > 0 && (
             <ul className="text-xs text-[var(--text-muted)] space-y-1 mt-3 max-h-32 overflow-y-auto">
               {data!.topology.edges.slice(0, 20).map((e) => (

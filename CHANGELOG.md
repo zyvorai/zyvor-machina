@@ -18,6 +18,11 @@
 - **The home headline counts your apps.** It no longer says "All systems go" while a deployment is down or only
   partly ready, and it names the problem. The Kubernetes page header is compact, and the network canvas figures
   take one short strip instead of a screenful.
+- **Counts and sizes.** The top bar's "failed task" badge now drops acknowledged failures, a VM under 1 GiB no
+  longer shows "0 GiB" of memory, and "1 need backup" reads "1 needs backup".
+- **Page tidy-up.** A shorter home headline so the machines show on a laptop screen; no repeated summary line on
+  Storage; the network canvas lists workloads once and shows informational LLDP notes quietly instead of as
+  anomalies; the Kubernetes panels are spaced and aligned. A missing licence header that kept CI red is added.
 - **Other pages redrawn.** Host: CPU and memory gauges. Storage: a fill bar per disk, with pools that share one
   drawn together. Kubernetes: deployments as blocks by namespace. Security Center: the score as a ring. Topology: the
   cluster as host cards, shown first. Network canvas: a quiet "no traffic yet" state instead of zeros, repeated

@@ -1,6 +1,7 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
+import { formatVmMemoryGiB } from '../../utils/vmVisual'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 import { ArrowLeft, Copy, Play, Square, RotateCcw, Trash2, Terminal, MoveRight, Archive, HardDrive, Activity, Shield, ExternalLink, Monitor, Pause, Power, Server, Loader2, Network, ToggleLeft, ToggleRight, FolderOpen, Cpu } from 'lucide-react'
@@ -1348,11 +1349,11 @@ export default function PlatformVmDetail() {
                       </div>
                       <div>
                         <dt className="text-xs text-[var(--text-muted)]">Current memory</dt>
-                        <dd className="text-[var(--text-primary)]">{Math.round(computeTopology.current_memory_kib / 1024 / 1024)} GiB</dd>
+                        <dd className="text-[var(--text-primary)]">{formatVmMemoryGiB(computeTopology.current_memory_kib / 1024)}</dd>
                       </div>
                       <div>
                         <dt className="text-xs text-[var(--text-muted)]">Maximum memory</dt>
-                        <dd className="text-[var(--text-primary)]">{Math.round(computeTopology.max_memory_kib / 1024 / 1024)} GiB</dd>
+                        <dd className="text-[var(--text-primary)]">{formatVmMemoryGiB(computeTopology.max_memory_kib / 1024)}</dd>
                       </div>
                       {computeTopology.has_vfio_hostdev && (
                         <div className="sm:col-span-2 text-xs text-amber-600/90">

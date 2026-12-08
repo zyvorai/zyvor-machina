@@ -186,7 +186,7 @@ export default function MissionControlMachines({ state, apps, missingImagesCount
           {(missingImagesCount > 0 || unprotected > 0 || needsAttention > 0) && (
           <nav className="apple-cta-row" aria-label="Briefing actions">
             {missingImagesCount > 0 && <Link to="/platform/vm-builder" className="apple-text-link">Missing golden images <span aria-hidden>›</span></Link>}
-            {unprotected > 0 && <Link to="/platform/vms?folder=unprotected" className="apple-text-link">{unprotected} need backup <span aria-hidden>›</span></Link>}
+            {unprotected > 0 && <Link to="/platform/vms?folder=unprotected" className="apple-text-link">{unprotected} {unprotected === 1 ? 'needs' : 'need'} backup <span aria-hidden>›</span></Link>}
             {needsAttention > 0 && (
               <button type="button" className="apple-text-link" onClick={() => dispatchOpenSpotlight('analyze fleet health and guest agents')}>
                 Ask {ZYRA_ASSISTANT_NAME} <span aria-hidden>›</span>

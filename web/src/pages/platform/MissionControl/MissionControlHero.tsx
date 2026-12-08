@@ -85,7 +85,7 @@ export default function MissionControlHero({ state, apps, warnings, onCreateVm }
               data-testid="attention-mode-toggle"
             >
               <AlertTriangle className="w-4 h-4" />
-              {needsAttention} need attention
+              {needsAttention} {needsAttention === 1 ? 'needs' : 'need'} attention
             </button>
           )}
         </div>
