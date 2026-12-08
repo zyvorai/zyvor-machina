@@ -37,6 +37,7 @@ describe('vmVisual', () => {
 
   it('formats memory safely when mib is missing', () => {
     expect(formatVmMemoryGiB(1024)).toBe('1 GiB')
+    expect(formatVmMemoryGiB(256)).toBe('256 MiB')
     expect(formatVmMemoryGiB(undefined)).toBe('—')
     expect(formatVmMemoryGiB(null)).toBe('—')
   })

@@ -343,7 +343,6 @@ export default function PlatformStorage() {
         <div className="space-y-4">
           {fleetStorage && (
             <>
-              <p className="text-sm text-[var(--text-muted)]">{fleetStorage.summary}</p>
               {(fleetStorage.pools?.length ?? 0) > 0 && (
                 <>
                   <h2 className="text-sm font-semibold text-[var(--text-secondary)]">Pool health</h2>

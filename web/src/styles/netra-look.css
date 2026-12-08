@@ -1160,7 +1160,7 @@ html[data-theme='tahoe-light'] :is([class~='text-red-700'], [class*='text-red-70
   flex-direction: column;
   align-items: center;
   text-align: center;
-  padding-top: clamp(2.5rem, 7vh, 4.5rem);
+  padding-top: clamp(1.25rem, 3vh, 2.5rem);
 }
 .mc-hero-eyebrow {
   margin: 0;
@@ -1172,7 +1172,7 @@ html[data-theme='tahoe-light'] :is([class~='text-red-700'], [class*='text-red-70
 /* !important: main.css shrinks every h1 on narrow screens. */
 .mc-hero-title {
   margin: 0.35rem 0 0;
-  font-size: clamp(2.5rem, 7vw, 5rem) !important;
+  font-size: clamp(2.25rem, 5vw, 3.5rem) !important;
   font-weight: 600;
   line-height: 1.05;
   letter-spacing: -0.03em;

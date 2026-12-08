@@ -57,11 +57,7 @@ pub async fn overview(
         crate::db::query_scalar("SELECT COUNT(*) FROM tasks WHERE status IN ('pending', 'running')")
             .fetch_one(pool)
             .await?;
-    let failed_tasks_24h: i64 = crate::db::query_scalar(
-        "SELECT COUNT(*) FROM tasks WHERE status = 'failed' AND created_at > datetime('now', '-24 hours')",
-    )
-    .fetch_one(pool)
-    .await?;
+    let failed_tasks_24h = new_failures_24h(pool).await?;
     let unread_notifications: i64 =
         crate::db::query_scalar("SELECT COUNT(*) FROM notification_outbox WHERE delivered = FALSE")
             .fetch_one(pool)
@@ -92,4 +88,39 @@ pub async fn overview(
         pressure_hosts: linux.pressure_hosts,
         linux_summary: linux.summary,
     })
+}
+
+/// Failures the top bar should still point at: acknowledging one removes it from the count.
+async fn new_failures_24h(pool: &crate::db::DbPool) -> Result<i64, sqlx::Error> {
+    crate::db::query_scalar(
+        "SELECT COUNT(*) FROM tasks WHERE status = 'failed' AND acknowledged_at IS NULL AND created_at > datetime('now', '-24 hours')",
+    )
+    .fetch_one(pool)
+    .await
+}
+
+#[cfg(test)]
+mod tests {
+    #[tokio::test]
+    async fn acknowledged_failures_are_not_counted() {
+        let pool = crate::db::testing::pool().await;
+        for acknowledged in [false, true] {
+            crate::db::query(
+                "INSERT INTO tasks (id, operation, status, payload) VALUES (?, 'host.inventory', 'failed', '{}')",
+            )
+            .bind(uuid::Uuid::new_v4())
+            .execute(&pool)
+            .await
+            .unwrap();
+            if acknowledged {
+                crate::db::query("UPDATE tasks SET acknowledged_at = CURRENT_TIMESTAMP")
+                    .execute(&pool)
+                    .await
+                    .unwrap();
+                assert_eq!(super::new_failures_24h(&pool).await.unwrap(), 0);
+            } else {
+                assert_eq!(super::new_failures_24h(&pool).await.unwrap(), 1);
+            }
+        }
+    }
 }

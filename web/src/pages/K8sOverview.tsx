@@ -600,7 +600,7 @@ export default function K8sOverviewPage() {
   if (isKubectlMissing(loadError)) return <K8sNotSetUp detail={loadError} onRetry={() => void load()} />
 
   return (
-    <PageLayout hideHeader className="min-w-0 !space-y-0">
+    <PageLayout hideHeader className="min-w-0" contentClassName="flex flex-col gap-4">
       {loadError && (
         <div className="sticky top-2 z-30">
           <K8sConnectionErrorBanner
@@ -664,7 +664,7 @@ export default function K8sOverviewPage() {
           </div>
         </header>
 
-        <section aria-label="Cluster summary" className="apple-section apple-section--tight">
+        <section aria-label="Cluster summary">
           <K8sAppsPicture context={context || undefined} refreshKey={overview} />
           <div className="nl-figures">
             {primaryCounts.map((c) => (

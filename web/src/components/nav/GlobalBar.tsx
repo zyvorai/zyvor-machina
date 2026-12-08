@@ -141,7 +141,7 @@ export default function GlobalBar({ onBurger, needsAttention = 0 }: { onBurger: 
               onMouseEnter={() => setOpenGroup(null)}
             >
               Machine Finder
-              {needsAttention > 0 ? <i className="gnb-attn" title={`${needsAttention} need attention`} aria-label={`${needsAttention} need attention`} /> : null}
+              {needsAttention > 0 ? <i className="gnb-attn" title={`${needsAttention} ${needsAttention === 1 ? 'needs' : 'need'} attention`} aria-label={`${needsAttention} ${needsAttention === 1 ? 'needs' : 'need'} attention`} /> : null}
             </Link>
             {groups.map((group) => (
               <button

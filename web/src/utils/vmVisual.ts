@@ -74,5 +74,6 @@ export function vmStatusBadgeClasses(
 export function formatVmMemoryGiB(mib: number | undefined | null): string {
   const n = Number(mib)
   if (!Number.isFinite(n) || n <= 0) return '—'
-  return `${Math.round(n / 1024)} GiB`
+  // A small VM is not "0 GiB".
+  return n < 1024 ? `${Math.round(n)} MiB` : `${Math.round(n / 1024)} GiB`
 }
