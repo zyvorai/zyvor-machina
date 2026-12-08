@@ -1,7 +1,6 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
-import { isRoutineSuccess } from '../../utils/routineTasks'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { ClipboardList, X } from 'lucide-react'
@@ -46,15 +45,20 @@ export default function PlatformTasks() {
     return () => window.clearTimeout(t)
   }, [opFilter])
 
+  const [showRoutine, setShowRoutine] = useState(false)
+  // An operation filter or a linked task shows everything it asked for.
+  // The controller leaves upkeep out, so it cannot crowd older tasks off the list.
+  const hideRoutine = !showRoutine && !debouncedOpFilter && !highlightTaskId
+
   const load = useCallback(async () => {
     const seq = ++loadSeq.current
     setError(null)
     try {
       const operation = debouncedOpFilter || undefined
       const [tasks, health, all, failures] = await Promise.all([
-        listPlatformTasks({ status: filter || undefined, operation }),
+        listPlatformTasks({ status: filter || undefined, operation, hideRoutine }),
         getPlatformHealth().catch(() => null),
-        filter ? listPlatformTasks({ operation }) : null,
+        filter ? listPlatformTasks({ operation, hideRoutine }) : null,
         filter === 'failed' ? null : listPlatformTasks({ status: 'failed', operation }),
       ])
       if (seq !== loadSeq.current) return // a newer load superseded this one
@@ -68,7 +72,7 @@ export default function PlatformTasks() {
     } finally {
       if (seq === loadSeq.current) setLoading(false)
     }
-  }, [filter, debouncedOpFilter])
+  }, [filter, debouncedOpFilter, hideRoutine])
 
   useEffect(() => { void load() }, [load])
 
@@ -101,12 +105,6 @@ export default function PlatformTasks() {
     }, 8000)
     return () => window.clearTimeout(t)
   }, [highlightRow, searchParams, setSearchParams])
-
-  const [showRoutine, setShowRoutine] = useState(false)
-  // An operation filter or a linked task shows everything it asked for.
-  const hideRoutine = !showRoutine && !opFilter && !highlightTaskId
-  const visible = hideRoutine ? rows.filter((t) => !isRoutineSuccess(t)) : rows
-  const hiddenCount = rows.length - visible.length
 
   const statusCounts = {
     '': recent.length,
@@ -204,17 +202,20 @@ export default function PlatformTasks() {
           </button>
         )}
       </div>
-      {(hiddenCount > 0 || showRoutine) && (
-        <label className="flex items-center gap-2 text-sm text-[var(--text-muted)]">
-          <input type="checkbox" checked={showRoutine} onChange={(e) => setShowRoutine(e.target.checked)} />
-          Show routine upkeep{hiddenCount > 0 ? ` (${hiddenCount} hidden)` : ''}
-        </label>
-      )}
-      {visible.length === 0 && !error ? (
-        <PlatformEmptyState title="No tasks" subtitle="Operations like VM create, migrate, and backup appear here." />
+      <label className="flex items-center gap-2 text-sm text-[var(--text-muted)]">
+        <input type="checkbox" checked={showRoutine} onChange={(e) => setShowRoutine(e.target.checked)} />
+        Show routine upkeep
+      </label>
+      {rows.length === 0 && !error ? (
+        <PlatformEmptyState
+          title="No tasks"
+          subtitle={hideRoutine
+            ? 'Nothing to show besides routine upkeep. Operations like VM create, migrate, and backup appear here.'
+            : 'Operations like VM create, migrate, and backup appear here.'}
+        />
       ) : (
         <ul className="space-y-2">
-          {visible.map((t) => {
+          {rows.map((t) => {
             const highlighted = highlightRow?.id === t.id
             return (
             <li

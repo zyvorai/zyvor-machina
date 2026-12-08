@@ -37,7 +37,7 @@ reqwest = { workspace = true }
 dns-lookup = "4"
 axum-server = { workspace = true }
 sd-notify = "0.5"
-jsonwebtoken = { version = "11", features = ["rust_crypto"] }
+jsonwebtoken = { version = "12", features = ["rust_crypto"] }
 # rustls 0.23 requires an explicit process default CryptoProvider when deps enable multiple backends.
 rustls = { version = "0.23", default-features = false, features = ["std", "ring", "tls12"] }
 portable-pty = { workspace = true }

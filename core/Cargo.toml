@@ -27,7 +27,7 @@ prom-remote-api = { version = "0.3", default-features = false }
 # Held at 0.11: prom-remote-api 0.3 (Prometheus remote-write types) is built on prost 0.11 and the types must match.
 prost = "0.11"
 snap = { version = "1", default-features = false }
-jsonwebtoken = { version = "11", features = ["rust_crypto"] }
+jsonwebtoken = { version = "12", features = ["rust_crypto"] }
 
 [dev-dependencies]
 wiremock = "0.6"

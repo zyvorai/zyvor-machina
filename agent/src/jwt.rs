@@ -38,6 +38,6 @@ pub fn issue_local_token(secret: &str, ttl_secs: i64) -> anyhow::Result<String> 
     Ok(encode(
         &Header::default(),
         &claims,
-        &EncodingKey::from_secret(secret.as_bytes()),
+        &EncodingKey::from_secret(secret.as_bytes())?,
     )?)
 }

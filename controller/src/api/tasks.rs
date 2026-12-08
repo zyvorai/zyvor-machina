@@ -37,10 +37,41 @@ pub struct TaskQuery {
     pub operation: Option<String>,
     #[serde(default = "default_limit")]
     pub limit: i64,
+    /// Leave out successful timer upkeep, before the limit is applied.
+    #[serde(default)]
+    pub hide_routine: bool,
 }
 
 fn default_limit() -> i64 {
     200
+}
+
+/// Newest tasks first. An empty status or operation matches every task.
+async fn fetch_tasks(
+    pool: &crate::db::DbPool,
+    q: &TaskQuery,
+    limit: i64,
+) -> Result<Vec<TaskRow>, sqlx::Error> {
+    let status = q.status.as_deref().unwrap_or("");
+    let operation = format!("%{}%", q.operation.as_deref().unwrap_or(""));
+    crate::db::query_as::<_, TaskRow>(
+        "SELECT id, operation, status, progress, message,
+                strftime('%Y-%m-%dT%H:%M:%SZ', created_at) AS created_at
+         FROM tasks
+         WHERE (? = '' OR status = ?)
+           AND operation LIKE ?
+           AND (? = FALSE
+                OR operation NOT IN ('host.inventory', 'kubevirt.inventory')
+                OR status NOT IN ('completed', 'succeeded'))
+         ORDER BY created_at DESC LIMIT ?",
+    )
+    .bind(status)
+    .bind(status)
+    .bind(operation)
+    .bind(q.hide_routine)
+    .bind(limit)
+    .fetch_all(pool)
+    .await
 }
 
 pub async fn list_tasks(
@@ -50,52 +81,7 @@ pub async fn list_tasks(
 ) -> Result<Json<Vec<TaskRow>>, ApiError> {
     require_operator(&actor)?;
     let limit = q.limit.clamp(1, 500);
-    let rows = match (&q.status, &q.operation) {
-        (Some(status), Some(op)) if !status.is_empty() && !op.is_empty() => {
-            crate::db::query_as::<_, TaskRow>(
-                "SELECT id, operation, status, progress, message,
-                        strftime('%Y-%m-%dT%H:%M:%SZ', created_at) AS created_at
-                 FROM tasks WHERE status = ? AND operation LIKE ? ORDER BY created_at DESC LIMIT ?",
-            )
-            .bind(status)
-            .bind(format!("%{op}%"))
-            .bind(limit)
-            .fetch_all(&state.pool)
-            .await?
-        }
-        (Some(status), _) if !status.is_empty() => {
-            crate::db::query_as::<_, TaskRow>(
-                "SELECT id, operation, status, progress, message,
-                        strftime('%Y-%m-%dT%H:%M:%SZ', created_at) AS created_at
-                 FROM tasks WHERE status = ? ORDER BY created_at DESC LIMIT ?",
-            )
-            .bind(status)
-            .bind(limit)
-            .fetch_all(&state.pool)
-            .await?
-        }
-        (_, Some(op)) if !op.is_empty() => {
-            crate::db::query_as::<_, TaskRow>(
-                "SELECT id, operation, status, progress, message,
-                        strftime('%Y-%m-%dT%H:%M:%SZ', created_at) AS created_at
-                 FROM tasks WHERE operation LIKE ? ORDER BY created_at DESC LIMIT ?",
-            )
-            .bind(format!("%{op}%"))
-            .bind(limit)
-            .fetch_all(&state.pool)
-            .await?
-        }
-        _ => {
-            crate::db::query_as::<_, TaskRow>(
-                "SELECT id, operation, status, progress, message,
-                        strftime('%Y-%m-%dT%H:%M:%SZ', created_at) AS created_at
-                 FROM tasks ORDER BY created_at DESC LIMIT ?",
-            )
-            .bind(limit)
-            .fetch_all(&state.pool)
-            .await?
-        }
-    };
+    let rows = fetch_tasks(&state.pool, &q, limit).await?;
     Ok(Json(rows))
 }
 
@@ -216,4 +202,47 @@ pub async fn retry_task(
         status: "pending".into(),
         operation: row.0,
     }))
+}
+
+#[cfg(test)]
+mod list_tests {
+    use super::*;
+
+    #[tokio::test]
+    async fn routine_upkeep_does_not_crowd_out_older_tasks() {
+        let pool = crate::db::testing::pool().await;
+        for (operation, status, at) in [
+            ("vm.create", "completed", "2026-01-01 00:00:00"),
+            ("host.inventory", "failed", "2026-01-02 00:00:00"),
+            ("host.inventory", "completed", "2026-01-03 00:00:00"),
+            ("kubevirt.inventory", "completed", "2026-01-04 00:00:00"),
+        ] {
+            crate::db::query(
+                "INSERT INTO tasks (id, operation, status, created_at) VALUES (?, ?, ?, ?)",
+            )
+            .bind(Uuid::new_v4())
+            .bind(operation)
+            .bind(status)
+            .bind(at)
+            .execute(&pool)
+            .await
+            .unwrap();
+        }
+        let mut q = TaskQuery {
+            status: None,
+            operation: None,
+            limit: 2,
+            hide_routine: true,
+        };
+        let names = |rows: Vec<TaskRow>| rows.into_iter().map(|t| t.operation).collect::<Vec<_>>();
+        let rows = fetch_tasks(&pool, &q, 2).await.unwrap();
+        assert_eq!(names(rows), ["host.inventory", "vm.create"]);
+        q.hide_routine = false;
+        let rows = fetch_tasks(&pool, &q, 2).await.unwrap();
+        assert_eq!(names(rows), ["kubevirt.inventory", "host.inventory"]);
+        q.status = Some("completed".into());
+        q.operation = Some("vm.".into());
+        let rows = fetch_tasks(&pool, &q, 2).await.unwrap();
+        assert_eq!(names(rows), ["vm.create"]);
+    }
 }

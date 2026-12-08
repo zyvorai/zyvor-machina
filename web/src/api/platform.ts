@@ -674,10 +674,11 @@ export const acknowledgeTaskFailures = (operation?: string) =>
     body: JSON.stringify(operation ? { operation } : {}),
   })
 
-export const listPlatformTasks = (params?: { status?: string; operation?: string }) => {
+export const listPlatformTasks = (params?: { status?: string; operation?: string; hideRoutine?: boolean }) => {
   const q = new URLSearchParams()
   if (params?.status) q.set('status', params.status)
   if (params?.operation) q.set('operation', params.operation)
+  if (params?.hideRoutine) q.set('hide_routine', 'true')
   const qs = q.toString()
   return platformFetch<PlatformTask[]>(`/api/v1/tasks${qs ? `?${qs}` : ''}`)
 }

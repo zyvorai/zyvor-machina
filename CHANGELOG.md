@@ -15,6 +15,9 @@
 - **"Needs attention" says why**, with links. The setup checklist no longer marks failover done on a single host.
 - **Task counts.** Failed counts all recent failures, not only those among the newest tasks; KubeVirt inventory runs
   are hidden as routine; the Templates page no longer links to itself.
+- **Dependency updates.** `jsonwebtoken` 12 (moves `rsa` to 0.10) and DOMPurify 3.5.1 in the docs site.
+- **Older tasks stay visible.** Routine upkeep is left out by the controller before the newest 200 are taken, so it no
+  longer crowds your own operations off the Tasks page.
 - **Plainer pages.** Alerts are titled in words, Tasks hides routine upkeep, API paths are off screen, the Templates
   page is titled Templates, and the host page has one Sync and one Validate button.
 - **Fewer repeats in the menus.** Workloads no longer lists Overview, Machine Finder or Create VM, and Infra no longer

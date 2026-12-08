@@ -42,7 +42,7 @@ pub fn issue_token(
     Ok(encode(
         &Header::default(),
         &claims,
-        &EncodingKey::from_secret(secret.as_bytes()),
+        &EncodingKey::from_secret(secret.as_bytes())?,
     )?)
 }
 
@@ -51,7 +51,9 @@ pub fn verify_token(secret: &str, token: &str) -> anyhow::Result<Claims> {
     let mut last = None;
     let mut claims = None;
     for key in std::iter::once(secret).chain(previous.split(',').map(str::trim).filter(|s| !s.is_empty())) {
-        match decode::<Claims>(token, &DecodingKey::from_secret(key.as_bytes()), &Validation::default()) {
+        let attempt = DecodingKey::from_secret(key.as_bytes())
+            .and_then(|key| decode::<Claims>(token, &key, &Validation::default()));
+        match attempt {
             Ok(data) => { claims = Some(data.claims); break; }
             Err(e) => last = Some(e),
         }

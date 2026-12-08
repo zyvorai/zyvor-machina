@@ -490,7 +490,7 @@ fn actor_from_platform_jwt(token: &str) -> Option<RequestActor> {
     validation.set_required_spec_claims(&["exp", "iss"]);
     let data = decode::<PlatformJwtClaims>(
         token,
-        &DecodingKey::from_secret(secret.as_bytes()),
+        &DecodingKey::from_secret(secret.as_bytes()).ok()?,
         &validation,
     )
     .ok()?;
