@@ -16,6 +16,7 @@ import UpdateBanner from '../../../components/platform/UpdateBanner'
 import { openQuickCreateVm } from '../../../hooks/usePlatformVmCreate'
 import MissionControlLaunchpad from './MissionControlLaunchpad'
 import MissionControlMachines from './MissionControlMachines'
+import { useApps } from './useApps'
 import { useMissionControlFleet } from './useMissionControlFleet'
 import EnterpriseSecurityStrip from '../../../components/platform/EnterpriseSecurityStrip'
 
@@ -50,6 +51,8 @@ export default function MissionControlPage() {
     }
   }, [searchParams])
 
+  const apps = useApps()
+
   const warnings = useMemo(
     () => fleetAlertCount(state.hosts.length - state.onlineHosts, state.failedTasks, state.notices),
     [state.hosts.length, state.onlineHosts, state.failedTasks, state.notices],
@@ -79,11 +82,11 @@ export default function MissionControlPage() {
           </div>
         )}
 
-        <MissionControlHero state={state} warnings={warnings} onCreateVm={openQuickCreateVm} />
+        <MissionControlHero state={state} apps={apps} warnings={warnings} onCreateVm={openQuickCreateVm} />
 
         <UpdateBanner />
 
-        <MissionControlMachines state={state} missingImagesCount={missingImagesCount} />
+        <MissionControlMachines state={state} apps={apps} missingImagesCount={missingImagesCount} />
 
         <MissionControlGetStarted state={state} onCreateVm={openQuickCreateVm} />
 

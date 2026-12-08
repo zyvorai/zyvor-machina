@@ -3,36 +3,15 @@
 
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import { getK8sDeployments, type K8sDeployment } from '../../../api/k8s'
 import type { PlatformHost, PlatformVm } from '../../../api/platform'
 import RingGauge from '../../../components/kit/RingGauge'
 import { ZYRA_ASSISTANT_NAME } from '../../../config/aiBrand'
-import { appHealth } from '../../../utils/appHealth'
 import { dispatchOpenSpotlight } from '../../../utils/platformJarvisShell'
+import type { Apps } from './useApps'
 import type { MissionControlFleetState } from './useMissionControlFleet'
 
-const REFRESH_MS = 30_000
 const MAX_HOSTS = 9
 const MAX_CHIPS = 12
-
-type Apps = ReturnType<typeof appHealth> & { stale: boolean }
-
-/** The apps the local cluster runs; empty when there is no cluster. */
-function useApps(): Apps {
-  const [rows, setRows] = useState<K8sDeployment[]>([])
-  const [stale, setStale] = useState(false)
-  useEffect(() => {
-    let alive = true
-    const load = () =>
-      getK8sDeployments()
-        .then((r) => { if (alive) { setRows(r.items); setStale(false) } })
-        .catch(() => { if (alive) setStale(true) })
-    void load()
-    const timer = window.setInterval(load, REFRESH_MS)
-    return () => { alive = false; window.clearInterval(timer) }
-  }, [])
-  return { ...appHealth(rows), stale }
-}
 
 function percent(used: number | undefined, total: number | undefined): number | null {
   return total && total > 0 ? ((used ?? 0) / total) * 100 : null
@@ -116,13 +95,13 @@ function HostCard({ host, vms, storage, apps }: { host: PlatformHost; vms: Platf
 
 type Props = {
   state: MissionControlFleetState
+  apps: Apps
   missingImagesCount?: number
 }
 
 /** The fleet as one picture: each machine, how full it is, and what is running on it by name. */
-export default function MissionControlMachines({ state, missingImagesCount = 0 }: Props) {
+export default function MissionControlMachines({ state, apps, missingImagesCount = 0 }: Props) {
   const { hosts, vms, capacity, loading, unprotected, needsAttention, updatedAt } = state
-  const apps = useApps()
   const hasApps = apps.apps.length > 0 || apps.system.total > 0
   const standalone = state.notConfigured
   const down = Boolean(state.error) && !loading

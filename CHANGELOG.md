@@ -15,6 +15,9 @@
 - **"Needs attention" says why**, with links. The setup checklist no longer marks failover done on a single host.
 - **Task counts.** Failed counts all recent failures, not only those among the newest tasks; KubeVirt inventory runs
   are hidden as routine; the Templates page no longer links to itself.
+- **The home headline counts your apps.** It no longer says "All systems go" while a deployment is down or only
+  partly ready, and it names the problem. The Kubernetes page header is compact, and the network canvas figures
+  take one short strip instead of a screenful.
 - **Other pages redrawn.** Host: CPU and memory gauges. Storage: a fill bar per disk, with pools that share one
   drawn together. Kubernetes: deployments as blocks by namespace. Security Center: the score as a ring. Topology: the
   cluster as host cards, shown first. Network canvas: a quiet "no traffic yet" state instead of zeros, repeated

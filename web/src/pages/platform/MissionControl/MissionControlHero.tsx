@@ -1,26 +1,31 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
+import { appProblems } from '../../../utils/appHealth'
 import { countAlertNotices } from '../../../utils/fleetAlerts'
 import { AlertTriangle } from 'lucide-react'
 import { Link } from 'react-router'
 import { formatFleetDisplayTitle } from '../../../utils/fleetDisplayName'
+import type { Apps } from './useApps'
 import type { MissionControlFleetState } from './useMissionControlFleet'
 
 type Props = {
   state: MissionControlFleetState
+  apps: Apps
   warnings: number
   onCreateVm: () => void
 }
 
-export default function MissionControlHero({ state, warnings, onCreateVm }: Props) {
+export default function MissionControlHero({ state, apps, warnings, onCreateVm }: Props) {
   const { cluster, hosts, onlineHosts, needsAttention, attentionMode, setAttentionMode } = state
   const fleetTitle = formatFleetDisplayTitle(cluster, hosts)
-  const healthy = !state.loading && hosts.length > 0 && warnings === 0 && onlineHosts === hosts.length
+  const appTrouble = appProblems(apps)
+  const healthy = !state.loading && hosts.length > 0 && warnings === 0 && onlineHosts === hosts.length && appTrouble.length === 0
 
   const controlPlaneDown = Boolean(state.error)
   const standalone = state.notConfigured
-  const status: 'connecting' | 'offline' | 'degraded' | 'operational' = state.loading
+  // Never claim all is well before the apps have answered.
+  const status: 'connecting' | 'offline' | 'degraded' | 'operational' = state.loading || (healthy && !apps.loaded)
     ? 'connecting'
     : controlPlaneDown
       ? 'offline'
@@ -37,6 +42,7 @@ export default function MissionControlHero({ state, warnings, onCreateVm }: Prop
   const offline = hosts.length - onlineHosts
   const noticeCount = countAlertNotices(state.notices)
   const reasons = status !== 'degraded' || standalone ? [] : [
+    ...appTrouble.map((text) => ({ to: '/k8s/workloads', text })),
     ...(hosts.length === 0 ? [{ to: '/platform/enroll', text: 'No hosts yet' }] : []),
     ...(offline > 0 ? [{ to: '/platform/hosts', text: `${offline} host${offline === 1 ? '' : 's'} offline` }] : []),
     ...(state.failedTasks > 0 ? [{ to: '/platform/tasks', text: `${state.failedTasks} failed task${state.failedTasks === 1 ? '' : 's'}` }] : []),
@@ -61,7 +67,7 @@ export default function MissionControlHero({ state, warnings, onCreateVm }: Prop
         {reasons.length > 0 && (
           <p className="apple-cta-row" data-testid="attention-reasons">
             {reasons.map((r) => (
-              <Link key={r.to} to={r.to} className="apple-text-link">
+              <Link key={r.text} to={r.to} className="apple-text-link">
                 {r.text} <span aria-hidden>›</span>
               </Link>
             ))}
