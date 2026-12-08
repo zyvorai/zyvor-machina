@@ -2,29 +2,24 @@
 
 ## Purpose
 
-Event Log — Machina Platform page at `/platform/events`.
-
-## When to use it
-
-- Operate **Platform events** when your job matches this page
-- Use Overview (`/platform`) for fleet-wide work; use Core routes for this host only
-- Confirm PAM/OIDC login and roles if actions are missing
+Audit entries, events and tasks from the controller, in one filterable list.
 
 ## How to get there
 
 - Route: `/platform/events`
-- Nav: **Platform → Event Log** (or spotlight / Finder search)
+- Search: press ⌘K (Ctrl+K) and type **Event Log**
 
-## Operate from the console (UX)
+## What you can do
 
-1. Open the route against the Machina daemon (`https://<host>:5092`) and wait for live data.
-2. Filters / tabs: **All / Audit / Events / Tasks**.
-3. Apply filters.
-4. Refresh.
-5. **Empty:** No platform events.
-6. **Success:** Filtered rows appear.
+- Switch tabs or filter: All / Audit / Events / Tasks.
+- Apply filters.
+- Refresh.
 
-If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Overview enrollment.
+**If it is empty:** No platform events.
+
+**It worked when:** Filtered rows appear.
+
+If the page stays empty, check the daemon (`/api/v1/health`), the libvirt connection, and whether the feature needs Fleet Cloud or the platform controller.
 
 ## Related pages
 

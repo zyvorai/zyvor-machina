@@ -2,31 +2,26 @@
 
 ## Purpose
 
-Instances — Machina Fleet Cloud page at `/fleet-cloud/instances`.
-
-## When to use it
-
-- Operate **Fleet Cloud Instances** when your job matches this page
-- Use Overview (`/platform`) for fleet-wide work; use Core routes for this host only
-- Confirm PAM/OIDC login and roles if actions are missing
+List instances by project, start, stop and reboot them, and open their consoles.
 
 ## How to get there
 
 - Route: `/fleet-cloud/instances`
-- Nav: **Fleet Cloud → Instances** (or spotlight / Finder search)
+- Search: press ⌘K (Ctrl+K) and type **Instances**
 
-## Operate from the console (UX)
+## What you can do
 
-1. Open the route against the Machina daemon (`https://<host>:5092`) and wait for live data.
-2. Filters / tabs: **Project scope**.
-3. Create instance.
-4. Start/Stop/Reboot.
-5. Refresh.
-6. Console.
-7. **Empty:** No instances → Create.
-8. **Success:** Instance ACTIVE.
+- Switch tabs or filter: Project scope.
+- Create instance.
+- Start/Stop/Reboot.
+- Refresh.
+- Console.
 
-If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Overview enrollment.
+**If it is empty:** No instances → Create.
+
+**It worked when:** Instance ACTIVE.
+
+If the page stays empty, check the daemon (`/api/v1/health`), the libvirt connection, and whether the feature needs Fleet Cloud or the platform controller.
 
 ## Related pages
 

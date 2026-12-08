@@ -2,29 +2,24 @@
 
 ## Purpose
 
-Storage (Atlas) — Machina Platform page at `/platform/storage-atlas`.
-
-## When to use it
-
-- Operate **Storage (Atlas)** when your job matches this page
-- Use Overview (`/platform`) for fleet-wide work; use Core routes for this host only
-- Confirm PAM/OIDC login and roles if actions are missing
+VM storage provided by Atlas (Ceph, NFS or ZFS).
 
 ## How to get there
 
 - Route: `/platform/storage-atlas`
-- Nav: **Platform → Storage (Atlas)** (or spotlight / Finder search)
+- Search: press ⌘K (Ctrl+K) and type **Storage (Atlas)**
 
-## Operate from the console (UX)
+## What you can do
 
-1. Open the route against the Machina daemon (`https://<host>:5092`) and wait for live data.
-2. Filters / tabs: **Backend cards (Ceph/NFS/ZFS)**.
-3. New volume.
-4. Restore.
-5. **Empty:** Atlas disabled / unreachable.
-6. **Success:** Backend healthy; volume ops.
+- Switch tabs or filter: Backend cards (Ceph/NFS/ZFS).
+- New volume.
+- Restore.
 
-If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Overview enrollment.
+**If it is empty:** Atlas disabled / unreachable.
+
+**It worked when:** Backend healthy; volume ops.
+
+If the page stays empty, check the daemon (`/api/v1/health`), the libvirt connection, and whether the feature needs Fleet Cloud or the platform controller.
 
 ## Related pages
 

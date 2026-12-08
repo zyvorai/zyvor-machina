@@ -2,31 +2,26 @@
 
 ## Purpose
 
-K8s Workloads — Machina Kubernetes page at `/k8s/workloads`.
-
-## When to use it
-
-- Operate **Kubernetes Workloads** when your job matches this page
-- Use Overview (`/platform`) for fleet-wide work; use Core routes for this host only
-- Confirm PAM/OIDC login and roles if actions are missing
+Deployments, pods and services: scale, restart, apply and delete.
 
 ## How to get there
 
 - Route: `/k8s/workloads`
-- Nav: **Kubernetes → K8s Workloads** (or spotlight / Finder search)
+- Search: press ⌘K (Ctrl+K) and type **K8s Workloads**
 
-## Operate from the console (UX)
+## What you can do
 
-1. Open the route against the Machina daemon (`https://<host>:5092`) and wait for live data.
-2. Filters / tabs: **Deployments/pods/services**.
-3. Refresh.
-4. Scale/rollout.
-5. Apply.
-6. Delete.
-7. **Empty:** No workloads in this scope.
-8. **Success:** Deployment Ready.
+- Switch tabs or filter: Deployments/pods/services.
+- Refresh.
+- Scale/rollout.
+- Apply.
+- Delete.
 
-If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Overview enrollment.
+**If it is empty:** No workloads in this scope.
+
+**It worked when:** Deployment Ready.
+
+If the page stays empty, check the daemon (`/api/v1/health`), the libvirt connection, and whether the feature needs Fleet Cloud or the platform controller.
 
 ## Related pages
 

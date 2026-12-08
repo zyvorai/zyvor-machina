@@ -2,29 +2,22 @@
 
 ## Purpose
 
-Overview — Machina Fleet Cloud page at `/fleet-cloud`.
-
-## When to use it
-
-- Operate **Fleet Cloud** when your job matches this page
-- Use Overview (`/platform`) for fleet-wide work; use Core routes for this host only
-- Confirm PAM/OIDC login and roles if actions are missing
+The starting point for self-service instances, images and volumes.
 
 ## How to get there
 
 - Route: `/fleet-cloud`
-- Nav: **Fleet Cloud → Overview** (or spotlight / Finder search)
+- Search: press ⌘K (Ctrl+K) and type **Overview**
 
-## Operate from the console (UX)
+## What you can do
 
-1. Open the route against the Machina daemon (`https://<host>:5092`) and wait for live data.
-2. Filters / tabs: **Sub-nav**.
-3. Create instance.
-4. Open Instances/Images/Volumes quick links.
-5. **Empty:** —.
-6. **Success:** Cards navigate; counts sensible.
+- Switch tabs or filter: Sub-nav.
+- Create instance.
+- Open Instances/Images/Volumes quick links.
 
-If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Overview enrollment.
+**It worked when:** Cards navigate; counts sensible.
+
+If the page stays empty, check the daemon (`/api/v1/health`), the libvirt connection, and whether the feature needs Fleet Cloud or the platform controller.
 
 ## Related pages
 

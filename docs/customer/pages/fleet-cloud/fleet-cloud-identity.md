@@ -2,29 +2,24 @@
 
 ## Purpose
 
-Identity — Machina Fleet Cloud page at `/fleet-cloud/identity`.
-
-## When to use it
-
-- Operate **Identity** when your job matches this page
-- Use Overview (`/platform`) for fleet-wide work; use Core routes for this host only
-- Confirm PAM/OIDC login and roles if actions are missing
+Create and enable the projects that group Fleet Cloud resources.
 
 ## How to get there
 
 - Route: `/fleet-cloud/identity`
-- Nav: **Fleet Cloud → Identity** (or spotlight / Finder search)
+- Search: press ⌘K (Ctrl+K) and type **Identity**
 
-## Operate from the console (UX)
+## What you can do
 
-1. Open the route against the Machina daemon (`https://<host>:5092`) and wait for live data.
-2. Filters / tabs: **Projects**.
-3. Create project.
-4. Enable.
-5. **Empty:** No projects.
-6. **Success:** Project selectable.
+- Switch tabs or filter: Projects.
+- Create project.
+- Enable.
 
-If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Overview enrollment.
+**If it is empty:** No projects.
+
+**It worked when:** Project selectable.
+
+If the page stays empty, check the daemon (`/api/v1/health`), the libvirt connection, and whether the feature needs Fleet Cloud or the platform controller.
 
 ## Related pages
 

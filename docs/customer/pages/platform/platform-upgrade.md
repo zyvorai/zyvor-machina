@@ -12,16 +12,20 @@ Version compatibility between the controller and host agents (controller version
 ## How to get there
 
 - Route: `/platform/upgrade`
-- Nav: **Platform → Agent Upgrades** (or spotlight / Finder search)
+- Search: press ⌘K (Ctrl+K) and type **Agent Upgrades**
 
 ## What you can do
 
-1. **Agent Upgrades** shows the controller version, the minimum and the recommended agent version.
-2. **Hosts** lists each host's agent version against that matrix.
-3. Follow the **Upgrade Guide** for each host:
+- **Agent Upgrades** shows the controller version, the minimum and the recommended agent version.
+- **Hosts** lists each host's agent version against that matrix.
+- Follow the **Upgrade Guide** for each host:
+
    1. Put the host into maintenance mode from [Hosts](platform-hosts.md).
+
    2. Click **Upgrade Agent**; this enqueues a `host.agent.upgrade` task.
+
    3. Watch it in [Tasks](platform-tasks.md).
+
    4. When the agent heartbeat is back, take the host out of maintenance.
 
 ## If something is wrong

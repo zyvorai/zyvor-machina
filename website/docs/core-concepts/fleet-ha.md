@@ -25,7 +25,7 @@ Add hypervisors by installing `machina-agent` on each one. The controller then t
 
 How failover, fencing, DRS and multi-controller leader election work in detail: [Controller HA](controller-ha.md).
 
-![High availability and host fencing](/machina-fleet.png)
+![High availability and host fencing, sample data](/machina-fleet.png)
 
 ## Daemon-only fleets
 

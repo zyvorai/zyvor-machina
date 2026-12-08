@@ -2,29 +2,24 @@
 
 ## Purpose
 
-Floating IPs — Machina Fleet Cloud page at `/fleet-cloud/floating-ips`.
-
-## When to use it
-
-- Operate **Floating IPs** when your job matches this page
-- Use Overview (`/platform`) for fleet-wide work; use Core routes for this host only
-- Confirm PAM/OIDC login and roles if actions are missing
+Make a port on an instance reachable from outside, using port forwards.
 
 ## How to get there
 
 - Route: `/fleet-cloud/floating-ips`
-- Nav: **Fleet Cloud → Floating IPs** (or spotlight / Finder search)
+- Search: press ⌘K (Ctrl+K) and type **Floating IPs**
 
-## Operate from the console (UX)
+## What you can do
 
-1. Open the route against the Machina daemon (`https://<host>:5092`) and wait for live data.
-2. Filters / tabs: **Instance forwards**.
-3. Add forward.
-4. Refresh.
-5. **Empty:** No native FIP pool — use port forward.
-6. **Success:** Forward works to guest.
+- Switch tabs or filter: Instance forwards.
+- Add forward.
+- Refresh.
 
-If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Overview enrollment.
+**If it is empty:** No native FIP pool — use port forward.
+
+**It worked when:** Forward works to guest.
+
+If the page stays empty, check the daemon (`/api/v1/health`), the libvirt connection, and whether the feature needs Fleet Cloud or the platform controller.
 
 ## Related pages
 

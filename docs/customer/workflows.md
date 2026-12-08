@@ -1,38 +1,41 @@
 # Common workflows
 
-End-to-end jobs across Machina Core, Overview, and Fleet Cloud. Prefer console click-paths.
+## Create a VM and open its console
 
-## Create and console into a VM (this host)
+1. Press **New VM**.
+2. Choose where it installs from (an image, a template or an ISO), a size and a network.
+3. Watch the task finish, then open the VM from **Virtual Machines**.
+4. Open **Console**, or connect with SSH.
 
-1. **Core → Create VM** (`/create`) — install media or golden clone
-2. **Core → Virtual Machines** (`/vms`) → open guest → **Console** / SSH
-3. Optional: **Infrastructure → Containers** if you need Vessel containers on the same host
+## Protect a VM
 
-## Fleet day-2 (Overview)
+1. Take a snapshot from the VM's page before a risky change.
+2. Set up scheduled backups under **Ops** → Backups.
+3. Restore once on a test VM, so that you know the backup works.
 
-1. **Platform → Overview** (`/platform`) — Launchpad tiles live here (no separate `/platform/launchpad`)
-2. **Hosts** (`/platform/hosts`) / **Virtual Machines** (`/platform/vms`)
-3. **Time Machine** backups (`/platform/backups`) as needed
-4. **Zyra AI** (`/platform/zyra`) for fleet intelligence; **Security Center** (`/platform/zeus/security`) for Security Center
+## Take a host out for maintenance
 
-## Fleet Cloud
+1. **Infra** → Hosts → the host.
+2. Put it into maintenance mode and move its VMs elsewhere.
+3. Do the work, then take it out of maintenance mode.
 
-1. **Fleet Cloud → Overview** (`/fleet-cloud`)
-2. **Create Instance** → pick image / flavor / network / keypair / security groups
-3. Manage **Volumes**, **Networking**, **Load Balancers** as required — native Machina APIs (no external cloud wiring)
+## Launch an instance in Fleet Cloud
 
-## Migrate a VM in
+1. **More** → Fleet Cloud → Create instance.
+2. Choose an image, a flavor, a network, a key pair and security groups.
+3. Add volumes or a load balancer if you need them.
 
-1. **Migration Assistant** (`/platform/migration`) — scan vCenter/ESXi/OVF/VMDK
-2. Import wizard → confirm in **Virtual Machines** (`/platform/vms?lens=migration`)
-3. Placement / HA (`/platform/placement`) if you need DRS-style move
+## Move a VM in from elsewhere
 
-## First-hour health check
+1. Open `/platform/migration` and scan the source (vCenter, ESXi, OVF or VMDK).
+2. Run the import.
+3. Check the VM in **Virtual Machines**, boot it and test it before retiring the original.
 
-1. Open `https://<host>:5092` — PAM/OIDC sign-in
-2. **System Check** (`/system-check`)
-3. **Dashboard** or **Overview** if enrolled
-4. Create a test VM and open console
+## Check a new install
+
+1. Sign in at `https://<host>:5092`.
+2. Open `/system-check` and fix anything it reports.
+3. Create a test VM, open its console, then delete it.
 
 ## Related
 

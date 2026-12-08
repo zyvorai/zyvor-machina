@@ -27,21 +27,25 @@ Restrict what individual containers **inside a VM** may do: which networks they 
 
 ## What you can do
 
+- Enter the container name or id.
+- Choose which directions to police (egress, ingress).
+- Add allow rules, one per line, for example `egress 10.0.0.0/8 tcp 5432` or `egress 0.0.0.0/0 udp 53`.
+- Apply in **Audit (report only)**. Watch the hit counters.
+
 The tab has two sections. Each one lists the containers that already have
+
 rules, with their mode and audited hits, and a form to apply new rules.
 
 **Container network policy**
 
-1. Enter the container name or id.
-2. Choose which directions to police (egress, ingress).
-3. Add allow rules, one per line, for example `egress 10.0.0.0/8 tcp 5432` or `egress 0.0.0.0/0 udp 53`.
-4. Apply in **Audit (report only)**. Watch the hit counters.
-
 **Container MAC (BPF-LSM)**
 
 - **Deny exec** with an allowlist (`/usr/bin/python3, /app/server`)
+
 - **Deny W+X** memory mappings
+
 - **Restrict devices** with an allowlist (`c 10:200, b 8:*`)
+
 - **Restrict writes** to allowlisted paths (`/tmp, /data`)
 
 ## Audit, then enforce

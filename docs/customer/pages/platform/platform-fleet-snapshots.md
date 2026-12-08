@@ -2,29 +2,24 @@
 
 ## Purpose
 
-Fleet Snapshots — Machina Platform page at `/platform/fleet-snapshots`.
-
-## When to use it
-
-- Operate **Fleet snapshot schedules** when your job matches this page
-- Use Overview (`/platform`) for fleet-wide work; use Core routes for this host only
-- Confirm PAM/OIDC login and roles if actions are missing
+Scheduled snapshots for VMs chosen by project or tag.
 
 ## How to get there
 
 - Route: `/platform/fleet-snapshots`
-- Nav: **Platform → Fleet Snapshots** (or spotlight / Finder search)
+- Search: press ⌘K (Ctrl+K) and type **Fleet Snapshots**
 
-## Operate from the console (UX)
+## What you can do
 
-1. Open the route against the Machina daemon (`https://<host>:5092`) and wait for live data.
-2. Filters / tabs: **Project/tag filters**.
-3. Add schedule.
-4. Delete.
-5. **Empty:** No fleet schedules yet.
-6. **Success:** Schedule listed/enabled.
+- Switch tabs or filter: Project/tag filters.
+- Add schedule.
+- Delete.
 
-If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Overview enrollment.
+**If it is empty:** No fleet schedules yet.
+
+**It worked when:** Schedule listed/enabled.
+
+If the page stays empty, check the daemon (`/api/v1/health`), the libvirt connection, and whether the feature needs Fleet Cloud or the platform controller.
 
 ## Related pages
 

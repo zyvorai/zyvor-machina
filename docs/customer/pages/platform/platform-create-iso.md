@@ -2,30 +2,25 @@
 
 ## Purpose
 
-Create ISO — Machina Platform page at `/platform/create-iso`.
-
-## When to use it
-
-- Operate **Create VM from ISO** when your job matches this page
-- Use Overview (`/platform`) for fleet-wide work; use Core routes for this host only
-- Confirm PAM/OIDC login and roles if actions are missing
+Create a VM that installs from an approved ISO.
 
 ## How to get there
 
 - Route: `/platform/create-iso`
-- Nav: **Platform → Create ISO** (or spotlight / Finder search)
+- Search: press ⌘K (Ctrl+K) and type **Create ISO**
 
-## Operate from the console (UX)
+## What you can do
 
-1. Open the route against the Machina daemon (`https://<host>:5092`) and wait for live data.
-2. Filters / tabs: **Network: Default DHCP**.
-3. Create.
-4. Import .pub.
-5. Open Content Library.
-6. **Empty:** No approved ISOs → Content Library.
-7. **Success:** VM task queued; appears in Finder.
+- Switch tabs or filter: Network: Default DHCP.
+- Create.
+- Import .pub.
+- Open Content Library.
 
-If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Overview enrollment.
+**If it is empty:** No approved ISOs → Content Library.
+
+**It worked when:** VM task queued; appears in Finder.
+
+If the page stays empty, check the daemon (`/api/v1/health`), the libvirt connection, and whether the feature needs Fleet Cloud or the platform controller.
 
 ## Related pages
 

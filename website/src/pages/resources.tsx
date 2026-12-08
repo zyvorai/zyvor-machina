@@ -66,7 +66,7 @@ const ASSETS: Asset[] = [
   {
     title: 'Share card',
     meta: 'JPEG · 1200x630',
-    blurb: 'The README hero and Open Graph preview, with a live dashboard capture.',
+    blurb: 'The README hero and Open Graph preview, with a dashboard screen showing sample data.',
     thumb: '/machina-share-card.jpg',
     files: [{label: 'Download JPEG', href: 'pathname:///machina-share-card.jpg'}],
   },

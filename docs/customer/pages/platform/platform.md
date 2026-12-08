@@ -4,31 +4,26 @@
 
 Overview — multi-host platform overview.
 
-## When to use it
-
-- Operate **Overview** when your job matches this page
-- Use Overview (`/platform`) for fleet-wide work; use Core routes for this host only
-- Confirm PAM/OIDC login and roles if actions are missing
-
 ## How to get there
 
 - Route: `/platform`
-- Nav: **Platform → Overview** (or spotlight / Finder search)
+- Search: press ⌘K (Ctrl+K) and type **Overview**
 
-## Operate from the console (UX)
+## What you can do
 
-1. Open the route against the Machina daemon (`https://<host>:5092`) and wait for live data.
-2. Filters / tabs: **?mission=1** geography; host/VM sidebar rail.
-3. Create VM (wizard).
-4. Use Launchpad tiles.
-5. Power VM.
-6. Ask Zyra.
-7. Geography expand.
-8. Live Wall.
-9. **Empty:** No hosts → Add host / enroll.
-10. **Success:** Hosts online; VM create task; hero Operational.
+- Filters / tabs: **?mission=1** geography; host/VM sidebar rail.
+- Create VM (wizard).
+- Use Launchpad tiles.
+- Power VM.
+- Ask Zyra.
+- Geography expand.
+- Live Wall.
 
-If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Overview enrollment.
+**If it is empty:** No hosts → Add host / enroll.
+
+**It worked when:** Hosts online; VM create task; hero Operational.
+
+If the page stays empty, check the daemon (`/api/v1/health`), the libvirt connection, and whether the feature needs Fleet Cloud or the platform controller.
 
 ## Related pages
 

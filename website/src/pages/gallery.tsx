@@ -53,7 +53,7 @@ function CardImage({src, title, onOpen}: {src: string; title: string; onOpen: ()
 export default function Gallery(): ReactNode {
   const [open, setOpen] = useState<Open>(null);
   return (
-    <Layout title="Gallery" description="Screens from a live Machina deployment: the overview page, VMs, live console, HA, Fleet Cloud and Zyra AI.">
+    <Layout title="Gallery" description="Screens of the Machina web interface: the overview page, VM creation, Fleet Cloud, Zyra AI, native eBPF and Security Center.">
       <header className={styles.header}>
         <div className="container">
           <div className="mx-eyebrow">Gallery</div>
@@ -61,8 +61,8 @@ export default function Gallery(): ReactNode {
             The product, <span className="mx-gradient">up close.</span>
           </Heading>
           <p className={styles.lede}>
-            Every screen below was captured from a real Machina deployment on Ubuntu 26.04 running live KVM guests.
-            Click any image to enlarge it.
+            The first six screens show an invented sample fleet. The three Zyra review screens come from a test deployment
+            running an earlier design. Click any image to enlarge it.
           </p>
         </div>
       </header>

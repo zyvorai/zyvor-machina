@@ -13,14 +13,14 @@ The controller's orchestration queue. Every long-running operation (VM create, m
 ## How to get there
 
 - Route: `/platform/tasks`
-- Nav: **Platform → Tasks** (or spotlight / Finder search)
+- Search: press ⌘K (Ctrl+K) and type **Tasks**
 
 ## What you can do
 
-1. Filter by status: **All**, **Pending**, **Running**, **Completed**, **Failed**.
-2. **Filter by operation** (for example `vm.migrate`); **Clear filter** resets it.
-3. Open a row for **Task detail**: operation, target, progress, message, the controller that ran it, and created/updated times.
-4. **Controller health** shows the result of `GET /api/v1/health`.
+- Filter by status: **All**, **Pending**, **Running**, **Completed**, **Failed**.
+- **Filter by operation** (for example `vm.migrate`); **Clear filter** resets it.
+- Open a row for **Task detail**: operation, target, progress, message, the controller that ran it, and created/updated times.
+- **Controller health** shows the result of `GET /api/v1/health`.
 
 ## If something is wrong
 

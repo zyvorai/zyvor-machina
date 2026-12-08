@@ -13,15 +13,15 @@ Fleet security overview: the infrastructure security graph, critical findings, n
 ## How to get there
 
 - Route: `/platform/zeus/security`
-- Nav: **Security Center** (or spotlight / Finder search)
+- Search: press ⌘K (Ctrl+K) and type **Security Center**
 
 ## What you can do
 
-1. **Critical** / **Requires attention** summarise findings that need action.
-2. **Infrastructure security graph** links hosts, VMs, networks and findings.
-3. **Security search** takes a natural-language query and returns matching events.
-4. **eBPF sensor matrix** / **Sensor registry** list each host's `machina-bpfd` (version, mode, health). A host shown as **machina-bpfd unreachable** has no running bpfd or no agent link.
-5. **Open Native eBPF** goes to the per-host console. The sub-nav also has Kubernetes, Cloud SGs, Connectivity, Policy Studio, Threat Hunting and Enforcement.
+- **Critical** / **Requires attention** summarise findings that need action.
+- **Infrastructure security graph** links hosts, VMs, networks and findings.
+- **Security search** takes a natural-language query and returns matching events.
+- **eBPF sensor matrix** / **Sensor registry** list each host's `machina-bpfd` (version, mode, health). A host shown as **machina-bpfd unreachable** has no running bpfd or no agent link.
+- **Open Native eBPF** goes to the per-host console. The sub-nav also has Kubernetes, Cloud SGs, Connectivity, Policy Studio, Threat Hunting and Enforcement.
 
 ## If something is wrong
 

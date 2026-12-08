@@ -2,27 +2,22 @@
 
 ## Purpose
 
-Web Sessions — Machina Monitoring page at `/admin/sessions`.
-
-## When to use it
-
-- Operate **Web sessions** when your job matches this page
-- Use Overview (`/platform`) for fleet-wide work; use Core routes for this host only
-- Confirm PAM/OIDC login and roles if actions are missing
+Who is signed in to the web console, with the option to revoke a session.
 
 ## How to get there
 
 - Route: `/admin/sessions`
-- Nav: **Monitoring → Web Sessions** (or spotlight / Finder search)
+- Search: press ⌘K (Ctrl+K) and type **Web Sessions**
 
-## Operate from the console (UX)
+## What you can do
 
-1. Open the route against the Machina daemon (`https://<host>:5092`) and wait for live data.
-2. Revoke (root only).
-3. **Empty:** No active sessions.
-4. **Success:** Session list matches logins.
+- Revoke (root only).
 
-If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Overview enrollment.
+**If it is empty:** No active sessions.
+
+**It worked when:** Session list matches logins.
+
+If the page stays empty, check the daemon (`/api/v1/health`), the libvirt connection, and whether the feature needs Fleet Cloud or the platform controller.
 
 ## Related pages
 

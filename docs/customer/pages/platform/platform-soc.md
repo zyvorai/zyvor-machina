@@ -2,30 +2,23 @@
 
 ## Purpose
 
-Security Operations — Machina Platform page at `/platform/soc`.
-
-## When to use it
-
-- Operate **Security Operations Center** when your job matches this page
-- Use Overview (`/platform`) for fleet-wide work; use Core routes for this host only
-- Confirm PAM/OIDC login and roles if actions are missing
+Security alerts, detections, attack surface and integrations.
 
 ## How to get there
 
 - Route: `/platform/soc`
-- Nav: **Platform → Security Operations** (or spotlight / Finder search)
+- Search: press ⌘K (Ctrl+K) and type **Security Operations**
 
-## Operate from the console (UX)
+## What you can do
 
-1. Open the route against the Machina daemon (`https://<host>:5092`) and wait for live data.
-2. Filters / tabs: **Overview / Alerts / Detections / Attack surface / Integrations**.
-3. Run ingest.
-4. New playbook.
-5. Enable forwarders.
-6. **Empty:** —.
-7. **Success:** Alerts/detections populate.
+- Switch tabs or filter: Overview / Alerts / Detections / Attack surface / Integrations.
+- Run ingest.
+- New playbook.
+- Enable forwarders.
 
-If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Overview enrollment.
+**It worked when:** Alerts/detections populate.
+
+If the page stays empty, check the daemon (`/api/v1/health`), the libvirt connection, and whether the feature needs Fleet Cloud or the platform controller.
 
 ## Related pages
 

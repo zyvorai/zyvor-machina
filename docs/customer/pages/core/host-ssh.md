@@ -2,29 +2,24 @@
 
 ## Purpose
 
-Host SSH — Machina Core page at `/host-ssh`.
-
-## When to use it
-
-- Operate **SSH — hypervisor** when your job matches this page
-- Use Overview (`/platform`) for fleet-wide work; use Core routes for this host only
-- Confirm PAM/OIDC login and roles if actions are missing
+A browser SSH session on the hypervisor itself.
 
 ## How to get there
 
 - Route: `/host-ssh`
-- Nav: **Core → Host SSH** (or spotlight / Finder search)
+- Search: press ⌘K (Ctrl+K) and type **Host SSH**
 
-## Operate from the console (UX)
+## What you can do
 
-1. Open the route against the Machina daemon (`https://<host>:5092`) and wait for live data.
-2. Filters / tabs: **Quick user cards**.
-3. Pick user (root/admin).
-4. Connect SSH console.
-5. **Empty:** Hostname undetermined → back to Dashboard.
-6. **Success:** Shell session connected.
+- Switch tabs or filter: Quick user cards.
+- Pick user (root/admin).
+- Connect SSH console.
 
-If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Overview enrollment.
+**If it is empty:** Hostname undetermined → back to Dashboard.
+
+**It worked when:** Shell session connected.
+
+If the page stays empty, check the daemon (`/api/v1/health`), the libvirt connection, and whether the feature needs Fleet Cloud or the platform controller.
 
 ## Related pages
 

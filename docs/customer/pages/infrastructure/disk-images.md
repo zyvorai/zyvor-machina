@@ -2,29 +2,24 @@
 
 ## Purpose
 
-Disk Images — Machina Infrastructure page at `/disk-images`.
-
-## When to use it
-
-- Operate **Disk Images** when your job matches this page
-- Use Overview (`/platform`) for fleet-wide work; use Core routes for this host only
-- Confirm PAM/OIDC login and roles if actions are missing
+The disk images found on this host, ready to create or import a VM from.
 
 ## How to get there
 
 - Route: `/disk-images`
-- Nav: **Infrastructure → Disk Images** (or spotlight / Finder search)
+- Search: press ⌘K (Ctrl+K) and type **Disk Images**
 
-## Operate from the console (UX)
+## What you can do
 
-1. Open the route against the Machina daemon (`https://<host>:5092`) and wait for live data.
-2. Create VM.
-3. Import VM.
-4. Open Jobs.
-5. **Empty:** No disk images found.
-6. **Success:** Image path usable in create/import.
+- Create VM.
+- Import VM.
+- Open Jobs.
 
-If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Overview enrollment.
+**If it is empty:** No disk images found.
+
+**It worked when:** Image path usable in create/import.
+
+If the page stays empty, check the daemon (`/api/v1/health`), the libvirt connection, and whether the feature needs Fleet Cloud or the platform controller.
 
 ## Related pages
 

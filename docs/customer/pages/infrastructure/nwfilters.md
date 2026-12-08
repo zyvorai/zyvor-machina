@@ -2,27 +2,22 @@
 
 ## Purpose
 
-Network Filters — Machina Infrastructure page at `/nwfilters`.
-
-## When to use it
-
-- Operate **Network Filters** when your job matches this page
-- Use Overview (`/platform`) for fleet-wide work; use Core routes for this host only
-- Confirm PAM/OIDC login and roles if actions are missing
+libvirt network filters, which restrict the traffic a VM may send and receive.
 
 ## How to get there
 
 - Route: `/nwfilters`
-- Nav: **Infrastructure → Network Filters** (or spotlight / Finder search)
+- Search: press ⌘K (Ctrl+K) and type **Network Filters**
 
-## Operate from the console (UX)
+## What you can do
 
-1. Open the route against the Machina daemon (`https://<host>:5092`) and wait for live data.
-2. Create Filter.
-3. **Empty:** No network filters.
-4. **Success:** Filter defined.
+- Create Filter.
 
-If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Overview enrollment.
+**If it is empty:** No network filters.
+
+**It worked when:** Filter defined.
+
+If the page stays empty, check the daemon (`/api/v1/health`), the libvirt connection, and whether the feature needs Fleet Cloud or the platform controller.
 
 ## Related pages
 

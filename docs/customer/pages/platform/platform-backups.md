@@ -14,14 +14,14 @@ Fleet backups: a timeline of backup runs, backup destinations (NFS, S3/MinIO or 
 ## How to get there
 
 - Route: `/platform/backups`
-- Nav: **Platform → Backup & Restore** (or spotlight / Finder search)
+- Search: press ⌘K (Ctrl+K) and type **Backup & Restore**
 
 ## What you can do
 
-1. **Backup destinations**: register an NFS, S3 or local target and pick the default target.
-2. **Queue VM backup**: enter a VM id, choose **Full backup** (whole qcow2) or **Incremental** (chains on the previous completed backup on that host), then **Queue backup**. The job shows up in [Tasks](platform-tasks.md).
-3. **New backup schedule**: name, interval in hours, retain count, and an optional project or tag filter. **Active schedules** lists them; delete with confirmation.
-4. **Restore VM from backup**: restore runs from the VM detail page, where each VM's backup history lives (**Browse VMs**).
+- **Backup destinations**: register an NFS, S3 or local target and pick the default target.
+- **Queue VM backup**: enter a VM id, choose **Full backup** (whole qcow2) or **Incremental** (chains on the previous completed backup on that host), then **Queue backup**. The job shows up in [Tasks](platform-tasks.md).
+- **New backup schedule**: name, interval in hours, retain count, and an optional project or tag filter. **Active schedules** lists them; delete with confirmation.
+- **Restore VM from backup**: restore runs from the VM detail page, where each VM's backup history lives (**Browse VMs**).
 
 ## If something is wrong
 

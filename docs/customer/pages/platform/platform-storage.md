@@ -1,32 +1,27 @@
-# Storage (Storage)
+# Storage
 
 ## Purpose
 
-Storage — Machina Platform page at `/platform/storage`.
-
-## When to use it
-
-- Operate **Storage (Storage)** when your job matches this page
-- Use Overview (`/platform`) for fleet-wide work; use Core routes for this host only
-- Confirm PAM/OIDC login and roles if actions are missing
+Disks, pools, tiers and backup targets across hosts.
 
 ## How to get there
 
 - Route: `/platform/storage`
-- Nav: **Platform → Storage** (or spotlight / Finder search)
+- Search: press ⌘K (Ctrl+K) and type **Storage**
 
-## Operate from the console (UX)
+## What you can do
 
-1. Open the route against the Machina daemon (`https://<host>:5092`) and wait for live data.
-2. Filters / tabs: **Disks / Pools / Tiers / Backup SLA**.
-3. Sync hosts.
-4. Add pool.
-5. New volume.
-6. Delete.
-7. **Empty:** No storage pools → import/add.
-8. **Success:** Pool active; volume created.
+- Switch tabs or filter: Disks / Pools / Tiers / Backup SLA.
+- Sync hosts.
+- Add pool.
+- New volume.
+- Delete.
 
-If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Overview enrollment.
+**If it is empty:** No storage pools → import/add.
+
+**It worked when:** Pool active; volume created.
+
+If the page stays empty, check the daemon (`/api/v1/health`), the libvirt connection, and whether the feature needs Fleet Cloud or the platform controller.
 
 ## Related pages
 

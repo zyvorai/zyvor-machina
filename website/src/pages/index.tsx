@@ -53,7 +53,7 @@ function Hero() {
         </div>
         <div className={styles.heroMedia}>
           <BrowserFrame src="/machina-dashboard-dark.png" alt="Machina overview dashboard" eager className={styles.heroFrame} />
-          <p className={styles.heroCaption}>Live capture from a real Ubuntu 26.04 deployment, not a mockup.</p>
+          <p className={styles.heroCaption}>The web interface, shown with sample data.</p>
         </div>
       </div>
     </header>
@@ -330,10 +330,10 @@ function Strip() {
     <section className="mx-section mx-section--panel">
       <div className="container">
         <Reveal className="mx-center text--center">
-          <div className="mx-eyebrow">See it live</div>
-          <Heading as="h2">A real product, not a mockup.</Heading>
+          <div className="mx-eyebrow">Screens</div>
+          <Heading as="h2">See the interface.</Heading>
           <p className="mx-lede mx-center">
-            Captured against a live deployment. <Link to="/gallery">Open the full gallery →</Link>
+            Shown with an invented sample fleet. <Link to="/gallery">Open the full gallery →</Link>
           </p>
         </Reveal>
       </div>

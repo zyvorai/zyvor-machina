@@ -2,27 +2,22 @@
 
 ## Purpose
 
-Node Devices — Machina Core page at `/devices`.
-
-## When to use it
-
-- Operate **Node Devices** when your job matches this page
-- Use Overview (`/platform`) for fleet-wide work; use Core routes for this host only
-- Confirm PAM/OIDC login and roles if actions are missing
+The PCI and USB devices on this host, for example before passing one through to a VM.
 
 ## How to get there
 
 - Route: `/devices`
-- Nav: **Core → Node Devices** (or spotlight / Finder search)
+- Search: press ⌘K (Ctrl+K) and type **Node Devices**
 
-## Operate from the console (UX)
+## What you can do
 
-1. Open the route against the Machina daemon (`https://<host>:5092`) and wait for live data.
-2. Refresh.
-3. **Empty:** No devices found.
-4. **Success:** PCI/USB tree visible.
+- Refresh.
 
-If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Overview enrollment.
+**If it is empty:** No devices found.
+
+**It worked when:** PCI/USB tree visible.
+
+If the page stays empty, check the daemon (`/api/v1/health`), the libvirt connection, and whether the feature needs Fleet Cloud or the platform controller.
 
 ## Related pages
 

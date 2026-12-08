@@ -14,15 +14,15 @@ Every hypervisor enrolled with the controller: online/offline state, agent heart
 ## How to get there
 
 - Route: `/platform/hosts`
-- Nav: **Platform → Hosts** (or spotlight / Finder search)
+- Search: press ⌘K (Ctrl+K) and type **Hosts**
 
 ## What you can do
 
-1. The list shows each managed host with status and last heartbeat. Use search, or open `?filter=offline` to see only offline hosts.
-2. **Sync all** asks every agent to refresh its VM, storage and network inventory.
-3. Select a host and **Open host** for its detail page (VMs, capacity, maintenance mode, agent version).
-4. **Validate** runs host join validation (agent reachable, libvirt connected, versions compatible) and shows the result under **Validation**.
-5. **Open in Virtual Machines** jumps to the fleet VM list filtered to that host.
+- The list shows each managed host with status and last heartbeat. Use search, or open `?filter=offline` to see only offline hosts.
+- **Sync all** asks every agent to refresh its VM, storage and network inventory.
+- Select a host and **Open host** for its detail page (VMs, capacity, maintenance mode, agent version).
+- **Validate** runs host join validation (agent reachable, libvirt connected, versions compatible) and shows the result under **Validation**.
+- **Open in Virtual Machines** jumps to the fleet VM list filtered to that host.
 
 ## If something is wrong
 

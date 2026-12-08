@@ -14,15 +14,15 @@ One hub for platform configuration: general and cluster preferences, identity an
 ## How to get there
 
 - Route: `/platform/settings`
-- Nav: **Platform → Settings** (or spotlight / Finder search)
+- Search: press ⌘K (Ctrl+K) and type **Settings**
 
 ## What you can do
 
-1. Pick a section on the left: **General**, **Identity & SSO**, **Users & Groups**, **Security**, **API Keys**, **AI Providers**, **Zyra**, **Network**, **Infrastructure**, **Policy & Quotas**, **Apps & Integrations**, **Webhooks**, **Reports**, **Console**, **Key Inventory**, **Projects**, **Updates**.
-2. Many sections show a summary with an **Open full … workspace** link to the dedicated page.
-3. **Security** holds cluster-wide switches such as **Require confirmation for production VM deletion** (deletes queue for approval), air-gap bundles with artifact checksums, and tenant policy export as YAML (**Generate YAML**).
-4. **Policy & Quotas** opens the full policy rules and project quota workspace.
-5. Integrations moved here: the old `/platform/integrations` URL opens `?section=integrations`.
+- Pick a section on the left: **General**, **Identity & SSO**, **Users & Groups**, **Security**, **API Keys**, **AI Providers**, **Zyra**, **Network**, **Infrastructure**, **Policy & Quotas**, **Apps & Integrations**, **Webhooks**, **Reports**, **Console**, **Key Inventory**, **Projects**, **Updates**.
+- Many sections show a summary with an **Open full … workspace** link to the dedicated page.
+- **Security** holds cluster-wide switches such as **Require confirmation for production VM deletion** (deletes queue for approval), air-gap bundles with artifact checksums, and tenant policy export as YAML (**Generate YAML**).
+- **Policy & Quotas** opens the full policy rules and project quota workspace.
+- Integrations moved here: the old `/platform/integrations` URL opens `?section=integrations`.
 
 ## If something is wrong
 

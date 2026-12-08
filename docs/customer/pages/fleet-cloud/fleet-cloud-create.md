@@ -2,29 +2,24 @@
 
 ## Purpose
 
-Create Instance — Machina Fleet Cloud page at `/fleet-cloud/create`.
-
-## When to use it
-
-- Operate **Create Fleet Cloud instance** when your job matches this page
-- Use Overview (`/platform`) for fleet-wide work; use Core routes for this host only
-- Confirm PAM/OIDC login and roles if actions are missing
+Launch an instance from an image, a flavor, a network, a key pair and security groups.
 
 ## How to get there
 
 - Route: `/fleet-cloud/create`
-- Nav: **Fleet Cloud → Create Instance** (or spotlight / Finder search)
+- Search: press ⌘K (Ctrl+K) and type **Create Instance**
 
-## Operate from the console (UX)
+## What you can do
 
-1. Open the route against the Machina daemon (`https://<host>:5092`) and wait for live data.
-2. Filters / tabs: **Wizard fields**.
-3. Pick image/flavor/network/keypair/SGs.
-4. Create instance.
-5. **Empty:** No flavors → create flavor first.
-6. **Success:** Instance listed running.
+- Switch tabs or filter: Wizard fields.
+- Pick image/flavor/network/keypair/SGs.
+- Create instance.
 
-If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Overview enrollment.
+**If it is empty:** No flavors → create flavor first.
+
+**It worked when:** Instance listed running.
+
+If the page stays empty, check the daemon (`/api/v1/health`), the libvirt connection, and whether the feature needs Fleet Cloud or the platform controller.
 
 ## Related pages
 

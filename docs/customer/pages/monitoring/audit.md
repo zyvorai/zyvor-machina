@@ -2,27 +2,20 @@
 
 ## Purpose
 
-Audit Log — Machina Monitoring page at `/audit`.
-
-## When to use it
-
-- Operate **Audit Log** when your job matches this page
-- Use Overview (`/platform`) for fleet-wide work; use Core routes for this host only
-- Confirm PAM/OIDC login and roles if actions are missing
+A record of who did what.
 
 ## How to get there
 
 - Route: `/audit`
-- Nav: **Monitoring → Audit Log** (or spotlight / Finder search)
+- Search: press ⌘K (Ctrl+K) and type **Audit Log**
 
-## Operate from the console (UX)
+## What you can do
 
-1. Open the route against the Machina daemon (`https://<host>:5092`) and wait for live data.
-2. Refresh now.
-3. **Empty:** —.
-4. **Success:** Audit rows after actions.
+- Refresh now.
 
-If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Overview enrollment.
+**It worked when:** Audit rows after actions.
+
+If the page stays empty, check the daemon (`/api/v1/health`), the libvirt connection, and whether the feature needs Fleet Cloud or the platform controller.
 
 ## Related pages
 

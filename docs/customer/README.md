@@ -1,11 +1,11 @@
 # Machina — Customer Documentation
 
-**Machina** manages libvirt VMs, storage, networks, and consoles on Linux KVM hosts — with a native Fleet Cloud layer, a fleet overview, and enterprise auth.
+**Machina** runs virtual machines on your own Linux and KVM hosts: VMs, storage, networks and consoles, a fleet view across hosts, and self-service Fleet Cloud.
 
 | You want to… | Open |
 |--------------|------|
 | Install and log in | [Getting Started](getting-started.md) |
-| Learn the shell | [Using the Dashboard](using-the-dashboard.md) |
+| Find your way around | [Using the Dashboard](using-the-dashboard.md) |
 | Follow a page, step by step | [Page-by-page guides](pages/README.md) |
 | Look up any screen by route | [Complete page index](PAGE_INDEX.md) |
 | Deploy, auth, ports | [Admin basics](admin-basics.md) |

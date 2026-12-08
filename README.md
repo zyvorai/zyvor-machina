@@ -1,12 +1,12 @@
 <div align="center">
 
-<img src="social/og.png" width="840" alt="Zyvor Machina: your metal, your cloud. Overview from a Machina deployment." />
+<img src="social/og.png" width="840" alt="Machina: your metal, your cloud. The overview page with sample data." />
 
 # Machina
 
-### Your metal. Your cloud.
+### A private cloud on your own Linux and KVM hosts
 
-**[Website](https://zyvorai.github.io/zyvor-machina/)** &nbsp;·&nbsp; [Quickstart](docs/QUICKSTART.md) &nbsp;·&nbsp; [Mac app, 30-day trial](https://github.com/zyvorai/zyvor-machina/releases/tag/macos-v0.5.0) &nbsp;·&nbsp; [zyvor.dev/buy](https://zyvor.dev/buy)
+**[Website](https://zyvorai.github.io/zyvor-machina/)** &nbsp;·&nbsp; [Install](#quickstart) &nbsp;·&nbsp; [Quickstart guide](docs/QUICKSTART.md) &nbsp;·&nbsp; [Mac app, 30-day trial](https://github.com/zyvorai/zyvor-machina/releases/tag/macos-v0.5.0) &nbsp;·&nbsp; [zyvor.dev/buy](https://zyvor.dev/buy)
 
 [Client overview (PDF)](docs/Zyvor-Machina-Client-Overview.pdf)
 
@@ -18,87 +18,188 @@
 
 [![Book a demo](https://img.shields.io/badge/Book_a_demo-0071e3?style=for-the-badge)](https://zyvor.dev/schedule?utm_source=github&utm_medium=machina&utm_campaign=readme_hero)
 [![30-day PoC](https://img.shields.io/badge/30--day_PoC-000000?style=for-the-badge)](https://zyvor.dev/poc?utm_source=github&utm_medium=machina&utm_campaign=readme_hero)
-[![Quickstart](https://img.shields.io/badge/Quickstart_from_source-2997ff?style=for-the-badge)](#quickstart)
-
-![Deploy Machina on one host with one command](docs/social/anim/deploy-single-host.svg)
-
-**The private cloud you can install before lunch.** VMs, browser consoles, fleet HA/DRS, an OpenStack-style self-service cloud, a native eBPF datapath and AI operations, from a handful of Rust services on plain Linux + KVM.
-
-**Scripted source install** · **SQLite built in, PostgreSQL when you grow** · **EC2-compatible API** · **A way off OpenStack** · **Consoles built in** · **eBPF networking built in** · **AI that asks before it acts**
 
 </div>
 
-## Machina for Mac (30-day trial)
+Machina runs virtual machines on one Linux host or a fleet of them, from a web console, a REST API and a command line.
+It is a handful of Rust services on plain Linux and KVM, with an embedded database, so one person can install,
+understand and upgrade it.
 
-| | |
-| --- | --- |
-| **Get it** | [Machina 0.5.0](https://github.com/zyvorai/zyvor-machina/releases/tag/macos-v0.5.0): `Machina-0.5.0.dmg` (SHA-256 `d1f93689c2873746173d0044a3553e524eae0617937ec38f81941661e6408600`) |
-| **Trial key** | The app runs without a key. For a 30-day trial key, email **sales@zyvor.dev**; to keep using it afterwards, get a licence at [zyvor.dev/buy](https://zyvor.dev/buy#machina-mac) (USD 40 per Mac per year, or INR 3,999 in India incl. 18% GST). The app checks the signed key (`ZYV1.`) offline. The 30-day trial applies to the paid production licence and support; no data is lost when it ends. |
-| **Requirements** | Apple silicon, macOS 15 or later |
-| **Notarized** | Signed with a Developer ID and notarized by Apple |
+**What you get**
 
-The Mac app is a native client for a Machina daemon and fleet controller. Its source is in a private repository; the server in this repository is source-available under the [Zyvor Production Licence v2.0](LICENSE).
+- **Virtual machines:** create, clone, snapshot, back up and migrate, with VNC, SPICE, serial and SSH consoles in the browser.
+- **A fleet:** high availability with fencing, load balancing across hosts (DRS) and live migration.
+- **Self-service cloud:** Fleet Cloud, with instances, volumes, networks, security groups, load balancers and an EC2-compatible API.
+- **Networking and security:** its own eBPF datapath, VM network policy and a firewall.
+- **AI operations:** Zyra proposes changes and waits for approval before making them.
+
+**Is it for you?** Machina suits the fleets you own: a lab, a branch, a sovereign region or a move off VMware. If you run
+thousands of isolated tenants, or need Neutron's OVN/VXLAN/BGP features, choose OpenStack instead.
+[Maturity by area](#maturity) says plainly what is stable, preview or not yet proven.
+
+![Deploy Machina on one host with one command](docs/social/anim/deploy-single-host.svg)
 
 ---
 
-## What's new
+## Quickstart
 
-The server's latest versioned entry in [CHANGELOG.md](CHANGELOG.md) is **v0.4.1** (2026-11-12); changes since then are under *Unreleased* there. The Rust crates are all `0.1.0`, and the only tagged release on GitHub is the Mac app (`macos-v0.5.0`).
+A source build on a Linux host with KVM, root and systemd. `./machinactl deploy` installs most system packages itself, but
+only on Debian/Ubuntu and Fedora/RHEL-family hosts, and **it does not succeed on a clean host without the steps below**.
+Do these first, as the user who will run `deploy`:
 
-**Unreleased on `main` (2026-12).** `./machinactl deploy` now builds the web UI too (`--no-web` opts out). A daemon-only
-install shows one "Single-host mode" notice instead of failing platform requests. The audit log filters by date range and
-outcome, the VM list filters by state and also searches guest IPs and tags, API errors are more precise (deleting an unknown
-VM is `404`; a missing host tool is `501`), and responses carry browser security headers.
-[Changelog →](CHANGELOG.md)
+1. **Rust (rustup), for that user.** `deploy` installs dependencies as root but builds as your own user; if `cargo` is not
+   already on that user's login-shell `PATH`, the build stops with "cargo: not found".
+2. **`protoc`** (`sudo apt-get install protobuf-compiler` or `sudo dnf install protobuf-compiler`). `deploy` does not install it.
+3. **Node.js 22** (what CI uses) with npm, for the web console. `deploy` only installs the distribution's `nodejs` when none
+   is present, and that can be too old for the web build.
+4. **The `guestkit` sibling checkout** at the commit CI pins, next to the `machina` directory.
 
-**v0.4.0 / v0.4.1: OpenStack compatibility.** Keystone v3 / Nova v2.1 / Glance v2 / Cinder v3 / Neutron v2.0 façades on the controller, a first-party OpenStack importer (verified against a mock only, not a production OpenStack cloud), VM QoS policies pushed to the eBPF edge, and cloud-fabric `igw` / `nat` / `transit` routes. See [cloud-openstack-api.md](docs/cloud-openstack-api.md) and the [changelog](CHANGELOG.md).
+```bash
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y && source "$HOME/.cargo/env"
+git clone https://github.com/zyvorai/zyvor-guestkit.git guestkit
+git -C guestkit checkout c96f87dd1794df41796b9d02a71680ee5fcdbebe
+git clone https://github.com/zyvorai/zyvor-machina.git machina && cd machina
+./machinactl deploy        # deps · build (incl. web UI) · install · start · verify
+# open https://<host>:5092 and sign in with a Linux (PAM) account on that host
+```
 
-**v0.3.2 — FluxVM day two, same UI as libvirt.** Create a QEMU guest on FluxVM, open **browser VNC** (ws-ticket proxy),
-attach and grow a data disk, snapshot, backup, clone/rename, Secure Boot/TPM and fleet snap/backup — without leaving the
-Machina VM list. Hands-on: [Tutorial 07](docs/tutorials/07-fluxvm-day-two.md) · [site walkthrough](https://zyvorai.github.io/zyvor-machina/docs/getting-started/fluxvm-day-two) · [guide](docs/fluxvm.md). Live-checked A+B **35/35** on a real host.
+`deploy` installs the daemon and web console only (no controller, agent or generated `admin`) and puts files under
+`/usr/local` and `/etc/machina`; `./machinactl deploy --no-web` skips the web UI. Details:
+[build-from-source prerequisites](docs/QUICKSTART.md#build-from-source-single-host).
 
-**Zyra decision tools.** Change review, scheduled fleet digest, postmortem and a migration order advisor that uses the
-convergence oracle. [Zyra on the site →](https://zyvorai.github.io/zyvor-machina/docs/operations/zyra-ai)
+**What you can download today:** the only published GitHub release is the macOS app (`macos-v0.5.0`). There are no Linux `.deb`/`.rpm`/bundle downloads yet; the server is built from source (above) or packaged with `scripts/release/build-release.sh`. The package path (controller, agent, generated `admin`) is in [docs/INSTALL.md](docs/INSTALL.md).
 
-**Bare-metal provisioning.** Discover or import BMCs, commission machines over PXE or BMC virtual media, write a
-checksum-verified OS image and let each machine join the fleet on first boot, driven from `machinactl metal …` or the
-Bare Metal page. Verified on VMs and BMC emulators, **not yet on physical servers**; see the
-[guide](docs/baremetal-provisioning.md) and [claims C49 to C51](docs/claims.md).
+**Signing in.** The web console accepts Linux accounts through PAM only (create one with `sudo useradd -m alice && sudo passwd alice`). The `admin` password that package installs generate (`sudo machinactl show-login`) works only against the controller API on `:5093`, not the console. Details, the roles file and the dev flags: [INSTALL.md, Signing in](docs/INSTALL.md#signing-in-console-and-controller-api). Controller state is embedded SQLite; for PostgreSQL see [Database](#database-sqlite-or-postgresql).
 
-**EC2-style Fleet Cloud.** Launch several instances at once with a key pair and first-boot user data, tag everything,
-firewall with **enforced security groups whose status tells the truth**, attach volumes with live I/O limits, scale groups from
-alarms, give a team a project-scoped API key, and drive it all from `awscli` or boto3 against the built-in EC2-compatible endpoint.
-Start with the [tutorials](docs/tutorials/README.md); every feature has a [guide](docs/guides/README.md), and
-[what is proven on a real host and what is not](docs/claims.md) is written down.
+From your laptop to a remote host (sources are rsync'd and built on the server; nothing compiles locally):
 
-VPC foundations and elastic compute are available as a first host-local backend.
-See [the operator guide](docs/cloud-vpc-elastic-compute.md) for isolation, deployment,
-CPU scaling, and the explicit routing/peering limitations.
+```bash
+./scripts/deploy-remote.sh user@host                  # build + install daemon and web UI on the server
+./scripts/deploy-remote.sh user@host --platform       # plus controller and agent
+./scripts/deploy-remote.sh user@host --remote-build   # compile only, no install (fast build check)
+```
 
-| | |
+### Requirements
+
+- 64-bit Linux (x86_64 or aarch64) with VT-x/AMD-V, so `/dev/kvm` exists, and libvirt. The release workflow builds amd64 and arm64 packages, but none is published on GitHub yet (see the Quickstart above).
+- Ubuntu, Debian, Fedora, RHEL/Alma/Rocky, openSUSE or Arch (`./machinactl deps` handles the Debian and Fedora/RHEL families only; elsewhere install the packages yourself).
+- Native eBPF: kernel with BTF and cgroup v2; 6.6+ for TCX attach, BPF-LSM (`lsm=...,bpf`) for VMM guard enforcement, 6.12+ for the sched_ext scheduler. `GET /api/v1/bpf/status` shows what your kernel supports.
+- Ports: `5092` (daemon, web UI), `5093` (controller), `50051`/`50052` (agent). [Full port list →](docs/handbook/README.md#ports)
+- Any current browser; consoles need no plugins.
+
+| Next step | Where |
 |---|---|
-| **Scale to zero** | Idle VMs sleep (memory saved to disk, RAM handed back to the host) and wake on the first packet sent to them. [How →](docs/fleet-cloud-features.md#scale-to-zero) |
-| **Time travel** | Fork a running VM in seconds, with or without its RAM; scheduled restore points and one-click rewind. [How →](docs/fleet-cloud-features.md#time-travel) |
-| **Stacks you describe** | Say what you want in a sentence; get a template, a dry run (quota, placement, cost, policy replay), an approval, then a stack that heals its own drift. [How →](docs/fleet-cloud-features.md#stacks-you-describe) |
-| **Autopilot capacity** | Instance groups scale ahead of the daily or weekly rush, drain from their load balancer, and sleep instead of stopping; VMs are right-sized from their own history and hosts consolidated, each through an approval you can undo. [How →](docs/fleet-cloud-features.md#autopilot-capacity) |
-| **Game days** | Inject latency, loss, partitions, slow disks and crashes into your own VMs under a lease; health probes abort the run and lift every fault when the service suffers; a report per step. [How →](docs/fleet-cloud-features.md#game-days) |
-| **Preemptible instances** | VMs that can wait give way when a host runs short of memory: saved to disk instead of stopped, back by themselves, lowest priority first, when there is room. [How →](docs/fleet-cloud-features.md#preemptible-instances) |
-| **Boot Doctor** | A VM that won't boot gets diagnosed and repaired offline through GuestKit, with a backup taken first. |
-| **VM quarantine** | Isolate a suspect VM in the eBPF datapath under a time-boxed lease that lapses on its own. |
-| **Just-in-time access** | Open a VM's network for a set time, with two-person approval and automatic expiry. |
-| **Zyra verify and undo** | Every AI action is checked afterwards ("did it work?") and can be rolled back in one click. |
-| **VM flow history** | Service map, learn and replay of VM traffic, with lateral-movement alerts. |
-| **DNS threat feeds** | VM network policy blocks known-bad domains from threat feeds. |
-| **Plain-English policies** | Describe a VM network policy in words; Zyvor drafts the YAML, dry-runs it against past traffic and applies it after approval. |
-| **Project isolation** | Fleet Cloud projects are isolated from each other by default, with per-project egress allowlists and egress IPs that Machina adds to the host and announces itself. |
-| **Encrypted cross-host overlay** | WireGuard between hypervisors; VM traffic keeps its identity across hosts, so isolation holds even on NAT networks. |
-| **VPC forwarding and ACLs** | Peering, internet-gateway and blackhole routes and stateless network ACLs enforced on the hosts, with `forwardingActive` reported by the EC2 API. Run on two hosts with real packets; gateway egress and guest-VM ACLs not yet run. [Guide →](docs/cloud-fabric.md) |
-| **Production profile** | Opt-in strict startup preflight, master key from a file, JWT key rollover, bounded audit retention, mandatory eBPF datapath, amd64 and arm64 packages. [Guide →](website/docs/operations/production-hardening.md) |
-| **Transiva gateway** | Provider discovery and VM migration preview, submit and batch through `/api/v1/transiva/*`. |
-| **Segmentation evidence** | Export a sealed (SHA-256) JSON or Markdown report of policies, the reachability matrix and denied traffic for audits. |
-| **FluxVM backend** | Second hypervisor next to libvirt: QEMU VNC, data disks, clone/rename, Secure Boot/TPM, snapshots, backups, live migration and fleet HA. [Tutorial →](docs/tutorials/07-fluxvm-day-two.md) · [Guide →](docs/fluxvm.md) · [Site →](https://zyvorai.github.io/zyvor-machina/docs/core-concepts/fluxvm) |
-| **PostgreSQL controller** | Run the controller on PostgreSQL for large fleets or several controllers; `machinactl db setup pod --migrate` moves an SQLite site over. [Database →](#database-sqlite-or-postgresql) |
-| **Quick create and Fix-it** | Image, size, Create; then a one-click Fix-it list (guest agent, backups) in Command Center. |
+| One copy-paste path: controller, node, VM, backup | [Quickstart](docs/QUICKSTART.md) |
+| First login and workflows | [Getting started](docs/customer/getting-started.md) |
+| Every screen, explained | [Page-by-page guides](docs/customer/pages/README.md) |
+| Ports, auth, TLS, config | [Admin configuration](docs/handbook/admin-configuration.md) |
+| Production pilot checklist | [Customer site readiness](docs/CUSTOMER_SITE_READINESS.md) |
+| Contributor setup | [Engineering onboarding](docs/ENGINEERING_ONBOARDING.md) |
+| Everything else | [Docs index](docs/README.md) · [Website](https://zyvorai.github.io/zyvor-machina/) |
+
+---
+
+## Screens
+
+The real web interface, drawn with an invented sample fleet (three hosts, twelve VMs). Regenerate with
+`scripts/capture-screens.sh`.
+
+![Overview page: one card per host](docs/ux/machina-dashboard-dark.png)
+
+### Virtual machines
+
+Create, clone, snapshot, back up and migrate. Cloud-init, GPU and PCI passthrough, golden images built with Packer
+(Linux, plus Windows 10/11 through dockur when enabled), networks, storage pools and nwfilters.
+[VM guide →](docs/customer/pages/core/vms.md)
+
+![Create a VM: guided wizard with a live summary](docs/ux/machina-create-dark.png)
+
+**Consoles need no gateway.** `machina-daemon` proxies noVNC, SPICE, serial and SSH itself, behind the same roles and
+audit log as everything else. [Console architecture →](docs/consolehub-architecture.md)
+
+### A fleet
+
+Add hypervisors with a gRPC agent over TLS. The controller keeps the desired state, fails VMs over when a host dies,
+balances load and live-migrates between hosts. [Controller HA and DRS →](docs/controller-ha.md)
+
+### Fleet Cloud
+
+Self-service in the style of a public cloud: flavors, images, instances, volumes and snapshots, security groups, key
+pairs, floating IPs, server groups, stacks, projects and load balancers, all served by the controller. On top of that
+are EC2-style tags and ids, instance types, user data, Elastic IPs and a NAT gateway, instance metadata, alarms with
+scaling actions and project-scoped API keys.
+[Fleet Cloud →](docs/customer/pages/fleet-cloud/fleet-cloud.md) · [EC2 semantics →](docs/cloud-ec2-semantics.md) ·
+[Features OpenStack doesn't have →](docs/fleet-cloud-features.md)
+
+![Fleet Cloud](docs/ux/machina-fleet-cloud-dark.png)
+
+### Zyra AI
+
+Diagnostics across the fleet, incident correlation, rightsizing and plain-language operations. Bring your own LLM
+provider (keys are encrypted at rest). Every change goes through an approval queue.
+[Zyra AI →](docs/customer/pages/platform-security/platform-zyra.md)
+
+Four read-only tools help you decide before approving: **Change Review**, **Postmortem Writer**, **Fleet Digest** and
+**Migration Order Advisor**. Their status is in [claims C67 to C70](docs/claims.md).
+[Guide →](website/docs/operations/zyra-ai.md)
+
+![Zyra Assistant](docs/ux/machina-zyra-dark.png)
+
+### Networking and security
+
+One root service, `machina-bpfd`, is Machina's own eBPF datapath. There is no separate Cilium, Tetragon or firewall
+agent to run.
+
+| Area | What it does |
+|---|---|
+| Load balancing | Maglev service load balancing for Kubernetes (socket level, NodePort at TC or XDP, DSR) and QUIC-LB at XDP |
+| Kubernetes CNI (opt-in) | `machina-cni` replaces flannel and kube-proxy where you choose it, with NetworkPolicy and Cilium policy migration. It never takes over an existing CNI |
+| VM network policy | Which VM may talk to which, written as CiliumNetworkPolicy YAML and enforced on each VM's tap, without Cilium or Envoy |
+| Protection | XDP DDoS shield, emergency node isolation, VM isolation and rate limits, a QEMU sandbox and a BPF-LSM guard around the VM process |
+| Visibility | Flows, DNS, L7 (HTTP, TLS SNI, gRPC, Redis, PostgreSQL, MySQL, Kafka), JA3/JA4 fingerprints, network-change audit and per-VM runtime histograms |
+| Inside guests | Per-container network and security policy through GuestKit, from the VM's **Guest policy** tab |
+
+VM network policy covers L3/L4, DNS names (`toFQDNs`), L7 (HTTP, gRPC, Kafka, TLS SNI, DNS), TLS interception with
+header rewrites, CIDR groups and mutual TLS between hosts. It includes policy trace and flow views (`machinactl netpol`,
+`machinactl flow`), flow history, quarantine, just-in-time access, lateral-movement alerts, DNS threat feeds,
+plain-English policies, project isolation with egress allowlists and IPs, an encrypted WireGuard overlay, guest address
+discovery without an agent, and exportable segmentation evidence.
+
+Anything that can drop traffic starts in observe mode. It enforces only under a time-limited lease that the kernel
+honours on its own, and nothing is persisted. [Native eBPF →](docs/ebpf/README.md)
+
+![Native eBPF page with the datapath loaded](docs/ux/machina-native-ebpf-dark.png)
+
+![Security Center](docs/ux/machina-security-dark.png)
+
+### Everything else
+
+- **Identity and access**: PAM, OIDC, SAML and [LDAP](docs/ldap-auth.md) sign-in, role-based access, a full audit trail. [Admin guide →](docs/handbook/admin-configuration.md)
+- **Containers**: local Podman/Docker containers and Podman pods next to your VMs. [Containers →](docs/customer/pages/infrastructure/containers.md)
+- **Kubernetes**: KubeVirt inventory and a documented migration path. [KubeVirt →](docs/kubevirt-migration.md)
+- **FluxVM**: QEMU, Cloud Hypervisor, Firecracker and flux-vm VMs next to libvirt, with VNC, data disks, clone/rename, Secure Boot/TPM, snapshots, backups, hot-add, install ISOs, live migration and fleet HA. [FluxVM →](docs/fluxvm.md)
+- **Observability**: Prometheus metrics, OTLP export, PSI/cgroup pressure, alerts and webhooks. [Observability →](docs/guides/observability.md)
+- **Storage**: Atlas integration puts VM disks on Ceph RBD, NFS or ZFS volumes with snapshot, backup and restore. [Atlas →](docs/atlas-storage.md)
+- **Automation**: [Terraform provider](terraform/machina/README.md), [TypeScript SDK](sdk/typescript/README.md), OpenAPI spec, `machinactl`.
+
+---
+
+## How it fits together
+
+![Four Rust services, one private cloud](docs/ux/readme-architecture.jpg)
+
+| Component | Port | Role |
+|---|---|---|
+| `machina-daemon` | `:5092` | Single-host API, auth/RBAC, console proxies, web UI |
+| `machina-controller` | `:5093` | Fleet, HA, DRS, Fleet Cloud, Zyra AI (SQLite or PostgreSQL) |
+| `machina-agent` | `:50051`, `:50052` | Per-host gRPC agent (TLS) for libvirt and eBPF ops; `:50052` is its console proxy |
+| `machina-bpfd` | unix socket | Root eBPF datapath, telemetry and enforcement (`/api/v1/bpf/*`) |
+| `machina-cni` | — | Opt-in Kubernetes CNI plugin and node agent |
+| `machina-scx` | — | Optional sched_ext VM scheduler (kernel 6.12+) |
+
+![Deploy a fleet: agents join, the controller fails a VM over](docs/social/anim/deploy-fleet.svg)
+
+The daemon alone is a complete single-host manager. Add the controller and an agent per host for a fleet; `machina-bpfd` runs on every host that should get the eBPF datapath.
 
 ---
 
@@ -116,6 +217,64 @@ CPU scaling, and the explicit routing/peering limitations.
 **Evaluating?** [Why Machina](docs/buyers/why-machina.md) (five minutes) · [Alternatives](docs/buyers/machina-vs-alternatives.md) · [Security and compliance](docs/buyers/security-and-compliance.md) · [30-day evaluation plan](docs/buyers/evaluation-guide.md). **Using it?** [Tutorials](docs/tutorials/README.md) (incl. [FluxVM day two](docs/tutorials/07-fluxvm-day-two.md)) · [Cookbook](docs/users/cookbook.md) · [Docs site](https://zyvorai.github.io/zyvor-machina/).
 
 ![Capabilities at a glance: Run, Secure, Scale, Operate](docs/ux/readme-capabilities.jpg)
+
+---
+
+## Beyond the basics
+
+### Capacity and cost
+
+| | |
+|---|---|
+| **Scale to zero** | Idle VMs sleep (memory saved to disk, RAM handed back to the host) and wake on the first packet sent to them. [How →](docs/fleet-cloud-features.md#scale-to-zero) |
+| **Time travel** | Fork a running VM in seconds, with or without its RAM; scheduled restore points and one-click rewind. [How →](docs/fleet-cloud-features.md#time-travel) |
+| **Stacks you describe** | Say what you want in a sentence; get a template, a dry run (quota, placement, cost, policy replay), an approval, then a stack that heals its own drift. [How →](docs/fleet-cloud-features.md#stacks-you-describe) |
+| **Autopilot capacity** | Instance groups scale ahead of the daily or weekly rush, drain from their load balancer, and sleep instead of stopping; VMs are right-sized from their own history and hosts consolidated, each through an approval you can undo. [How →](docs/fleet-cloud-features.md#autopilot-capacity) |
+| **Preemptible instances** | VMs that can wait give way when a host runs short of memory: saved to disk instead of stopped, back by themselves, lowest priority first, when there is room. [How →](docs/fleet-cloud-features.md#preemptible-instances) |
+| **Quick create and Fix-it** | Image, size, Create; then a one-click Fix-it list (guest agent, backups) in Command Center. |
+
+### Resilience and repair
+
+| | |
+|---|---|
+| **Game days** | Inject latency, loss, partitions, slow disks and crashes into your own VMs under a lease; health probes abort the run and lift every fault when the service suffers; a report per step. [How →](docs/fleet-cloud-features.md#game-days) |
+| **Boot Doctor** | A VM that won't boot gets diagnosed and repaired offline through GuestKit, with a backup taken first. |
+| **Zyra verify and undo** | Every AI action is checked afterwards ("did it work?") and can be rolled back in one click. |
+
+### Network control
+
+| | |
+|---|---|
+| **VM quarantine** | Isolate a suspect VM in the eBPF datapath under a time-boxed lease that lapses on its own. |
+| **Just-in-time access** | Open a VM's network for a set time, with two-person approval and automatic expiry. |
+| **VM flow history** | Service map, learn and replay of VM traffic, with lateral-movement alerts. |
+| **DNS threat feeds** | VM network policy blocks known-bad domains from threat feeds. |
+| **Plain-English policies** | Describe a VM network policy in words; Zyvor drafts the YAML, dry-runs it against past traffic and applies it after approval. |
+| **Project isolation** | Fleet Cloud projects are isolated from each other by default, with per-project egress allowlists and egress IPs that Machina adds to the host and announces itself. |
+| **Encrypted cross-host overlay** | WireGuard between hypervisors; VM traffic keeps its identity across hosts, so isolation holds even on NAT networks. |
+| **VPC forwarding and ACLs** | Peering, internet-gateway and blackhole routes and stateless network ACLs enforced on the hosts, with `forwardingActive` reported by the EC2 API. Run on two hosts with real packets; gateway egress and guest-VM ACLs not yet run. [Guide →](docs/cloud-fabric.md) |
+| **Segmentation evidence** | Export a sealed (SHA-256) JSON or Markdown report of policies, the reachability matrix and denied traffic for audits. |
+
+### Platform
+
+| | |
+|---|---|
+| **FluxVM backend** | Second hypervisor next to libvirt: QEMU VNC, data disks, clone/rename, Secure Boot/TPM, snapshots, backups, live migration and fleet HA. [Tutorial →](docs/tutorials/07-fluxvm-day-two.md) · [Guide →](docs/fluxvm.md) · [Site →](https://zyvorai.github.io/zyvor-machina/docs/core-concepts/fluxvm) |
+| **PostgreSQL controller** | Run the controller on PostgreSQL for large fleets or several controllers; `machinactl db setup pod --migrate` moves an SQLite site over. [Database →](#database-sqlite-or-postgresql) |
+| **Production profile** | Opt-in strict startup preflight, master key from a file, JWT key rollover, bounded audit retention, mandatory eBPF datapath, amd64 and arm64 packages. [Guide →](website/docs/operations/production-hardening.md) |
+| **Transiva gateway** | Provider discovery and VM migration preview, submit and batch through `/api/v1/transiva/*`. |
+
+**Bare-metal provisioning.** Discover or import BMCs, commission machines over PXE or BMC virtual media, write a
+checksum-verified OS image and let each machine join the fleet on first boot, from `machinactl metal …` or the Bare
+Metal page. Verified on VMs and BMC emulators, **not yet on physical servers**:
+[guide](docs/baremetal-provisioning.md), [claims C49 to C51](docs/claims.md).
+
+**VPC foundations and elastic compute** are available as a first host-local backend. The
+[operator guide](docs/cloud-vpc-elastic-compute.md) covers isolation, deployment, CPU scaling and the routing and
+peering limits.
+
+[Tutorials](docs/tutorials/README.md) · [Feature guides](docs/guides/README.md) ·
+[What is proven on a real host and what is not](docs/claims.md)
 
 ---
 
@@ -183,88 +342,6 @@ Machina targets the fleets you own: a lab, a branch, a sovereign region, a VMwar
 
 ---
 
-## See it live
-
-Captured from a real deployment on Ubuntu 26.04 in the dark theme, not mockups.
-
-![Machina overview page, dark theme](docs/ux/machina-dashboard-dark.png)
-
-### Every VM operation, in one place
-
-Create, clone, snapshot, back up and migrate. Cloud-init, GPU and PCI passthrough, golden images built with Packer (Linux, plus Windows 10/11 through dockur when enabled), networks, storage pools and nwfilters. [VM guide →](docs/customer/pages/core/vms.md)
-
-![Create a VM: guided wizard with a live summary](docs/ux/machina-create-dark.png)
-
-### Consoles in the browser, no gateway to deploy
-
-noVNC, SPICE, serial and SSH are proxied by `machina-daemon` itself, behind the same RBAC and audit log as everything else. VM detail leads with a live console preview. [Console architecture →](docs/consolehub-architecture.md)
-
-### A fleet, not a host
-
-Add hypervisors with a gRPC agent over TLS. The controller keeps desired state, fails VMs over when a host dies, balances load with DRS and live-migrates between hosts. [Controller HA and DRS →](docs/controller-ha.md)
-
-### Fleet Cloud: self-service like a public cloud
-
-Flavors, images, instances, volumes and snapshots, security groups, keypairs, floating IPs, server groups, Heat-style stacks, projects and load balancers, all native controller APIs. Beyond that, idle instances can scale to zero and wake on traffic. EC2-style semantics on top: tags and ids, instance types, user data, enforced security groups, Elastic IPs and a NAT gateway, an instance metadata service, alarms with scaling actions, project-scoped API keys, and an EC2-compatible endpoint (`aws`/boto3 work with an endpoint override). [EC2 semantics →](docs/cloud-ec2-semantics.md) · [EC2 API →](docs/cloud-ec2-api.md) [Fleet Cloud →](docs/customer/pages/fleet-cloud/fleet-cloud.md) · [Features OpenStack doesn't have →](docs/fleet-cloud-features.md)
-
-![Fleet Cloud](docs/ux/machina-fleet-cloud-dark.png)
-
-### Zyra AI: an operator that asks first
-
-Autonomous diagnostics across the fleet, incident correlation, rightsizing and natural-language operations, with bring-your-own LLM providers (keys encrypted at rest) and an approval queue in front of every change. [Zyra AI →](docs/customer/pages/platform-security/platform-zyra.md)
-
-Decision tools in front of every approval: **Change Review** (what happens if I approve this?), **Postmortem Writer**, **Fleet Digest** and **Migration Order Advisor**. All read-only; the status of each is in `docs/claims.md` (C67 to C70). [Guide →](website/docs/operations/zyra-ai.md)
-
-![Zyra AI](docs/ux/machina-zyra-dark.png)
-
-### Networking and security, in the kernel
-
-Machina ships its own eBPF datapath instead of bolting on Cilium, Tetragon or a separate firewall agent. One root service, `machina-bpfd`, provides:
-
-- **Load balancing**: Maglev service LB for Kubernetes (socket-level, NodePort at TC or XDP, DSR) and QUIC-LB at XDP.
-- **Kubernetes CNI** (opt-in): `machina-cni` replaces flannel and kube-proxy where you choose it, with NetworkPolicy and Cilium policy migration. It never takes over an existing CNI.
-- **VM network policy**: which VM may talk to which, ingress and egress, written as CiliumNetworkPolicy YAML and enforced on each VM tap without Cilium or Envoy. This covers L3/L4, DNS names (`toFQDNs`), L7 (HTTP, gRPC, Kafka, TLS SNI, DNS), TLS interception with header rewrites, CIDR groups and mutual authentication (mTLS between hosts). Comes with policy trace and Hubble-style flows in the UI and in `machinactl netpol` / `machinactl flow`, plus flow history (service map, learn, replay, L7 metrics), quarantine, just-in-time access, lateral-movement alerts, DNS threat feeds, plain-English policies, project isolation, egress allowlists and IPs (added to the host and announced by Machina), an encrypted WireGuard overlay that keeps VM identity across hosts, VM addresses found without a guest agent (neighbour tables and tap traffic), and segmentation evidence export.
-- **Protection**: XDP DDoS shield, emergency node isolation, VM edge isolation and rate limits, a QEMU sandbox and a BPF-LSM guard around the VMM.
-- **Visibility**: flows, DNS, L7 (HTTP, TLS SNI, gRPC, Redis, PostgreSQL, MySQL, Kafka), JA3/JA4 fingerprints, network-change audit and per-VM runtime histograms.
-- **Inside guests**: per-container network and LSM policy through GuestKit, from the VM's **Guest policy** tab.
-
-Everything that can drop traffic starts in observe mode and enforces only under a time-boxed lease that the kernel honours on its own; nothing is persisted. [Native eBPF →](docs/ebpf/README.md)
-
-![Native eBPF on a live host: machina-bpfd datapath loaded](docs/ux/machina-native-ebpf-dark.png)
-
-![Security Center: Firewall, SOC, threat hunting, runtime enforcement](docs/ux/machina-security-dark.png)
-
-### And the rest of the platform
-
-- **Identity and access**: PAM, OIDC, SAML and [LDAP](docs/ldap-auth.md) sign-in, role-based access, a full audit trail. [Admin guide →](docs/handbook/admin-configuration.md)
-- **Containers**: local Podman/Docker containers and Podman pods next to your VMs. [Containers →](docs/customer/pages/infrastructure/containers.md)
-- **Kubernetes**: KubeVirt inventory and a documented migration path. [KubeVirt →](docs/kubevirt-migration.md)
-- **FluxVM**: QEMU, Cloud Hypervisor, Firecracker and flux-vm VMs next to libvirt, with VNC, data disks, clone/rename, Secure Boot/TPM, snapshots, backups, hot-add, install ISOs, live migration and fleet HA. [FluxVM →](docs/fluxvm.md)
-- **Observability**: Prometheus metrics, OTLP export, PSI/cgroup pressure, alerts and webhooks. [Observability →](docs/guides/observability.md)
-- **Storage**: Atlas integration puts VM disks on Ceph RBD, NFS or ZFS volumes with snapshot, backup and restore. [Atlas →](docs/atlas-storage.md)
-- **Automation**: [Terraform provider](terraform/machina/README.md), [TypeScript SDK](sdk/typescript/README.md), OpenAPI spec, `machinactl`.
-
----
-
-## How it fits together
-
-![Four Rust services, one private cloud](docs/ux/readme-architecture.jpg)
-
-| Component | Port | Role |
-|---|---|---|
-| `machina-daemon` | `:5092` | Single-host API, auth/RBAC, console proxies, web UI |
-| `machina-controller` | `:5093` | Fleet, HA, DRS, Fleet Cloud, Zyra AI (SQLite or PostgreSQL) |
-| `machina-agent` | `:50051`, `:50052` | Per-host gRPC agent (TLS) for libvirt and eBPF ops; `:50052` is its console proxy |
-| `machina-bpfd` | unix socket | Root eBPF datapath, telemetry and enforcement (`/api/v1/bpf/*`) |
-| `machina-cni` | — | Opt-in Kubernetes CNI plugin and node agent |
-| `machina-scx` | — | Optional sched_ext VM scheduler (kernel 6.12+) |
-
-![Deploy a fleet: agents join, the controller fails a VM over](docs/social/anim/deploy-fleet.svg)
-
-The daemon alone is a complete single-host manager. Add the controller and an agent per host for a fleet; `machina-bpfd` runs on every host that should get the eBPF datapath.
-
----
-
 ## Database: SQLite or PostgreSQL
 
 ![SQLite or PostgreSQL: start embedded, grow into a shared database](docs/ux/readme-database.jpg)
@@ -325,64 +402,6 @@ print([i["InstanceId"] for r in ec2.describe_instances()["Reservations"] for i i
 
 ---
 
-## Quickstart
-
-A source build on a Linux host with KVM, root and systemd. `./machinactl deploy` installs most system packages itself, but
-only on Debian/Ubuntu and Fedora/RHEL-family hosts, and **it does not succeed on a clean host without the steps below**.
-Do these first, as the user who will run `deploy`:
-
-1. **Rust (rustup), for that user.** `deploy` installs dependencies as root but builds as your own user; if `cargo` is not
-   already on that user's login-shell `PATH`, the build stops with "cargo: not found".
-2. **`protoc`** (`sudo apt-get install protobuf-compiler` or `sudo dnf install protobuf-compiler`). `deploy` does not install it.
-3. **Node.js 22** (what CI uses) with npm, for the web console. `deploy` only installs the distribution's `nodejs` when none
-   is present, and that can be too old for the web build.
-4. **The `guestkit` sibling checkout** at the commit CI pins, next to the `machina` directory.
-
-```bash
-curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y && source "$HOME/.cargo/env"
-git clone https://github.com/zyvorai/zyvor-guestkit.git guestkit
-git -C guestkit checkout c96f87dd1794df41796b9d02a71680ee5fcdbebe
-git clone https://github.com/zyvorai/zyvor-machina.git machina && cd machina
-./machinactl deploy        # deps · build (incl. web UI) · install · start · verify
-# open https://<host>:5092 and sign in with a Linux (PAM) account on that host
-```
-
-`deploy` installs the daemon and web console only (no controller, agent or generated `admin`) and puts files under
-`/usr/local` and `/etc/machina`; `./machinactl deploy --no-web` skips the web UI. Details:
-[build-from-source prerequisites](docs/QUICKSTART.md#build-from-source-single-host).
-
-**What you can download today:** the only published GitHub release is the macOS app (`macos-v0.5.0`). There are no Linux `.deb`/`.rpm`/bundle downloads yet; the server is built from source (above) or packaged with `scripts/release/build-release.sh`. The package path (controller, agent, generated `admin`) is in [docs/INSTALL.md](docs/INSTALL.md).
-
-**Signing in.** The web console accepts Linux accounts through PAM only (create one with `sudo useradd -m alice && sudo passwd alice`). The `admin` password that package installs generate (`sudo machinactl show-login`) works only against the controller API on `:5093`, not the console. Details, the roles file and the dev flags: [INSTALL.md, Signing in](docs/INSTALL.md#signing-in-console-and-controller-api). Controller state is embedded SQLite; for PostgreSQL see "Database" above.
-
-From your laptop to a remote host (sources are rsync'd and built on the server; nothing compiles locally):
-
-```bash
-./scripts/deploy-remote.sh user@host                  # build + install daemon and web UI on the server
-./scripts/deploy-remote.sh user@host --platform       # plus controller and agent
-./scripts/deploy-remote.sh user@host --remote-build   # compile only, no install (fast build check)
-```
-
-### Requirements
-
-- 64-bit Linux (x86_64 or aarch64) with VT-x/AMD-V, so `/dev/kvm` exists, and libvirt. The release workflow builds amd64 and arm64 packages, but none is published on GitHub yet (see the Quickstart above).
-- Ubuntu, Debian, Fedora, RHEL/Alma/Rocky, openSUSE or Arch (`./machinactl deps` handles the Debian and Fedora/RHEL families only; elsewhere install the packages yourself).
-- Native eBPF: kernel with BTF and cgroup v2; 6.6+ for TCX attach, BPF-LSM (`lsm=...,bpf`) for VMM guard enforcement, 6.12+ for the sched_ext scheduler. `GET /api/v1/bpf/status` shows what your kernel supports.
-- Ports: `5092` (daemon, web UI), `5093` (controller), `50051`/`50052` (agent). [Full port list →](docs/handbook/README.md#ports)
-- Any current browser; consoles need no plugins.
-
-| Next step | Where |
-|---|---|
-| One copy-paste path: controller, node, VM, backup | [Quickstart](docs/QUICKSTART.md) |
-| First login and workflows | [Getting started](docs/customer/getting-started.md) |
-| Every screen, explained | [Page-by-page guides](docs/customer/pages/README.md) |
-| Ports, auth, TLS, config | [Admin configuration](docs/handbook/admin-configuration.md) |
-| Production pilot checklist | [Customer site readiness](docs/CUSTOMER_SITE_READINESS.md) |
-| Contributor setup | [Engineering onboarding](docs/ENGINEERING_ONBOARDING.md) |
-| Everything else | [Docs index](docs/README.md) · [Website](https://zyvorai.github.io/zyvor-machina/) |
-
----
-
 ## Maturity
 
 | Area | Status |
@@ -400,6 +419,40 @@ From your laptop to a remote host (sources are rsync'd and built on the server; 
 | PostgreSQL controller | Passes the test suite and isolated live runs; not yet run managing real hosts, so SQLite stays the default (C24) |
 | OpenStack façade and importer | Smoke set only; importer not run against a real OpenStack cloud (C74 to C76) |
 | Bare-metal provisioning | Verified on VMs and BMC emulators, not on physical servers (C49 to C51) |
+
+---
+
+## Releases
+
+The server's latest versioned entry in [CHANGELOG.md](CHANGELOG.md) is **v0.4.1** (2026-11-12); changes since then are under *Unreleased* there. The Rust crates are all `0.1.0`, and the only tagged release on GitHub is the Mac app (`macos-v0.5.0`).
+
+**Unreleased on `main` (2026-12).** `./machinactl deploy` now builds the web UI too (`--no-web` opts out). A daemon-only
+install shows one "Single-host mode" notice instead of failing platform requests. The audit log filters by date range and
+outcome, the VM list filters by state and also searches guest IPs and tags, API errors are more precise (deleting an unknown
+VM is `404`; a missing host tool is `501`), and responses carry browser security headers.
+[Changelog →](CHANGELOG.md)
+
+**v0.4.0 / v0.4.1: OpenStack compatibility.** Keystone v3 / Nova v2.1 / Glance v2 / Cinder v3 / Neutron v2.0 façades on the controller, a first-party OpenStack importer (verified against a mock only, not a production OpenStack cloud), VM QoS policies pushed to the eBPF edge, and cloud-fabric `igw` / `nat` / `transit` routes. See [cloud-openstack-api.md](docs/cloud-openstack-api.md) and the [changelog](CHANGELOG.md).
+
+**v0.3.2 — FluxVM day two, same UI as libvirt.** Create a QEMU guest on FluxVM, open **browser VNC** (ws-ticket proxy),
+attach and grow a data disk, snapshot, backup, clone/rename, Secure Boot/TPM and fleet snap/backup — without leaving the
+Machina VM list. Hands-on: [Tutorial 07](docs/tutorials/07-fluxvm-day-two.md) · [site walkthrough](https://zyvorai.github.io/zyvor-machina/docs/getting-started/fluxvm-day-two) · [guide](docs/fluxvm.md). Live-checked A+B **35/35** on a real host.
+
+**Zyra decision tools.** Change review, scheduled fleet digest, postmortem and a migration order advisor that uses the
+convergence oracle. [Zyra on the site →](https://zyvorai.github.io/zyvor-machina/docs/operations/zyra-ai)
+
+---
+
+## Machina for Mac (30-day trial)
+
+| | |
+| --- | --- |
+| **Get it** | [Machina 0.5.0](https://github.com/zyvorai/zyvor-machina/releases/tag/macos-v0.5.0): `Machina-0.5.0.dmg` (SHA-256 `d1f93689c2873746173d0044a3553e524eae0617937ec38f81941661e6408600`) |
+| **Trial key** | The app runs without a key. For a 30-day trial key, email **sales@zyvor.dev**; to keep using it afterwards, get a licence at [zyvor.dev/buy](https://zyvor.dev/buy#machina-mac) (USD 40 per Mac per year, or INR 3,999 in India incl. 18% GST). The app checks the signed key (`ZYV1.`) offline. The 30-day trial applies to the paid production licence and support; no data is lost when it ends. |
+| **Requirements** | Apple silicon, macOS 15 or later |
+| **Notarized** | Signed with a Developer ID and notarized by Apple |
+
+The Mac app is a native client for a Machina daemon and fleet controller. Its source is in a private repository; the server in this repository is source-available under the [Zyvor Production Licence v2.0](LICENSE).
 
 ---
 

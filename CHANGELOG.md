@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Documentation and screenshots.** The README, the customer guides and every page guide are rewritten in plainer
+  words and match the current interface. Screenshots are redrawn from an invented sample fleet by
+  `scripts/capture-screens.sh` and are labelled as sample data.
 - **Two page fixes.** Blueprints no longer repeats its counts in the header or draws an empty
   list when there are no shortcuts. When fleet Kubernetes clusters are turned
   off, that page says so and how to turn them on, instead of showing a form that cannot work.

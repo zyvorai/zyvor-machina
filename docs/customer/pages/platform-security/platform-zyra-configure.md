@@ -2,33 +2,26 @@
 
 ## Purpose
 
-Configure Zyra — Machina Platform / Security page at `/platform/zyra/configure`.
-
-## When to use it
-
-- Operate **Configure Zyra** when your job matches this page
-- Use Overview (`/platform`) for fleet-wide work; use Core routes for this host only
-- Confirm PAM/OIDC login and roles if actions are missing
+Zyra's settings: air-gapped mode, memory and prompts.
 
 ## How to get there
 
 - Route: `/platform/zyra/configure`
-- Nav: **Platform / Security → Configure Zyra** (or spotlight / Finder search)
+- Search: press ⌘K (Ctrl+K) and type **Configure Zyra**
 
 ## Notes
 
-- Formerly documented under `/platform/zeus*` (except Security Center Center, which remains `/platform/zeus/security`).
+- Formerly documented under `/platform/zeus*` (except Security Center, which remains `/platform/zeus/security`).
 
-## Operate from the console (UX)
+## What you can do
 
-1. Open the route against the Machina daemon (`https://<host>:5092`) and wait for live data.
-2. Save air-gap.
-3. Enable memory.
-4. Save prompt.
-5. **Empty:** —.
-6. **Success:** Settings saved.
+- Save air-gap.
+- Enable memory.
+- Save prompt.
 
-If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Overview enrollment.
+**It worked when:** Settings saved.
+
+If the page stays empty, check the daemon (`/api/v1/health`), the libvirt connection, and whether the feature needs Fleet Cloud or the platform controller.
 
 ## Related pages
 

@@ -2,29 +2,22 @@
 
 ## Purpose
 
-Network Map — Machina Platform page at `/platform/network-canvas`.
-
-## When to use it
-
-- Operate **Network Map** when your job matches this page
-- Use Overview (`/platform`) for fleet-wide work; use Core routes for this host only
-- Confirm PAM/OIDC login and roles if actions are missing
+A map of the network, for following the path between two points.
 
 ## How to get there
 
 - Route: `/platform/network-canvas`
-- Nav: **Platform → Network Map** (or spotlight / Finder search)
+- Search: press ⌘K (Ctrl+K) and type **Network Map**
 
-## Operate from the console (UX)
+## What you can do
 
-1. Open the route against the Machina daemon (`https://<host>:5092`) and wait for live data.
-2. Filters / tabs: **Canvas interactions**.
-3. Inspect paths.
-4. Open Security.
-5. **Empty:** —.
-6. **Success:** Path/trace visible.
+- Switch tabs or filter: Canvas interactions.
+- Inspect paths.
+- Open Security.
 
-If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Overview enrollment.
+**It worked when:** Path/trace visible.
+
+If the page stays empty, check the daemon (`/api/v1/health`), the libvirt connection, and whether the feature needs Fleet Cloud or the platform controller.
 
 ## Related pages
 

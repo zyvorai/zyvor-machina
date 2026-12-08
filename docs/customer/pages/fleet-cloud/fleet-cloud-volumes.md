@@ -2,31 +2,26 @@
 
 ## Purpose
 
-Volumes — Machina Fleet Cloud page at `/fleet-cloud/volumes`.
-
-## When to use it
-
-- Operate **Volumes** when your job matches this page
-- Use Overview (`/platform`) for fleet-wide work; use Core routes for this host only
-- Confirm PAM/OIDC login and roles if actions are missing
+Create disks and attach them to instances.
 
 ## How to get there
 
 - Route: `/fleet-cloud/volumes`
-- Nav: **Fleet Cloud → Volumes** (or spotlight / Finder search)
+- Search: press ⌘K (Ctrl+K) and type **Volumes**
 
-## Operate from the console (UX)
+## What you can do
 
-1. Open the route against the Machina daemon (`https://<host>:5092`) and wait for live data.
-2. Filters / tabs: **Project**.
-3. Create volume.
-4. Attach/Detach.
-5. Delete.
-6. Refresh.
-7. **Empty:** No volumes in this project.
-8. **Success:** Attached to instance.
+- Switch tabs or filter: Project.
+- Create volume.
+- Attach/Detach.
+- Delete.
+- Refresh.
 
-If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Overview enrollment.
+**If it is empty:** No volumes in this project.
+
+**It worked when:** Attached to instance.
+
+If the page stays empty, check the daemon (`/api/v1/health`), the libvirt connection, and whether the feature needs Fleet Cloud or the platform controller.
 
 ## Related pages
 

@@ -30,155 +30,188 @@ hr{border:none;border-top:1px solid #e5e7eb;margin:1.2em 0}
 <table>
 <thead>
 <tr>
-<th>Requirement</th>
-<th>Notes</th>
+<th></th>
+<th></th>
 </tr>
 </thead>
 <tbody><tr>
-<td>Linux host with KVM/libvirt</td>
-<td>Machina daemon builds/runs on Linux</td>
+<td>A Machina host</td>
+<td>Linux with KVM and libvirt, already installed (<a href="../INSTALL.md">install guide</a>)</td>
 </tr>
 <tr>
-<td>URL</td>
-<td><strong><code>https://&lt;host&gt;:5092</code></strong> (TLS on by default)</td>
+<td>Its address</td>
+<td><code>https://&lt;host&gt;:5092</code></td>
 </tr>
 <tr>
-<td>Login</td>
-<td>A Linux account on the host (PAM) for every install type. LDAP/OIDC when configured. The generated <code>admin</code> password (<code>sudo machinactl show-login</code>) is for the controller API only, not the console</td>
+<td>A sign-in</td>
+<td>A Linux account on that host, or your LDAP or single sign-on account if configured</td>
 </tr>
 <tr>
-<td>Browser</td>
-<td>Modern Chromium, Firefox, or Safari</td>
+<td>A browser</td>
+<td>A current Chrome, Edge, Firefox or Safari</td>
 </tr>
 </tbody></table>
-<h2>1. Open the dashboard</h2>
-<p>Open <code>https://&lt;host&gt;:5092</code>. Accept the self-signed certificate in labs, or install your org cert in production.</p>
-<p>Health check:</p>
-<pre><code class="language-bash">curl -sk https://localhost:5092/api/v1/health
+<h2>1. Open Machina</h2>
+<p>Go to <code>https://&lt;host&gt;:5092</code>. A new install uses a self-signed certificate, so your browser warns you once. Install your
+organisation&#39;s certificate for production use.</p>
+<p>To check that the server is up:</p>
+<pre><code class="language-bash">curl -sk https://&lt;host&gt;:5092/api/v1/health
 </code></pre>
 <h2>2. Sign in</h2>
+<p>Enter your username, continue, then enter your password.</p>
+<ul>
+<li><strong>Linux account (the default).</strong> Create one if you have none: <code>sudo useradd -m alice &amp;&amp; sudo passwd alice</code>.</li>
+<li><strong>The generated <code>admin</code> password does not work here.</strong> <code>sudo machinactl show-login</code> prints it for the controller API on
+port 5093 only.</li>
+<li><strong>LDAP or single sign-on</strong> work when your administrator has set them up.</li>
+</ul>
+<p>There are three roles: Admin, Operator and ReadOnly. <strong>Until <code>roles.json</code> is configured, every account is an Admin.</strong>
+Configure it before production use (<a href="../INSTALL.md#signing-in-console-and-controller-api">sign-in details</a>).</p>
+<h2>3. Find your way around</h2>
+<p>On a fleet install you land on <strong>Overview</strong>: one card for each host, with its VMs, and anything that needs attention. A
+single-host install without the controller shows that host&#39;s dashboard instead.</p>
+<ul>
+<li><strong>Top bar:</strong> Virtual Machines, then the Workloads, Infra, Ops, Secure and Admin menus.</li>
+<li><strong>Search:</strong> press <code>⌘K</code> (or click the magnifier) to jump to any page, VM or action.</li>
+<li><strong>New VM:</strong> the blue button in the top bar.</li>
+<li><strong>Settings → Appearance:</strong> light or dark theme, and how much detail pages show (Normal, Power User or Advanced).</li>
+</ul>
+<p>On a narrow screen the menus move behind a menu button.</p>
+<h2>4. Do something</h2>
 <table>
 <thead>
 <tr>
-<th>Mode</th>
-<th>What you do</th>
+<th>To</th>
+<th>Go to</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>PAM (default)</td>
-<td>A Linux username and password on the host. Enter the username, continue, then the password (two steps). No such user yet: <code>sudo useradd -m alice &amp;&amp; sudo passwd alice</code>. Details: <a href="../INSTALL.md#signing-in-console-and-controller-api">INSTALL.md</a></td>
+<td>Create a VM</td>
+<td><strong>New VM</strong></td>
 </tr>
 <tr>
-<td>Generated <code>admin</code></td>
-<td><strong>Not accepted by the console.</strong> <code>sudo machinactl show-login</code> prints it for the controller API on <code>:5093</code></td>
+<td>Open a VM&#39;s console</td>
+<td><strong>Virtual Machines</strong> → the VM → Console</td>
 </tr>
 <tr>
-<td>LDAP</td>
-<td>Directory credentials when LDAP is enabled</td>
+<td>Check a host</td>
+<td><strong>Infra</strong> → Hosts</td>
 </tr>
 <tr>
-<td>OIDC</td>
-<td>SSO via <code>/auth/oidc/login</code> when configured</td>
+<td>Launch a self-service instance</td>
+<td><strong>More</strong> → Fleet Cloud</td>
+</tr>
+<tr>
+<td>Run local containers</td>
+<td><strong>Workloads</strong> → Containers (needs Podman or Docker)</td>
 </tr>
 </tbody></table>
-<p>RBAC roles: Admin / Operator / ReadOnly via <code>roles.json</code>, OIDC groups, or API tokens. Empty <code>roles.json</code> means everyone is Admin — fix that before production.</p>
-<h2>3. Orient yourself</h2>
-<p>After sign-in you get a <strong>Mac-style desktop</strong>: menubar (Zyvor mark + Machina / View / Window / Help), left <strong>icon rail</strong> sidebar, and Spotlight (<code>⌘K</code> or Window menu).</p>
-<ol>
-<li><strong>Sidebar</strong> — pinned icons (Overview, VMs, Virtual Machines, Hosts, Settings) plus Workloads / Infra / Ops / Secure / Admin section flyouts. Hover a section icon for its routes; chevron at the bottom expands labels.</li>
-<li><strong>Platform</strong> (<code>/platform</code>) — Overview for the fleet.</li>
-<li><strong>Classic home</strong> (<code>/</code>) — this hypervisor’s guests and host health.</li>
-<li><strong>Fleet Cloud</strong> (<code>/fleet-cloud</code>) — native instances; use the pill nav (Overview / Instances / … / <strong>More</strong>).</li>
-<li>Settings → Appearance → <strong>Desktop density</strong> (Normal / Power / Advanced) controls how much of the fleet surface is unlocked; <strong>Apple</strong> light theme is the default.</li>
-</ol>
-<h2>4. First workflows</h2>
-<h3>A. List and open a VM console</h3>
-<p><code>/vms</code> → select a VM → Console (VNC/SPICE/SSH/serial/RDP as available).</p>
-<h3>B. Create a VM</h3>
-<p><code>/create</code> or Platform → VM Builder / Advanced Create.</p>
-<h3>C. Check host health</h3>
-<p><code>/node</code> or Platform → Hosts.</p>
-<h3>D. Fleet Cloud</h3>
-<p><code>/fleet-cloud</code> pages work out of the box — instances, images, volumes, security groups, networking, load balancers, and keypairs are all native, no external cloud connection or credentials required.</p>
-<h3>E. Containers (Vessel)</h3>
-<p><strong>Infrastructure → Containers</strong> (<code>/containers</code>) when Podman/Docker is connected — see <a href="admin-basics.md">Admin basics</a>.</p>
-<h2>Next steps</h2>
+<h2>Next</h2>
 <ul>
 <li><a href="using-the-dashboard.md">Using the Dashboard</a></li>
+<li><a href="workflows.md">Common workflows</a></li>
 <li><a href="admin-basics.md">Admin basics</a></li>
-<li><a href="pages/README.md">Page guides</a></li>
+<li><a href="pages/README.md">Page-by-page guides</a></li>
 </ul>
 <hr>
-<p>Machina’s UI has a <strong>classic host shell</strong> (Core / Infrastructure / Fleet Cloud / Monitoring) and a <strong>Platform</strong> Overview experience for fleets.</p>
-<h2>Surfaces</h2>
+<h2>Two kinds of page</h2>
 <table>
 <thead>
 <tr>
-<th>Element</th>
-<th>Purpose</th>
+<th></th>
+<th>What it covers</th>
+<th>Needs</th>
 </tr>
 </thead>
 <tbody><tr>
-<td><strong>Core nav</strong></td>
-<td>This-host VMs, create/import, fleet list</td>
+<td><strong>Platform pages</strong> (<code>/platform/…</code>)</td>
+<td>The whole fleet: VMs, hosts, storage, networks, backups, security, Zyra</td>
+<td>The controller</td>
 </tr>
 <tr>
-<td><strong>Infrastructure</strong></td>
-<td>Storage, networks, <strong>Containers</strong> (Vessel / Podman or Docker), Podman pods</td>
-</tr>
-<tr>
-<td><strong>Platform</strong></td>
-<td>Multi-host Overview, <strong>Zyra AI</strong>, <strong>Security Center</strong>, backups, SOC</td>
-</tr>
-<tr>
-<td><strong>Top-bar quick links</strong></td>
-<td>Settings, Host SSH, API Docs</td>
-</tr>
-<tr>
-<td><strong>Consoles</strong></td>
-<td>VNC, SPICE, SSH PTY, serial, RDP from VM detail</td>
+<td><strong>Host pages</strong> (<code>/vms</code>, <code>/storage</code>, <code>/networks</code>, …)</td>
+<td>Only the host you are signed in to</td>
+<td>Just the daemon</td>
 </tr>
 </tbody></table>
-<h2>Browse vs act</h2>
-<p>Inventory pages are safe to explore. Create/delete VM, firewall, and Fleet Cloud mutations require Operator/Admin roles.</p>
+<p>When the controller is running, the menus lead to the platform pages. The host pages are still there by address and
+through search.</p>
+<h2>Top bar</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Use it to</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Menus</td>
+<td>Move between Virtual Machines, Workloads, Infra, Ops, Secure, Admin and More</td>
+</tr>
+<tr>
+<td>Live</td>
+<td>See that the page is receiving updates</td>
+</tr>
+<tr>
+<td>Search (<code>⌘K</code>)</td>
+<td>Jump to a page, a VM or an action</td>
+</tr>
+<tr>
+<td>Control Center</td>
+<td>Quick status and switches</td>
+</tr>
+<tr>
+<td>New VM</td>
+<td>Start creating a VM</td>
+</tr>
+</tbody></table>
+<p>A warning badge appears next to <strong>Live</strong> when tasks have failed. Click it to see them.</p>
+<h2>Looking and changing</h2>
+<p>Lists and detail pages are safe to explore. Creating, deleting, powering off and firewall changes need the Operator or
+Admin role. Long jobs run as tasks; follow them under <strong>Ops</strong> → Tasks.</p>
+<p>Consoles (VNC, SPICE, serial, SSH and RDP, depending on the VM) open from the VM&#39;s page.</p>
 <h2>Related</h2>
 <ul>
 <li><a href="getting-started.md">Getting Started</a></li>
 <li><a href="pages/README.md">Page-by-page guides</a></li>
 </ul>
 <hr>
-<p>End-to-end jobs across Machina Core, Overview, and Fleet Cloud. Prefer console click-paths.</p>
-<h2>Create and console into a VM (this host)</h2>
+<h2>Create a VM and open its console</h2>
 <ol>
-<li><strong>Core → Create VM</strong> (<code>/create</code>) — install media or golden clone</li>
-<li><strong>Core → Virtual Machines</strong> (<code>/vms</code>) → open guest → <strong>Console</strong> / SSH</li>
-<li>Optional: <strong>Infrastructure → Containers</strong> if you need Vessel containers on the same host</li>
+<li>Press <strong>New VM</strong>.</li>
+<li>Choose where it installs from (an image, a template or an ISO), a size and a network.</li>
+<li>Watch the task finish, then open the VM from <strong>Virtual Machines</strong>.</li>
+<li>Open <strong>Console</strong>, or connect with SSH.</li>
 </ol>
-<h2>Fleet day-2 (Overview)</h2>
+<h2>Protect a VM</h2>
 <ol>
-<li><strong>Platform → Overview</strong> (<code>/platform</code>) — Launchpad tiles live here (no separate <code>/platform/launchpad</code>)</li>
-<li><strong>Hosts</strong> (<code>/platform/hosts</code>) / <strong>Virtual Machines</strong> (<code>/platform/vms</code>)</li>
-<li><strong>Time Machine</strong> backups (<code>/platform/backups</code>) as needed</li>
-<li><strong>Zyra AI</strong> (<code>/platform/zyra</code>) for fleet intelligence; <strong>Security Center</strong> (<code>/platform/zeus/security</code>) for Security Center</li>
+<li>Take a snapshot from the VM&#39;s page before a risky change.</li>
+<li>Set up scheduled backups under <strong>Ops</strong> → Backups.</li>
+<li>Restore once on a test VM, so that you know the backup works.</li>
 </ol>
-<h2>Fleet Cloud</h2>
+<h2>Take a host out for maintenance</h2>
 <ol>
-<li><strong>Fleet Cloud → Overview</strong> (<code>/fleet-cloud</code>)</li>
-<li><strong>Create Instance</strong> → pick image / flavor / network / keypair / security groups</li>
-<li>Manage <strong>Volumes</strong>, <strong>Networking</strong>, <strong>Load Balancers</strong> as required — native Machina APIs (no external cloud wiring)</li>
+<li><strong>Infra</strong> → Hosts → the host.</li>
+<li>Put it into maintenance mode and move its VMs elsewhere.</li>
+<li>Do the work, then take it out of maintenance mode.</li>
 </ol>
-<h2>Migrate a VM in</h2>
+<h2>Launch an instance in Fleet Cloud</h2>
 <ol>
-<li><strong>Migration Assistant</strong> (<code>/platform/migration</code>) — scan vCenter/ESXi/OVF/VMDK</li>
-<li>Import wizard → confirm in <strong>Virtual Machines</strong> (<code>/platform/vms?lens=migration</code>)</li>
-<li>Placement / HA (<code>/platform/placement</code>) if you need DRS-style move</li>
+<li><strong>More</strong> → Fleet Cloud → Create instance.</li>
+<li>Choose an image, a flavor, a network, a key pair and security groups.</li>
+<li>Add volumes or a load balancer if you need them.</li>
 </ol>
-<h2>First-hour health check</h2>
+<h2>Move a VM in from elsewhere</h2>
 <ol>
-<li>Open <code>https://&lt;host&gt;:5092</code> — PAM/OIDC sign-in</li>
-<li><strong>System Check</strong> (<code>/system-check</code>)</li>
-<li><strong>Dashboard</strong> or <strong>Overview</strong> if enrolled</li>
-<li>Create a test VM and open console</li>
+<li>Open <code>/platform/migration</code> and scan the source (vCenter, ESXi, OVF or VMDK).</li>
+<li>Run the import.</li>
+<li>Check the VM in <strong>Virtual Machines</strong>, boot it and test it before retiring the original.</li>
+</ol>
+<h2>Check a new install</h2>
+<ol>
+<li>Sign in at <code>https://&lt;host&gt;:5092</code>.</li>
+<li>Open <code>/system-check</code> and fix anything it reports.</li>
+<li>Create a test VM, open its console, then delete it.</li>
 </ol>
 <h2>Related</h2>
 <ul>

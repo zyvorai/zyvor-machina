@@ -4,29 +4,24 @@
 
 Create a new libvirt VM.
 
-## When to use it
-
-- Operate **Create new guest VM** when your job matches this page
-- Use Overview (`/platform`) for fleet-wide work; use Core routes for this host only
-- Confirm PAM/OIDC login and roles if actions are missing
-
 ## How to get there
 
 - Route: `/create`
-- Nav: **Core → Create VM** (or spotlight / Finder search)
+- Search: press ⌘K (Ctrl+K) and type **Create VM**
 
-## Operate from the console (UX)
+## What you can do
 
-1. Open the route against the Machina daemon (`https://<host>:5092`) and wait for live data.
-2. Filters / tabs: **Modes: install vs golden; Source & OS → Disk → Network → Cloud-init → Review**.
-3. Install from media or Clone golden image.
-4. Browse ISO.
-5. Create VM.
-6. Save defaults.
-7. **Empty:** Need pool/volume or new disk.
-8. **Success:** Job/console opens; guest listed on /vms.
+- Switch tabs or filter: Modes: install vs golden; Source & OS → Disk → Network → Cloud-init → Review.
+- Install from media or Clone golden image.
+- Browse ISO.
+- Create VM.
+- Save defaults.
 
-If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Overview enrollment.
+**If it is empty:** Need pool/volume or new disk.
+
+**It worked when:** Job/console opens; guest listed on /vms.
+
+If the page stays empty, check the daemon (`/api/v1/health`), the libvirt connection, and whether the feature needs Fleet Cloud or the platform controller.
 
 ## Related pages
 

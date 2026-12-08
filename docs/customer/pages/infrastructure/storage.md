@@ -2,31 +2,26 @@
 
 ## Purpose
 
-Storage Pools — Machina Infrastructure page at `/storage`.
-
-## When to use it
-
-- Operate **Storage pools** when your job matches this page
-- Use Overview (`/platform`) for fleet-wide work; use Core routes for this host only
-- Confirm PAM/OIDC login and roles if actions are missing
+Storage pools and their volumes: create, clone and resize.
 
 ## How to get there
 
 - Route: `/storage`
-- Nav: **Infrastructure → Storage Pools** (or spotlight / Finder search)
+- Search: press ⌘K (Ctrl+K) and type **Storage Pools**
 
-## Operate from the console (UX)
+## What you can do
 
-1. Open the route against the Machina daemon (`https://<host>:5092`) and wait for live data.
-2. Filters / tabs: **Pool → volumes**.
-3. Create volume.
-4. Clone.
-5. Resize.
-6. Refresh.
-7. **Empty:** No storage pools / No volumes.
-8. **Success:** Volume listed.
+- Switch tabs or filter: Pool → volumes.
+- Create volume.
+- Clone.
+- Resize.
+- Refresh.
 
-If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Overview enrollment.
+**If it is empty:** No storage pools / No volumes.
+
+**It worked when:** Volume listed.
+
+If the page stays empty, check the daemon (`/api/v1/health`), the libvirt connection, and whether the feature needs Fleet Cloud or the platform controller.
 
 ## Related pages
 

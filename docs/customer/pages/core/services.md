@@ -2,28 +2,21 @@
 
 ## Purpose
 
-Services — Machina Core page at `/services`.
-
-## When to use it
-
-- Operate **Systemd Services** when your job matches this page
-- Use Overview (`/platform`) for fleet-wide work; use Core routes for this host only
-- Confirm PAM/OIDC login and roles if actions are missing
+Start, stop and enable systemd services on the host, and read their logs.
 
 ## How to get there
 
 - Route: `/services`
-- Nav: **Core → Services** (or spotlight / Finder search)
+- Search: press ⌘K (Ctrl+K) and type **Services**
 
-## Operate from the console (UX)
+## What you can do
 
-1. Open the route against the Machina daemon (`https://<host>:5092`) and wait for live data.
-2. Start/Stop/Enable units.
-3. View journal.
-4. **Empty:** —.
-5. **Success:** Unit Active.
+- Start/Stop/Enable units.
+- View journal.
 
-If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Overview enrollment.
+**It worked when:** Unit Active.
+
+If the page stays empty, check the daemon (`/api/v1/health`), the libvirt connection, and whether the feature needs Fleet Cloud or the platform controller.
 
 ## Related pages
 
