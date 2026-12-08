@@ -8,7 +8,7 @@ import { Play, Plus, Trash2, Workflow } from 'lucide-react'
 import { MacGlassPanel } from '../../components/platform/mac/PlatformMacUi'
 import { AppleStoryHeader } from '../../components/platform/apple/AppleStoryKit'
 import DetailTabs from '../../components/platform/DetailTabs'
-import PlatformPageChrome, { PlatformBackLink, PlatformRefreshButton } from '../../components/platform/PlatformPageChrome'
+import PlatformPageChrome, { PlatformBackLink, PlatformRefreshButton, platformStatSubtitle } from '../../components/platform/PlatformPageChrome'
 import { usePlatformTabState } from '../../hooks/usePlatformTabState'
 import {
   createBlueprint,
@@ -99,8 +99,13 @@ export default function PlatformBlueprints() {
       title="Blueprints"
       subtitle={
         fleet
-          ? `${fleet.summary} · ${fleet.blueprint_count} shortcuts · ${fleet.total_vms_covered} VMs covered · ${fleet.executions_24h} runbooks (24h)`
-          : 'macOS Shortcuts-style automation — run blueprints across VM sets.'
+          ? platformStatSubtitle([
+              { label: 'Shortcuts', value: fleet.blueprint_count },
+              { label: 'VMs covered', value: fleet.total_vms_covered },
+              { label: 'Runbooks', value: fleet.runbook_count },
+              { label: 'Runs in 24h', value: fleet.executions_24h },
+            ])
+          : 'Run automation across sets of VMs.'
       }
       icon={<Workflow className="w-6 h-6 text-[var(--text-muted)]" />}
       actions={
@@ -130,6 +135,8 @@ export default function PlatformBlueprints() {
           />
           {!fleet ? (
             <p className="text-sm text-[var(--text-muted)] py-4">Loading shortcuts…</p>
+          ) : fleet.shortcuts.length === 0 && rows.length === 0 ? (
+            <p className="text-sm text-[var(--text-muted)] py-4">No shortcuts yet.</p>
           ) : (
             <ul className="divide-y divide-[var(--apple-hairline)] rounded-2xl border border-[var(--apple-hairline)] bg-[var(--apple-surface)] overflow-hidden">
               {(fleet.shortcuts.length ? fleet.shortcuts : rows.map((bp) => ({

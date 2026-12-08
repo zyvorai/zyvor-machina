@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Two page fixes.** Blueprints no longer repeats its counts in the header or draws an empty
+  list when there are no shortcuts. When fleet Kubernetes clusters are turned
+  off, that page says so and how to turn them on, instead of showing a form that cannot work.
 - **Old names that were still showing are gone.** Short forms such as "Zyra OS" and "Zeus" on several pages and in
   assistant replies now use the new names, and so does the firewall entry in the Marketplace (migration 098).
 - **Deleting a VM with its disks now removes everything it made.** After a snapshot the original disk image, the
