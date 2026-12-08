@@ -53,7 +53,7 @@ export function loadPlatformDesktopTabs(): PlatformDesktopTab[] {
   } catch {
     /* ignore */
   }
-  return [{ path: '/platform', label: 'Mission Control' }]
+  return [{ path: '/platform', label: 'Overview' }]
 }
 
 function save(tabs: PlatformDesktopTab[]) {
@@ -77,14 +77,14 @@ export function platformPageLabel(pathname: string): string {
   const parts = path.split('/').filter(Boolean)
 
   if (parts[0] === 'platform' && parts[1] === 'vms') {
-    if (parts.length === 2) return 'Machine Finder'
+    if (parts.length === 2) return 'Virtual Machines'
     if (parts[2] === 'create') return 'New VM'
     if (parts.length >= 4 && parts[3] === 'console') return 'VM Console'
     if (parts.length >= 3 && VM_UUID_RE.test(parts[2] ?? '')) return 'Virtual Machine'
   }
 
   if (parts[0] === 'platform' && parts[1] === 'hosts') {
-    if (parts[2] === 'finder') return 'Machine Finder'
+    if (parts[2] === 'finder') return 'Virtual Machines'
     if (parts.length >= 3 && VM_UUID_RE.test(parts[2] ?? '')) return 'Host Details'
   }
 

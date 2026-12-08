@@ -123,7 +123,7 @@ pub fn compute_firewall_score(
             category: "drift".into(),
             status: "warning".into(),
             points: -15,
-            detail: "Firewall drift detected outside Zeus".into(),
+            detail: "Firewall drift detected outside Machina".into(),
         });
     }
 

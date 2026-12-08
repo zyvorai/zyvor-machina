@@ -33,7 +33,7 @@ test('classic navbar help opens platform guide dialog', async ({ page }) => {
 test('platform help menu opens platform guide dialog', async ({ page }) => {
   await mockPlatformApi(page, { tier: 'normal' })
   await page.goto('/platform/vms')
-  await expect(page.getByRole('heading', { level: 1, name: 'Machine Finder' })).toBeVisible({
+  await expect(page.getByRole('heading', { level: 1, name: 'Virtual Machines' })).toBeVisible({
     timeout: 15_000,
   })
   // The old menubar had a separate "Help" menu; the current GlobalBar folds Platform guide /

@@ -1,7 +1,7 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
-// Fleet network rollup — System Settings + Network Lens (Phase 40).
+// Fleet network rollup — System Settings + Network Analysis (Phase 40).
 
 use serde::Serialize;
 use crate::db::DbPool;

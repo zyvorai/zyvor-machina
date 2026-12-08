@@ -1,7 +1,7 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
-// Live UX: create VM, delete from Machine Finder command center, capture screenshots.
+// Live UX: create VM, delete from Virtual Machines command center, capture screenshots.
 
 import fs from 'node:fs'
 import path from 'node:path'
@@ -28,7 +28,7 @@ test('live machine finder create and delete with screenshots', async ({ page }, 
   await ensureLoggedIn(page, live!, '/platform')
 
   await page.goto(`${live}/platform/vms`, { waitUntil: 'domcontentloaded' })
-  await expect(page.getByRole('heading', { name: 'Machine Finder', exact: true })).toBeVisible({
+  await expect(page.getByRole('heading', { name: 'Virtual Machines', exact: true })).toBeVisible({
     timeout: 45_000,
   })
 
@@ -65,7 +65,7 @@ test('live machine finder create and delete with screenshots', async ({ page }, 
       await createBtn.click()
       expect((await createResp).status()).toBeLessThan(500)
       await page.goto(`${live}/platform/vms`, { waitUntil: 'domcontentloaded' })
-      await expect(page.getByRole('heading', { name: 'Machine Finder', exact: true })).toBeVisible({ timeout: 45_000 })
+      await expect(page.getByRole('heading', { name: 'Virtual Machines', exact: true })).toBeVisible({ timeout: 45_000 })
       await expect(page.getByText(vmName, { exact: false }).first()).toBeVisible({ timeout: 90_000 })
     }
     vmCard = page.locator('[data-testid^="machine-card-"]').filter({ hasText: vmName }).first()

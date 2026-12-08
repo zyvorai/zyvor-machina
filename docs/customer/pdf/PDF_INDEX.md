@@ -1,6 +1,6 @@
 # Machina customer PDFs
 
-Generated: 2026-10-03
+Generated: 2026-12-08
 
 Rebuild: `node scripts/customer-docs/build-customer-pdfs.mjs`
 

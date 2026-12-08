@@ -149,7 +149,7 @@ pub async fn diagnose(
                 title: "Hypervisor IO/memory pressure".into(),
                 confidence: 0.8,
                 evidence: linux.summary.clone(),
-                action: "Review Activity Monitor and storage tiers; consider rebalance.".into(),
+                action: "Review Monitoring and storage tiers; consider rebalance.".into(),
             });
     }
     Ok(FleetDiagnoseReport {

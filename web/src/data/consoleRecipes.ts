@@ -80,7 +80,7 @@ export const CONSOLE_RECIPES: ConsoleRecipe[] = [
     steps: [
       'Open Display or Serial',
       'Verify guest IP and sshd running',
-      'Check Zeus firewall rules',
+      'Check Firewall rules',
       'Trace path with Network lens',
     ],
     lens: 'network',

@@ -1,4 +1,4 @@
-# Machine Finder
+# Virtual Machines
 
 ## Purpose
 
@@ -6,8 +6,8 @@ Fleet VM finder across enrolled hosts.
 
 ## When to use it
 
-- Operate **Machine Finder** when your job matches this page
-- Use Mission Control (`/platform`) for fleet-wide work; use Core routes for this host only
+- Operate **Virtual Machines** when your job matches this page
+- Use Overview (`/platform`) for fleet-wide work; use Core routes for this host only
 - Confirm PAM/OIDC login and roles if actions are missing
 
 ## How to get there
@@ -28,11 +28,11 @@ Fleet VM finder across enrolled hosts.
 9. **Empty:** No machines → create VM / change folder.
 10. **Success:** VM in folder; power state updates.
 
-If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Mission Control enrollment.
+If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Overview enrollment.
 
 ## Related pages
 
-- [Mission Control](platform.md)
+- [Overview](platform.md)
 - [Hosts](platform-hosts.md)
 - [Create VM from ISO](platform-create-iso.md)
 - [Getting Started](../../getting-started.md)

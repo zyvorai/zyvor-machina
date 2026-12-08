@@ -27,7 +27,7 @@ import { useToastContext } from '../../contexts/ToastContext'
 type TabId = 'keychain' | 'fips' | 'tenants'
 
 const ENTERPRISE_TABS = [
-  { id: 'keychain' as const, label: 'Keychain' },
+  { id: 'keychain' as const, label: 'Key Inventory' },
   { id: 'fips' as const, label: 'FIPS matrix' },
   { id: 'tenants' as const, label: 'Tenant isolation' },
 ]

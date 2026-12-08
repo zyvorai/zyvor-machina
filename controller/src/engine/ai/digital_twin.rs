@@ -625,7 +625,7 @@ async fn segment_isolate_impact(pool: &DbPool, target: &str) -> anyhow::Result<I
         storage_risks: vec![],
         network_notes: vec![
             "Micro-segmentation policy blocks east-west on this overlay (stub).".into(),
-            "Verify Zeus firewall profile and emergency unlock before production isolation.".into(),
+            "Verify Firewall profile and emergency unlock before production isolation.".into(),
         ],
         recommendations: vec![
             "Run segment connectivity matrix before isolation.".into(),

@@ -5,7 +5,7 @@
 'use strict';
 
 /**
- * Zeus firewall compliance + enforcement soft-paths + platform rename/clone/snapshot schema gates.
+ * Firewall compliance + enforcement soft-paths + platform rename/clone/snapshot schema gates.
  * Avoids: real rename/clone/snapshot create, cordon live host, enforcement apply/delete.
  */
 

@@ -186,7 +186,7 @@ export default function PlatformFirewallTargetDetail() {
         <>
           {isMetal && (
             <div className={`rounded-xl px-4 py-3 text-sm ${statusSurfaceClasses('warn')}`}>
-              Policy-only — live BMC firewall apply is on the roadmap. Profiles and scans update desired posture in Zeus OS.
+              Policy-only — live BMC firewall apply is on the roadmap. Profiles and scans update desired posture in Machina.
             </div>
           )}
           <DetailTabs primary={PRIMARY_PANES} active={pane} onChange={setPane} />
@@ -275,7 +275,7 @@ export default function PlatformFirewallTargetDetail() {
                   </div>
                 </MacSettingsGroup>
                 {drift && (
-                  <MacGlassPanel title="Drift detected" subtitle="Changed outside Zeus OS">
+                  <MacGlassPanel title="Drift detected" subtitle="Changed outside Machina">
                     <p className={`text-sm ${statusToneClass('warn')}`}>{drift}</p>
                   </MacGlassPanel>
                 )}

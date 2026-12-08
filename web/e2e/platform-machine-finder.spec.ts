@@ -4,15 +4,15 @@
 import { test, expect } from '@playwright/test'
 import { mockPlatformApi } from './platformMock'
 
-test('Machine Finder shows site → rack → host → VM columns', async ({ page }) => {
+test('Virtual Machines shows site → rack → host → VM columns', async ({ page }) => {
   await mockPlatformApi(page, { tier: 'normal' })
   await page.goto('/platform/vms?lens=topology')
-  await expect(page.getByRole('heading', { name: /Machine Finder/i })).toBeVisible({ timeout: 15_000 })
+  await expect(page.getByRole('heading', { name: /Virtual Machines/i })).toBeVisible({ timeout: 15_000 })
   await expect(page.getByRole('button', { name: 'DC-1' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Rack A' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'host-1' })).toBeVisible()
   await page.getByRole('button', { name: 'host-1' }).click()
-  // The Machine Finder list fixture names this VM "web-01" (id v1) — its own detail page (fetched
+  // The Virtual Machines list fixture names this VM "web-01" (id v1) — its own detail page (fetched
   // separately) uses a differently-named fixture that still says "vm-1", which is why "Open VM"
   // below still leads somewhere titled that.
   // Two "web-01" buttons render once a host is selected (the VM chip row + the inspector's own VM
@@ -21,7 +21,7 @@ test('Machine Finder shows site → rack → host → VM columns', async ({ page
   await expect(page.getByRole('link', { name: 'Open VM' })).toBeVisible()
 })
 
-test('Machine Finder auto-selects sole unassigned host and opens inspector', async ({ page }) => {
+test('Virtual Machines auto-selects sole unassigned host and opens inspector', async ({ page }) => {
   await mockPlatformApi(page, { tier: 'normal' })
   await page.route('**/fleet/mission**', async (route) => {
     await route.fulfill({
@@ -47,7 +47,7 @@ test('Machine Finder auto-selects sole unassigned host and opens inspector', asy
     })
   })
   await page.goto('/platform/vms?lens=topology')
-  await expect(page.getByRole('heading', { name: /Machine Finder/i })).toBeVisible({ timeout: 15_000 })
+  await expect(page.getByRole('heading', { name: /Virtual Machines/i })).toBeVisible({ timeout: 15_000 })
   await expect(page).toHaveURL(/host=host-local/, { timeout: 10_000 })
   await expect(page.getByRole('link', { name: 'Open host' })).toBeVisible({ timeout: 10_000 })
   await expect(page.getByTitle('Icon view')).toHaveCount(0)
@@ -56,8 +56,8 @@ test('Machine Finder auto-selects sole unassigned host and opens inspector', asy
 test('Hosts context includes Infrastructure Finder route', async ({ page }) => {
   await mockPlatformApi(page, { tier: 'power' })
   await page.goto('/platform/vms?lens=topology')
-  await expect(page.getByRole('heading', { name: /Machine Finder/i })).toBeVisible({ timeout: 15_000 })
-  await expect(page.getByTestId('machine-finder-topology').getByRole('link', { name: 'Mission Control' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /Virtual Machines/i })).toBeVisible({ timeout: 15_000 })
+  await expect(page.getByTestId('machine-finder-topology').getByRole('link', { name: 'Overview' })).toBeVisible()
 })
 
 test('Gallery lens shows Open Cinema tiles', async ({ page }) => {

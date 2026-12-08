@@ -19,8 +19,8 @@ See also: [Platform VM Detail UX](platform-vm-detail-ux.md), [VM daily access (C
 | F09 | Console tab | `?tab=console` | Cinema + Studio guidance links | `-g F09` | `-g F09` |
 | F10 | Doctor tab | Doctor → Run migrate plan | Deep-link to Guest health | `-g F10` | `-g F10` |
 | F11 | ConsoleHub / Cinema | Open Cinema; Serial lens; Ops shelf | `cinema-shell`, recovery card, ops shelf NAT | `-g F11` | `-g F11` |
-| F12 | Machine Finder | Table SSH; Gallery → Cinema | SSH dialog; consolehub navigation | `-g F12` | `-g F12` |
-| F13 | Mission Control | Platform home → VM card → SSH | Fleet command center SSH dialog | `-g F13` | `-g F13` |
+| F12 | Virtual Machines | Table SSH; Gallery → Cinema | SSH dialog; consolehub navigation | `-g F12` | `-g F12` |
+| F13 | Overview | Platform home → VM card → SSH | Fleet command center SSH dialog | `-g F13` | `-g F13` |
 
 ## Feature index — Disks, compute & devices (F14–F18)
 

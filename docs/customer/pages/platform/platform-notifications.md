@@ -7,7 +7,7 @@ Alerts — Machina Platform page at `/platform/notifications`.
 ## When to use it
 
 - Operate **Alerts** when your job matches this page
-- Use Mission Control (`/platform`) for fleet-wide work; use Core routes for this host only
+- Use Overview (`/platform`) for fleet-wide work; use Core routes for this host only
 - Confirm PAM/OIDC login and roles if actions are missing
 
 ## How to get there
@@ -23,7 +23,7 @@ Alerts — Machina Platform page at `/platform/notifications`.
 4. **Empty:** No alerts — you are caught up.
 5. **Success:** Alert cleared.
 
-If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Mission Control enrollment.
+If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Overview enrollment.
 
 ## Related pages
 
@@ -31,5 +31,5 @@ If the page stays empty, check daemon health (`/api/v1/health`), libvirt connect
 - [Platform events](platform-events.md)
 - [Getting Started](../../getting-started.md)
 - [Dashboard](../core/home.md)
-- [Mission Control](platform.md)
+- [Overview](platform.md)
 - [Page index](../../PAGE_INDEX.md)

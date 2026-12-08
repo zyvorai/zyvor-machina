@@ -5,7 +5,7 @@
 'use strict';
 
 /**
- * AI graph object/diagnose + Zeus firewall approval/baremetal negatives + storage tier gates.
+ * AI graph object/diagnose + Firewall approval/baremetal negatives + storage tier gates.
  * Avoids: ai/actions execute, guest-tools install, real pool activate, events/stream.
  */
 

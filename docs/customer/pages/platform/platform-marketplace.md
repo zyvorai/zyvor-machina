@@ -7,7 +7,7 @@ Marketplace — Machina Platform page at `/platform/marketplace`.
 ## When to use it
 
 - Operate **Marketplace** when your job matches this page
-- Use Mission Control (`/platform`) for fleet-wide work; use Core routes for this host only
+- Use Overview (`/platform`) for fleet-wide work; use Core routes for this host only
 - Confirm PAM/OIDC login and roles if actions are missing
 
 ## How to get there
@@ -23,7 +23,7 @@ Marketplace — Machina Platform page at `/platform/marketplace`.
 4. **Empty:** No plugins available.
 5. **Success:** Plugin Installed.
 
-If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Mission Control enrollment.
+If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Overview enrollment.
 
 ## Related pages
 
@@ -31,5 +31,5 @@ If the page stays empty, check daemon health (`/api/v1/health`), libvirt connect
 - [Applications](platform-applications.md)
 - [Getting Started](../../getting-started.md)
 - [Dashboard](../core/home.md)
-- [Mission Control](platform.md)
+- [Overview](platform.md)
 - [Page index](../../PAGE_INDEX.md)

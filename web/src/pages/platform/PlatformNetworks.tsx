@@ -56,7 +56,7 @@ const NETWORK_TABS = [
   { id: 'networks' as const, label: 'Networks' },
   { id: 'segments' as const, label: 'Segments' },
   { id: 'ipam' as const, label: 'IPAM' },
-  { id: 'lens' as const, label: 'Network Lens' },
+  { id: 'lens' as const, label: 'Network Analysis' },
 ]
 
 export default function PlatformNetworks() {
@@ -645,7 +645,7 @@ export default function PlatformNetworks() {
             </select>
           </label>
           <label className="block text-sm">
-            <span className="text-[var(--text-muted)]">Zeus firewall profile</span>
+            <span className="text-[var(--text-muted)]">Firewall profile</span>
             <input className="input w-full mt-1.5" value={segProfile} onChange={(e) => setSegProfile(e.target.value)} placeholder="ProductionServer" />
           </label>
           <div className="flex gap-2 pt-2">

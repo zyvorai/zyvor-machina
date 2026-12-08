@@ -49,7 +49,7 @@ export default function CloudInitStudio() {
   }
 
   return (
-    <PageLayout compact title="Cloud-Init Studio" subtitle="Edit and validate #cloud-config before deploy">
+    <PageLayout compact title="Cloud-Init" subtitle="Edit and validate #cloud-config before deploy">
       <PlatformPageChrome
       eyebrow="Platform">
         <p className="text-sm text-[var(--text-muted)] mb-4">

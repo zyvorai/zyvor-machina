@@ -147,7 +147,7 @@ export default function MissionControlMachines({ state, apps, missingImagesCount
       )}
       {live && hosts.length === 0 && (
         <>
-          <p className="apple-lede">No hosts yet. Enroll a hypervisor, then manage guests from Machine Finder.</p>
+          <p className="apple-lede">No hosts yet. Enroll a hypervisor, then manage guests from Virtual Machines.</p>
           <div className="apple-cta-row"><Link to="/platform/enroll" className="btn-primary">Add host</Link></div>
         </>
       )}

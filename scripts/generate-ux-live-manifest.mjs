@@ -340,7 +340,7 @@ function main() {
 
   for (const lens of MACHINE_FINDER_LENSES) {
     addEntry(entries, seen, entry('platform', `/platform/vms?lens=${lens}`, {
-      headingPattern: 'Machine Finder|Finder',
+      headingPattern: 'Virtual Machines|Finder',
     }))
   }
 

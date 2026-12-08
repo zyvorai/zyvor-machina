@@ -30,10 +30,10 @@ The fleet network pane: libvirt networks across hosts, overlay segments with eas
 ## Related pages
 
 - [Networks](../infrastructure/networks.md)
-- [Network canvas](platform-network-canvas.md)
+- [Network Map](platform-network-canvas.md)
 - [Security Center](../platform-security/platform-zeus-security.md)
 - [Native eBPF](../platform-security/platform-zyra-security-native-bpf.md)
 - [Getting Started](../../getting-started.md)
 - [Dashboard](../core/home.md)
-- [Mission Control](platform.md)
+- [Overview](platform.md)
 - [Page index](../../PAGE_INDEX.md)

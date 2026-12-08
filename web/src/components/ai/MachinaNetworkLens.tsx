@@ -33,7 +33,7 @@ export default function MachinaNetworkLens({ vmNames = [] }: { vmNames?: string[
   return (
     <div className="rounded-2xl border border-white/[0.06] bg-[var(--apple-surface)] p-4 space-y-3">
       <h3 className="font-semibold text-sm flex items-center gap-2">
-        <Network className={`w-4 h-4 ${statusToneClass('info')}`} /> Machina Network Lens
+        <Network className={`w-4 h-4 ${statusToneClass('info')}`} /> Machina Network Analysis
       </h3>
       <p className="text-xs text-[var(--text-muted)]">Rule-based path analysis — why can&apos;t A reach B?</p>
       <div className="flex flex-wrap gap-2 items-end">

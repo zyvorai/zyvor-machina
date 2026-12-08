@@ -326,7 +326,7 @@ export default function Dashboard() {
                 <Link to="/platform" className="apple-dest-row">
                   <span className="min-w-0">
                     <span className="apple-dest-title block">Platform</span>
-                    <span className="apple-dest-sub block">Mission Control and fleet</span>
+                    <span className="apple-dest-sub block">Overview and fleet</span>
                   </span>
                   <span className="apple-dest-chevron" aria-hidden>›</span>
                 </Link>

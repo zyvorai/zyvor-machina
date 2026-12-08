@@ -34,7 +34,7 @@ test('threat hunting correlation row shows enforce action', async ({ page }) => 
 test('network canvas threat pulse shows investigate actions', async ({ page }) => {
   await mockPlatformApi(page, { tier: 'power' })
   await page.goto('/platform/network-canvas')
-  await expect(page.getByText('Network canvas', { exact: true })).toBeVisible({ timeout: 15_000 })
+  await expect(page.getByText('Network Map', { exact: true })).toBeVisible({ timeout: 15_000 })
   const enforce = page.getByRole('button', { name: 'Enforce' })
   if (await enforce.count()) {
     await expect(enforce.first()).toBeVisible()

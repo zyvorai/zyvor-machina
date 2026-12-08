@@ -122,7 +122,7 @@ export default function PlatformTasks() {
       onErrorRetry={() => void load()}
       prepend={<PlatformBackLink to="/platform/operations" label="Operations" />}
       title="Tasks"
-      subtitle="Orchestration queue — like Activity Monitor for your datacenter."
+      subtitle="Everything the platform is doing or has done."
       icon={<ClipboardList className="w-6 h-6 text-[var(--text-muted)]" />}
       actions={<PlatformRefreshButton onClick={() => void load()} />}
       contentClassName="space-y-4"

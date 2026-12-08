@@ -84,7 +84,7 @@ export default function PlatformFirewallServices() {
       panelTitle="Allowed services"
       isEmpty={visible.length === 0}
       emptyTitle={services.length === 0 ? 'No allowed services yet' : 'No services match this filter'}
-      emptySubtitle={services.length === 0 ? 'Firewall profiles will populate when Zeus agents sync rules.' : 'Clear the search filter to see all services.'}
+      emptySubtitle={services.length === 0 ? 'Firewall profiles will populate when host agents sync rules.' : 'Clear the search filter to see all services.'}
     >
       <div className="flex flex-wrap gap-2 mb-4">
         <div className="relative max-w-xs flex-1">

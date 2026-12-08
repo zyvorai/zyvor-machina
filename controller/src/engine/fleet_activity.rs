@@ -1,7 +1,7 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
-// Fleet Activity Monitor aggregator (Phase 37).
+// Fleet Monitoring aggregator (Phase 37).
 
 use serde::Serialize;
 use crate::db::DbPool;

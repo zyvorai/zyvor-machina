@@ -4,7 +4,7 @@
 import { useEffect } from 'react'
 import { Navigate } from 'react-router'
 
-/** Deep-link alias: /mission-control → platform shell with Mission Control overlay. */
+/** Deep-link alias: /mission-control → platform shell with Overview overlay. */
 export default function MissionControl() {
   useEffect(() => {
     try {

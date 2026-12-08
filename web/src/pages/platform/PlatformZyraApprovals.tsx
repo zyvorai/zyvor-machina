@@ -119,7 +119,7 @@ export default function PlatformZyraApprovals() {
     <PlatformPageChrome
       eyebrow="Platform"
       title="Zyra approvals"
-      subtitle="Review and execute pending AI actions from Zeus, NL Ops, and firewall automation"
+      subtitle="Review and execute pending AI actions from Zyra, NL Ops, and firewall automation"
       icon={<ShieldCheck className="w-6 h-6 text-orange-400" />}
       loading={loading}
       error={error}

@@ -7,7 +7,7 @@ AI Providers — Machina Platform page at `/platform/ai-providers`.
 ## When to use it
 
 - Operate **AI Providers** when your job matches this page
-- Use Mission Control (`/platform`) for fleet-wide work; use Core routes for this host only
+- Use Overview (`/platform`) for fleet-wide work; use Core routes for this host only
 - Confirm PAM/OIDC login and roles if actions are missing
 
 ## How to get there
@@ -24,13 +24,13 @@ AI Providers — Machina Platform page at `/platform/ai-providers`.
 5. **Empty:** —.
 6. **Success:** Provider usable by Zyra.
 
-If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Mission Control enrollment.
+If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Overview enrollment.
 
 ## Related pages
 
-- [Machina Zyra OS](../platform-security/platform-zyra.md)
+- [Zyra Assistant](../platform-security/platform-zyra.md)
 - [Settings](platform-settings.md)
 - [Getting Started](../../getting-started.md)
 - [Dashboard](../core/home.md)
-- [Mission Control](platform.md)
+- [Overview](platform.md)
 - [Page index](../../PAGE_INDEX.md)

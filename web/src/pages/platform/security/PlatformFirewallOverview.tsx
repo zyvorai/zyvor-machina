@@ -87,7 +87,7 @@ export default function PlatformFirewallOverview() {
       setThresholds(th)
       setBaremetalFw(bm as Record<string, unknown> | null)
       const bpf = st.native_bpf as { summary?: string }
-      setStatusLine(bpf?.summary || 'Zeus Firewall active')
+      setStatusLine(bpf?.summary || 'Firewall active')
     } catch (e: unknown) {
       setError(formatUserError(e))
     }
@@ -193,7 +193,7 @@ export default function PlatformFirewallOverview() {
           <ArrowLeft className="w-4 h-4" /> Security Center
         </Link>
       }
-      title="Zeus Firewall"
+      title="Firewall"
       subtitle={
         <span className="flex flex-wrap items-center gap-2 text-sm">
           {overview && !Array.isArray(overview) && (
@@ -368,7 +368,7 @@ export default function PlatformFirewallOverview() {
           )}
           {/* Nothing to roll up until a server has a BMC. */}
           {Array.isArray(baremetalFw?.servers) && baremetalFw.servers.length > 0 && (
-            <MacGlassPanel title="Bare-metal firewall rollup" subtitle="BMC-attached servers under Zeus Firewall">
+            <MacGlassPanel title="Bare-metal firewall rollup" subtitle="BMC-attached servers under Firewall">
               <JsonInspector data={baremetalFw} />
             </MacGlassPanel>
           )}

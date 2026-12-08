@@ -77,9 +77,9 @@ test('ConsoleHub serial lens shows recovery card on private NAT VM', { retries: 
   ).toBeVisible({ timeout: 20_000 })
 })
 
-test('Machine Finder table SSH opens connect dialog', async ({ page }) => {
+test('Virtual Machines table SSH opens connect dialog', async ({ page }) => {
   await page.goto(`${live}/platform/vms?lens=table`)
-  await expect(page.getByRole('heading', { name: /Machine Finder/i })).toBeVisible({ timeout: 20_000 })
+  await expect(page.getByRole('heading', { name: /Virtual Machines/i })).toBeVisible({ timeout: 20_000 })
   const sshBtn = page.getByTitle('SSH').first()
   test.skip((await sshBtn.count()) === 0, 'no VMs in table')
   await sshBtn.click()

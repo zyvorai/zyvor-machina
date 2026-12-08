@@ -42,7 +42,7 @@ export default function EnterpriseSecurityStrip({ className = '' }: Props) {
         </span>
       </div>
       <Link to="/platform/enterprise?tab=keychain" className="text-xs text-orange-600/90 hover:underline shrink-0">
-        Open Keychain →
+        Open Key Inventory →
       </Link>
     </div>
   )

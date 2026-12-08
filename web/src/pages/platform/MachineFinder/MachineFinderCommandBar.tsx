@@ -27,7 +27,7 @@ export default function MachineFinderCommandBar({ state }: Props) {
     <header className="machine-finder-command-bar apple-page-header border-b border-[var(--apple-hairline)] pb-8" data-testid="machine-finder-command-bar">
       <div className="min-w-0 flex-1 max-w-3xl">
         <p className="apple-eyebrow">VM Center</p>
-        <h1 className="page-title">Machine Finder</h1>
+        <h1 className="page-title">Virtual Machines</h1>
         <p className="page-lede">{statsSubtitle}</p>
       </div>
 

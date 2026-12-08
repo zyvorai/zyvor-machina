@@ -441,7 +441,7 @@ export default function PlatformHostDetailPage() {
                 </MacSettingsGroup>
                 <MacSettingsGroup title="Datacenter location">
                   <p className="px-3 pt-3 text-xs text-[var(--text-muted)]">
-                    Organize this host on the Mission Control map (site → rack → U position).
+                    Organize this host on the Overview map (site → rack → U position).
                   </p>
                   <div className="p-3 grid gap-3 sm:grid-cols-3">
                     <label htmlFor="host-site" className="space-y-1 text-sm">
@@ -646,7 +646,7 @@ export default function PlatformHostDetailPage() {
                   )}
                   <div className="mt-3 flex flex-wrap gap-2">
                     <Link to="/platform/gpu" className={`text-xs inline-flex items-center gap-1 ${hubLinkClasses()}`}>
-                      <Cpu className="w-3.5 h-3.5" /> GPU Command Center
+                      <Cpu className="w-3.5 h-3.5" /> GPUs
                     </Link>
                   </div>
                 </MacGlassPanel>
@@ -866,10 +866,10 @@ export default function PlatformHostDetailPage() {
                   ) : (
                     <p className="text-sm text-[var(--text-muted)] mb-3">Firewall summary unavailable.</p>
                   )}
-                  <p className="text-sm text-[var(--text-muted)] mb-3">Zeus Firewall profiles, stealth mode, and port exposure for this hypervisor.</p>
+                  <p className="text-sm text-[var(--text-muted)] mb-3">Firewall profiles, stealth mode, and port exposure for this hypervisor.</p>
                   <div className="flex flex-wrap gap-2">
                     <Link to={`/platform/zeus/security/firewall/${id}`} className="btn-secondary text-sm inline-flex items-center gap-2">
-                      <Shield className="w-4 h-4" /> Open Zeus Firewall
+                      <Shield className="w-4 h-4" /> Open Firewall
                     </Link>
                     <Link to="/platform/zeus/security/compliance" className="btn-secondary text-sm inline-flex items-center gap-2">
                       Compliance & SIEM

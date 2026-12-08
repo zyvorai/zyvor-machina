@@ -31,8 +31,8 @@ Join new KVM hypervisors to the control plane. You generate a one-time join toke
 ## Related pages
 
 - [Hosts](platform-hosts.md)
-- [Upgrade Matrix](platform-upgrade.md)
+- [Agent Upgrades](platform-upgrade.md)
 - [Getting Started](../../getting-started.md)
 - [Dashboard](../core/home.md)
-- [Mission Control](platform.md)
+- [Overview](platform.md)
 - [Page index](../../PAGE_INDEX.md)

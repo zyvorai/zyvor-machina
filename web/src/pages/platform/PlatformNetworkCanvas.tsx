@@ -134,7 +134,7 @@ export default function PlatformNetworkCanvas() {
     <PlatformPageChrome
       eyebrow="Platform"
       compact
-      title="Network canvas"
+      title="Network Map"
       subtitle="Machina fleet topology + native eBPF flows from every host"
       error={error}
       onErrorRetry={() => void load()}
@@ -401,11 +401,11 @@ export default function PlatformNetworkCanvas() {
         <p className="text-xs text-[var(--text-muted)]">
           Flows, service map and threats come from machina-bpfd on each host. Deep dive:{' '}
           <Link to="/platform/zeus/security" className={hubLinkClasses()}>
-            Zeus Security
+            Security Center
           </Link>
           {' · '}
           <Link to="/platform/zeus/security/firewall" className={hubLinkClasses()}>
-            Zeus Firewall
+            Firewall
           </Link>
           {' · '}
           <Link to="/platform/topology" className={hubLinkClasses()}>

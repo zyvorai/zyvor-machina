@@ -97,7 +97,7 @@ test('machine finder delete from command center does not crash', async ({ page }
   })
 
   await page.goto('/platform/vms')
-  await expect(page.getByRole('heading', { name: 'Machine Finder', exact: true })).toBeVisible({
+  await expect(page.getByRole('heading', { name: 'Virtual Machines', exact: true })).toBeVisible({
     timeout: 15_000,
   })
 

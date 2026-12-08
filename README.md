@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="social/og.png" width="840" alt="Zyvor Machina: your metal, your cloud. Mission Control from a Machina deployment." />
+<img src="social/og.png" width="840" alt="Zyvor Machina: your metal, your cloud. Overview from a Machina deployment." />
 
 # Machina
 
@@ -187,7 +187,7 @@ Machina targets the fleets you own: a lab, a branch, a sovereign region, a VMwar
 
 Captured from a real deployment on Ubuntu 26.04 in the dark theme, not mockups.
 
-![Machina Mission Control, dark theme](docs/ux/machina-dashboard-dark.png)
+![Machina overview page, dark theme](docs/ux/machina-dashboard-dark.png)
 
 ### Every VM operation, in one place
 
@@ -232,7 +232,7 @@ Everything that can drop traffic starts in observe mode and enforces only under 
 
 ![Native eBPF on a live host: machina-bpfd datapath loaded](docs/ux/machina-native-ebpf-dark.png)
 
-![Security Center: Zeus firewall, SOC, threat hunting, runtime enforcement](docs/ux/machina-security-dark.png)
+![Security Center: Firewall, SOC, threat hunting, runtime enforcement](docs/ux/machina-security-dark.png)
 
 ### And the rest of the platform
 

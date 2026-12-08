@@ -3,7 +3,7 @@
 
 import { cinemaHubPath, studioHubPath } from '../../../utils/consoleExperienceMode'
 
-/** Display order for Cockpit-style console lenses in Machine Finder. */
+/** Display order for Cockpit-style console lenses in Virtual Machines. */
 const CONSOLE_PROTOCOL_ORDER = ['novnc', 'spice', 'webrtc_spice', 'serial', 'native_ssh'] as const
 
 export const CONSOLE_PROTOCOL_LABELS: Record<string, string> = {

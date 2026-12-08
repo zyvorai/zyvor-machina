@@ -140,7 +140,7 @@ fn detect_network_backend() -> &'static str {
     "ip"
 }
 
-/// Detect the firewall backend (delegates to Zeus Firewall module).
+/// Detect the firewall backend (delegates to Firewall module).
 fn detect_firewall_backend() -> &'static str {
     crate::firewall::detect_backend().as_str()
 }

@@ -76,7 +76,7 @@ pub async fn build_asm_summary(
     let exposure_score = (100.0_f32 - (findings.len() as f32 * 4.0)).clamp(20.0, 100.0);
 
     let mut recommendations = vec![
-        "Review Zeus Firewall open ports and temporary rules.".into(),
+        "Review Firewall open ports and temporary rules.".into(),
         "Run connectivity simulation for critical VM pairs.".into(),
     ];
     if high_risk > 0 {

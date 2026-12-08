@@ -1,7 +1,7 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
-// Local Zeus Firewall inventory for single-node daemon.
+// Local Firewall inventory for single-node daemon.
 
 use axum::{routing::get, Json, Router};
 use machina_core::gather_firewall_inventory;

@@ -108,7 +108,7 @@ pub async fn detect_drift(
             drift_detected: false,
             expected: expected_sum,
             actual: current_sum,
-            summary: "Firewall matches Zeus baseline".into(),
+            summary: "Firewall matches Machina baseline".into(),
         });
     }
 
@@ -122,7 +122,7 @@ pub async fn detect_drift(
         drift_detected: true,
         expected: format!("{expected_rules} rules (checksum {expected_sum})"),
         actual: format!("{actual_rules} rules (checksum {current_sum})"),
-        summary: "Firewall changed outside Zeus OS".into(),
+        summary: "Firewall changed outside Machina".into(),
     })
 }
 

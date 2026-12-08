@@ -7,7 +7,7 @@ Maintenance — Machina Platform page at `/platform/maintenance`.
 ## When to use it
 
 - Operate **Maintenance** when your job matches this page
-- Use Mission Control (`/platform`) for fleet-wide work; use Core routes for this host only
+- Use Overview (`/platform`) for fleet-wide work; use Core routes for this host only
 - Confirm PAM/OIDC login and roles if actions are missing
 
 ## How to get there
@@ -24,7 +24,7 @@ Maintenance — Machina Platform page at `/platform/maintenance`.
 5. **Empty:** No hosts / No windows.
 6. **Success:** Window scheduled.
 
-If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Mission Control enrollment.
+If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Overview enrollment.
 
 ## Related pages
 
@@ -32,5 +32,5 @@ If the page stays empty, check daemon health (`/api/v1/health`), libvirt connect
 - [Host Enrollment](platform-enroll.md)
 - [Getting Started](../../getting-started.md)
 - [Dashboard](../core/home.md)
-- [Mission Control](platform.md)
+- [Overview](platform.md)
 - [Page index](../../PAGE_INDEX.md)

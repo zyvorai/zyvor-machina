@@ -5,7 +5,7 @@
 'use strict';
 
 /**
- * Host extras + libvirt secrets CRUD + AI rightsizing / Zeus firewall reads.
+ * Host extras + libvirt secrets CRUD + AI rightsizing / Firewall reads.
  */
 
 const { loadConfig } = require('./lib/config');

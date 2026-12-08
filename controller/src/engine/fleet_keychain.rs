@@ -1,7 +1,7 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
-// Fleet Keychain secrets inventory rollup (Phase 44).
+// Fleet Key Inventory secrets inventory rollup (Phase 44).
 
 use chrono::{DateTime, Utc};
 use serde::Serialize;

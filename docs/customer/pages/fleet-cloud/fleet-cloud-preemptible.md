@@ -7,7 +7,7 @@ Preemptible instances are VMs that can wait. When a host runs short of memory, t
 ## When to use it
 
 - Open this page when the job matches the purpose above
-- Use Mission Control (`/platform`) for fleet-wide work; use Core routes for this host only
+- Use Overview (`/platform`) for fleet-wide work; use Core routes for this host only
 - Confirm PAM/OIDC login and roles if actions are missing
 
 ## How to get there
@@ -29,5 +29,5 @@ If the page stays empty, check daemon health (`/api/v1/health`), libvirt connect
 
 - [Getting Started](../../getting-started.md)
 - [Dashboard](../core/home.md)
-- [Mission Control](../platform/platform.md)
+- [Overview](../platform/platform.md)
 - [Page index](../../PAGE_INDEX.md)

@@ -7,7 +7,7 @@ K8s Workloads — Machina Kubernetes page at `/k8s/workloads`.
 ## When to use it
 
 - Operate **Kubernetes Workloads** when your job matches this page
-- Use Mission Control (`/platform`) for fleet-wide work; use Core routes for this host only
+- Use Overview (`/platform`) for fleet-wide work; use Core routes for this host only
 - Confirm PAM/OIDC login and roles if actions are missing
 
 ## How to get there
@@ -26,12 +26,12 @@ K8s Workloads — Machina Kubernetes page at `/k8s/workloads`.
 7. **Empty:** No workloads in this scope.
 8. **Success:** Deployment Ready.
 
-If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Mission Control enrollment.
+If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Overview enrollment.
 
 ## Related pages
 
 - [Kubernetes](k8s.md)
 - [Getting Started](../../getting-started.md)
 - [Dashboard](../core/home.md)
-- [Mission Control](../platform/platform.md)
+- [Overview](../platform/platform.md)
 - [Page index](../../PAGE_INDEX.md)

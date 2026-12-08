@@ -90,7 +90,7 @@ export default function PlatformUpgrade() {
       error={error}
       onErrorRetry={() => void load()}
       prepend={<PlatformBackLink to="/platform/settings" label="Settings" />}
-      title="Upgrade Matrix"
+      title="Agent Upgrades"
       subtitle={
         <span className="flex flex-col gap-1">
           <span className="text-[var(--text-muted)]">Controller version compatibility and host agent rollout.</span>

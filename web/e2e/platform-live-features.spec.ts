@@ -19,7 +19,7 @@ test.describe('Live Batch 84 features', () => {
     await setDesktopTier(page, 'normal')
     await ensureLoggedIn(page, base, { entryPath: '/platform/network-canvas', tier: 'normal', navigate: true })
     await expect(page.locator('#login-username')).toHaveCount(0, { timeout: 20_000 })
-    await expect(page.getByRole('heading', { name: /network canvas/i })).toBeVisible({ timeout: 90_000 })
+    await expect(page.getByRole('heading', { name: /network map/i })).toBeVisible({ timeout: 90_000 })
     const res = await page.request.get(`${base}/api/v1/network-canvas`, { ignoreHTTPSErrors: true })
     if (!res.ok()) {
       testInfo.skip(true, 'network-canvas endpoint not available on this host')

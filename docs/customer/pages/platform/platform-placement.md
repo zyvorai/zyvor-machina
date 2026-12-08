@@ -7,7 +7,7 @@ Disaster Recovery — Machina Platform page at `/platform/placement`.
 ## When to use it
 
 - Operate **Placement & HA** when your job matches this page
-- Use Mission Control (`/platform`) for fleet-wide work; use Core routes for this host only
+- Use Overview (`/platform`) for fleet-wide work; use Core routes for this host only
 - Confirm PAM/OIDC login and roles if actions are missing
 
 ## How to get there
@@ -25,14 +25,14 @@ Disaster Recovery — Machina Platform page at `/platform/placement`.
 6. **Empty:** Cluster load balanced (no recs).
 7. **Success:** Migration job recorded.
 
-If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Mission Control enrollment.
+If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Overview enrollment.
 
 ## Related pages
 
 - [HA Events](platform-ha.md)
 - [Migration Radar](platform-migration.md)
-- [Machine Finder](platform-vms.md)
+- [Virtual Machines](platform-vms.md)
 - [Getting Started](../../getting-started.md)
 - [Dashboard](../core/home.md)
-- [Mission Control](platform.md)
+- [Overview](platform.md)
 - [Page index](../../PAGE_INDEX.md)

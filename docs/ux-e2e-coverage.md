@@ -28,8 +28,8 @@ Maps platform UX surfaces to mock Playwright specs and live validation depth.
 
 | Domain | Mock spec | Notes |
 |--------|-----------|-------|
-| Mission Control | `platform-mission-control.spec.ts` | Hero, command center, SSH |
-| Machine Finder | `platform-machine-finder.spec.ts`, `platform-finder-inspector.spec.ts` | Topology, table, inspector |
+| Overview | `platform-mission-control.spec.ts` | Hero, command center, SSH |
+| Virtual Machines | `platform-machine-finder.spec.ts`, `platform-finder-inspector.spec.ts` | Topology, table, inspector |
 | VM lifecycle | `platform-vm-lifecycle.spec.ts`, `platform-vms.spec.ts` | Create wizard, delete |
 | Cockpit parity | `platform-cockpit-parity.spec.ts` | CPU, storage, snapshots |
 | Security / Zeus | `zeus-security.spec.ts`, `platform-security-ux.spec.ts` | Firewall, SOC |

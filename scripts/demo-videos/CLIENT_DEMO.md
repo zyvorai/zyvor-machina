@@ -20,8 +20,8 @@
 | # | Time | Route / action | Say |
 |---|------|----------------|-----|
 | 1 | 0:00 | macOS-style login → `/platform` | Product identity in first 10s |
-| 2 | 1:00 | `/platform` (Mission Control home) → Launchpad → **Live Preview Wall** | Fleet at a glance |
-| 3 | 2:30 | Machine Finder / `/platform/vms` → Open Cinema | Poster / gallery UX |
+| 2 | 1:00 | `/platform` (Overview home) → Launchpad → **Live Preview Wall** | Fleet at a glance |
+| 3 | 2:30 | Virtual Machines / `/platform/vms` → Open Cinema | Poster / gallery UX |
 | 4 | 4:00 | Cinema on **`chrome-e2e-vm`** (`…/consolehub?mode=cinema`) | Hero console moment |
 | 5 | 6:00 | One GuestKit live op (guest health / network apply) | Agent value (matrix **29/29**) |
 | 6 | 7:30 | Cinema / VNC on **`win10-msedge`** | Cross-OS; RDP firstboot staged via hyper2kvm |

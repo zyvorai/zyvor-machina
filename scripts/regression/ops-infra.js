@@ -6,7 +6,7 @@
 
 /**
  * Infra / inventory regression: networks, node, capabilities, pool refresh,
- * metrics, platform storage/networks/notifications, AI/Zeus firewall reads.
+ * metrics, platform storage/networks/notifications, AI/Firewall reads.
  */
 
 const { loadConfig } = require('./lib/config');

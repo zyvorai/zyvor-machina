@@ -1,7 +1,7 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
-// Multi-site federated Zeus Firewall (Phase 24).
+// Multi-site federated Firewall (Phase 24).
 
 use machina_core::{gather_cloud_inventory, profile_by_name, simulate_connectivity};
 use serde::{Deserialize, Serialize};

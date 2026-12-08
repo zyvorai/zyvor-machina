@@ -32,7 +32,7 @@ group size, irreversibility and a missing machine name can only raise it.
 
 ## Postmortem Writer
 
-On **Incident Commander**, **Draft postmortem** downloads a Markdown file.
+On **Incidents**, **Draft postmortem** downloads a Markdown file.
 
 ```bash
 curl -sk -X POST -H "Authorization: Bearer $TOKEN" \

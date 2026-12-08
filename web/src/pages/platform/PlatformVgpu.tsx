@@ -77,7 +77,7 @@ export default function PlatformVgpu() {
       eyebrow="Platform"
       error={error}
       onErrorRetry={() => void loadHosts()}
-      prepend={<PlatformBackLink to="/platform/gpu" label="GPU Command Center" />}
+      prepend={<PlatformBackLink to="/platform/gpu" label="GPUs" />}
       title="vGPU partitions"
       subtitle="Split a GPU into mediated-device partitions and give each to a VM. A VM holding a partition is pinned to its host."
       icon={<Cpu className="w-6 h-6 text-[var(--text-muted)]" />}

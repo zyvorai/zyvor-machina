@@ -19,8 +19,8 @@ from googleapiclient.http import MediaFileUpload
 
 SCOPES = ["https://www.googleapis.com/auth/youtube"]
 
-DEFAULT_TITLE = "Machina — KVM fleet desktop wow reel (Cinema + Mission Control)"
-DEFAULT_DESCRIPTION = """Machina operator desktop for libvirt / QEMU / KVM — sign in, Mission Control launchpad, Linux + Windows guests, Machina Cinema live console, Live Preview Wall.
+DEFAULT_TITLE = "Machina — KVM fleet desktop wow reel (Cinema + Overview)"
+DEFAULT_DESCRIPTION = """Machina operator desktop for libvirt / QEMU / KVM — sign in, Overview launchpad, Linux + Windows guests, Machina Cinema live console, Live Preview Wall.
 
 Pilot-ready single-host KVM. GuestKit agent on Linux. Windows golden via hyper2kvm.
 

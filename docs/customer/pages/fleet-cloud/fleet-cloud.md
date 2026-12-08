@@ -7,7 +7,7 @@ Overview — Machina Fleet Cloud page at `/fleet-cloud`.
 ## When to use it
 
 - Operate **Fleet Cloud** when your job matches this page
-- Use Mission Control (`/platform`) for fleet-wide work; use Core routes for this host only
+- Use Overview (`/platform`) for fleet-wide work; use Core routes for this host only
 - Confirm PAM/OIDC login and roles if actions are missing
 
 ## How to get there
@@ -24,7 +24,7 @@ Overview — Machina Fleet Cloud page at `/fleet-cloud`.
 5. **Empty:** —.
 6. **Success:** Cards navigate; counts sensible.
 
-If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Mission Control enrollment.
+If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Overview enrollment.
 
 ## Related pages
 
@@ -32,5 +32,5 @@ If the page stays empty, check daemon health (`/api/v1/health`), libvirt connect
 - [Create Fleet Cloud instance](fleet-cloud-create.md)
 - [Getting Started](../../getting-started.md)
 - [Dashboard](../core/home.md)
-- [Mission Control](../platform/platform.md)
+- [Overview](../platform/platform.md)
 - [Page index](../../PAGE_INDEX.md)

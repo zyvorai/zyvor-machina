@@ -66,8 +66,8 @@ export default function ChapterBar() {
     setMoreOpen(false)
   }, [location.pathname, location.search])
 
-  // The Mission Control home route's own "Mission Control" nav-context label just
-  // repeats the SideNav's pinned "Mission Control" link (which is already
+  // The Overview home route's own "Overview" nav-context label just
+  // repeats the SideNav's pinned "Overview" link (which is already
   // highlighted as active there) with no extra links to justify the bar — skip it
   // here rather than show the same label twice on screen.
   const isPlatformHome = location.pathname === '/platform' || location.pathname.replace(/\/$/, '') === '/platform'

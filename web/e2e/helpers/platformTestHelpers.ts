@@ -3,7 +3,7 @@
 
 import { expect, type Page } from '@playwright/test'
 
-/** Opens the Mission Control overlay where Infrastructure DNA lives (replaces legacy fleet insights accordion). */
+/** Opens the Overview overlay where Infrastructure DNA lives (replaces legacy fleet insights accordion). */
 export async function openMissionControlOverlay(page: Page) {
   const url = page.url()
   if (url.match(/\/platform\/?(\?|#|$)/)) {
@@ -15,7 +15,7 @@ export async function openMissionControlOverlay(page: Page) {
   })
 }
 
-/** Fleet insights accordion was replaced by the Mission Control overlay DNA strip. */
+/** Fleet insights accordion was replaced by the Overview overlay DNA strip. */
 export async function expandFleetInsights(page: Page) {
   await openMissionControlOverlay(page)
   await expect(page.getByTestId('infrastructure-dna-strip')).toBeVisible({ timeout: 15_000 })

@@ -127,7 +127,7 @@ export default function PlatformIncidentCommander() {
   return (
     <PlatformPageChrome
       eyebrow="Platform"
-      title="Incident Commander"
+      title="Incidents"
       subtitle="Correlated war room for infrastructure outages"
       icon={<Siren className="w-6 h-6" />}
       loading={loading}
@@ -136,7 +136,7 @@ export default function PlatformIncidentCommander() {
     >
       <MacGlassPanel
         title={`Fleet RCA (last ${rcaHours}h)`}
-        subtitle="Correlated signals across the fleet — same engine as Mission Control"
+        subtitle="Correlated signals across the fleet — same engine as Overview"
         action={
           <div className="flex items-center gap-2">
             <select

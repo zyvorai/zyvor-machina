@@ -61,8 +61,8 @@ const SETTINGS_ENTRIES: SettingsNavEntry[] = [
   { to: '/platform/settings?section=security', label: 'Security' },
   { to: '/platform/settings?section=network', label: 'Network' },
   { to: '/platform/settings?section=users', label: 'Users' },
-  { to: '/platform/settings?section=stage-manager', label: 'Stage Manager', minTier: 'power' },
-  { to: '/platform/settings?section=keychain', label: 'Keychain', minTier: 'power' },
+  { to: '/platform/settings?section=stage-manager', label: 'Projects', minTier: 'power' },
+  { to: '/platform/settings?section=keychain', label: 'Key Inventory', minTier: 'power' },
   { to: '/platform/settings?section=policy', label: 'Policy', minTier: 'power' },
   { to: '/platform/settings?section=api-keys', label: 'API Keys', minTier: 'power' },
   { to: '/platform/settings?section=webhooks', label: 'Webhooks', minTier: 'power' },
@@ -99,16 +99,16 @@ const INFRASTRUCTURE_ITEMS: ContextNavItem[] = [
   { to: '/platform/storage', label: 'Storage' },
   { to: '/platform/networks', label: 'Networks' },
   { to: '/platform/reports', label: 'Capacity' },
-  { to: '/platform/gpu', label: 'GPU Command Center' },
+  { to: '/platform/gpu', label: 'GPUs' },
   { to: '/platform/content', label: 'Images & ISOs' },
   { to: '/platform/templates', label: 'Templates' },
-  { to: '/platform/cloud-init', label: 'Cloud-Init Studio' },
+  { to: '/platform/cloud-init', label: 'Cloud-Init' },
 ]
 
 const WORKLOADS_ITEMS: ContextNavItem[] = [
   { to: '/platform/workloads', label: 'Overview' },
   { to: '/platform/applications', label: 'Applications' },
-  { to: '/platform/vms', label: 'Machine Finder' },
+  { to: '/platform/vms', label: 'Virtual Machines' },
   { to: '/k8s/workloads', label: 'Kubernetes Workloads' },
 ]
 
@@ -132,7 +132,7 @@ const OPERATIONS_ITEMS: ContextNavItem[] = [
   { to: '/platform/scheduled-jobs', label: 'Scheduled Jobs' },
   { to: '/platform/migration', label: 'Migration' },
   { to: '/platform/fleet-snapshots', label: 'Fleet Snapshots' },
-  { to: '/platform/network-canvas', label: 'Network Canvas' },
+  { to: '/platform/network-canvas', label: 'Network Map' },
   { to: '/platform/placement', label: 'Disaster Recovery' },
   { to: '/platform/reports', label: 'Reports' },
   { to: '/platform/topology', label: 'Topology' },
@@ -185,7 +185,7 @@ export const DESKTOP_HUB_TILES: DesktopHubTile[] = [
     id: 'security',
     label: 'Security Center',
     href: '/platform/zeus/security',
-    description: 'Threat posture, firewall, and Zeus security workspaces',
+    description: 'Threat posture, firewall, and security tools',
     zone: 'Platform',
   },
 ]
@@ -203,7 +203,7 @@ const HUB_DEFINITIONS: ContextDefinition[] = [
   {
     id: 'zyra',
     match: (p) => p === '/platform/zyra' || p.startsWith('/platform/zyra/'),
-    appLabel: 'Machina Zyra OS',
+    appLabel: 'Zyra Assistant',
     appIcon: Cpu,
     hubPath: '/platform/zyra',
     items: ZEUS_ITEMS,
@@ -297,7 +297,7 @@ const HUB_DEFINITIONS: ContextDefinition[] = [
     appLabel: 'Finder',
     appIcon: Monitor,
     hubPath: '/platform/vms',
-    items: [{ to: '/platform/vms', label: 'Machine Finder' }],
+    items: [{ to: '/platform/vms', label: 'Virtual Machines' }],
   },
   {
     id: 'hosts',
@@ -433,7 +433,7 @@ export function contextNavForPath(pathname: string, tier: PlatformDesktopTier): 
     const label = platformPageLabel(pathname)
     if (pathname === '/platform') {
       return {
-        appLabel: 'Mission Control',
+        appLabel: 'Overview',
         appIcon: LayoutGrid,
         items: [],
       }

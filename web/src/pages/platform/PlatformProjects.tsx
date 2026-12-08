@@ -55,12 +55,12 @@ export default function PlatformProjects({ embedded }: { embedded?: boolean } = 
       loading={loading && !fleet}
       error={error}
       onErrorRetry={() => void load()}
-      title={embedded ? undefined : 'Workspace Spaces'}
+      title={embedded ? undefined : 'Projects'}
       subtitle={embedded ? undefined : (
         fleet
           ? (
             <span className="flex flex-col gap-1">
-              <span className="text-[var(--text-muted)]">macOS Stage Manager metaphor — each project is a space grouping fleet VMs.</span>
+              <span className="text-[var(--text-muted)]">Each project groups fleet VMs.</span>
               {platformStatSubtitle([
                 { label: 'Spaces', value: fleet.space_count },
                 { label: 'Total VMs', value: fleet.total_vms },
@@ -69,7 +69,7 @@ export default function PlatformProjects({ embedded }: { embedded?: boolean } = 
               ])}
             </span>
           )
-          : 'macOS Stage Manager metaphor — each project is a space grouping fleet VMs. Click a space to focus the active workspace.'
+          : 'Each project groups fleet VMs. Click a project to focus it.'
       )}
       icon={embedded ? undefined : <LayoutGrid className="w-6 h-6 text-[var(--text-muted)]" />}
       actions={embedded ? undefined : <PlatformRefreshButton onClick={() => void load()} />}
@@ -83,9 +83,9 @@ export default function PlatformProjects({ embedded }: { embedded?: boolean } = 
         {fleet && fleet.spaces.length === 0 ? (
           <TahoeListEmpty
             icon={LayoutGrid}
-            title="No workspace spaces yet"
-            description="Assign VMs to a project label in Machine Finder to create tenant spaces."
-            primaryAction={{ label: 'Open Machine Finder', onClick: () => navigate('/platform/vms') }}
+            title="No projects yet"
+            description="Assign VMs to a project label in Virtual Machines to create projects."
+            primaryAction={{ label: 'Open Virtual Machines', onClick: () => navigate('/platform/vms') }}
           />
         ) : fleet && fleet.spaces.length > 0 ? (
           <TahoeTableWrap>

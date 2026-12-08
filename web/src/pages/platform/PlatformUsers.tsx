@@ -284,8 +284,8 @@ export default function PlatformUsers({ embedded }: { embedded?: boolean } = {})
               <TahoeListEmpty
                 icon={Boxes}
                 title="No workspaces yet"
-                description="Assign VMs to a project label in Machine Finder to create tenant groups."
-                primaryAction={{ label: 'Open Machine Finder', onClick: () => navigate('/platform/vms') }}
+                description="Assign VMs to a project label in Virtual Machines to create projects."
+                primaryAction={{ label: 'Open Virtual Machines', onClick: () => navigate('/platform/vms') }}
               />
             ) : (
               <TahoeTableWrap>

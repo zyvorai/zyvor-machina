@@ -18,7 +18,7 @@ One hub for platform configuration: general and cluster preferences, identity an
 
 ## What you can do
 
-1. Pick a section on the left: **General**, **Identity & SSO**, **Users & Groups**, **Security**, **API Keys**, **AI Providers**, **Zyra**, **Network**, **Infrastructure**, **Policy & Quotas**, **Apps & Integrations**, **Webhooks**, **Reports**, **Console**, **Keychain**, **Stage Manager**, **Updates**.
+1. Pick a section on the left: **General**, **Identity & SSO**, **Users & Groups**, **Security**, **API Keys**, **AI Providers**, **Zyra**, **Network**, **Infrastructure**, **Policy & Quotas**, **Apps & Integrations**, **Webhooks**, **Reports**, **Console**, **Key Inventory**, **Projects**, **Updates**.
 2. Many sections show a summary with an **Open full … workspace** link to the dedicated page.
 3. **Security** holds cluster-wide switches such as **Require confirmation for production VM deletion** (deletes queue for approval), air-gap bundles with artifact checksums, and tenant policy export as YAML (**Generate YAML**).
 4. **Policy & Quotas** opens the full policy rules and project quota workspace.
@@ -37,5 +37,5 @@ One hub for platform configuration: general and cluster preferences, identity an
 - [API keys](platform-api-keys.md)
 - [Getting Started](../../getting-started.md)
 - [Dashboard](../core/home.md)
-- [Mission Control](platform.md)
+- [Overview](platform.md)
 - [Page index](../../PAGE_INDEX.md)

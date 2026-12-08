@@ -31,7 +31,7 @@ topologies are **scoped expansions**, not assumed.
 - Offline Windows RDP: `POST …/windows/enable-rdp` → **200** via GuestKit only (no Machina virt-win-reg)
 - Demo reels published:
   - [Machina × GuestKit](https://youtu.be/LYoqOye3P3I)
-  - [Machina desktop wow reel](https://youtu.be/GYjvbKwUufA) (Cinema + Mission Control, ~30s; lab 2026-08-05)
+  - [Machina desktop wow reel](https://youtu.be/GYjvbKwUufA) (Cinema + Overview, ~30s; lab 2026-08-05)
   - [Linux golden → Create VM](https://youtu.be/8PRWTuKZ3kM) (full process)
   - [Windows golden → Create VM](https://youtu.be/wtrp6pp8I0s) (full process)
 

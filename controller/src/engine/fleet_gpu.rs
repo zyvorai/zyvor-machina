@@ -1,7 +1,7 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
-// GPU Command Center rollup — host tags + VM inventory (Phase 54 v1).
+// GPUs rollup — host tags + VM inventory (Phase 54 v1).
 
 use serde::Serialize;
 use crate::db::DbPool;

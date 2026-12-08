@@ -1,23 +1,23 @@
-# Incident Commander
+# Incidents
 
 ## Purpose
 
-Incident Commander — Machina Platform / Security page at `/platform/zyra/incidents`.
+Incidents — Machina Platform / Security page at `/platform/zyra/incidents`.
 
 ## When to use it
 
-- Operate **Incident Commander** when your job matches this page
-- Use Mission Control (`/platform`) for fleet-wide work; use Core routes for this host only
+- Operate **Incidents** when your job matches this page
+- Use Overview (`/platform`) for fleet-wide work; use Core routes for this host only
 - Confirm PAM/OIDC login and roles if actions are missing
 
 ## How to get there
 
 - Route: `/platform/zyra/incidents`
-- Nav: **Platform / Security → Incident Commander** (or spotlight / Finder search)
+- Nav: **Platform / Security → Incidents** (or spotlight / Finder search)
 
 ## Notes
 
-- Formerly documented under `/platform/zeus*` (except Zeus Security Center, which remains `/platform/zeus/security`).
+- Formerly documented under `/platform/zeus*` (except Security Center Center, which remains `/platform/zeus/security`).
 
 ## Operate from the console (UX)
 
@@ -27,7 +27,7 @@ Incident Commander — Machina Platform / Security page at `/platform/zyra/incid
 4. **Empty:** —.
 5. **Success:** Incident advanced/closed.
 
-If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Mission Control enrollment.
+If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Overview enrollment.
 
 ## Draft a postmortem
 
@@ -39,5 +39,5 @@ On an open or closed incident, **Draft postmortem** downloads a Markdown file: s
 - [Security Operations Center](../platform/platform-soc.md)
 - [Getting Started](../../getting-started.md)
 - [Dashboard](../core/home.md)
-- [Mission Control](../platform/platform.md)
+- [Overview](../platform/platform.md)
 - [Page index](../../PAGE_INDEX.md)

@@ -88,7 +88,7 @@ pub async fn overview(pool: &DbPool) -> anyhow::Result<FleetGeneralOverview> {
         },
         FleetGeneralDockOption {
             path: "/platform/activity".into(),
-            label: "Activity Monitor".into(),
+            label: "Monitoring".into(),
         },
         FleetGeneralDockOption {
             path: "/platform/backups".into(),
@@ -100,7 +100,7 @@ pub async fn overview(pool: &DbPool) -> anyhow::Result<FleetGeneralOverview> {
         },
         FleetGeneralDockOption {
             path: "/platform/projects".into(),
-            label: "Stage Manager".into(),
+            label: "Projects".into(),
         },
         FleetGeneralDockOption {
             path: "/platform/settings".into(),

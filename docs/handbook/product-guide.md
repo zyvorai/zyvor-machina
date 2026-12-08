@@ -203,11 +203,11 @@ Two shells share one daemon:
   `/settings`, `/api-docs`, plus the Fleet Cloud
   pages under `/fleet-cloud/*`.
 - **Platform (controller-backed)** — `/platform/*` with its own shell:
-  Mission Control, Virtual Machines, Hosts, Applications, Launchpad, Datacenter
-  View, Disk Utility, Storage Tiers, Networks, Content, Templates, Cloud-Init
+  Overview, Virtual Machines, Hosts, Applications, Launchpad, Datacenter
+  View, Storage, Storage Tiers, Networks, Content, Templates, Cloud-Init
   Studio, Migration Assistant, Blueprints, Zyra AI, Security Operations, Policy,
   Webhooks, Backup & Restore, Fleet Snapshots, Disaster Recovery, High
-  Availability, Observability, Topology, GPU Command Center, Users & Groups,
+  Availability, Observability, Topology, GPUs, Users & Groups,
   API Keys, Integrations, Marketplace, and more.
 
   **Hosts** (`/platform/hosts`) is the fleet cockpit: a summary strip (machines online, VMs,

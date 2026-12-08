@@ -41,5 +41,5 @@ How automatic HA works:
 - [Maintenance](platform-maintenance.md)
 - [Getting Started](../../getting-started.md)
 - [Dashboard](../core/home.md)
-- [Mission Control](platform.md)
+- [Overview](platform.md)
 - [Page index](../../PAGE_INDEX.md)

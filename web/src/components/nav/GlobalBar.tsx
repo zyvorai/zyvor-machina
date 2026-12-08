@@ -121,7 +121,7 @@ export default function GlobalBar({ onBurger, needsAttention = 0 }: { onBurger: 
               <PlatformMacMenuItem label="Keyboard shortcuts" onClick={() => { dispatchOpenHelp('shortcuts'); setOpenGroup(null) }} />
               <PlatformMacMenuItem label="Settings…" shortcut="⌘," onClick={() => { navigate('/platform/settings'); setOpenGroup(null) }} />
               <div className="my-1 border-t border-[var(--apple-hairline)]" />
-              <PlatformMacMenuItem label="Mission Control" shortcut="F3" onClick={() => { dispatchOpenMissionControl(); setOpenGroup(null) }} />
+              <PlatformMacMenuItem label="Overview" shortcut="F3" onClick={() => { dispatchOpenMissionControl(); setOpenGroup(null) }} />
               <div className="my-1 border-t border-[var(--apple-hairline)]" />
               <PlatformMacMenuItem label={PLATFORM_DESKTOP_TIER_LABELS.normal} checked={tier === 'normal'} onClick={() => pickTier('normal')} />
               <PlatformMacMenuItem label={PLATFORM_DESKTOP_TIER_LABELS.power} checked={tier === 'power'} onClick={() => pickTier('power')} />
@@ -140,7 +140,7 @@ export default function GlobalBar({ onBurger, needsAttention = 0 }: { onBurger: 
               aria-current={location.pathname === '/platform/vms' || location.pathname.startsWith('/platform/hosts/finder') ? 'true' : undefined}
               onMouseEnter={() => setOpenGroup(null)}
             >
-              Machine Finder
+              Virtual Machines
               {needsAttention > 0 ? <i className="gnb-attn" title={`${needsAttention} ${needsAttention === 1 ? 'needs' : 'need'} attention`} aria-label={`${needsAttention} ${needsAttention === 1 ? 'needs' : 'need'} attention`} /> : null}
             </Link>
             {groups.map((group) => (

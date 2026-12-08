@@ -1,7 +1,7 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
-// Mission Control geography aggregator (site → rack → host).
+// Overview geography aggregator (site → rack → host).
 
 use serde::Serialize;
 use crate::db::DbPool;

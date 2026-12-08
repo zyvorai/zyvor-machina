@@ -33,7 +33,7 @@ auditable, and superseded rules can be deleted from the older files later.
 2. **No global element resets** (for example a `:where(input, select)` base). Tailwind utilities
    live in a cascade *layer*, so any unlayered rule beats them, even at zero specificity, and would
    clobber `h-8 px-2` on every input. Style classes, not bare elements.
-3. **Don't touch immersive chrome**: `.tty-surface`, `[data-tty]`, Mission Control carbon, Console
+3. **Don't touch immersive chrome**: `.tty-surface`, `[data-tty]`, Overview carbon, Console
    Hub, SSH and VNC views stay dark in both themes.
 4. **Two themes only: light and dark.** The former `steel`, `aurora` and `rack` themes were removed
    (CSS, theme switcher and boot script); a stored value for one of them loads as `dark`.
@@ -42,7 +42,7 @@ auditable, and superseded rules can be deleted from the older files later.
 
 | Tier | Examples | Density | Layout |
 |---|---|---|---|
-| **Story** | `/platform` Mission Control, `/` Dashboard, `/fleet-cloud` overview | Very low | `apple-story-stack`: display type, lede, one CTA; metric bands, not card grids |
+| **Story** | `/platform` Overview, `/` Dashboard, `/fleet-cloud` overview | Very low | `apple-story-stack`: display type, lede, one CTA; metric bands, not card grids |
 | **Browse** | VM list, Fleet Cloud lists, hosts, storage, networks, events, audit, jobs | Medium | `PageLayout` header + `TahoeToolbar` + hairline `TahoeTableWrap` |
 | **Work** | VM detail, settings, wizards | High | `.tahoe-glass-card` panels; VM detail leads with the console hero |
 | **Immersive** | Console Hub, VNC/SPICE, TTY, host SSH | Full | Carbon chrome, no shell chrome |
@@ -54,7 +54,7 @@ chrome).
 
 | Part | Component | Notes |
 |---|---|---|
-| Top bar | `components/nav/GlobalBar.tsx` | 48px frosted bar (`saturate(180%) blur(20px)`), inner row at the page width (1800px, `clamp(20px, 3.5vw, 64px)` gutters). Bare orange **Z** mark + 17px/600 "Machina" wordmark, a **Machine Finder** link (amber dot when machines need attention), then the six product groups. The active group gets a 2px blue underline. Groups open a **Netra mega panel** centred under the trigger (480–760px, one-line description per item, scrolls inside). Right side: Live chip, Search (⌘K), Control Center, Ask Zyra, New VM, avatar, sign out. |
+| Top bar | `components/nav/GlobalBar.tsx` | 48px frosted bar (`saturate(180%) blur(20px)`), inner row at the page width (1800px, `clamp(20px, 3.5vw, 64px)` gutters). Bare orange **Z** mark + 17px/600 "Machina" wordmark, a **Virtual Machines** link (amber dot when machines need attention), then the six product groups. The active group gets a 2px blue underline. Groups open a **Netra mega panel** centred under the trigger (480–760px, one-line description per item, scrolls inside). Right side: Live chip, Search (⌘K), Control Center, Ask Zyra, New VM, avatar, sign out. |
 | Mobile sheet | `components/nav/MobileNavSheet.tsx` | At ≤1024px the burger opens a full-height sheet with the same groups as collapsible sections (the active group starts open), plus Search / Settings / New VM. |
 | Chapter bar | `components/nav/ChapterBar.tsx` | In-section pills (max 6 + More). Tier-gated: never at Normal, hub roots at Power, always at Advanced. |
 | Menus | `PlatformMacMenuDropdown`, `PlatformFloatingMenu`, `PlatformMenuItem` | Portaled `role="menu"` panels; the floating menu restores focus to its trigger. |
@@ -218,15 +218,15 @@ Machina inherited most Netra tokens; the remaining gaps were closed in `netra-lo
 
 The left sidebar and icon rail were removed. The freed width goes to content: pages sit in a centred
 1800px container with fluid gutters, and the bar's inner row uses the same width so the brand lines up
-with the page edge. Machine Finder (and its needs-attention dot) moved into the top bar; Settings,
-Mission Control and tier switching live in the Machina menu; on phones everything is in the burger sheet.
+with the page edge. Virtual Machines (and its needs-attention dot) moved into the top bar; Settings,
+Overview and tier switching live in the Machina menu; on phones everything is in the burger sheet.
 
 - **Brand**: the Machina app icon, in its small-size drawing, as `public/zyvor-logomark.svg` (bar) and
   `public/zyvor-favicon.svg` (favicon); `public/apple-touch-icon.png` full-bleed for iOS. The full
   drawing is `docs/brand/machina-icon.svg`. The `zyvor-` file names are historical.
 - **Page headers**: eyebrow 12px/700/.14em caps in link blue, title `clamp(24px, 2.6vw, 34px)`, lede
   ≤70ch; route changes fade-rise (`.nl-fade-rise`); `Reveal` + `useCountUp` for entrances.
-- **Mission Control signature visual**: `MissionControlMachines`, one card per machine (ring gauges, then
+- **Overview signature visual**: `MissionControlMachines`, one card per machine (ring gauges, then
   apps and VMs by name; offline hosts outlined red) with "Live · updated Ns ago" from a quiet 30s refresh.
   It honours `prefers-reduced-motion`. Show each figure once on the page.
 - Removed state: `machina-platform-sidebar-*` and `machina-sidenav-*` localStorage keys are cleared on load.

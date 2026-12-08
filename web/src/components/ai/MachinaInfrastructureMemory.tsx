@@ -112,7 +112,7 @@ export default function MachinaInfrastructureMemory() {
           )}
         </ul>
         <Link to="/platform/zyra/incidents" className={`text-xs mt-3 inline-block ${hubLinkClasses()}`}>
-          Open Incident Commander →
+          Open Incidents →
         </Link>
       </MacGlassPanel>
 

@@ -32,9 +32,9 @@ Fleet backups: a timeline of backup runs, backup destinations (NFS, S3/MinIO or 
 ## Related pages
 
 - [Backups (Snapshot Backups)](../infrastructure/backups.md)
-- [Machine Finder](platform-vms.md)
+- [Virtual Machines](platform-vms.md)
 - [Fleet snapshot schedules](platform-fleet-snapshots.md)
 - [Getting Started](../../getting-started.md)
 - [Dashboard](../core/home.md)
-- [Mission Control](platform.md)
+- [Overview](platform.md)
 - [Page index](../../PAGE_INDEX.md)

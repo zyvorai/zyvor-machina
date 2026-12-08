@@ -7,7 +7,7 @@ Approvals — Machina Platform / Security page at `/platform/zyra/approvals`.
 ## When to use it
 
 - Operate **Zyra Approvals** when your job matches this page
-- Use Mission Control (`/platform`) for fleet-wide work; use Core routes for this host only
+- Use Overview (`/platform`) for fleet-wide work; use Core routes for this host only
 - Confirm PAM/OIDC login and roles if actions are missing
 
 ## How to get there
@@ -17,7 +17,7 @@ Approvals — Machina Platform / Security page at `/platform/zyra/approvals`.
 
 ## Notes
 
-- Formerly documented under `/platform/zeus*` (except Zeus Security Center, which remains `/platform/zeus/security`).
+- Formerly documented under `/platform/zeus*` (except Security Center Center, which remains `/platform/zeus/security`).
 
 ## Operate from the console (UX)
 
@@ -26,7 +26,7 @@ Approvals — Machina Platform / Security page at `/platform/zyra/approvals`.
 3. **Empty:** No pending approvals.
 4. **Success:** Queue empty after approve.
 
-If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Mission Control enrollment.
+If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Overview enrollment.
 
 ## Review before you approve
 
@@ -40,9 +40,9 @@ An admin can send it on a schedule: tick **Send this digest automatically**, cho
 
 ## Related pages
 
-- [Incident Commander](platform-zyra-incidents.md)
+- [Incidents](platform-zyra-incidents.md)
 - [Tasks](../platform/platform-tasks.md)
 - [Getting Started](../../getting-started.md)
 - [Dashboard](../core/home.md)
-- [Mission Control](../platform/platform.md)
+- [Overview](../platform/platform.md)
 - [Page index](../../PAGE_INDEX.md)

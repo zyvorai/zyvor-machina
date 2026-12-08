@@ -383,7 +383,7 @@ pub async fn build(pool: &DbPool, scope: &GraphScope) -> anyhow::Result<InfraGra
     })
 }
 
-/// Build unified graph including Zeus Firewall connectivity matrix edges.
+/// Build unified graph including Firewall connectivity matrix edges.
 pub async fn build_enriched(
     pool: &DbPool,
     cfg: &crate::config::ControllerConfig,
@@ -537,7 +537,7 @@ async fn firewall_path_blocker(
         Err(e) => {
             return Some(PathBlocker {
                 kind: "firewall_unknown".into(),
-                message: format!("Zeus firewall status could not be verified for this host: {e}"),
+                message: format!("Firewall status could not be verified for this host: {e}"),
                 remediation: "Firewall reachability is unconfirmed — retry once the firewall \
                      inventory backend is reachable before treating the path as open."
                     .into(),
@@ -556,7 +556,7 @@ async fn firewall_path_blocker(
         return Some(PathBlocker {
             kind: "firewall_deny".into(),
             message: format!(
-                "Zeus firewall blocks {}:{} — {}",
+                "Firewall blocks {}:{} — {}",
                 block.source, block.port, block.reason
             ),
             remediation: "Add inbound allow rule or use app-tier profile on destination host."
@@ -568,7 +568,7 @@ async fn firewall_path_blocker(
     }
     Some(PathBlocker {
         kind: "firewall_deny".into(),
-        message: format!("No Zeus firewall allow rule for TCP port {probe_port} (default deny)."),
+        message: format!("No Firewall allow rule for TCP port {probe_port} (default deny)."),
         remediation: "Apply Balanced or custom profile allowing app-tier → host traffic.".into(),
     })
 }

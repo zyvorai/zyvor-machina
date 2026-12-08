@@ -75,7 +75,7 @@ pub async fn recall(pool: &DbPool, limit: i64) -> anyhow::Result<InfrastructureM
             a if a.contains("delete") => {
                 "Destructive change recorded — ensure approval workflow was followed."
             }
-            _ => "Historical infrastructure change — correlate with Mission Control timeline.",
+            _ => "Historical infrastructure change — correlate with Overview timeline.",
         };
         let summary = detail
             .and_then(|d| d.get("message").and_then(|m| m.as_str()).map(String::from))
@@ -91,7 +91,7 @@ pub async fn recall(pool: &DbPool, limit: i64) -> anyhow::Result<InfrastructureM
 
     let runbook_hints = vec![
         "Storage full → expand pool, prune snapshots, migrate VMs off hot host.".into(),
-        "Network change → run Network Lens reachability before closing incident.".into(),
+        "Network change → run Network Analysis reachability before closing incident.".into(),
         "VM restart loop → Zyra SRE score + guest tools health.".into(),
     ];
 

@@ -321,7 +321,7 @@ export default function PlatformTemplates() {
                 <Upload className="w-4 h-4" /> Webhook sync
               </button>
               <Link to="/platform/cloud-init" className="btn-secondary text-sm">
-                Cloud-Init Studio
+                Cloud-Init
               </Link>
               <button type="button" className="btn-primary text-sm flex items-center gap-1.5" onClick={() => setPublishOpen(true)}>
                 <Plus className="w-4 h-4" /> Publish
@@ -489,7 +489,7 @@ export default function PlatformTemplates() {
             {deploySheet.cloud_init && (
               <>
                 <p className="text-xs text-[var(--text-muted)]">
-                  <Link to="/platform/cloud-init" className={hubLinkClasses()}>Cloud-Init Studio</Link> — validate #cloud-config before deploy.
+                  <Link to="/platform/cloud-init" className={hubLinkClasses()}>Cloud-Init</Link> — validate #cloud-config before deploy.
                 </p>
                 <label className="block text-sm">
                   <span className="text-[var(--text-muted)]">Cloud-init user</span>

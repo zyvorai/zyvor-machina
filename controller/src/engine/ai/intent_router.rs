@@ -114,7 +114,7 @@ pub fn route_spotlight(query: &str, online_hosts: i64, vm_hits: Vec<SearchHit>) 
     {
         intents.push(intent(
             "open-mission-control",
-            "Open Mission Control",
+            "Open Overview",
             "Infrastructure Earth — site, rack, and host overview.",
             "navigate",
             None,
@@ -129,7 +129,7 @@ pub fn route_spotlight(query: &str, online_hosts: i64, vm_hits: Vec<SearchHit>) 
         intents.push(intent(
             "show-overheating-hosts",
             "Show hosts under pressure",
-            "Open Mission Control filtered to thermal and resource pressure.",
+            "Open Overview filtered to thermal and resource pressure.",
             "navigate",
             None,
             Some("/platform?mission=1".into()),
@@ -153,7 +153,7 @@ pub fn route_spotlight(query: &str, online_hosts: i64, vm_hits: Vec<SearchHit>) 
         intents.push(intent(
             "infrastructure-health",
             "Infrastructure health",
-            "Fleet health rollup in Mission Control.",
+            "Fleet health rollup in Overview.",
             "navigate",
             None,
             Some("/platform?mission=1".into()),
@@ -180,7 +180,7 @@ pub fn route_spotlight(query: &str, online_hosts: i64, vm_hits: Vec<SearchHit>) 
     {
         intents.push(intent(
             "disk-utility",
-            "Disk Utility",
+            "Storage",
             "Storage pool capacity rings and hypervisor SMART disk health.",
             "navigate",
             None,
@@ -210,8 +210,8 @@ pub fn route_spotlight(query: &str, online_hosts: i64, vm_hits: Vec<SearchHit>) 
     {
         intents.push(intent(
             "fleet-spaces",
-            "Stage Manager",
-            "Workspace spaces strip — group VMs by tenant project.",
+            "Projects",
+            "Projects — group VMs by tenant project.",
             "navigate",
             None,
             Some("/platform/projects".into()),
@@ -288,7 +288,7 @@ pub fn route_spotlight(query: &str, online_hosts: i64, vm_hits: Vec<SearchHit>) 
     {
         intents.push(intent(
             "fleet-keychain",
-            "Keychain",
+            "Key Inventory",
             "Secrets inventory — vault providers, MFA policies, API keys, and air-gap bundles.",
             "navigate",
             None,
@@ -344,7 +344,7 @@ pub fn route_spotlight(query: &str, online_hosts: i64, vm_hits: Vec<SearchHit>) 
     {
         intents.push(intent(
             "network-lens",
-            "Network Lens",
+            "Network Analysis",
             "Analyze VM-to-VM reachability — why can't A reach B?",
             "navigate",
             None,
@@ -380,7 +380,7 @@ pub fn route_spotlight(query: &str, online_hosts: i64, vm_hits: Vec<SearchHit>) 
         intents.push(intent(
             "fix-firewall-drift",
             "Fix firewall drift",
-            "Review Zeus Firewall targets with configuration drift.",
+            "Review Firewall targets with configuration drift.",
             "navigate",
             None,
             Some("/platform/zeus/security/firewall".into()),
@@ -440,7 +440,7 @@ pub fn route_spotlight(query: &str, online_hosts: i64, vm_hits: Vec<SearchHit>) 
         intents.push(intent(
             "high-cpu",
             "High CPU VMs",
-            "Open Activity Monitor sorted by CPU.",
+            "Open Monitoring sorted by CPU.",
             "navigate",
             None,
             Some("/platform/activity".into()),
@@ -485,7 +485,7 @@ pub fn route_spotlight(query: &str, online_hosts: i64, vm_hits: Vec<SearchHit>) 
         ));
         intents.push(intent(
             "finops-exposure-firewall",
-            "Zeus Firewall FinOps",
+            "Firewall FinOps",
             "Per-target exposure monthly cost and idle port ranking.",
             "navigate",
             None,
@@ -719,7 +719,7 @@ pub fn route_spotlight(query: &str, online_hosts: i64, vm_hits: Vec<SearchHit>) 
     if ql.contains("firewall") || ql.contains("machine shield") {
         intents.push(intent(
             "zeus-firewall",
-            "Zeus Firewall",
+            "Firewall",
             "Fleet machine protection — open ports, profiles, lockdown.",
             "navigate",
             None,
@@ -787,7 +787,7 @@ pub fn route_spotlight(query: &str, online_hosts: i64, vm_hits: Vec<SearchHit>) 
     {
         intents.push(intent(
             "network-lens",
-            "Network Lens",
+            "Network Analysis",
             "Analyze VM-to-VM connectivity on Topology.",
             "navigate",
             None,
@@ -1208,7 +1208,7 @@ pub fn route_spotlight(query: &str, online_hosts: i64, vm_hits: Vec<SearchHit>) 
         intents.push(intent(
             "firewall-policies",
             "Firewall Policy Studio",
-            "Create, simulate, and sync Zeus firewall policies.",
+            "Create, simulate, and sync Firewall policies.",
             "navigate",
             None,
             Some("/platform/zeus/security/policies".into()),
@@ -1281,7 +1281,7 @@ pub fn route_spotlight(query: &str, online_hosts: i64, vm_hits: Vec<SearchHit>) 
     if ql.contains("incident") || ql.contains("war room") || ql.contains("commander") {
         intents.push(intent(
             "incident-commander",
-            "Incident Commander",
+            "Incidents",
             "Correlated war room for active outages.",
             "navigate",
             None,
@@ -1355,7 +1355,7 @@ pub fn jarvis_landing_intents(
     let mut intents = vec![
         intent(
             "jarvis-mission-control",
-            "Mission Control",
+            "Overview",
             "Canvas Infrastructure Earth globe, site legend, and rack geography.",
             "navigate",
             None,
@@ -1373,7 +1373,7 @@ pub fn jarvis_landing_intents(
         ),
         intent(
             "jarvis-machine-finder",
-            "Machine Finder",
+            "Virtual Machines",
             "Browse DC → rack → host → VM geography.",
             "navigate",
             None,
@@ -1382,7 +1382,7 @@ pub fn jarvis_landing_intents(
         ),
         intent(
             "jarvis-gpu",
-            "GPU Command Center",
+            "GPUs",
             "MIG, vGPU, and CUDA inventory with placement advisor.",
             "navigate",
             None,
@@ -1427,7 +1427,7 @@ pub fn jarvis_landing_intents(
         ),
         intent(
             "jarvis-enterprise",
-            "Enterprise Keychain",
+            "Key Inventory",
             "Vault, MFA, FIPS matrix, and tenant isolation inventory.",
             "navigate",
             None,

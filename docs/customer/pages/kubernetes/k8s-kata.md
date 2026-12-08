@@ -7,7 +7,7 @@ Kata + Cloud Hypervisor — Machina Kubernetes page at `/k8s/kata`.
 ## When to use it
 
 - Operate **Kata + Cloud Hypervisor** when your job matches this page
-- Use Mission Control (`/platform`) for fleet-wide work; use Core routes for this host only
+- Use Overview (`/platform`) for fleet-wide work; use Core routes for this host only
 - Confirm PAM/OIDC login and roles if actions are missing
 
 ## How to get there
@@ -24,7 +24,7 @@ Kata + Cloud Hypervisor — Machina Kubernetes page at `/k8s/kata`.
 5. **Empty:** Need cluster context.
 6. **Success:** RuntimeClass present; pod with kata-clh.
 
-If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Mission Control enrollment.
+If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Overview enrollment.
 
 ## Related pages
 
@@ -32,5 +32,5 @@ If the page stays empty, check daemon health (`/api/v1/health`), libvirt connect
 - [Kubernetes Workloads](k8s-workloads.md)
 - [Getting Started](../../getting-started.md)
 - [Dashboard](../core/home.md)
-- [Mission Control](../platform/platform.md)
+- [Overview](../platform/platform.md)
 - [Page index](../../PAGE_INDEX.md)

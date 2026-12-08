@@ -1,4 +1,4 @@
-# Blueprint Studio
+# Blueprints
 
 ## Purpose
 
@@ -6,8 +6,8 @@ Blueprints — Machina Platform page at `/platform/blueprints`.
 
 ## When to use it
 
-- Operate **Blueprint Studio** when your job matches this page
-- Use Mission Control (`/platform`) for fleet-wide work; use Core routes for this host only
+- Operate **Blueprints** when your job matches this page
+- Use Overview (`/platform`) for fleet-wide work; use Core routes for this host only
 - Confirm PAM/OIDC login and roles if actions are missing
 
 ## How to get there
@@ -27,13 +27,13 @@ Blueprints — Machina Platform page at `/platform/blueprints`.
 8. **Empty:** Create shortcut to populate Launchpad.
 9. **Success:** Blueprint run → tasks.
 
-If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Mission Control enrollment.
+If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Overview enrollment.
 
 ## Related pages
 
 - [Tasks](platform-tasks.md)
-- [Machine Finder](platform-vms.md)
+- [Virtual Machines](platform-vms.md)
 - [Getting Started](../../getting-started.md)
 - [Dashboard](../core/home.md)
-- [Mission Control](platform.md)
+- [Overview](platform.md)
 - [Page index](../../PAGE_INDEX.md)

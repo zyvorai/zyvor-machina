@@ -92,10 +92,10 @@ pub async fn propose(pool: &DbPool) -> anyhow::Result<FirewallRemediateProposal>
     }
 
     let summary = if remediations.is_empty() {
-        "Zeus Firewall — no critical host exposures.".into()
+        "Firewall — no critical host exposures.".into()
     } else {
         format!(
-            "{} Zeus Firewall remediation(s) across fleet",
+            "{} Firewall remediation(s) across fleet",
             remediations.len()
         )
     };

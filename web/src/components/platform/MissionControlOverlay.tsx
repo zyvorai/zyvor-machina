@@ -111,18 +111,18 @@ export default function MissionControlOverlay() {
       className="fixed inset-0 z-[90] bg-[var(--apple-surface)]/95 backdrop-blur-xl overflow-y-auto animate-fade-in"
       role="dialog"
       aria-modal="true"
-      aria-label="Mission Control"
+      aria-label="Overview"
     >
       <button
         type="button"
         className="absolute inset-0 cursor-default"
-        aria-label="Close Mission Control"
+        aria-label="Close Overview"
         onClick={closeMissionControl}
       />
       <div className="relative z-[1] min-h-full">
         <header className="sticky top-0 z-10 flex items-center justify-between px-6 py-4 border-b border-white/[0.06] bg-[var(--apple-surface)]/90">
           <div>
-            <h1 className="text-xl font-bold text-[var(--text-primary)]">Mission Control</h1>
+            <h1 className="text-xl font-bold text-[var(--text-primary)]">Overview</h1>
             <p className="text-sm text-[var(--text-muted)]">
               Infrastructure Earth · {fleetTitle} · {hosts.length} {hosts.length === 1 ? 'host' : 'hosts'} · {vms.length} {vms.length === 1 ? 'VM' : 'VMs'}
             </p>
@@ -234,7 +234,7 @@ export default function MissionControlOverlay() {
                     to={`/platform/vms?lens=topology&host=${encodeURIComponent(h.id)}`}
                     className={`flex justify-between ${statusActionLinkClasses('info', 'hover:opacity-90')}`}
                     onClick={closeMissionControl}
-                    title="Open in Machine Finder"
+                    title="Open in Virtual Machines"
                   >
                     <span>{h.hostname}</span>
                     <span className={statusToneClass(hostStateTone(h.state))}>{h.state}</span>
@@ -242,7 +242,7 @@ export default function MissionControlOverlay() {
                 </li>
               ))}
               <Link to="/platform/vms?lens=topology" className={`text-xs ${statusActionLinkClasses('info')}`} onClick={closeMissionControl}>
-                Open Machine Finder →
+                Open Virtual Machines →
               </Link>
             </ul>
           </section>
@@ -257,7 +257,7 @@ export default function MissionControlOverlay() {
                       : `/platform/vms/${v.id}`}
                     className={`flex justify-between ${statusActionLinkClasses('info', 'hover:opacity-90')}`}
                     onClick={closeMissionControl}
-                    title={v.host_id ? 'Open in Machine Finder' : 'Open VM'}
+                    title={v.host_id ? 'Open in Virtual Machines' : 'Open VM'}
                   >
                     <span className="truncate">{v.name}</span>
                     <span className="text-[var(--text-muted)] shrink-0 ml-2">{v.observed_state}</span>

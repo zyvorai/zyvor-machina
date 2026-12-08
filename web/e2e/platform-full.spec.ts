@@ -17,7 +17,7 @@ const NORMAL_ROUTES: Array<{ path: string; heading: string | RegExp }> = [
   // MissionControlBriefing.tsx's headline text, not a cluster/host name (that only ever showed up
   // in a "Fleet summary unavailable" fallback body line, never the heading itself).
   { path: '/platform', heading: /Fleet at a glance|Scanning fleet|Control plane unreachable/i },
-  { path: '/platform/vms', heading: 'Machine Finder' },
+  { path: '/platform/vms', heading: 'Virtual Machines' },
   { path: '/platform/hosts', heading: 'Hosts' },
   // /platform/integrations now redirects into Settings (App.tsx) and renders embedded there —
   // "Apps & Integrations" is no longer its own page heading; "Settings" is what's on screen.
@@ -123,12 +123,12 @@ test('Go menu navigates without tier bounce on allowed route', { retries: 1 }, a
   const spotlight = page.locator('.liquid-glass-modal-backdrop').filter({
     has: page.getByPlaceholder(/Zyra/i),
   })
-  await spotlight.getByPlaceholder(/Zyra/i).fill('machine finder')
-  await spotlight.getByRole('button', { name: /Machine Finder/i }).first().click()
+  await spotlight.getByPlaceholder(/Zyra/i).fill('virtual machines')
+  await spotlight.getByRole('button', { name: /Virtual Machines/i }).first().click()
   await expect(page).toHaveURL(/\/platform\/vms/)
 })
 
-// The old menubar's "View" menu (with tier-gated destinations like "Zeus OS", "Activity Monitor",
+// The old menubar's "View" menu (with tier-gated destinations like "Zeus OS", "Monitoring",
 // "Finder") is unimported dead code (PlatformMacAppMenus.tsx) — the current GlobalBar has no
 // equivalent menu to gate, so there's nothing left here to test.
 
@@ -175,7 +175,7 @@ test('zyra fleet tab loads without JS crash', async ({ page }) => {
   page.on('pageerror', (err) => errors.push(err.message))
   await mockPlatformApi(page, { tier: 'power' })
   await page.goto('/platform/zyra?tab=fleet')
-  await expect(page.getByRole('heading', { name: 'Machina Zyra OS' })).toBeVisible({ timeout: 20_000 })
+  await expect(page.getByRole('heading', { name: 'Zyra Assistant' })).toBeVisible({ timeout: 20_000 })
   await expect(page.getByText('Fleet Linux health')).toBeVisible({ timeout: 15_000 })
   expect(errors.filter((e) => !e.includes('ResizeObserver'))).toEqual([])
 })
@@ -185,6 +185,6 @@ test('network canvas loads without JS crash', async ({ page }) => {
   page.on('pageerror', (err) => errors.push(err.message))
   await mockPlatformApi(page, { tier: 'power' })
   await page.goto('/platform/network-canvas')
-  await expect(page.getByRole('heading', { name: 'Network canvas' })).toBeVisible({ timeout: 20_000 })
+  await expect(page.getByRole('heading', { name: 'Network Map' })).toBeVisible({ timeout: 20_000 })
   expect(errors.filter((e) => !e.includes('ResizeObserver'))).toEqual([])
 })

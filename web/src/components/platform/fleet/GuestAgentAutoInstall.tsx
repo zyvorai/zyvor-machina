@@ -80,7 +80,7 @@ export default function GuestAgentAutoInstall({ vm, onFinished }: { vm: Platform
       if (wasOn || shutDownByUs) {
         await vmPower(vm.id, 'start')
         const up = await waitFor(async () => ON((await getPlatformVm(vm.id)).observed_state), 90_000)
-        if (!up) throw new Error('The agent was installed, but the VM did not report running after 90 seconds. Check it in Machine Finder.')
+        if (!up) throw new Error('The agent was installed, but the VM did not report running after 90 seconds. Check it in Virtual Machines.')
         shutDownByUs = false
         set('start', 'done')
       } else {
@@ -102,7 +102,7 @@ export default function GuestAgentAutoInstall({ vm, onFinished }: { vm: Platform
       let msg = formatUserError(e)
       if (shutDownByUs) {
         // Do not leave a VM we powered off sitting off after a failed install.
-        try { await vmPower(vm.id, 'start'); msg += ' The VM was started again.' } catch { msg += ' The VM is still powered off — start it from Machine Finder.' }
+        try { await vmPower(vm.id, 'start'); msg += ' The VM was started again.' } catch { msg += ' The VM is still powered off — start it from Virtual Machines.' }
       }
       setError(msg)
     } finally {

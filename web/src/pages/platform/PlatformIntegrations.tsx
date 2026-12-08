@@ -140,7 +140,7 @@ export default function PlatformIntegrations({ embedded }: { embedded?: boolean 
         <MacGlassPanel title="Need more?">
           <p className="text-sm text-[var(--text-muted)] flex items-center gap-2">
             <Sparkles className="w-4 h-4 text-[var(--accent)]" />
-            Switch to <Link to="/platform/settings?section=general" className={hubLinkClasses()}>Settings → Appearance → Advanced</Link> for the full fleet menus, Zeus Firewall panes, and developer SDK routes.
+            Switch to <Link to="/platform/settings?section=general" className={hubLinkClasses()}>Settings → Appearance → Advanced</Link> for the full fleet menus, Firewall panes, and developer SDK routes.
           </p>
         </MacGlassPanel>
 

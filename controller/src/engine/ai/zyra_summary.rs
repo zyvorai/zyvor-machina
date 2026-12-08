@@ -126,7 +126,7 @@ pub async fn summarize(pool: &DbPool) -> anyhow::Result<ZyraOsSummary> {
 
     Ok(ZyraOsSummary {
         status: status.into(),
-        tagline: "Machina Zyra OS — AI-native infrastructure operating system".into(),
+        tagline: "Zyra Assistant for your infrastructure".into(),
         hosts_online,
         vm_count,
         monthly_cost_usd: cost.estimated_monthly_usd,

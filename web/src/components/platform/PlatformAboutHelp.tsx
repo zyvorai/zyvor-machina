@@ -38,7 +38,7 @@ export default function PlatformAboutHelp({ compact = false }: { compact?: boole
         Migration Assistant, Control Center, Settings hub, and one-click Fix It actions instead of XML and virsh.
         <span className="block mt-2 text-[var(--text-muted)]">
           Runs on <span className="text-orange-600/90 font-medium">{ZEUS_OS_HELP.name}</span> — {ZEUS_OS_HELP.tagline}.
-          <span className="text-[var(--text-secondary)]"> Machina Zyra OS</span> adds Digital Twin, Root Cause, intent-based environments, and Zyra AI in Settings.
+          <span className="text-[var(--text-secondary)]"> Zyra Assistant</span> adds Digital Twin, Root Cause, intent-based environments, and Zyra AI in Settings.
         </span>
       </p>
       <ul className="space-y-1.5 text-sm">

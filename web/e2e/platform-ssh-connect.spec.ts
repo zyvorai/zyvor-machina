@@ -24,18 +24,18 @@ test.describe('Platform SSH connect dialog', () => {
     expect(req.postDataJSON()).toMatchObject({ host_port: 2222, vm_port: 22 })
   })
 
-  test('Machine Finder SSH opens NAT-aware dialog', async ({ page }) => {
+  test('Virtual Machines SSH opens NAT-aware dialog', async ({ page }) => {
     await page.goto('/platform/vms?lens=table')
-    await expect(page.getByRole('heading', { name: /Machine Finder/i })).toBeVisible({ timeout: 15_000 })
+    await expect(page.getByRole('heading', { name: /Virtual Machines/i })).toBeVisible({ timeout: 15_000 })
     await page.getByRole('button', { name: 'SSH' }).first().click()
     await expect(page.getByTestId('vm-ssh-connect-dialog')).toBeVisible()
     await expect(page.getByTestId('vm-ssh-nat-banner')).toBeVisible()
   })
 
-  test('Mission Control SSH opens NAT-aware dialog', async ({ page }) => {
-    // FleetCommandCenter isn't reachable from the bare Mission Control dashboard — it only ever
-    // renders from Machine Finder, which overrides testId to "machine-finder-command-center".
-    // The Machine Finder list fixture names this VM "web-01" (id v1).
+  test('Overview SSH opens NAT-aware dialog', async ({ page }) => {
+    // FleetCommandCenter isn't reachable from the bare Overview dashboard — it only ever
+    // renders from Virtual Machines, which overrides testId to "machine-finder-command-center".
+    // The Virtual Machines list fixture names this VM "web-01" (id v1).
     await page.goto('/platform/vms')
     await page.getByText('web-01').first().click({ timeout: 15_000 })
     await expect(page.getByTestId('machine-finder-command-center')).toBeVisible()

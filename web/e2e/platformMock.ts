@@ -103,10 +103,10 @@ const fleetDna = {
 
 const jarvisLanding = {
   intents: [
-    { id: 'jarvis-mission-control', label: 'Mission Control', review: 'Infrastructure Earth globe', action: 'navigate', navigate: '/platform?mission=1' },
+    { id: 'jarvis-mission-control', label: 'Overview', review: 'Infrastructure Earth globe', action: 'navigate', navigate: '/platform?mission=1' },
     { id: 'jarvis-maintenance-mission', label: 'Maintenance Mission', review: 'Patch timeline', action: 'navigate', navigate: '/platform/maintenance?tab=mission' },
-    { id: 'jarvis-machine-finder', label: 'Machine Finder', review: 'Geography', action: 'navigate', navigate: '/platform/vms?lens=topology' },
-    { id: 'jarvis-enterprise', label: 'Enterprise Keychain', review: 'API keys and air-gap bundle inventory', action: 'navigate', navigate: '/platform/enterprise?tab=keychain' },
+    { id: 'jarvis-machine-finder', label: 'Virtual Machines', review: 'Geography', action: 'navigate', navigate: '/platform/vms?lens=topology' },
+    { id: 'jarvis-enterprise', label: 'Key Inventory', review: 'API keys and air-gap bundle inventory', action: 'navigate', navigate: '/platform/enterprise?tab=keychain' },
   ],
   search_hits: [],
 }
@@ -863,7 +863,7 @@ export async function mockPlatformApi(page: Page, opts?: {
     if (url.includes('/zeus-firewall/status')) {
       return route.fulfill({
         json: {
-          zeus_firewall: { enabled: true, agent_count: 1, summary: 'Zeus Firewall daemon active' },
+          zeus_firewall: { enabled: true, agent_count: 1, summary: 'Firewall daemon active' },
           native_bpf: { summary: 'machina-bpfd healthy on 2/2 host(s)' },
         },
       })
@@ -987,7 +987,7 @@ export async function mockPlatformApi(page: Page, opts?: {
     if (url.match(/\/platform\/controller\/api\/v1\/vms(\?|$)/)) {
       return route.fulfill({
         json: [
-          // v1 has no guest_ip so Machine Finder's batch guest-ip lookup (below, keyed off
+          // v1 has no guest_ip so Virtual Machines's batch guest-ip lookup (below, keyed off
           // vmFixture.id === 'v1') actually fires and the fallback hint is genuinely exercised,
           // instead of the primary guest_ip masking it every time.
           { id: 'v1', name: 'web-01', observed_state: 'running', host_id: 'h1', guest_ip: null, inventory_source: 'libvirt' },
@@ -2357,7 +2357,7 @@ export async function mockPlatformApi(page: Page, opts?: {
             firewall_targets: 2,
             high_risk_nodes: 1,
             open_port_findings: [{ kind: 'firewall_target', resource: 'host-1', detail: 'Risk high score 85', severity: 'high' }],
-            recommendations: ['Review Zeus Firewall open ports'],
+            recommendations: ['Review Firewall open ports'],
           },
         })
       }
@@ -3779,7 +3779,7 @@ export async function mockPlatformApi(page: Page, opts?: {
       })
     }
     if (url.includes('/zeus-firewall/')) {
-      return route.fulfill({ json: { summary: 'Zeus firewall mock', targets: [], profiles: [] } })
+      return route.fulfill({ json: { summary: 'Firewall mock', targets: [], profiles: [] } })
     }
     return route.fulfill({ json: [] })
   })

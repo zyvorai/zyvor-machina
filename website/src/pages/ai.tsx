@@ -45,7 +45,7 @@ const NEW: Feature[] = [
 ];
 
 const EXISTING: Feature[] = [
-  {name: 'Incident Commander', tag: 'Ships', text: 'Correlates failures into one incident with a timeline and runbook steps.', how: '/platform/zyra/incidents', doc: '/docs/operations/zyra-ai'},
+  {name: 'Incidents', tag: 'Ships', text: 'Correlates failures into one incident with a timeline and runbook steps.', how: '/platform/zyra/incidents', doc: '/docs/operations/zyra-ai'},
   {name: 'Black Box root cause', tag: 'Ships', text: 'Freezes a per-VM flight recording on a trigger and ranks likely causes with evidence.', how: '/api/v1/ai/incidents/blackbox', doc: '/docs/operations/zyra-ai'},
   {name: 'Performance autopilot', tag: 'Ships', text: 'One ranked, evidence-backed optimisation plan per VM.', how: '/api/v1/ai/performance-autopilot', doc: '/docs/operations/zyra-ai'},
   {name: 'Verify and undo', tag: 'Ships', text: 'Every executed action is checked afterwards and, when the reverse is exact, undone in one click.', how: '/platform/zyra/approvals', doc: '/docs/operations/zyra-ai'},
@@ -138,7 +138,7 @@ export default function AiPage(): ReactNode {
           <Reveal delay={80}>
             <BrowserFrame
               src="/zyra-postmortem.jpg"
-              alt="Incident Commander with a Draft postmortem button on an open incident"
+              alt="The Incidents page with a Draft postmortem button on an open incident"
               url="https://machina:5092/platform/zyra/incidents"
             />
           </Reveal>

@@ -71,9 +71,9 @@ export default function MobileNavSheet({
       </div>
 
       <nav className="gnb-sheet-body" aria-label="Primary">
-        <NavLink to="/platform" end className="gnb-sheet-link">Mission Control</NavLink>
+        <NavLink to="/platform" end className="gnb-sheet-link">Overview</NavLink>
         <NavLink to="/platform/vms" className="gnb-sheet-link">
-          Machine Finder
+          Virtual Machines
           {needsAttention > 0 ? <span className="gnb-sheet-count">{needsAttention}</span> : null}
         </NavLink>
 

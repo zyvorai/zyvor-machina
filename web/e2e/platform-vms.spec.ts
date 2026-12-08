@@ -118,7 +118,7 @@ test('machine finder page renders without crash', { retries: 1 }, async ({ page 
   await mockPlatformApi(page)
   await page.goto('/platform/vms')
   await expect(page.getByTestId('machine-finder-page')).toBeVisible({ timeout: 15_000 })
-  await expect(page.getByRole('heading', { name: 'Machine Finder' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Virtual Machines' })).toBeVisible()
   await expect(page.getByTestId('machine-finder-new-vm')).toBeVisible()
   await expect(page.getByText('e2e-libvirt-43356').first()).toBeVisible({ timeout: 15_000 })
   expect(errors).toEqual([])
