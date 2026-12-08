@@ -7,8 +7,7 @@
 - **Installs.** Packages and the offline bundle create the TLS certificate their configuration points at. New installs
   get a key that encrypts stored secrets. The database is backed up before a new controller can migrate it.
   `machinactl security-check` shows what the opt-in production profile still needs.
-- **Alerts and health checks.** The Alerts page says when no notification channel is set up. A slow host no longer
-  delays other load balancers' health checks. The host problems check no longer
+- **Health checks.** A slow host no longer delays other load balancers' health checks. The host problems check no longer
   blocks the daemon while `df` runs.
 - **CI** runs the browser tests (advisory for now).
 - **Asks before destroying.** Restoring or deleting FluxVM snapshots and backups, restoring a VM backup, detaching a
