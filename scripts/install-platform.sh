@@ -374,6 +374,7 @@ else
   open_firewall_port
 fi
 setup_database
+[[ -x /usr/local/bin/machina-db ]] && { /usr/local/bin/machina-db schedule >>"$LOG_FILE" 2>&1 || warn "could not schedule database backups"; }
 start_services
 wait_for_health
 
