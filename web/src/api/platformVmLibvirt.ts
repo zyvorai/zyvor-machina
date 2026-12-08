@@ -191,8 +191,8 @@ export const batchVmSnapshot = (body: {
     body: JSON.stringify(body),
   })
 
-export const batchVmDelete = (vm_ids: string[], confirmed = true) =>
+export const batchVmDelete = (vm_ids: string[], confirmed = true, delete_disks = false) =>
   platformFetch<{ results: BatchTaskItem[] }>('/api/v1/vms/batch/delete', {
     method: 'POST',
-    body: JSON.stringify({ vm_ids, confirmed }),
+    body: JSON.stringify({ vm_ids, confirmed, delete_disks }),
   })

@@ -103,3 +103,21 @@ describe('ConfirmDialog accessibility', () => {
     expect(onConfirm).toHaveBeenCalledTimes(1)
   })
 })
+
+describe('ConfirmDialog checkbox', () => {
+  it('reports the choice and starts unticked every time', () => {
+    const onConfirm = vi.fn()
+    const view = (open: boolean) => (
+      <ConfirmDialog open={open} title="Delete" message="Sure?" checkboxLabel="Also delete disks" onConfirm={onConfirm} onCancel={() => {}} />
+    )
+    const { rerender } = render(view(true))
+    fireEvent.click(screen.getByRole('checkbox'))
+    fireEvent.submit(screen.getByRole('dialog'))
+    expect(onConfirm).toHaveBeenLastCalledWith(true)
+
+    rerender(view(false))
+    rerender(view(true))
+    fireEvent.submit(screen.getByRole('dialog'))
+    expect(onConfirm).toHaveBeenLastCalledWith(false)
+  })
+})

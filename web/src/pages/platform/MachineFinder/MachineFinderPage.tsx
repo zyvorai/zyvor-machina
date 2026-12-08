@@ -168,11 +168,13 @@ export default function MachineFinderPage() {
       <ConfirmDialog
         open={batchDeleteOpen}
         title="Delete machines"
-        message={`Permanently delete ${selectedVmIds.size} VM(s)? Type DELETE to confirm.`}
+        message={`Delete ${selectedVmIds.size} VM(s)? This cannot be undone. Their disk files stay on the host unless you tick the box. Type DELETE to confirm.`}
+        checkboxLabel="Also delete their disk files"
+        checkboxHint="Shared base images, ISO media and network volumes are kept."
         confirmLabel="Delete all"
         typeToMatch="DELETE"
         typeToMatchLabel="Type DELETE (all caps) to confirm bulk delete:"
-        onConfirm={() => void handleBatchDelete()}
+        onConfirm={(deleteDisks) => void handleBatchDelete(deleteDisks)}
         onCancel={() => setBatchDeleteOpen(false)}
       />
       <ConfirmDialog
@@ -187,14 +189,16 @@ export default function MachineFinderPage() {
       <ConfirmDialog
         open={state.deleteVmTarget !== null}
         title="Delete VM"
-        message={`Delete ${state.deleteVmTarget?.name}? This cannot be undone.`}
+        message={`Delete ${state.deleteVmTarget?.name}? This cannot be undone. Its disk files stay on the host unless you tick the box.`}
+        checkboxLabel="Also delete its disk files"
+        checkboxHint="Shared base images, ISO media and network volumes are kept."
         confirmLabel="Delete"
         variant="danger"
         onCancel={() => state.setDeleteVmTarget(null)}
-        onConfirm={() => {
+        onConfirm={(deleteDisks) => {
           const vm = state.deleteVmTarget
           state.setDeleteVmTarget(null)
-          if (vm) void state.doVmDeleteAction(vm)
+          if (vm) void state.doVmDeleteAction(vm, deleteDisks)
         }}
       />
       {forceStopDialog}

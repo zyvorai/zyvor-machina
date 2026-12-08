@@ -2169,10 +2169,13 @@ export const upsertVmPortForwardTemplate = (vmId: string, body: PortForwardTempl
     body: JSON.stringify(body),
   })
 
-export const vmDelete = (id: string, confirmed = false) =>
+export const vmDelete = (id: string, confirmed = false, deleteDisks = false) =>
   platformFetch<{ task_id: string; status?: string; operation?: string }>(`/api/v1/vms/${id}/delete`, {
     method: 'POST',
-    body: JSON.stringify(confirmed ? { confirmed: true } : {}),
+    body: JSON.stringify({
+      ...(confirmed ? { confirmed: true } : {}),
+      ...(deleteDisks ? { delete_disks: true } : {}),
+    }),
   })
 
 export const installGuestTools = (id: string) =>

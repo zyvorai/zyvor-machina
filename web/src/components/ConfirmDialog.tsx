@@ -11,7 +11,11 @@ interface Props {
   message: string
   confirmLabel?: string
   variant?: 'danger' | 'warning'
-  onConfirm: () => void
+  /** Receives the checkbox state when `checkboxLabel` is set. */
+  onConfirm: (checked?: boolean) => void
+  /** Optional opt-in checkbox, unticked each time the dialog opens. */
+  checkboxLabel?: string
+  checkboxHint?: string
   onCancel: () => void
   /** When set, the confirm button stays disabled until the user types this exact string. */
   typeToMatch?: string
@@ -29,8 +33,11 @@ export default function ConfirmDialog({
   onCancel,
   typeToMatch,
   typeToMatchLabel,
+  checkboxLabel,
+  checkboxHint,
 }: Props) {
   const [typed, setTyped] = useState('')
+  const [checked, setChecked] = useState(false)
   const titleId = useId()
   const messageId = useId()
   const inputId = useId()
@@ -41,7 +48,10 @@ export default function ConfirmDialog({
   useFocusTrap(dialogRef, open, onCancel)
 
   useEffect(() => {
-    if (open) setTyped('')
+    if (open) {
+      setTyped('')
+      setChecked(false)
+    }
   }, [open, typeToMatch])
 
   if (!open) return null
@@ -65,7 +75,7 @@ export default function ConfirmDialog({
         aria-describedby={messageId}
         className="bg-[var(--apple-surface-elevated)] border border-[var(--apple-hairline)] rounded-2xl shadow-2xl w-full max-w-md mx-4 animate-scale-in"
         onClick={(e) => e.stopPropagation()}
-        onSubmit={(e) => { e.preventDefault(); if (matchOk) onConfirm() }}
+        onSubmit={(e) => { e.preventDefault(); if (!matchOk) return; if (checkboxLabel) onConfirm(checked); else onConfirm() }}
       >
         <div className="flex items-center gap-2.5 p-5 border-b border-[var(--apple-hairline)]">
           <div className="w-8 h-8 rounded-full bg-[color-mix(in_srgb,var(--machina-status-warn)_18%,transparent)] flex items-center justify-center">
@@ -75,6 +85,15 @@ export default function ConfirmDialog({
         </div>
         <div className="p-5 text-[var(--text-secondary)] text-sm leading-relaxed space-y-3">
           <div id={messageId}>{message}</div>
+          {checkboxLabel && (
+            <label className="flex items-start gap-2.5 cursor-pointer">
+              <input type="checkbox" className="mt-1" checked={checked} onChange={(e) => setChecked(e.target.checked)} />
+              <span>
+                <span className="block text-[var(--text-primary)]">{checkboxLabel}</span>
+                {checkboxHint && <span className="block text-xs text-[var(--text-muted)]">{checkboxHint}</span>}
+              </span>
+            </label>
+          )}
           {needsMatch && (
             <div>
               <label className="block text-xs text-[var(--text-muted)] mb-1.5" htmlFor={inputId}>

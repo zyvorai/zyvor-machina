@@ -1382,6 +1382,10 @@ pub async fn delete_vm(
 
     crate::api::ec2::instance_attrs::refuse_if_protected(&state, id).await?;
     let host_id = meta.0;
+    let delete_disks = body.is_some_and(|b| b.0.delete_disks);
+    if delete_disks {
+        ensure_disks_deletable(&state.pool, id).await?;
+    }
 
     // Set before the task is even dequeued, not just when the worker picks it
     // up: the reconcile loop's own query already excludes lifecycle_phase =
@@ -1399,7 +1403,7 @@ pub async fn delete_vm(
     let task_id = enqueue_task(
         &state,
         "vm.delete",
-        serde_json::json!({ "vm_id": id.to_string() }),
+        serde_json::json!({ "vm_id": id.to_string(), "delete_disks": delete_disks }),
         Some("vm"),
         Some(id),
         host_id,
@@ -1417,6 +1421,90 @@ pub async fn delete_vm(
 pub struct DeleteVmBody {
     #[serde(default)]
     pub confirmed: bool,
+    /// Also remove the VM's disk files from the host. Off unless asked for.
+    #[serde(default)]
+    pub delete_disks: bool,
+}
+
+/// Deleting disk files removes every file disk the VM has, so refuse while some of
+/// them belong to something else: an attached volume, or a fork backed by them.
+pub(crate) async fn ensure_disks_deletable(
+    pool: &crate::db::DbPool,
+    vm_id: Uuid,
+) -> Result<(), ApiError> {
+    let volumes: i64 =
+        crate::db::query_scalar("SELECT COUNT(*) FROM volumes WHERE attached_vm_id = ?")
+            .bind(vm_id)
+            .fetch_one(pool)
+            .await?;
+    if volumes > 0 {
+        return Err(ApiError::conflict(
+            "this VM has attached volumes, so its disk files cannot be deleted with it",
+            "detach the volumes first, or delete the VM and keep its disks",
+        ));
+    }
+    let forks: i64 =
+        crate::db::query_scalar("SELECT COUNT(*) FROM vm_forks WHERE source_vm_id = ?")
+            .bind(vm_id)
+            .fetch_one(pool)
+            .await?;
+    if forks > 0 {
+        return Err(ApiError::conflict(
+            "other VMs were forked from this one and read its disks",
+            "delete the forks first, or delete the VM and keep its disks",
+        ));
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod delete_disks_tests {
+    use super::*;
+    use crate::engine::test_support::{seed_host, test_pool};
+
+    #[tokio::test]
+    async fn disks_stay_while_a_volume_or_fork_needs_them() {
+        let pool = test_pool().await;
+        let host = seed_host(&pool, Uuid::new_v4()).await;
+        let (vm, fork, volume) = (Uuid::new_v4(), Uuid::new_v4(), Uuid::new_v4());
+        for (id, name) in [(vm, "vm1"), (fork, "vm2")] {
+            crate::db::query(
+                "INSERT INTO vms (id, host_id, name, desired_state, observed_state)
+                 VALUES (?, ?, ?, 'running', 'running')",
+            )
+            .bind(id)
+            .bind(host)
+            .bind(name)
+            .execute(&pool)
+            .await
+            .unwrap();
+        }
+        assert!(ensure_disks_deletable(&pool, vm).await.is_ok());
+
+        crate::db::query(
+            "INSERT INTO volumes (id, name, size_gib, attached_vm_id) VALUES (?, 'data', 1, ?)",
+        )
+        .bind(volume)
+        .bind(vm)
+        .execute(&pool)
+        .await
+        .unwrap();
+        assert!(ensure_disks_deletable(&pool, vm).await.is_err());
+
+        crate::db::query("DELETE FROM volumes WHERE id = ?")
+            .bind(volume)
+            .execute(&pool)
+            .await
+            .unwrap();
+        crate::db::query("INSERT INTO vm_forks (fork_vm_id, source_vm_id) VALUES (?, ?)")
+            .bind(fork)
+            .bind(vm)
+            .execute(&pool)
+            .await
+            .unwrap();
+        assert!(ensure_disks_deletable(&pool, vm).await.is_err());
+        assert!(ensure_disks_deletable(&pool, fork).await.is_ok());
+    }
 }
 
 pub async fn install_guest_tools(

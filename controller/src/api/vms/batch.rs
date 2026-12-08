@@ -210,6 +210,9 @@ pub struct BatchVmDeleteBody {
     pub vm_ids: Vec<Uuid>,
     #[serde(default)]
     pub confirmed: bool,
+    /// Also remove each VM's disk files from the host.
+    #[serde(default)]
+    pub delete_disks: bool,
 }
 
 pub async fn batch_vm_delete(
@@ -274,10 +277,16 @@ pub async fn batch_vm_delete(
             results.push(refused(vm_id, e));
             continue;
         }
+        if body.delete_disks {
+            if let Err(e) = super::ensure_disks_deletable(&state.pool, vm_id).await {
+                results.push(refused(vm_id, e));
+                continue;
+            }
+        }
         match enqueue_task(
             &state,
             "vm.delete",
-            serde_json::json!({ "vm_id": vm_id.to_string() }),
+            serde_json::json!({ "vm_id": vm_id.to_string(), "delete_disks": body.delete_disks }),
             Some("vm"),
             Some(vm_id),
             host_id,

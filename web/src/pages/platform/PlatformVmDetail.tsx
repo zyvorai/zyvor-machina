@@ -792,7 +792,7 @@ export default function PlatformVmDetail() {
     }
   }
 
-  const queueVmDelete = async (label: string) => {
+  const queueVmDelete = async (label: string, deleteDisks = false) => {
     if (!id) return
     try {
       if (vm?.observed_state === 'missing') {
@@ -802,7 +802,7 @@ export default function PlatformVmDetail() {
         navigate('/platform/vms', { replace: true })
         return
       }
-      const r = await vmDelete(id, true)
+      const r = await vmDelete(id, true, deleteDisks)
       if (vm?.name) purgeVmShortcuts([vm.name])
       if (r.status === 'completed') {
         toast.success(label)
@@ -2817,12 +2817,14 @@ export default function PlatformVmDetail() {
       )}
       <ConfirmDialog
         open={vmConfirmOp === 'delete'}
-        title="Delete VM Permanently"
-        message="Delete this VM permanently? All disks and configuration will be removed. This cannot be undone."
+        title="Delete VM"
+        message="Delete this VM? Its configuration is removed and this cannot be undone. Its disk files stay on the host unless you tick the box."
+        checkboxLabel="Also delete its disk files"
+        checkboxHint="Shared base images, ISO media and network volumes are kept."
         confirmLabel="Delete"
         variant="danger"
         onCancel={() => setVmConfirmOp(null)}
-        onConfirm={() => { setVmConfirmOp(null); void queueVmDelete('Delete queued') }}
+        onConfirm={(deleteDisks) => { setVmConfirmOp(null); void queueVmDelete('Delete queued', deleteDisks) }}
       />
       <ConfirmDialog
         open={vmConfirmOp === 'delete_kubevirt'}
