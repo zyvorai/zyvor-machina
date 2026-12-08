@@ -22,7 +22,7 @@ function sectionSubtitle(label: string): string | undefined {
     case 'Favorites':
       return 'Pinned destinations'
     case 'Fleet':
-      return 'Zyra OS and integrations'
+      return 'Zyra Assistant and integrations'
     case 'Platform':
       return 'Resources, operations, and security'
     case 'Connected platforms':

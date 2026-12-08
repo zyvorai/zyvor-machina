@@ -891,7 +891,7 @@ pub fn route_spotlight(query: &str, online_hosts: i64, vm_hits: Vec<SearchHit>) 
     if ql.contains("zyra") && (ql.contains("summary") || ql.contains("status")) {
         intents.push(intent(
             "zyra-summary",
-            "Zyra OS summary",
+            "Zyra Assistant summary",
             "Unified infrastructure OS health strip.",
             "navigate",
             None,
@@ -1418,7 +1418,7 @@ pub fn jarvis_landing_intents(
         ),
         intent(
             "jarvis-zyra",
-            "Zyra OS",
+            "Zyra Assistant",
             "Cloud layer — K8s, firewall, bare metal, and AI workloads.",
             "navigate",
             None,

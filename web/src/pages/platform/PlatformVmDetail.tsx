@@ -1214,7 +1214,7 @@ export default function PlatformVmDetail() {
               <MacGlassPanel title="Guest security & ports" subtitle="In-guest listeners and host firewall">
                 {vm.host_id && (
                   <Link to={`/platform/zeus/security/firewall/${vm.host_id}`} className={`text-sm inline-flex items-center gap-1 mb-3 ${hubLinkClasses()}`}>
-                    <Shield className="w-4 h-4" /> Host firewall (Zeus) →
+                    <Shield className="w-4 h-4" /> Host firewall →
                   </Link>
                 )}
                 <button type="button" className={`text-xs ${hubLinkClasses()}`} onClick={() => setTab('security')}>
@@ -2040,7 +2040,7 @@ export default function PlatformVmDetail() {
               >
                 {vm.host_id && (
                   <Link to={`/platform/zeus/security/firewall/${vm.host_id}`} className={`text-sm inline-flex items-center gap-1 mb-4 ${hubLinkClasses()}`}>
-                    <Shield className="w-4 h-4" /> Host firewall (Zeus) →
+                    <Shield className="w-4 h-4" /> Host firewall →
                   </Link>
                 )}
                 {guestPortsLoading && <p className="text-sm text-[var(--text-muted)]">Loading guest ports…</p>}

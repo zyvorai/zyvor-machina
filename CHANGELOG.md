@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Old names that were still showing are gone.** Short forms such as "Zyra OS" and "Zeus" on several pages and in
+  assistant replies now use the new names, and so does the firewall entry in the Marketplace (migration 098).
 - **Deleting a VM with its disks now removes everything it made.** After a snapshot the original disk image, the
   snapshot's memory file and the cloud-init seed stayed on the host. Shared base images and files another VM uses are
   kept. Machine Finder says "1 machine", not "1 machines".

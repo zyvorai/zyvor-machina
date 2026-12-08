@@ -34,7 +34,7 @@ export const ZYRA_HUB_GROUPS: ZyraHubGroup[] = [
       { id: 'soc', label: 'SOC', description: 'Alerts, detections, ASM, Splunk HEC', to: '/platform/soc' },
       { id: 'security-center', label: 'Security Center', description: 'Threat hunting and enforcement', to: '/platform/zeus/security' },
       { id: 'firewall', label: 'Firewall', description: 'Host firewall posture and policy', to: '/platform/zeus/security/firewall' },
-      { id: 'security-tab', label: 'Attack paths', description: 'Graph analysis inside Zyra OS', to: '/platform/zyra', tab: 'security' },
+      { id: 'security-tab', label: 'Attack paths', description: 'Graph analysis inside Zyra Assistant', to: '/platform/zyra', tab: 'security' },
       { id: 'knowledge', label: 'Knowledge engine', description: 'Runbooks and NL search', to: '/platform/zyra', tab: 'knowledge' },
     ],
   },
