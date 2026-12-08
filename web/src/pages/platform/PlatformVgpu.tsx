@@ -18,8 +18,10 @@ import {
 } from '../../api/platformFleetFeatures'
 import { useToastContext } from '../../contexts/ToastContext'
 import { formatUserError } from '../../utils/apiError'
+import { useConfirmAction } from '../../hooks/useConfirmAction'
 
 export default function PlatformVgpu() {
+  const [ask, confirmDialog] = useConfirmAction()
   const toast = useToastContext()
   const [hosts, setHosts] = useState<PlatformHost[]>([])
   const [vms, setVms] = useState<PlatformVm[]>([])
@@ -139,7 +141,7 @@ export default function PlatformVgpu() {
                       subtitle={i.vm_name ? `attached to ${i.vm_name}` : `free · ${i.parent}`}
                       badge={
                         i.vm_id ? (
-                          <button type="button" className="btn-secondary text-xs" onClick={() => void act('Detached', () => detachVmMdev(i.vm_id as string, i.uuid))}>
+                          <button type="button" className="btn-secondary text-xs" onClick={() => ask({ title: 'Detach this GPU partition?', message: `${i.vm_name ?? 'The machine'} loses the virtual GPU.`, confirmLabel: 'Detach', run: () => act('Detached', () => detachVmMdev(i.vm_id as string, i.uuid)) })}>
                             Detach
                           </button>
                         ) : (
@@ -156,7 +158,7 @@ export default function PlatformVgpu() {
                             <button type="button" className="btn-secondary text-xs" disabled={!attachTo[i.uuid]} onClick={() => void act('Attached', () => attachVmMdev(attachTo[i.uuid], i.uuid))}>
                               Attach
                             </button>
-                            <button type="button" className="btn-secondary text-xs" onClick={() => void act('Removed', () => deleteHostMdev(hostId, i.uuid))}>
+                            <button type="button" className="btn-secondary text-xs" onClick={() => ask({ title: 'Remove this GPU partition?', message: `${i.type_id} ${i.uuid} is removed from the host.`, confirmLabel: 'Remove', run: () => act('Removed', () => deleteHostMdev(hostId, i.uuid)) })}>
                               Remove
                             </button>
                           </div>
@@ -170,6 +172,7 @@ export default function PlatformVgpu() {
           </>
         )}
       </OperatingSurfaceLayout>
+      {confirmDialog}
     </PlatformPageChrome>
   )
 }

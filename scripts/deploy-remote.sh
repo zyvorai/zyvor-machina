@@ -388,12 +388,13 @@ if [[ -n "$SSH_KEY" ]]; then
 fi
 
 # Full install defaults: remote IPv4 targets must listen on 0.0.0.0 and open :5092 unless overridden.
+# The host firewall is left on and given the ports it needs; only --disable-firewalld turns it off.
 if [[ "$HOST" =~ ^[0-9]{1,3}(\.[0-9]{1,3}){3}$ ]] && [[ "$HOST" != "127.0.0.1" ]]; then
     [[ -z "$BIND" ]] && BIND="0.0.0.0"
-    if ! $OPEN_FW; then
-        DISABLE_FW=true
+    if ! $DISABLE_FW; then
+        OPEN_FW=true
     fi
-    tip "Remote IPv4 deploy: --bind ${BIND:-0.0.0.0} + --disable-firewalld (pass --open-firewall to open ports instead)"
+    tip "Remote IPv4 deploy: --bind ${BIND:-0.0.0.0}, opening ports in the host firewall (--disable-firewalld turns it off instead)"
 fi
 
 declare -a INSTALL_ARGS=()

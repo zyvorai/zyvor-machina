@@ -15,11 +15,6 @@ import {
   OPEN_MISSION_CONTROL_EVENT,
   useMissionControl,
 } from '../components/platform/mac/MissionControlContext'
-import {
-  PLATFORM_WALLPAPER_EVENT,
-  loadPlatformWallpaper,
-  type PlatformWallpaper,
-} from '../utils/platformWallpaper'
 import { isCenterPopoutMode } from '../utils/platformCenterPopout'
 import { platformPageLabel, upsertPlatformDesktopTab } from '../utils/platformDesktopTabs'
 import { usePlatformDesktopTier } from '../hooks/usePlatformDesktopTier'
@@ -39,7 +34,6 @@ function PlatformDesktopShell() {
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
   const isPopout = isCenterPopoutMode(location.search)
-  const [wallpaper, setWallpaper] = useState<PlatformWallpaper>(() => loadPlatformWallpaper())
   const { cinemaChromeHidden } = usePlatformMacDesktop()
   const needsAttention = useNeedsAttention()
   const [tier] = usePlatformDesktopTier()
@@ -60,12 +54,6 @@ function PlatformDesktopShell() {
     && !platformHome
     && contextNavForPath(location.pathname, tier) != null
     && shouldShowContextBar(location.pathname, tier)
-
-  useEffect(() => {
-    const onWallpaper = () => setWallpaper(loadPlatformWallpaper())
-    window.addEventListener(PLATFORM_WALLPAPER_EVENT, onWallpaper)
-    return () => window.removeEventListener(PLATFORM_WALLPAPER_EVENT, onWallpaper)
-  }, [])
 
   useEffect(() => {
     const open = () => {
@@ -153,7 +141,6 @@ function PlatformDesktopShell() {
     return (
       <div
         className="mac-desktop-root mac-popout-root platform-mac-desktop tahoe-page-root flex flex-col min-h-dvh"
-        data-wallpaper={wallpaper}
       >
         <PopoutTitleBar title={platformPageLabel(location.pathname)} />
         <div className="tahoe-canvas relative flex-1">
@@ -169,7 +156,6 @@ function PlatformDesktopShell() {
   return (
     <div
       className="mac-desktop-root platform-mac-desktop tahoe-page-root flex flex-col min-h-dvh w-full"
-      data-wallpaper={wallpaper}
       data-desktop-tier={tier}
       data-context-bar={contextBarVisible ? 'visible' : 'hidden'}
       data-cinema-chrome={hideChrome ? 'hidden' : undefined}

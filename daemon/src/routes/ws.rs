@@ -71,12 +71,22 @@ use crate::conn_query::{spawn_libvirt_actor, ConnQuery};
 use crate::kubevirt_k8s_ws_proxy;
 use crate::terminal::{run_ssh_terminal, TerminalSessionStore};
 
+/// Every console is keyboard access to a guest (or a shell), so it needs the write role,
+/// and for API tokens the `vms:write` scope. Read-only accounts are refused before the upgrade.
+fn require_console(actor: &RequestActor) -> Result<(), crate::error::AppError> {
+    crate::auth::require_write(actor, "vms:write")
+}
+
 // ── KubeVirt (cluster) VNC / serial console via kubectl proxy ───────
 
 async fn kubevirt_vnc_ws_handler(
     ws: WebSocketUpgrade,
+    Extension(actor): Extension<RequestActor>,
     Path((namespace, name)): Path<(String, String)>,
-) -> impl IntoResponse {
+) -> axum::response::Response {
+    if let Err(e) = require_console(&actor) {
+        return e.into_response();
+    }
     if !kubevirt_k8s_ws_proxy::validate_k8s_name(&namespace)
         || !kubevirt_k8s_ws_proxy::validate_k8s_name(&name)
     {
@@ -87,12 +97,17 @@ async fn kubevirt_vnc_ws_handler(
     ws.protocols(["binary"]).on_upgrade(move |socket| {
         kubevirt_k8s_ws_proxy::proxy_kubevirt_ws(socket, namespace, name, "vnc")
     })
+    .into_response()
 }
 
 async fn kubevirt_console_ws_handler(
     ws: WebSocketUpgrade,
+    Extension(actor): Extension<RequestActor>,
     Path((namespace, name)): Path<(String, String)>,
-) -> impl IntoResponse {
+) -> axum::response::Response {
+    if let Err(e) = require_console(&actor) {
+        return e.into_response();
+    }
     if !kubevirt_k8s_ws_proxy::validate_k8s_name(&namespace)
         || !kubevirt_k8s_ws_proxy::validate_k8s_name(&name)
     {
@@ -101,6 +116,7 @@ async fn kubevirt_console_ws_handler(
     ws.on_upgrade(move |socket| {
         kubevirt_k8s_ws_proxy::proxy_kubevirt_ws(socket, namespace, name, "console")
     })
+    .into_response()
 }
 
 // ── VM state watch WebSocket ────────────────────────────────────────
@@ -202,6 +218,9 @@ async fn console_handler(
     Query(conn_q): Query<ConnQuery>,
     State(manager): State<LibvirtManager>,
 ) -> axum::response::Response {
+    if let Err(e) = require_console(&actor) {
+        return e.into_response();
+    }
     if conn_q.is_fluxvm() {
         let upstream = match super::fluxvm::client() {
             Ok(c) => match c.resolve(&name).await {
@@ -550,7 +569,10 @@ async fn vnc_handler(
     Path(name): Path<String>,
     Query(conn_q): Query<ConnQuery>,
     State(manager): State<LibvirtManager>,
-) -> impl IntoResponse {
+) -> axum::response::Response {
+    if let Err(e) = require_console(&actor) {
+        return e.into_response();
+    }
     // FluxVM QEMU: mint a ws-ticket (kind=vnc) and bridge binary RFB frames to
     // fluxvm-api's `/console/ws/{ticket}` (same shape noVNC expects).
     if conn_q.is_fluxvm() {
@@ -592,6 +614,7 @@ async fn vnc_handler(
     // offered protocol back satisfies that requirement.
     ws.protocols(["binary"])
         .on_upgrade(move |socket| handle_vnc_proxy(socket, name, host, port))
+        .into_response()
 }
 
 /// Bridge noVNC's binary WebSocket to FluxVM's ticket-redeemed VNC socket.
@@ -741,7 +764,10 @@ async fn rdp_handler(
     Path(name): Path<String>,
     Query(conn_q): Query<ConnQuery>,
     State(manager): State<LibvirtManager>,
-) -> impl IntoResponse {
+) -> axum::response::Response {
+    if let Err(e) = require_console(&actor) {
+        return e.into_response();
+    }
     let name2 = name.clone();
     let resolved = spawn_libvirt_actor(manager, Some(&actor), conn_q, move |conn| {
         machina_core::libvirt::rdp::resolve_rdp_endpoint(conn, &name2)
@@ -760,6 +786,7 @@ async fn rdp_handler(
     };
 
     ws.on_upgrade(move |socket| handle_rdp_proxy(socket, name, host, port))
+        .into_response()
 }
 
 async fn handle_rdp_proxy(socket: WebSocket, name: String, host: String, port: u16) {
@@ -842,7 +869,10 @@ async fn spice_handler(
     Path(name): Path<String>,
     Query(conn_q): Query<ConnQuery>,
     State(manager): State<LibvirtManager>,
-) -> impl IntoResponse {
+) -> axum::response::Response {
+    if let Err(e) = require_console(&actor) {
+        return e.into_response();
+    }
     let name2 = name.clone();
     let port = match spawn_libvirt_actor(manager, Some(&actor), conn_q, move |conn| {
         let xml = domain::get_vm_xml(conn, &name2)?;
@@ -869,6 +899,7 @@ async fn spice_handler(
     };
 
     ws.on_upgrade(move |socket| handle_spice_proxy(socket, name, port))
+        .into_response()
 }
 
 async fn handle_spice_proxy(socket: WebSocket, name: String, port: u16) {
@@ -959,9 +990,13 @@ async fn handle_spice_proxy(socket: WebSocket, name: String, port: u16) {
 
 async fn ssh_handler(
     ws: WebSocketUpgrade,
+    Extension(actor): Extension<RequestActor>,
     Path(host): Path<String>,
     Extension(cfg): Extension<SshTerminalConfig>,
-) -> impl IntoResponse {
+) -> axum::response::Response {
+    if let Err(e) = require_console(&actor) {
+        return e.into_response();
+    }
     if !cfg.legacy_plain_host_websocket {
         return (
             StatusCode::NOT_FOUND,
@@ -970,6 +1005,7 @@ async fn ssh_handler(
             .into_response();
     }
     ws.on_upgrade(move |socket| handle_ssh_proxy(socket, host))
+        .into_response()
 }
 
 // ── SSH terminal (session id + JSON control, PTY + ssh) ─────────────

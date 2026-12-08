@@ -3,14 +3,6 @@
 
 import { useEffect, useState } from 'react'
 import { MacSettingsGroup, MacSettingsGroupBody } from './mac/PlatformMacUi'
-import {
-  PLATFORM_WALLPAPER_EVENT,
-  PLATFORM_WALLPAPER_LABELS,
-  loadPlatformWallpaper,
-  resetPlatformWallpaper,
-  savePlatformWallpaper,
-  type PlatformWallpaper,
-} from '../../utils/platformWallpaper'
 import { getFleetGeneral, type FleetGeneralOverview } from '../../api/platform'
 import { usePlatformDesktopTier } from '../../hooks/usePlatformDesktopTier'
 import PlatformDesktopTierPicker from './PlatformDesktopTierPicker'
@@ -31,33 +23,14 @@ const THEME_OPTIONS: { value: AppTheme; label: string; description: string; prev
   },
 ]
 
-const SWATCH_CLASS: Record<PlatformWallpaper, string> = {
-  tahoe: 'mac-wallpaper-swatch-tahoe',
-  aurora: 'mac-wallpaper-swatch-aurora',
-  midnight: 'mac-wallpaper-swatch-midnight',
-  ocean: 'mac-wallpaper-swatch-ocean',
-}
-
 export default function PlatformAppearanceSettings() {
-  const [wallpaper, setWallpaper] = useState<PlatformWallpaper>(() => loadPlatformWallpaper())
   const [general, setGeneral] = useState<FleetGeneralOverview | null>(null)
   const [tier, setTier] = usePlatformDesktopTier()
   const { theme, setTheme } = useTheme()
 
   useEffect(() => {
-    const onChange = () => setWallpaper(loadPlatformWallpaper())
-    window.addEventListener(PLATFORM_WALLPAPER_EVENT, onChange)
-    return () => window.removeEventListener(PLATFORM_WALLPAPER_EVENT, onChange)
-  }, [])
-
-  useEffect(() => {
     void getFleetGeneral().then(setGeneral).catch(() => setGeneral(null))
   }, [])
-
-  const pick = (next: PlatformWallpaper) => {
-    savePlatformWallpaper(next)
-    setWallpaper(next)
-  }
 
   return (
     <>
@@ -105,29 +78,6 @@ export default function PlatformAppearanceSettings() {
                 </button>
               ))}
             </div>
-          </div>
-          <div className="border-t border-white/[0.06] pt-4">
-            <p className="text-sm text-[var(--text-secondary)] leading-relaxed mb-3">Desktop wallpaper for the Machina Platform shell (macOS Tahoe style).</p>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              {(Object.keys(PLATFORM_WALLPAPER_LABELS) as PlatformWallpaper[]).map((key) => (
-                <button
-                  key={key}
-                  type="button"
-                  onClick={() => pick(key)}
-                  className={`rounded-xl border p-2 text-left transition ${
-                    wallpaper === key
-                      ? 'border-[var(--accent)] ring-1 ring-[color-mix(in_srgb,var(--accent)_35%,transparent)]'
-                      : 'border-white/[0.08] hover:border-white/20'
-                  }`}
-                >
-                  <div className={`h-16 rounded-lg mb-2 ${SWATCH_CLASS[key]}`} />
-                  <span className="text-xs text-[var(--text-primary)]">{PLATFORM_WALLPAPER_LABELS[key]}</span>
-                </button>
-              ))}
-            </div>
-            <button type="button" className="btn-secondary text-sm mt-2" onClick={() => { resetPlatformWallpaper(); setWallpaper('tahoe') }}>
-              Reset to default
-            </button>
           </div>
         </MacSettingsGroupBody>
       </MacSettingsGroup>

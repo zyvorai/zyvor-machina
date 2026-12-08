@@ -12,6 +12,7 @@
 #   machina-db status                           backend, connection, size, controller view
 #   machina-db url                              the configured DATABASE_URL, password hidden
 #   machina-db backup [--out DIR] [--keep DAYS] dump (PostgreSQL) or online copy (SQLite)
+#   machina-db schedule                         daily backups of the default SQLite database (installers run this)
 #   machina-db restore FILE --yes               restore a PostgreSQL dump (stops the controller while it runs)
 #
 # `setup` writes DATABASE_URL into /etc/default/machina-platform and, for PostgreSQL, a systemd drop-in so the controller runs its
@@ -314,6 +315,14 @@ EOF
   systemctl enable --now machina-db-backup.timer >/dev/null 2>&1 || true
 }
 
+# The default SQLite database gets the same daily backup the PostgreSQL setups install. An
+# external or managed database is left to its own setup.
+cmd_schedule() {
+  [[ "$(backend_of "$(current_url)")" == sqlite ]] || return 0
+  install_backup_timer
+  say "daily database backups to $BACKUP_DIR"
+}
+
 # ---- status / url / backup / restore ---------------------------------------------------------------------------------------------
 cmd_url() { redact_url "$(current_url)"; }
 
@@ -361,7 +370,13 @@ cmd_backup() {
       local f="${url#sqlite://}"; f="${f%%\?*}"
       [[ -f "$f" ]] || die "no database file at $f"
       file="$out/controller-$stamp.sqlite"
-      if have sqlite3; then sqlite3 "$f" ".backup '$file'"; else die "sqlite3 is required for an online SQLite backup (apt install sqlite3)"; fi
+      if have sqlite3; then
+        sqlite3 "$f" ".backup '$file'"
+      elif have python3; then
+        python3 -c 'import sqlite3,sys; a=sqlite3.connect(sys.argv[1]); b=sqlite3.connect(sys.argv[2]); a.backup(b); b.close(); a.close()' "$f" "$file"
+      else
+        die "sqlite3 or python3 is required for an online SQLite backup (apt install sqlite3)"
+      fi
       ;;
     postgres)
       file="$out/controller-$stamp.dump"
@@ -402,7 +417,7 @@ cmd_restore() {
   say "restored from $file"
 }
 
-usage() { sed -n '4,17p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '4,18p' "$0" | sed 's/^# \{0,1\}//'; }
 
 main() {
   local cmd="${1:-help}"; shift || true
@@ -419,6 +434,7 @@ main() {
     status) cmd_status ;;
     url) cmd_url ;;
     backup) cmd_backup "$@" ;;
+    schedule) cmd_schedule ;;
     restore) cmd_restore "$@" ;;
     help|-h|--help) usage ;;
     *) die "unknown command: $cmd (try: machina-db help)" ;;

@@ -393,6 +393,7 @@ async fn create_session(
     Query(conn_q): Query<ConnQuery>,
     Json(body): Json<CreateSessionBody>,
 ) -> Result<Json<ConsoleSessionResponse>, AppError> {
+    crate::auth::require_write(&actor, "vms:write")?;
     check_oidc_for_console(&actor)?;
     let plan = build_plan(&manager, &actor, conn_q.clone(), &name).await?;
     let protocol = body

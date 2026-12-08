@@ -13,6 +13,7 @@ import { useToastContext } from '../../../contexts/ToastContext'
 import type { MachineFinderState } from './useMachineFinder'
 import MachineFinderTableUsageCell from '../../../components/platform/MachineFinderTableUsageCell'
 import MachineFinderParityBadges from '../../../components/platform/MachineFinderParityBadges'
+import { rowAction } from '../../../utils/rowAction'
 
 type Props = {
   state: MachineFinderState
@@ -80,7 +81,7 @@ export default function MachineFinderTableLens({ state }: Props) {
               <tr
                 key={v.id}
                 className={`border-b border-[var(--apple-hairline)] cursor-pointer ${selectedVmId === v.id ? 'bg-[var(--accent)]/10' : 'hover:bg-[var(--surface-hover)]'}`}
-                onClick={() => setSelectedVmId(v.id)}
+                {...rowAction(() => setSelectedVmId(v.id))}
               >
                 <td className="p-3" onClick={(e) => e.stopPropagation()}>
                   <input type="checkbox" aria-label={`Select ${v.name}`} checked={selectedVmIds.has(v.id)} onChange={() => toggleVmSelect(v.id)} />

@@ -2,6 +2,26 @@
 
 ## Unreleased
 
+- **Asks before destroying.** Restoring or deleting FluxVM snapshots and backups, restoring a VM backup, detaching a
+  disk, network card, GPU partition, security group or eBPF interface, resetting traffic counters and deleting an API
+  token now ask first.
+- **Pages say when they could not load.** Platform settings no longer shows editable placeholder values after a failed
+  load (saving them overwrote the real configuration), and Settings names the lists it could not read.
+- **Keyboard access** for clickable table rows and cards and for six hand-built dialogs. The wallpaper picker, which
+  changed nothing, is gone, and the firewall overview uses words instead of internal field names.
+- **Safer installs.** A remote deploy keeps the host firewall on and opens the ports it needs; `--disable-firewalld`
+  is now the only way to turn it off. The default SQLite database is backed up daily. `machinactl upgrade` refuses on a
+  package install, where it changed nothing, and says to use apt or dnf.
+- **No more false success.** Runbooks only ever wrote out steps; they are now labelled that way ("Show steps",
+  recorded as `generated`) instead of "completed". Deleting a volume reports an error and keeps the record when its
+  file could not be removed. Instance metadata is no longer served to an address that two instances share.
+- **Permission gaps closed.** Read-only accounts can no longer open a VM console, serial line, RDP, SPICE or KubeVirt
+  session. The web console's calls to the controller now run with the signed-in person's role, not the service
+  account's: an operator no longer reaches admin-only functions, and a read-only user sees dashboards but gets no
+  admin data and no console control. Batch VM actions apply project permissions. A VM protected from termination
+  through EC2 can no longer be deleted from the web console or REST API. Removing or demoting a controller account
+  takes effect at once instead of when its token expires. The request limit no longer trusts a username or token it
+  has not verified.
 - **Documentation and screenshots.** The README, the customer guides and every page guide are rewritten in plainer
   words and match the current interface. Screenshots are redrawn from an invented sample fleet by
   `scripts/capture-screens.sh` and are labelled as sample data.

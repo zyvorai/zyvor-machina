@@ -198,7 +198,7 @@ export default function PlatformReports({ embedded }: { embedded?: boolean } = {
             <div className="apple-metric-band">
               {[
                 { label: 'Runbooks', value: String(opsOverview.runbook_count) },
-                { label: '24h executions', value: String(opsOverview.executions_24h) },
+                { label: 'Written in 24h', value: String(opsOverview.executions_24h) },
                 { label: 'Fleet grade', value: opsOverview.compliance_grade },
               ].map((s) => (
                 <div key={s.label} className="min-w-0">
@@ -208,7 +208,7 @@ export default function PlatformReports({ embedded }: { embedded?: boolean } = {
               ))}
             </div>
           )}
-          <MacGlassPanel title="Runbook catalog" subtitle="Execute incident playbooks — records steps in execution history.">
+          <MacGlassPanel title="Runbook catalog" subtitle="Get the steps and commands for an incident. Nothing is run for you.">
             <ul className="space-y-2 text-sm">
               {runbooks.length === 0 ? (
                 <PlatformEmptyState
@@ -227,17 +227,17 @@ export default function PlatformReports({ embedded }: { embedded?: boolean } = {
                     <p className="text-xs text-[var(--text-muted)]">{rb.category} · {rb.severity}{rb.auto_trigger ? ` · trigger: ${rb.auto_trigger}` : ''}</p>
                   </div>
                   <button type="button" className="btn-secondary text-xs shrink-0" disabled={runbookBusy === rb.incident} onClick={() => void runRunbook(rb.incident, rb.title)}>
-                    {runbookBusy === rb.incident ? 'Running…' : 'Execute'}
+                    {runbookBusy === rb.incident ? 'Writing…' : 'Show steps'}
                   </button>
                 </li>
               ))}
             </ul>
           </MacGlassPanel>
-          <MacGlassPanel title="Recent executions" subtitle="Operator runbook history.">
+          <MacGlassPanel title="History" subtitle="Steps written for earlier incidents.">
             {executions.length === 0 ? (
               <PlatformEmptyState
-                title="No runbook executions yet"
-                subtitle="Execute a catalog playbook to record steps and commands here."
+                title="Nothing here yet"
+                subtitle="Open a runbook above to keep its steps here."
               />
             ) : (
               <ul className="text-xs space-y-2 text-[var(--text-muted)]">

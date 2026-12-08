@@ -9,7 +9,7 @@ import {
   MacGlassPanel,
 } from '../../../components/platform/mac/PlatformMacUi'
 import { AppleDestinationList } from '../../../components/platform/apple/AppleStoryKit'
-import JsonInspector, { asRecord, recordEntries } from '../../../components/platform/JsonInspector'
+import JsonInspector, { asRecord } from '../../../components/platform/JsonInspector'
 import PlatformFilterPills from '../../../components/platform/PlatformFilterPills'
 import PageLayout from '../../../components/PageLayout'
 import {
@@ -48,6 +48,16 @@ const FIREWALL_DESTINATIONS = [
   { to: '/platform/zeus/security/cloud', title: 'Cloud SGs', subtitle: 'Security group alignment', icon: <Cloud className="w-5 h-5" /> },
   { to: '/platform/zeus/security/k8s', title: 'Kubernetes', subtitle: 'Cluster network policies', icon: <GitBranch className="w-5 h-5" /> },
 ]
+
+/** The operator limits in words; a field this page does not know is left out. */
+function thresholdTiles(t: Record<string, unknown>): Array<[string, string]> {
+  const tiles: Array<[string, string]> = []
+  if (typeof t.max_risk_score === 'number') tiles.push(['Highest risk score allowed', String(t.max_risk_score)])
+  if (typeof t.require_approval_above === 'number') tiles.push(['Approval needed above', String(t.require_approval_above)])
+  if (typeof t.auto_apply_enabled === 'boolean') tiles.push(['Automatic apply', t.auto_apply_enabled ? 'On' : 'Off'])
+  if (typeof t.budget_guard_usd === 'number') tiles.push(['Budget limit', `$${t.budget_guard_usd.toLocaleString()}`])
+  return tiles
+}
 
 export default function PlatformFirewallOverview() {
   const toast = useToastContext()
@@ -230,7 +240,7 @@ export default function PlatformFirewallOverview() {
           />
           <AppleDestinationList items={FIREWALL_DESTINATIONS} />
           {scoreTarget && (
-            <MacGlassPanel title="Risk scoring & approvals" subtitle={`Sample target: ${scoreTarget.name} · POST /targets/{id}/score and /approvals`}>
+            <MacGlassPanel title="Risk scoring & approvals" subtitle={`Score ${scoreTarget.name}, or ask for approval to change it`}>
               <div className="flex flex-wrap gap-2 mb-3">
                 <button type="button" className="btn-secondary text-xs" disabled={scoreBusy} onClick={() => void loadScoreSample()}>
                   {scoreBusy ? 'Scoring…' : 'Score sample target'}
@@ -354,16 +364,15 @@ export default function PlatformFirewallOverview() {
             </MacGlassPanel>
           )}
           {thresholds && (
-            <MacGlassPanel title="Operator thresholds" subtitle={String(thresholds.summary ?? 'Auto-secure eligibility rules')}>
+            <MacGlassPanel title="Operator thresholds" subtitle="When a fix may be applied without asking">
               <div className="apple-metric-band -mt-1">
-                {recordEntries(asRecord(thresholds) ?? {}, 8).map(([k, v]) => (
-                  <div key={k} className="min-w-0">
-                    <div className="apple-metric-value">{String(v)}</div>
-                    <div className="apple-metric-label">{k.replace(/_/g, ' ')}</div>
+                {thresholdTiles(asRecord(thresholds) ?? {}).map(([label, value]) => (
+                  <div key={label} className="min-w-0">
+                    <div className="apple-metric-value">{value}</div>
+                    <div className="apple-metric-label">{label}</div>
                   </div>
                 ))}
               </div>
-              <JsonInspector data={thresholds} className="mt-3" />
             </MacGlassPanel>
           )}
           {/* Nothing to roll up until a server has a BMC. */}

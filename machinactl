@@ -528,6 +528,16 @@ cmd_upgrade() {
     done
     UP_ROOT="${UP_ROOT%/}"; UP_ROOT="${UP_ROOT:-/}"
     local base="${UP_ROOT%/}"
+    # A package install runs from /usr/bin; copying to /usr/local/bin would change nothing that runs.
+    if [[ -z $bin_dir ]]; then
+        local c
+        for c in controller daemon; do
+            if [[ -x $base/usr/bin/machina-$c && ! -x $base/usr/local/bin/machina-$c ]]; then
+                err "Machina was installed from a package. Upgrade it with apt or dnf, for example: sudo apt install ./machina*.deb"
+                exit 1
+            fi
+        done
+    fi
     UP_BIN="${bin_dir:-$base/usr/local/bin}"; UP_WEB="$base/usr/local/share/machina/web"
     UP_CTL="${UP_CTL:-$(_ctl_url)}"; UP_ARCHIVE=""
     [[ -n $out ]] || out="$base$BACKUP_ALL_DIR_DEFAULT"

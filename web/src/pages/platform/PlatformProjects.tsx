@@ -11,6 +11,7 @@ import { getFleetSpaces, type FleetSpacesOverview } from '../../api/platform'
 import { useActiveWorkspace } from '../../hooks/useActiveWorkspace'
 import { formatUserError } from '../../utils/apiError'
 import { hubLinkClasses, statusToneClass } from '../../utils/semanticColors'
+import { rowAction } from '../../utils/rowAction'
 
 export default function PlatformProjects({ embedded }: { embedded?: boolean } = {}) {
   const navigate = useNavigate()
@@ -104,7 +105,7 @@ export default function PlatformProjects({ embedded }: { embedded?: boolean } = 
               <tbody>
                 <tr
                   className={`cursor-pointer hover:bg-[var(--surface-hover)] ${!workspace ? 'bg-[var(--accent)]/5' : ''}`}
-                  onClick={() => selectSpace('')}
+                  {...rowAction(() => selectSpace(''))}
                 >
                   <td className="font-medium text-[var(--text-primary)]">
                     All spaces
@@ -130,7 +131,7 @@ export default function PlatformProjects({ embedded }: { embedded?: boolean } = 
                     <tr
                       key={s.name}
                       className={`cursor-pointer hover:bg-[var(--surface-hover)] ${active ? 'bg-[var(--accent)]/5' : ''}`}
-                      onClick={() => selectSpace(s.name)}
+                      {...rowAction(() => selectSpace(s.name))}
                     >
                       <td className="font-medium text-[var(--text-primary)]">
                         {s.name}

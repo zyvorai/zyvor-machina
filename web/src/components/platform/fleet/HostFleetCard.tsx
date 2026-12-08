@@ -7,6 +7,7 @@ import type { FleetLinuxHostItem, PlatformHost } from '../../../api/platform'
 import { statusPillClasses } from '../../../utils/semanticColors'
 import { formatAge, heartbeatAgeSecs, hostAttention, isControllerHost } from '../../../utils/hostAttention'
 import RingGauge from '../../kit/RingGauge'
+import { rowAction } from '../../../utils/rowAction'
 
 type Props = {
   host: PlatformHost
@@ -43,7 +44,7 @@ export default function HostFleetCard({ host, linux, selected, onSelect, now }: 
       className={`mc-host-fleet-card rounded-2xl border p-5 transition-all duration-200 cursor-pointer hover:-translate-y-0.5 ${
         selected ? 'border-[var(--accent)]/50 bg-[var(--accent)]/5' : 'border-[var(--apple-hairline)] bg-[var(--apple-surface)] hover:bg-[var(--apple-fill-tertiary)]/40'
       }`}
-      onClick={onSelect}
+      {...(onSelect ? rowAction(onSelect) : {})}
       data-testid={`host-fleet-card-${host.id}`}
       aria-selected={selected ? true : undefined}
     >

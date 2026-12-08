@@ -344,6 +344,10 @@ async fn create_volume_local(
     Ok(())
 }
 
+fn already_gone(error: &str, volume: &str) -> bool {
+    error.contains(&format!("Volume '{volume}' not found"))
+}
+
 pub async fn delete_volume(
     State(state): State<AppState>,
     Extension(actor): Extension<AuthUser>,
@@ -374,13 +378,20 @@ pub async fn delete_volume(
             .map_err(|e| ApiError::internal(format!("Atlas volume delete failed: {e}")))?;
     } else if let Some(pool_id) = pool_id {
         let vol_file_name = format!("vol-{id}");
-        let _ = storage::delete_storage_pool_volume(
+        let removed = storage::delete_storage_pool_volume(
             State(state.clone()),
             Extension(actor),
-            Path((pool_id, vol_file_name)),
+            Path((pool_id, vol_file_name.clone())),
             Query(StoragePoolHostQuery { host_id: None }),
         )
         .await;
+        // Keep the record when the file could not be removed, so it can be retried and the
+        // space is not lost track of. A file that is already gone is not a failure.
+        if let Err(e) = removed {
+            if !already_gone(&e.message, &vol_file_name) {
+                return Err(e);
+            }
+        }
     }
 
     crate::db::query("DELETE FROM volumes WHERE id = ?")
@@ -934,4 +945,17 @@ pub async fn create_volume_from_snapshot(
         }
     }
     get_volume(State(state), Extension(actor), Path(id)).await
+}
+
+#[cfg(test)]
+mod delete_tests {
+    use super::already_gone;
+
+    #[test]
+    fn only_a_missing_volume_counts_as_deleted() {
+        assert!(already_gone("Not found: Volume 'vol-1' not found: no storage vol", "vol-1"));
+        assert!(!already_gone("Pool 'default' not found", "vol-1"));
+        assert!(!already_gone("Volume 'vol-1' is still attached to: web", "vol-1"));
+        assert!(!already_gone("transport error", "vol-1"));
+    }
 }

@@ -2,13 +2,16 @@
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
 use axum::extract::State;
+use axum::http::Method;
 use axum::Extension;
 use axum::Json;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
+use crate::api::ec2::instance_attrs::refuse_if_protected;
 use crate::api::ApiError;
 use crate::auth::{require_operator, AuthUser};
+use crate::project_rbac::check_vm;
 use crate::state::AppState;
 use crate::tasks::enqueue::enqueue_task;
 
@@ -30,6 +33,14 @@ fn check_batch_size(vm_ids: &[Uuid]) -> Result<(), ApiError> {
         )));
     }
     Ok(())
+}
+
+fn refused(vm_id: Uuid, e: ApiError) -> BatchVmPowerItem {
+    BatchVmPowerItem {
+        vm_id: vm_id.to_string(),
+        task_id: None,
+        error: Some(e.message),
+    }
 }
 
 #[derive(Debug, Deserialize)]
@@ -71,6 +82,10 @@ pub async fn batch_vm_power(
     let operation = format!("vm.{action}");
     let mut results = Vec::with_capacity(body.vm_ids.len());
     for vm_id in body.vm_ids {
+        if let Err(e) = check_vm(&state, &actor, vm_id, &Method::POST).await {
+            results.push(refused(vm_id, e));
+            continue;
+        }
         match power_action(&state, vm_id, action, &operation, body.mode.clone()).await {
             Ok(Json(task)) => results.push(BatchVmPowerItem {
                 vm_id: vm_id.to_string(),
@@ -115,6 +130,10 @@ pub async fn batch_vm_snapshot(
     machina_spec::validate_name(&body.name).map_err(|e| ApiError::bad_request(e.to_string()))?;
     let mut results = Vec::with_capacity(body.vm_ids.len());
     for (i, vm_id) in body.vm_ids.into_iter().enumerate() {
+        if let Err(e) = check_vm(&state, &actor, vm_id, &Method::POST).await {
+            results.push(refused(vm_id, e));
+            continue;
+        }
         let snap_name = if i == 0 {
             body.name.clone()
         } else {
@@ -213,6 +232,10 @@ pub async fn batch_vm_delete(
     }
     let mut results = Vec::with_capacity(body.vm_ids.len());
     for vm_id in body.vm_ids {
+        if let Err(e) = check_vm(&state, &actor, vm_id, &Method::DELETE).await {
+            results.push(refused(vm_id, e));
+            continue;
+        }
         let row: Option<(Option<Uuid>, String)> =
             crate::db::query_as("SELECT host_id, observed_state FROM vms WHERE id = ?")
                 .bind(vm_id)
@@ -245,6 +268,10 @@ pub async fn batch_vm_delete(
                     error: Some(e.message),
                 }),
             }
+            continue;
+        }
+        if let Err(e) = refuse_if_protected(&state, vm_id).await {
+            results.push(refused(vm_id, e));
             continue;
         }
         match enqueue_task(

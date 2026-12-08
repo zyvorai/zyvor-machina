@@ -28,6 +28,7 @@ import HostFleetCard, { memoryPercent } from '../../components/platform/fleet/Ho
 import { TahoeTableWrap } from '../../components/platform/tahoe/TahoeListKit'
 import { useExpandable } from '../../hooks/useExpandable'
 import { ExpandableToggle } from '../../components/ui/ExpandableToggle'
+import { rowAction } from '../../utils/rowAction'
 
 type Display = 'cloud' | 'cards' | 'list'
 const DISPLAY_KEY = 'machina.hosts.display'
@@ -133,7 +134,7 @@ export default function PlatformHosts() {
         </thead>
         <tbody>
           {hostList.shown.map((h) => (
-            <tr key={h.id} className={`cursor-pointer ${selectedId === h.id ? 'bg-[var(--accent)]/10' : ''}`} onClick={() => setSelectedId(h.id)}>
+            <tr key={h.id} className={`cursor-pointer ${selectedId === h.id ? 'bg-[var(--accent)]/10' : ''}`} {...rowAction(() => setSelectedId(h.id))}>
               <td><Link to={`/platform/hosts/${h.id}`} className={`hover:underline ${hubLinkClasses()}`} onClick={(e) => e.stopPropagation()}>{h.hostname}</Link></td>
               <td className="font-mono text-xs">{h.address || '—'}</td>
               <td className="capitalize text-center">{h.maintenance_mode ? 'maintenance' : h.state}</td>

@@ -165,8 +165,10 @@ import VmEditHardwareDrawer from '../../components/vm/VmEditHardwareDrawer'
 import { listVmSchedules, createVmSchedule, deleteVmSchedule, type VmSchedule, type VmScheduleAction } from '../../api/platformVmSchedules'
 import { useBreadcrumbName } from '../../contexts/BreadcrumbNameContext'
 import { useForceStopConfirm } from '../../hooks/useForceStopConfirm'
+import { useConfirmAction } from '../../hooks/useConfirmAction'
 
 export default function PlatformVmDetail() {
+  const [ask, confirmDialog] = useConfirmAction()
   const location = useLocation()
   const navigate = useNavigate()
   const isPopout = isCenterPopoutMode(location.search)
@@ -1541,7 +1543,7 @@ export default function PlatformVmDetail() {
                                 type="button"
                                 className="btn-secondary text-xs"
                                 disabled={vm.managed === false}
-                                onClick={() => void act(`Detach ${d.target} queued`, () => detachVmDisk(id, d.target))}
+                                onClick={() => ask({ title: `Detach disk ${d.target}?`, message: 'A running system using it can lose data. The disk file is kept.', confirmLabel: 'Detach', run: () => act(`Detach ${d.target} queued`, () => detachVmDisk(id, d.target)) })}
                               >
                                 Detach
                               </button>
@@ -1767,7 +1769,7 @@ export default function PlatformVmDetail() {
                           type="button"
                           className="btn-secondary text-xs"
                           disabled={vm.managed === false}
-                          onClick={() => void act('Detach NIC queued', () => detachVmNic(id, iface.mac_address))}
+                          onClick={() => ask({ title: 'Detach this network card?', message: `The machine loses the connection on ${iface.mac_address}.`, confirmLabel: 'Detach', run: () => act('Detach NIC queued', () => detachVmNic(id, iface.mac_address)) })}
                         >
                           Detach
                         </button>
@@ -2105,7 +2107,7 @@ export default function PlatformVmDetail() {
                           </button>
                         )}
                         {e.kind === 'backup' && e.status === 'completed' && (
-                          <button type="button" className="btn-secondary text-xs" onClick={() => void act('Restore queued', () => restoreVmBackup(id, e.id))}>
+                          <button type="button" className="btn-secondary text-xs" onClick={() => ask({ title: 'Restore this backup?', message: `${vm.name} is overwritten with the backup. Everything written since is lost.`, confirmLabel: 'Restore', run: () => act('Restore queued', () => restoreVmBackup(id, e.id)) })}>
                             Restore
                           </button>
                         )}
@@ -2222,7 +2224,7 @@ export default function PlatformVmDetail() {
                     {b.status === 'completed' && (
                       <span className="flex shrink-0 gap-2">
                         <button type="button" className="btn-secondary text-xs" onClick={() => void act('Backup re-checked', () => verifyVmBackup(id, b.id))}>Verify now</button>
-                        <button type="button" className="btn-secondary text-xs" onClick={() => void act('Restore queued', () => restoreVmBackup(id, b.id))}>Restore</button>
+                        <button type="button" className="btn-secondary text-xs" onClick={() => ask({ title: 'Restore this backup?', message: `${vm.name} is overwritten with the backup. Everything written since is lost.`, confirmLabel: 'Restore', run: () => act('Restore queued', () => restoreVmBackup(id, b.id)) })}>Restore</button>
                       </span>
                     )}
                   </li>
@@ -2878,6 +2880,7 @@ export default function PlatformVmDetail() {
         }}
       />
       {forceStopDialog}
+      {confirmDialog}
     </PageLayout>
   )
 }
