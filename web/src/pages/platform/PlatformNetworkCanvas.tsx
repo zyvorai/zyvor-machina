@@ -118,9 +118,11 @@ export default function PlatformNetworkCanvas() {
       const text = a.summary ?? a.description
       if (text) found.push(text)
     }
-    return found
+    return [...new Set(found)]
   }, [data])
 
+  const hasTraffic =
+    svcNodes.length > 0 || svcEdges.length > 0 || (liveConnections ?? 0) > 0 || (data?.flow_stats?.total_flows ?? 0) > 0
   const stats = data?.flow_stats
   const dropped = stats?.denied_flows ?? 0
   const forwarded = Math.max(0, (stats?.total_flows ?? 0) - dropped)
@@ -147,7 +149,19 @@ export default function PlatformNetworkCanvas() {
           </p>
         )}
 
-        {(mapStats || liveConnections != null) && (
+        {data && !hasTraffic && (
+          <section className="nl-machine nl-quiet" aria-label="Traffic">
+            <svg viewBox="0 0 220 48" className="nl-quiet-art" aria-hidden="true">
+              <circle cx="24" cy="24" r="14" />
+              <line x1="42" y1="24" x2="178" y2="24" />
+              <circle cx="196" cy="24" r="14" />
+            </svg>
+            <h2 className="nl-machine-name">No traffic seen yet</h2>
+            <p className="nl-usage-text">Connections are drawn here once workloads on your hosts start talking.</p>
+          </section>
+        )}
+
+        {hasTraffic && (mapStats || liveConnections != null) && (
           <div className="apple-metric-band">
             {mapStats && (
               <>

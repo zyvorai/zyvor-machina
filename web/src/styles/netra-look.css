@@ -977,6 +977,26 @@ html[data-theme='tahoe'] .nl-aurora { opacity: 0.85; }
 .nl-machine-chips { justify-content: flex-start; min-width: 0; margin: 0; }
 .nl-machine-chips .nl-chip-link { display: inline-flex; align-items: center; gap: 0.45rem; min-width: 0; overflow-wrap: anywhere; color: inherit; }
 .nl-machines-note { margin-top: 0.75rem; font-size: 0.875rem; color: var(--text-secondary); }
+/* Usage bars, disk and score cards, quiet states and small figure strips. */
+.nl-usage { margin-top: 1rem; }
+.nl-usage-track { height: 10px; border-radius: 999px; overflow: hidden; background: var(--apple-fill-tertiary); }
+.nl-usage-track i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #30d158, #64d2ff); }
+.nl-usage-track[data-tone='high'] i { background: linear-gradient(90deg, #ff9f0a, #ffd60a); }
+.nl-usage-track[data-tone='full'] i { background: linear-gradient(90deg, #ff453a, #ff9f0a); }
+.nl-usage-text { margin-top: 0.5rem; font-size: 0.875rem; color: var(--text-secondary); }
+.nl-disks { display: grid; gap: 1rem; margin: 0 0 1rem; padding: 0; list-style: none; }
+.nl-score { display: flex; flex-wrap: wrap; align-items: center; gap: 1.5rem 2rem; }
+.nl-score .nl-usage-text { margin-bottom: 0.75rem; }
+.nl-quiet { text-align: center; }
+.nl-quiet-art { width: 220px; max-width: 100%; margin: 0 auto 1rem; fill: none; stroke: var(--text-faint, #86868b); stroke-width: 1.5; }
+.nl-quiet-art line { stroke-dasharray: 5 7; }
+.nl-topo-root { text-align: center; }
+.nl-topo-root .nl-chip-row { margin-top: 0.75rem; }
+.nl-topo-hosts { position: relative; margin-top: 2rem; }
+.nl-topo-hosts::before { content: ''; position: absolute; left: 50%; top: -1.75rem; height: 1.5rem; border-left: 2px dashed var(--nl-hairline); }
+.nl-figures { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem 2rem; margin-top: 1.25rem; }
+.nl-figure-value { font-size: 1.25rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text-primary); }
+.nl-figure-label { font-size: 0.8125rem; color: var(--text-secondary); }
 .nl-getstarted.nl-getstarted--line { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; padding: 0.875rem 1.5rem; }
 
 /* ---- Keyboard focus for the newer controls (tabs, tiles, rails, console chips) ---- */

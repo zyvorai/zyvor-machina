@@ -1,6 +1,7 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
+import K8sAppsPicture from '../components/K8sAppsPicture'
 import K8sNotSetUp from '../components/K8sNotSetUp'
 import { isKubectlMissing } from '../utils/k8sErrors'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -667,11 +668,12 @@ export default function K8sOverviewPage() {
         />
 
         <section aria-label="Cluster summary" className="apple-section apple-section--tight">
-          <div className="apple-metric-band">
+          <K8sAppsPicture context={context || undefined} refreshKey={overview} />
+          <div className="nl-figures">
             {primaryCounts.map((c) => (
               <div key={c.label} className="min-w-0" data-testid={c.label === 'Live API nodes' ? 'k8s-live-nodes-stat' : undefined}>
-                <div className="apple-metric-value">{c.value}</div>
-                <div className="apple-metric-label">{c.label}</div>
+                <span className="nl-figure-value">{c.value}</span>{' '}
+                <span className="nl-figure-label">{c.label}</span>
               </div>
             ))}
           </div>

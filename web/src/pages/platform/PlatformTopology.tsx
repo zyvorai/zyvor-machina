@@ -7,8 +7,9 @@ import { Cable, GitBranch, Layers } from 'lucide-react'
 import { MacGlassPanel } from '../../components/platform/mac/PlatformMacUi'
 import PlatformPageChrome, { PlatformBackLink, PlatformRefreshButton } from '../../components/platform/PlatformPageChrome'
 import PlatformEmptyState from '../../components/platform/PlatformEmptyState'
+import TopologyCards from '../../components/platform/TopologyCards'
 import { formatUserError } from '../../utils/apiError'
-import { statusSurfaceClasses, statusToneClass, hubLinkClasses } from '../../utils/semanticColors'
+import { statusSurfaceClasses, hubLinkClasses } from '../../utils/semanticColors'
 import MachinaNetworkLens from '../../components/ai/MachinaNetworkLens'
 import MachinaDigitalTwin from '../../components/ai/MachinaDigitalTwin'
 import { getClusterTopology, getHostLldp, type HostLldpInventory, type TopologyGraph } from '../../api/platform'
@@ -113,43 +114,7 @@ export default function PlatformTopology() {
           action={<Link to="/platform/enroll" className="btn-primary text-sm">Enroll a host</Link>}
         />
       )}
-      <MacGlassPanel title="Similar incidents">
-        <div className="flex flex-wrap gap-2 mb-3">
-          <input className="input text-sm flex-1 min-w-[12rem]" aria-label="Incident search query" value={incidentQuery} onChange={(e) => setIncidentQuery(e.target.value)} />
-          <button
-            type="button"
-            className="btn-secondary text-xs"
-            onClick={() => void getSimilarIncidents(incidentQuery).then((r) => {
-              setSimilarIncidents((r.incidents ?? []).map((i) => ({
-                label: i.kind,
-                score: i.similarity ?? 0,
-                summary: i.summary ?? '',
-              })))
-              setMemorySearch({ searched: true, summary: r.summary ?? '' })
-            }).catch(() => {
-              setSimilarIncidents([])
-              setMemorySearch({ searched: true, summary: 'Search failed — try again.' })
-            })}
-          >
-            Search memory
-          </button>
-        </div>
-        {similarIncidents.length > 0 ? (
-          <ul className="text-xs text-[var(--text-muted)] space-y-1">
-            {similarIncidents.map((i) => (
-              <li key={i.label}>{i.label} ({i.score.toFixed(2)}) — {i.summary}</li>
-            ))}
-          </ul>
-        ) : memorySearch.searched ? (
-          <p className="text-xs text-[var(--text-muted)]">{memorySearch.summary || 'No similar incidents found.'}</p>
-        ) : null}
-      </MacGlassPanel>
-      <div className="flex flex-wrap gap-3 text-sm">
-        <Link to="/platform/zyra?tab=brain" className={`inline-flex items-center gap-1 ${hubLinkClasses()}`}>
-          <GitBranch className="w-4 h-4" /> Infrastructure Graph Brain
-        </Link>
-        <Link to="/platform/zyra/incidents" className={hubLinkClasses()}>Incident Commander →</Link>
-      </div>
+      {graph && graph.nodes.length > 0 && <TopologyCards graph={graph} />}
       <MachinaDigitalTwin />
       {trafficHosts.length > 0 && (
         <MacGlassPanel title="Live traffic overlay" subtitle="Observed connections from native eBPF flow tables">
@@ -219,45 +184,43 @@ export default function PlatformTopology() {
           {w.message}
         </div>
       ))}
-      <MacGlassPanel title="Cluster graph">
-        <div className="space-y-4 font-mono text-xs overflow-x-auto">
-        {graph?.nodes.filter((n) => n.kind === 'cluster').map((c) => (
-          <div key={c.id}>
-            <p className="text-[var(--text-secondary)] font-semibold">▸ {c.name}</p>
-            {graph.nodes.filter((n) => n.kind === 'segment').map((seg) => (
-              <p key={seg.id} className="ml-4 mt-1 text-[var(--accent)]/90">
-                ◆ {seg.name}
-              </p>
-            ))}
-            {graph.nodes.filter((n) => n.kind === 'host').map((h) => (
-              <div key={h.id} className="ml-4 mt-2">
-                <p className={hubLinkClasses()}>└ {h.name} <span className="text-[var(--text-faint)]">({h.state})</span></p>
-                {graph.edges.filter((e) => e.from === h.id && e.label === 'uplink').map((e) => {
-                  const sw = graph.nodes.find((n) => n.id === e.to)
-                  return sw ? (
-                    <p key={e.to} className="ml-6 text-[var(--accent)]">
-                      ⇄ {sw.name} <span className="text-[var(--text-faint)]">(uplink)</span>
-                    </p>
-                  ) : null
-                })}
-                {graph.edges.filter((e) => e.from === h.id && e.label === 'runs').map((e) => {
-                  const vm = graph.nodes.find((n) => n.id === e.to)
-                  return vm ? (
-                    <p key={e.to} className={`ml-6 ${statusToneClass('ok')} opacity-90`}>
-                      → <Link to={`/platform/vms/${vm.id}`} className="hover:underline">{vm.name}</Link>
-                      <span className="text-[var(--text-faint)]"> ({vm.state})</span>
-                    </p>
-                  ) : null
-                })}
-              </div>
-            ))}
-          </div>
-        ))}
-        {!graph && (
-          <p className="text-[var(--text-muted)] flex items-center gap-2"><GitBranch className="w-4 h-4" /> Loading graph…</p>
-        )}
+      <MacGlassPanel title="Similar incidents">
+        <div className="flex flex-wrap gap-2 mb-3">
+          <input className="input text-sm flex-1 min-w-[12rem]" aria-label="Incident search query" value={incidentQuery} onChange={(e) => setIncidentQuery(e.target.value)} />
+          <button
+            type="button"
+            className="btn-secondary text-xs"
+            onClick={() => void getSimilarIncidents(incidentQuery).then((r) => {
+              setSimilarIncidents((r.incidents ?? []).map((i) => ({
+                label: i.kind,
+                score: i.similarity ?? 0,
+                summary: i.summary ?? '',
+              })))
+              setMemorySearch({ searched: true, summary: r.summary ?? '' })
+            }).catch(() => {
+              setSimilarIncidents([])
+              setMemorySearch({ searched: true, summary: 'Search failed — try again.' })
+            })}
+          >
+            Search memory
+          </button>
         </div>
+        {similarIncidents.length > 0 ? (
+          <ul className="text-xs text-[var(--text-muted)] space-y-1">
+            {similarIncidents.map((i) => (
+              <li key={i.label}>{i.label} ({i.score.toFixed(2)}) — {i.summary}</li>
+            ))}
+          </ul>
+        ) : memorySearch.searched ? (
+          <p className="text-xs text-[var(--text-muted)]">{memorySearch.summary || 'No similar incidents found.'}</p>
+        ) : null}
       </MacGlassPanel>
+      <div className="flex flex-wrap gap-3 text-sm">
+        <Link to="/platform/zyra?tab=brain" className={`inline-flex items-center gap-1 ${hubLinkClasses()}`}>
+          <GitBranch className="w-4 h-4" /> Infrastructure Graph Brain
+        </Link>
+        <Link to="/platform/zyra/incidents" className={hubLinkClasses()}>Incident Commander →</Link>
+      </div>
     </PlatformPageChrome>
   )
 }

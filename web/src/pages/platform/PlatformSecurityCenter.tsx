@@ -1,6 +1,7 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
+import RingGauge from '../../components/kit/RingGauge'
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { AlertTriangle, Radar, Shield, Activity, Search, Lock } from 'lucide-react'
@@ -32,12 +33,6 @@ import EbpfActionMenu from '../../components/platform/EbpfActionMenu'
 import { formatUserError } from '../../utils/apiError'
 import { riskTone, statusBadgeClasses, statusPillClasses, statusToneClass, hubLinkClasses } from '../../utils/semanticColors'
 import { useToastContext } from '../../contexts/ToastContext'
-
-function threatPillTone(score: number): 'ok' | 'warn' | 'neutral' {
-  if (score >= 80) return 'ok'
-  if (score >= 50) return 'warn'
-  return 'neutral'
-}
 
 const SECURITY_DESTINATIONS = [
   { to: '/platform/zeus/security/firewall', title: 'Zeus Firewall', subtitle: 'Host firewall profiles, ports, lockdown', icon: <Shield className="w-5 h-5" /> },
@@ -142,26 +137,28 @@ export default function PlatformSecurityCenter() {
       contentLoading={loading && !threat}
       prepend={<PlatformBackLink to="/platform/zyra" label="Machina Zyra OS" />}
       title="Security Center"
-      subtitle={
-        <span className="flex flex-wrap items-center gap-2 text-sm">
-          <span className={statusPillClasses(threatPillTone(score))}>Security score {Math.round(score)}</span>
-          {threat && (
-            <span className="text-[var(--text-muted)]">
-              {critical.length} critical · {sensorCount} sensors · {threat.firewall_targets} firewall targets
-            </span>
-          )}
-          {status && (
-            <span className={statusPillClasses(status.fabric_reachable ? 'ok' : 'warn')}>
-              {status.fabric_reachable ? 'Fabric online' : 'Fabric unreachable'}
-            </span>
-          )}
-          <span className="text-[var(--text-muted)]">Native eBPF · observe, understand, secure</span>
-        </span>
-      }
+      subtitle="Native eBPF · observe, understand, secure"
       icon={<Shield className="w-6 h-6 text-[var(--text-muted)]" />}
       actions={<PlatformRefreshButton onClick={() => void load()} />}
       contentClassName="space-y-4"
     >
+      {threat && (
+        <section className="nl-machine nl-score" aria-label="Security score">
+          <RingGauge score size={132} label="Score" value={score} />
+          <div className="min-w-0">
+            <h2 className="nl-machine-name">Security score {Math.round(score)}</h2>
+            <p className="nl-usage-text">
+              {critical.length === 0 ? 'No critical events.' : `${critical.length} critical event${critical.length === 1 ? '' : 's'}.`}
+              {' '}{sensorCount} sensor{sensorCount === 1 ? '' : 's'} · {threat.firewall_targets} firewall target{threat.firewall_targets === 1 ? '' : 's'}
+            </p>
+            {status && (
+              <span className={statusPillClasses(status.fabric_reachable ? 'ok' : 'warn')}>
+                {status.fabric_reachable ? 'Fabric online' : 'Fabric unreachable'}
+              </span>
+            )}
+          </div>
+        </section>
+      )}
 
       {status && !status.fabric_reachable && (
         <PlatformEmptyState
