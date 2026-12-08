@@ -26,6 +26,7 @@
 #   health          Deep health check (service, API, disk, libvirt, timers)
 #   doctor          Check system readiness
 #   preflight       Can this machine run Machina? (--role, --fix, --json)
+#   security-check  What the production security profile still needs here (changes nothing)
 #   show-login      Sign-in URL and generated admin password
 #   tls             Generate self-signed TLS certificate
 #   demo            Run interactive API demo
@@ -1122,6 +1123,22 @@ cmd_doctor() {
     fi
 }
 
+# ── security check ──────────────────────────────────────────────────────
+# The production profile is opt-in; this says what it would refuse, without enabling it.
+cmd_security_check() {
+    need_root
+    local script=/usr/libexec/machina/production-preflight
+    [[ -x $script ]] || script="$SCRIPT_DIR/scripts/production-preflight.sh"
+    [[ -f $script ]] || { err "production-preflight not found"; exit 1; }
+    if ( set -a; [[ -r /etc/default/machina-platform ]] && . /etc/default/machina-platform; set +a
+         MACHINA_SECURITY_PROFILE=production bash "$script" ); then
+        ok "ready: set MACHINA_SECURITY_PROFILE=production in /etc/default/machina-platform to enforce it"
+    else
+        warn "not ready for the production profile (the lines above say why); nothing was changed"
+        return 1
+    fi
+}
+
 # ── preflight ───────────────────────────────────────────────────────────
 # Can this machine run Machina? Same script the installer uses (scripts/preflight.sh, shipped as machina-preflight).
 cmd_preflight() {
@@ -1924,6 +1941,7 @@ main() {
         logs)       cmd_logs "$@" ;;
         doctor)     cmd_doctor "$@" ;;
         preflight)  cmd_preflight "$@" ;;
+        security-check) cmd_security_check "$@" ;;
         dist)       cmd_dist "$@" ;;
         bootstrap)  cmd_bootstrap "$@" ;;
         host|hosts) cmd_host "$@" ;;

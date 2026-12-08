@@ -1,5 +1,9 @@
 mkdir -p /var/lib/machina
 machina_bootstrap_platform_env
+# Back up before the new controller starts and migrates the database (a first install has none yet).
+if [ -x /usr/bin/machina-db ]; then
+    /usr/bin/machina-db backup >/dev/null 2>&1 || true
+fi
 machina_services machina-controller.service
 if have_systemd && [ -x /usr/bin/machina-db ]; then
     /usr/bin/machina-db schedule >/dev/null 2>&1 || true

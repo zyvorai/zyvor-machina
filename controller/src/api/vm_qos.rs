@@ -113,6 +113,7 @@ pub async fn bind_policy(
     Json(body): Json<BindQos>,
 ) -> Result<Json<Value>, ApiError> {
     require_operator(&actor)?;
+    crate::project_rbac::require_change(&state, &actor, body.vm_id).await?;
     let policy: Option<QosPolicy> = crate::db::query_as(
         "SELECT id, name, project_id, egress_mbps, ingress_mbps, pps, description \
          FROM vm_qos_policies WHERE id = ?",

@@ -67,7 +67,14 @@ fn df_use_percent(path: &str) -> Option<u32> {
     cols[4].trim_end_matches('%').parse().ok()
 }
 
+/// Off the async workers: this runs `df`, which can hang on a dead mount.
 async fn host_problems() -> Json<serde_json::Value> {
+    tokio::task::spawn_blocking(collect_host_problems)
+        .await
+        .unwrap_or_else(|_| Json(json!({ "error": "host_problems_failed" })))
+}
+
+fn collect_host_problems() -> Json<serde_json::Value> {
     let mut items: Vec<serde_json::Value> = Vec::new();
     let v = host_virt::virtualization_status();
     if !v.cpu_virt_supported {

@@ -600,6 +600,7 @@ pub async fn atlas_provision_vm_volume(
     Json(body): Json<ProvisionVmVolumeBody>,
 ) -> Result<Json<atlas_vm::VmAtlasVolume>, ApiError> {
     require_operator(&actor)?;
+    crate::project_rbac::require_change(&state, &actor, vm_id).await?;
     atlas_vm::provision_vm_volume(
         &state,
         vm_id,
@@ -621,6 +622,7 @@ pub async fn atlas_snapshot_vm(
     Json(body): Json<SnapshotBody>,
 ) -> Result<Json<Vec<atlas_bridge::AtlasJob>>, ApiError> {
     require_operator(&actor)?;
+    crate::project_rbac::require_change(&state, &actor, vm_id).await?;
     atlas_vm::snapshot_vm(&state, vm_id, body.name.as_deref())
         .await
         .map_err(atlas_error)
@@ -645,6 +647,7 @@ pub async fn atlas_backup_vm(
     Json(body): Json<VmBackupBody>,
 ) -> Result<Json<Vec<atlas_bridge::AtlasJob>>, ApiError> {
     require_operator(&actor)?;
+    crate::project_rbac::require_change(&state, &actor, vm_id).await?;
     atlas_vm::backup_vm(
         &state,
         vm_id,

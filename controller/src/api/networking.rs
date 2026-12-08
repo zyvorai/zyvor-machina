@@ -399,6 +399,9 @@ pub async fn create_port(
     Json(body): Json<CreatePortBody>,
 ) -> Result<Json<PortRow>, ApiError> {
     require_operator(&actor)?;
+    if let Some(vm) = body.vm_id {
+        crate::project_rbac::require_change(&state, &actor, vm).await?;
+    }
     let network_name: String = crate::db::query_scalar("SELECT name FROM networks WHERE id = ?")
         .bind(body.network_id)
         .fetch_optional(&state.pool)
@@ -521,6 +524,13 @@ pub async fn delete_port(
     Path(id): Path<Uuid>,
 ) -> Result<Json<serde_json::Value>, ApiError> {
     require_operator(&actor)?;
+    let owner: Option<Option<Uuid>> = crate::db::query_scalar("SELECT vm_id FROM ports WHERE id = ?")
+        .bind(id)
+        .fetch_optional(&state.pool)
+        .await?;
+    if let Some(vm) = owner.flatten() {
+        crate::project_rbac::require_change(&state, &actor, vm).await?;
+    }
     let pinned: Option<(Uuid, Option<String>, Option<String>, bool)> =
         crate::db::query_as("SELECT network_id, mac_address, private_ip, dhcp_pinned FROM ports WHERE id = ?")
             .bind(id)

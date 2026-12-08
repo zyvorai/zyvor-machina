@@ -186,6 +186,12 @@ ensure_platform_secrets() {
   # Generate strong secrets on first install and NEVER overwrite existing ones. Without these
   # the controller's boot-guard refuses to start on the dev-default JWT secret / 'admin'
   # password, so a fresh deploy would fail to come up.
+  # First install only: other controllers sharing an existing database could not read secrets
+  # encrypted with a key made here.
+  if ! grep -qE '^MACHINA_(JWT_SECRET|API_KEY_MASTER_KEY)' "$file" 2>/dev/null; then
+    echo "MACHINA_API_KEY_MASTER_KEY=$(openssl rand -hex 32)" >>"$file"
+    ok "Generated MACHINA_API_KEY_MASTER_KEY (encrypts stored provider keys and BMC passwords)"
+  fi
   if ! grep -q '^MACHINA_JWT_SECRET=' "$file" 2>/dev/null; then
     echo "MACHINA_JWT_SECRET=$(openssl rand -hex 48)" >>"$file"
     ok "Generated MACHINA_JWT_SECRET"
@@ -375,6 +381,11 @@ else
 fi
 setup_database
 [[ -x /usr/local/bin/machina-db ]] && { /usr/local/bin/machina-db schedule >>"$LOG_FILE" 2>&1 || warn "could not schedule database backups"; }
+# A newer controller migrates the database when it starts, and an older one cannot read it afterwards.
+if [[ -x /usr/local/bin/machina-db && -f /var/lib/machina/controller.db ]]; then
+  /usr/local/bin/machina-db backup >>"$LOG_FILE" 2>&1 && ok "Database backed up before restart (/var/backups/machina/db)" \
+    || warn "no database backup before restart — see $LOG_FILE"
+fi
 start_services
 wait_for_health
 

@@ -209,6 +209,7 @@ pub async fn add_lb_member(
     Json(body): Json<AddLbMemberBody>,
 ) -> Result<Json<LbMemberRow>, ApiError> {
     require_operator(&actor)?;
+    crate::project_rbac::require_change(&state, &actor, body.vm_id).await?;
     if body.port == 0 {
         return Err(ApiError::bad_request("port must be non-zero"));
     }

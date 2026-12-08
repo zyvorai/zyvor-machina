@@ -133,6 +133,9 @@ async fn record(pool: &DbPool, member: Uuid, state_now: &str, ok: i64, fail: i64
     Ok(())
 }
 
+/// The longest one load balancer's round may take (members are probed by the host's agent).
+const CHECK_LIMIT: Duration = Duration::from_secs(30);
+
 pub fn spawn(state: AppState) {
     tokio::spawn(async move {
         let mut interval = tokio::time::interval(Duration::from_secs(5));
@@ -142,11 +145,20 @@ pub fn spawn(state: AppState) {
             if !state.leader.is_leader() {
                 continue;
             }
+            // Side by side, each with a limit: a host that hangs must not hold back the
+            // checks of every other load balancer.
+            let mut checks = tokio::task::JoinSet::new();
             for lb in due(&state.pool).await.unwrap_or_default() {
-                if let Err(e) = run_one(&state, lb).await {
-                    tracing::warn!("lb health check: {e:#}");
-                }
+                let state = state.clone();
+                checks.spawn(async move {
+                    match tokio::time::timeout(CHECK_LIMIT, run_one(&state, lb)).await {
+                        Ok(Ok(())) => {}
+                        Ok(Err(e)) => tracing::warn!("lb health check: {e:#}"),
+                        Err(_) => tracing::warn!("lb health check: gave up after {CHECK_LIMIT:?}"),
+                    }
+                });
             }
+            while checks.join_next().await.is_some() {}
         }
     });
 }

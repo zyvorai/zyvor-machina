@@ -107,6 +107,7 @@ fi
 # shellcheck disable=SC1091
 . "$HERE/lib/bootstrap-secrets.sh"
 has_role controller && machina_bootstrap_platform_env
+has_role daemon && machina_tls_cert
 say "files installed under /usr/local, units under /usr/lib/systemd/system"
 
 # 4. Start.

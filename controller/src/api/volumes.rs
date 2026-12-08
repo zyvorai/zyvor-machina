@@ -441,6 +441,7 @@ pub async fn attach_volume(
     Json(body): Json<AttachVolumeBody>,
 ) -> Result<Json<VolumeRow>, ApiError> {
     require_operator(&actor)?;
+    crate::project_rbac::require_change(&state, &actor, body.vm_id).await?;
     let row: Option<(Option<String>, Option<String>)> =
         crate::db::query_as("SELECT path, atlas_volume_id FROM volumes WHERE id = ?")
             .bind(id)
@@ -504,6 +505,7 @@ pub async fn detach_volume(
         return Err(ApiError::not_found("volume not found"));
     };
     if let (Some(vm_id), Some(target_dev)) = (vm_id, target_dev) {
+        crate::project_rbac::require_change(&state, &actor, vm_id).await?;
         let task = vms::detach_vm_disk(
             State(state.clone()),
             Extension(actor),
@@ -547,6 +549,9 @@ pub async fn extend_volume(
     let Some((attached_vm_id, attached_device, atlas_volume_id)) = row else {
         return Err(ApiError::not_found("volume not found"));
     };
+    if let Some(vm) = attached_vm_id {
+        crate::project_rbac::require_change(&state, &actor, vm).await?;
+    }
     if let Some(atlas_id) = &atlas_volume_id {
         let client = atlas_bridge::require_client(&state.config)
             .map_err(|e| ApiError::internal(e.to_string()))?;
@@ -779,6 +784,7 @@ pub async fn set_volume_iotune(
         return Err(ApiError::not_found("volume not found"));
     };
     if let (Some(vm), Some(dev)) = (vm, dev) {
+        crate::project_rbac::require_change(&state, &actor, vm).await?;
         let (name, host): (String, Option<Uuid>) =
             crate::db::query_as("SELECT name, host_id FROM vms WHERE id = ?")
                 .bind(vm)
