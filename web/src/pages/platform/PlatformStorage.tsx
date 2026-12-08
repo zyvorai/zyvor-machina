@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
 import { storageTotals } from '../../utils/storageTotals'
+import PoolUsage from '../../components/platform/PoolUsage'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import ConfirmDialog from '../../components/ConfirmDialog'
 import { Link } from 'react-router'
@@ -50,7 +51,7 @@ import {
 } from '../../api/platformStorage'
 import { useToastContext } from '../../contexts/ToastContext'
 import { formatUserError } from '../../utils/apiError'
-import {statusBadgeClasses, statusToneClass, hubLinkClasses} from '../../utils/semanticColors'
+import {statusBadgeClasses, hubLinkClasses} from '../../utils/semanticColors'
 
 type TabId = 'disks' | 'pools' | 'tiers' | 'sla'
 
@@ -346,34 +347,9 @@ export default function PlatformStorage() {
               {(fleetStorage.pools?.length ?? 0) > 0 && (
                 <>
                   <h2 className="text-sm font-semibold text-[var(--text-secondary)]">Pool health</h2>
-                  <TahoeTableWrap>
-                  <table className="apple-table w-full text-sm" aria-label="Pool health">
-                    <thead>
-                      <tr>
-                        <th scope="col">Pool</th>
-                        <th scope="col">Class</th>
-                        <th scope="col">Used</th>
-                        <th scope="col">Capacity</th>
-                        <th scope="col">Used %</th>
-                      </tr>
-                    </thead>
-                    <tbody className="nl-stagger">
-                      {fleetStorage.pools.map((p) => (
-                        <tr key={p.id}>
-                          <td className="font-medium">{p.name}</td>
-                          <td className="capitalize text-[var(--text-muted)]">{p.storage_class}{p.tier_name ? ` · ${p.tier_name}` : ''}</td>
-                          <td>{p.used_gib} GiB</td>
-                          <td>{p.capacity_gib || '—'} GiB</td>
-                          <td>
-                            <span className={p.status === 'critical' ? statusToneClass('error') : p.status === 'warn' ? statusToneClass('warn') : statusToneClass('info')}>
-                              {Math.round(p.used_pct)}%
-                            </span>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                  </TahoeTableWrap>
+                  <PoolUsage
+                    pools={fleetStorage.pools.map((p) => ({ ...p, backing_id: rows.find((r) => r.id === p.id)?.backing_id }))}
+                  />
                 </>
               )}
             </>

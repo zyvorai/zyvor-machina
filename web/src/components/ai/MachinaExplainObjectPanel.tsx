@@ -14,12 +14,15 @@ export default function MachinaExplainObjectPanel({
   name,
   onClose,
   showOpenLink = true,
+  hideWhenClear = false,
 }: {
   kind: string
   id: string
   name?: string
   onClose?: () => void
   showOpenLink?: boolean
+  /** Show nothing unless there is a risk to report. */
+  hideWhenClear?: boolean
 }) {
   const [data, setData] = useState<Awaited<ReturnType<typeof explainInfraObject>> | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -45,6 +48,8 @@ export default function MachinaExplainObjectPanel({
   const { pathname } = useLocation()
 
   useEffect(() => { void load() }, [load])
+
+  if (hideWhenClear && !error && (!data || data.risks.length === 0)) return null
 
   return (
     <div className="rounded-xl border border-orange-500/20 bg-orange-500/5 p-4 space-y-2 text-sm">

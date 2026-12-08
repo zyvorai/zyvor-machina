@@ -3,7 +3,6 @@
 
 import { useMemo, useRef } from 'react'
 import type { ServiceMapEdge, ServiceMapNode } from '../../api/platformNetworkCanvas'
-import { statusToneClass } from '../../utils/semanticColors'
 function nodeFill(n: ServiceMapNode): string {
   if (n.risk === 'high' || n.status === 'blocked') return 'rgba(248,113,113,0.9)'
   if (n.risk === 'medium' || n.status === 'warning') return 'rgba(251,191,36,0.9)'
@@ -28,8 +27,8 @@ export default function NetworkServiceMapGraph({ nodes, edges, className = '' }:
       const col = i % cols
       const row = Math.floor(i / cols)
       map.set(nodeKey(n), {
-        x: 48 + col * (320 / Math.max(cols - 1, 1)),
-        y: 36 + row * (160 / Math.max(Math.ceil(nodes.length / cols) - 1, 1)),
+        x: 60 + col * (280 / Math.max(cols - 1, 1)),
+        y: nodes.length <= cols ? 90 : 28 + row * (140 / Math.max(Math.ceil(nodes.length / cols) - 1, 1)),
       })
     })
     return map
@@ -68,23 +67,19 @@ export default function NetworkServiceMapGraph({ nodes, edges, className = '' }:
             x2={to.x}
             y2={to.y}
             stroke={blocked ? 'rgba(248,113,113,0.55)' : 'rgba(56,189,248,0.35)'}
-            strokeWidth={1.5}
+            strokeWidth={2}
+            strokeDasharray={blocked ? '5 5' : undefined}
           />
         )
       })}
       {nodes.slice(0, 18).map((n) => {
         const pos = positions.get(nodeKey(n))
         if (!pos) return null
-        const tone =
-          n.risk === 'high' || n.status === 'blocked'
-            ? statusToneClass('error')
-            : n.risk === 'medium' || n.status === 'warning'
-              ? statusToneClass('warn')
-              : statusToneClass('ok')
         return (
           <g key={nodeKey(n)}>
-            <circle cx={pos.x} cy={pos.y} r={6} fill={nodeFill(n)} />
-            <text x={pos.x + 10} y={pos.y + 4} className={`${tone} text-[8px]`}>
+            <circle cx={pos.x} cy={pos.y} r={9} fill={nodeFill(n)} />
+            {/* SVG text takes `fill`, not the CSS colour: without it the name is black on black. */}
+            <text x={pos.x} y={pos.y + 22} textAnchor="middle" fontSize={10} fill="var(--text-primary)">
               {n.name}
             </text>
           </g>

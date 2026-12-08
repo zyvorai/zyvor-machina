@@ -8,6 +8,7 @@ import { ArrowLeft, ExternalLink, Network, Shield, Server, Activity, FileWarning
 import PageLayout from '../../components/PageLayout'
 import OsDiagnosePanel from '../../components/platform/OsDiagnosePanel'
 import MachinaExplainObjectPanel from '../../components/ai/MachinaExplainObjectPanel'
+import RingGauge from '../../components/kit/RingGauge'
 import HostDetailTabs, { type HostDetailTab } from '../../components/platform/HostDetailTabs'
 import {
   MacSettingsGroup,
@@ -346,7 +347,20 @@ export default function PlatformHostDetailPage() {
           />
             {section === 'general' && (
               <>
-              <MachinaExplainObjectPanel kind="host" id={id!} name={host.hostname} />
+              <MachinaExplainObjectPanel kind="host" id={id!} name={host.hostname} hideWhenClear />
+              <section className="nl-machine" aria-label="Load">
+                <div className="nl-machine-gauges">
+                  <RingGauge
+                    label="CPU"
+                    value={host.state !== 'offline' && Number.isFinite(host.cpu_percent) ? host.cpu_percent : null}
+                  />
+                  <RingGauge
+                    label="Memory"
+                    value={host.state !== 'offline' && host.memory_total_mib > 0 ? (host.memory_used_mib / host.memory_total_mib) * 100 : null}
+                    sub={host.memory_total_mib > 0 ? `${(host.memory_used_mib / 1024).toFixed(1)} of ${Math.round(host.memory_total_mib / 1024)} GiB` : undefined}
+                  />
+                </div>
+              </section>
               <MacGlassPanel title="General">
               <div className="space-y-6 xl:space-y-0 xl:columns-2 xl:gap-6 [&>*]:break-inside-avoid xl:[&>*]:mb-6">
                 {(host.validation_report?.length ?? 0) > 0 && (
@@ -420,7 +434,6 @@ export default function PlatformHostDetailPage() {
                 <MacSettingsGroup title="Hardware">
                   <div className="p-3 grid gap-2 text-sm md:grid-cols-2">
                     <div>CPU: {host.cpu_model || '—'}</div>
-                    <div>Load: {host.cpu_percent?.toFixed(0)}% · {host.memory_used_mib}/{host.memory_total_mib} MiB</div>
                     <div>Libvirt: {host.libvirt_version || '—'}</div>
                     <div>QEMU: {host.qemu_version || '—'}</div>
                     <div className="md:col-span-2 font-mono text-xs text-[var(--text-muted)]">{host.libvirt_uri}</div>

@@ -15,6 +15,10 @@
 - **"Needs attention" says why**, with links. The setup checklist no longer marks failover done on a single host.
 - **Task counts.** Failed counts all recent failures, not only those among the newest tasks; KubeVirt inventory runs
   are hidden as routine; the Templates page no longer links to itself.
+- **Other pages redrawn.** Host: CPU and memory gauges. Storage: a fill bar per disk, with pools that share one
+  drawn together. Kubernetes: deployments as blocks by namespace. Security Center: the score as a ring. Topology: the
+  cluster as host cards, shown first. Network canvas: a quiet "no traffic yet" state instead of zeros, repeated
+  warnings merged, and readable names on the service map in the dark theme.
 - **Home page redrawn.** One card per machine shows how full it is and names the apps and VMs on it, replacing the
   illustration, topology diagram, pulse tiles, capacity gauges and summary cards that repeated the same figures. The
   checklist shrinks to one line once most steps are done; the destination cards are no longer underlined. The monthly
