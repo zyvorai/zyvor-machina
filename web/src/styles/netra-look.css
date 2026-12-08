@@ -620,7 +620,7 @@ html.light-theme .machine-finder-card .mx-auto.rounded-2xl svg {
   .nl-stagger > * { animation: none; }
   .nl-fade-rise { animation: none; }
   .nl-reveal { opacity: 1; transform: none; transition: none; }
-  .nl-live-pill i, .nl-link { animation: none !important; }
+  .nl-live-pill i { animation: none !important; }
 }
 
 /* ---- Page header: Netra eyebrow / title / lede ------------------------------ */
@@ -646,27 +646,6 @@ html.light-theme .machine-finder-card .mx-auto.rounded-2xl svg {
 }
 
 /* ---- Pulse band ------------------------------------------------------------- */
-.nl-pulse {
-  border: 1px solid var(--nl-hairline);
-  border-radius: 24px;
-  padding: clamp(1.25rem, 2.4vw, 1.75rem);
-  background: var(--surface-1, #fff);
-}
-.nl-pulse-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem 1rem;
-  margin-bottom: 1.25rem;
-}
-.nl-pulse-title {
-  white-space: nowrap;
-  font-size: 1.0625rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  color: var(--text-primary);
-}
 .nl-live-pill {
   white-space: nowrap;
   display: inline-flex;
@@ -723,34 +702,6 @@ html.light-theme .machine-finder-card .mx-auto.rounded-2xl svg {
   font-size: 0.6875rem;
   color: var(--text-faint, #7d7d83);
 }
-
-/* ---- Fleet stage (signature SVG) -------------------------------------------- */
-.nl-stage {
-  position: relative;
-  border: 1px solid var(--nl-hairline);
-  border-radius: 24px;
-  padding: clamp(0.5rem, 2vw, 1.25rem);
-  background: var(--surface-1, #fff);
-  overflow: hidden;
-}
-html[data-theme='tahoe'] .nl-stage,
-html[data-ui-shell='default'] .nl-stage {
-  background:
-    radial-gradient(60% 80% at 20% 30%, rgba(41, 151, 255, 0.14), transparent 70%),
-    radial-gradient(50% 70% at 90% 90%, rgba(175, 82, 222, 0.12), transparent 70%),
-    var(--surface-1, #1d1d1f);
-}
-.nl-stage-svg { display: block; width: 100%; height: auto; max-height: 340px; }
-.nl-node { fill: var(--surface-1, #fff); stroke: var(--nl-hairline); stroke-width: 1.25; }
-html[data-theme='tahoe'] .nl-node, html[data-ui-shell='default'] .nl-node { fill: #2c2c2e; stroke: rgba(255, 255, 255, 0.14); }
-.nl-node.is-down { stroke: var(--nl-danger, #ff3b30); stroke-dasharray: 4 4; }
-.nl-node-title { font-size: 14px; font-weight: 600; fill: var(--text-primary); font-family: var(--font-display); }
-.nl-node-sub { font-size: 11.5px; fill: var(--text-secondary); font-family: var(--font-display); }
-.nl-link { stroke: url(#nl-link); stroke-width: 1.75; stroke-dasharray: 6 6; animation: nl-dash 1.4s linear infinite; }
-.nl-link.is-down { stroke: var(--nl-danger, #ff3b30); stroke-opacity: 0.6; animation: none; }
-.nl-dot { fill: var(--apple-blue, #0071e3); }
-.nl-vm { fill: var(--text-faint, #a1a1a6); opacity: 0.55; }
-.nl-vm.is-running { fill: var(--apple-blue, #0071e3); opacity: 1; }
 
 /* ---- Header stat strip (Netra pulse figures) -------------------------------- */
 .nl-stat-strip {
@@ -941,6 +892,7 @@ html[data-theme='tahoe'] .nl-aurora { opacity: 0.85; }
 .nl-chip[data-tone='ok'] { --chip: #30d158; }
 .nl-chip[data-tone='warn'] { --chip: #ff9f0a; }
 .nl-chip[data-tone='info'] { --chip: #0a84ff; }
+.nl-chip[data-tone='off'] i { background: transparent; box-shadow: inset 0 0 0 1.5px var(--chip); }
 
 .nl-tile-grid {
   display: grid;
@@ -1000,30 +952,32 @@ html[data-theme='tahoe'] .nl-aurora { opacity: 0.85; }
 }
 
 
-/* ---- Mission Control: capacity rings + duo cards ---------------------------- */
-.nl-capacity {
-  display: grid;
-  gap: 1.5rem 2.5rem;
-  align-items: center;
-  padding: clamp(1.25rem, 3vw, 2rem);
+/* ---- Mission Control: one card per machine ---------------------------------- */
+.nl-machines-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
+.nl-machines-head .apple-display--sm { margin: 0; }
+.nl-machines { display: grid; gap: 1rem; margin-top: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); }
+.nl-machines[data-single='true'] { grid-template-columns: minmax(0, 1fr); }
+.nl-machines:empty { display: none; }
+.nl-machine {
+  min-width: 0;
+  padding: clamp(1.25rem, 2.4vw, 2rem);
   border: 1px solid var(--nl-hairline);
   border-radius: 24px;
-  background: linear-gradient(135deg, color-mix(in srgb, #0a84ff 6%, transparent), color-mix(in srgb, #30d158 5%, transparent));
+  background: var(--surface-1, #fff);
 }
-@media (min-width: 900px) { .nl-capacity { grid-template-columns: minmax(0, 1fr) auto; } }
-.nl-capacity-rings { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.5rem 2.25rem; }
-.nl-duo { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); }
-@media (min-width: 900px) { .nl-duo { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.nl-duo > .apple-section {
-  border: 1px solid var(--nl-hairline) !important;
-  border-radius: 24px;
-  padding: clamp(1.25rem, 3vw, 2rem) !important;
-  margin: 0 !important;
-  background: linear-gradient(160deg, color-mix(in srgb, #bf5af2 5%, transparent), transparent 60%);
-}
-.nl-duo > .apple-section:nth-child(2) { background: linear-gradient(160deg, color-mix(in srgb, #0a84ff 6%, transparent), transparent 60%); }
-.nl-duo .apple-display--sm { font-size: clamp(1.5rem, 2.4vw, 2rem); }
-[data-testid='mission-control-capacity'] { padding-left: 0 !important; padding-right: 0 !important; }
+.nl-machine[data-online='false'] { border-color: var(--nl-danger, #ff3b30); }
+.nl-machine-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
+.nl-machine-name { min-width: 0; overflow-wrap: anywhere; font-size: 1.25rem; font-weight: 600; letter-spacing: -0.015em; color: var(--text-primary); }
+.nl-machine-status { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.8125rem; color: var(--text-secondary); }
+.nl-machine-status i { width: 8px; height: 8px; border-radius: 50%; background: #30d158; }
+.nl-machine-status[data-tone='warn'] i { background: #ff9f0a; }
+.nl-machine-gauges { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.25rem clamp(2rem, 8vw, 6rem); margin: 1.5rem 0 0.5rem; }
+.nl-machine-row { display: flex; align-items: baseline; gap: 1rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--nl-hairline); }
+.nl-machine-label { flex: none; width: 3rem; font-size: 0.8125rem; font-weight: 600; color: var(--text-secondary); }
+.nl-machine-chips { justify-content: flex-start; min-width: 0; margin: 0; }
+.nl-machine-chips .nl-chip-link { display: inline-flex; align-items: center; gap: 0.45rem; min-width: 0; overflow-wrap: anywhere; color: inherit; }
+.nl-machines-note { margin-top: 0.75rem; font-size: 0.875rem; color: var(--text-secondary); }
+.nl-getstarted.nl-getstarted--line { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; padding: 0.875rem 1.5rem; }
 
 /* ---- Keyboard focus for the newer controls (tabs, tiles, rails, console chips) ---- */
 html .nl-tile:focus-visible,
@@ -1137,7 +1091,7 @@ html[data-theme='tahoe'] [data-testid='cinema-control-strip'] [class*='hover:bg-
 
 /* Links inside running text must not rely on colour alone (WCAG 1.4.1). Buttons-as-links and
    nav/menu/card links are excluded; they are not part of a sentence. */
-:where(p, li, dd, .page-lede) a[href]:not(:where(nav, header, [role='menu'], [role='menubar'], [role='tablist'], [role='listbox']) *):not([class*='btn']):not([role='button']):not([class*='rounded']):not([class*='inline-flex']):not([class*='flex']) {
+:where(p, li, dd, .page-lede) a[href]:not(:where(nav, header, [role='menu'], [role='menubar'], [role='tablist'], [role='listbox']) *):not([class*='btn']):not([role='button']):not([class*='rounded']):not([class*='inline-flex']):not([class*='flex']):not([class*='nl-']) {
   text-decoration: underline;
   text-underline-offset: 0.15em;
 }
@@ -1203,56 +1157,6 @@ html[data-theme='tahoe-light'] :is([class~='text-red-700'], [class*='text-red-70
   text-wrap: balance;
 }
 .mc-hero .apple-lede { margin-inline: auto; }
-
-.mc-art {
-  width: min(32rem, 100%);
-  height: auto;
-  margin: 2rem auto 0.5rem;
-  overflow: visible;
-  filter: drop-shadow(0 28px 28px rgba(0, 0, 0, 0.12));
-}
-.mc-art-top { fill: #f5f5f7; stroke: #fff; stroke-width: 2; }
-.mc-art-left { fill: #d2d2d7; }
-.mc-art-right { fill: #b9b9c0; }
-.mc-art-led { fill: #30d158; }
-.mc-art-slab[data-online='false'] .mc-art-led { fill: #ff9f0a; }
-.mc-art-guest-top { fill: #2997ff; }
-.mc-art-guest-left { fill: #0071e3; }
-.mc-art-guest-right { fill: #0058b0; }
-.mc-art-guest-empty { fill: none; stroke: #c7c7cc; stroke-width: 1.5; stroke-dasharray: 5 5; }
-.mc-art-guest[data-on='true'] { animation: mc-art-drop 0.6s var(--nl-ease) both; }
-@keyframes mc-art-drop {
-  from { opacity: 0; transform: translateY(-18px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-html[data-theme='tahoe'] .mc-art-top { fill: #3a3a3c; stroke: #48484a; }
-html[data-theme='tahoe'] .mc-art-left { fill: #2c2c2e; }
-html[data-theme='tahoe'] .mc-art-right { fill: #1d1d1f; }
-html[data-theme='tahoe'] .mc-art-guest-empty { stroke: #636366; }
-@media (prefers-reduced-motion: reduce) { .mc-art-guest[data-on='true'] { animation: none; } }
-
-/* Fleet pulse as bento tiles. */
-.mission-control-page .nl-pulse {
-  background: transparent;
-  border: 0;
-  box-shadow: none;
-  padding: 0;
-}
-.mission-control-page .nl-pulse-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr));
-  gap: 0.75rem;
-}
-.mission-control-page .nl-pulse-figure {
-  display: flex;
-  flex-direction: column;
-  padding: 1.5rem 1.5rem 1.125rem;
-  border: 0;
-  border-radius: 28px;
-  background: var(--nl-fill-hover);
-}
-.mission-control-page .nl-pulse-label { order: -1; font-size: 0.9375rem; font-weight: 600; color: var(--text-secondary); }
-.mission-control-page .nl-pulse-value { margin-top: 0.25rem; font-size: clamp(2.25rem, 4vw, 3.25rem); font-weight: 600; letter-spacing: -0.03em; }
 
 /* ---- Hand-rolled dialog backdrops ----------------------------------------- */
 /* A dialog taller than the window was centred past both edges, so its title and first fields

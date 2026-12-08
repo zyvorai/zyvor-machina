@@ -11,20 +11,21 @@ import { mockPlatformApi } from './platformMock'
 // sidebar too. What each test actually verified — a briefing-chip action, the dashboard's search
 // entry point, the Normal-tier launchpad's reduced density — is rewritten against current markup.
 
-test('Normal tier dashboard shows a working briefing chip', async ({ page }) => {
+const recovery = (page: import('@playwright/test').Page) =>
+  page.getByTestId('mission-control-launchpad').getByRole('link', { name: /Recovery/ })
+
+test('Normal tier dashboard shows its shortcut cards and top bar', async ({ page }) => {
   await mockPlatformApi(page, { tier: 'normal' })
   await page.goto('/platform')
   await expect(page.getByTestId('mission-control-briefing')).toBeVisible({ timeout: 15_000 })
-  // "Recovery" is the one briefing chip MissionControlBriefing.tsx always renders (the others are
-  // conditional on fleet state); the top bar is present at every tier.
-  await expect(page.getByRole('button', { name: 'Recovery' })).toBeVisible({ timeout: 15_000 })
+  await expect(recovery(page)).toBeVisible({ timeout: 15_000 })
   await expect(page.getByRole('navigation', { name: 'Primary' })).toBeVisible()
 })
 
-test('Jarvis briefing chip navigates to its target route', async ({ page }) => {
+test('a dashboard shortcut card navigates to its target route', async ({ page }) => {
   await mockPlatformApi(page, { tier: 'normal' })
   await page.goto('/platform')
-  await page.getByRole('button', { name: 'Recovery' }).click()
+  await recovery(page).click()
   await expect(page).toHaveURL(/\/platform\/backups/, { timeout: 15_000 })
 })
 
@@ -32,7 +33,6 @@ test('Jarvis shell search entry point visible on power tier dashboard', async ({
   await mockPlatformApi(page, { tier: 'power' })
   await page.goto('/platform')
   await expect(page.getByTestId('mission-control-briefing')).toBeVisible({ timeout: 15_000 })
-  // Scoped to the GlobalBar: the briefing itself also has its own "Search ⌘K" chip.
   await expect(page.locator('.gnb-bar').getByRole('button', { name: 'Search' })).toBeVisible()
 })
 

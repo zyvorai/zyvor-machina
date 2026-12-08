@@ -19,16 +19,20 @@ use machina_core::{AuthConfig, LibvirtError, LibvirtManager, OidcConfig, OidcDef
 use rand::Rng;
 use serde::Deserialize;
 use serde::Serialize;
+use sha2::{Digest, Sha256};
 use std::collections::HashMap;
+use std::io::Write;
 use std::net::SocketAddr;
+use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
+use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, RwLock};
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use tracing::{info, warn};
 
 use crate::error::AppError;
 
 /// Authenticated HTTP actor (cookie session or API bearer token).
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct RequestActor {
     pub username: String,
     /// Local Linux account used for sudo/libvirt session policy when present.
@@ -57,7 +61,7 @@ pub fn require_api_scope(actor: &RequestActor, scope: &str) -> Result<(), Libvir
     }
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Serialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum AuthSource {
     Pam,
@@ -78,7 +82,7 @@ pub fn require_browser_session_for_host_insight(actor: &RequestActor) -> Result<
     }
 }
 
-/// Session store: token -> (username, created_at)
+/// Session store: SHA-256 of the cookie token -> session
 #[derive(Clone)]
 pub struct SessionStore {
     // RwLock so concurrent reads (validate_session on every request) don't serialize.
@@ -91,11 +95,15 @@ pub struct SessionStore {
     max_sessions_global: usize,
     /// `0` = unlimited concurrent sessions per username.
     max_sessions_per_user: usize,
+    /// Where browser sessions are saved so they survive a restart; `None` keeps them in memory.
+    file: Option<Arc<PathBuf>>,
 }
 
+#[derive(Serialize, Deserialize)]
 struct SessionData {
     actor: RequestActor,
-    created_at: Instant,
+    /// Unix seconds, so the age is still right after a restart.
+    created_at: u64,
     /// Opaque id for admin revoke (never the secret cookie token).
     public_id: String,
 }
@@ -113,6 +121,78 @@ pub struct SessionListEntry {
 
 const SESSION_TTL_SECS: u64 = 86400; // 24 hours
 
+const DEFAULT_SESSION_FILE: &str = "/var/lib/machina/sessions.json";
+
+fn unix_now() -> u64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_or(0, |d| d.as_secs())
+}
+
+impl SessionData {
+    fn age_secs(&self) -> u64 {
+        unix_now().saturating_sub(self.created_at)
+    }
+
+    fn live(&self) -> bool {
+        self.age_secs() < SESSION_TTL_SECS
+    }
+}
+
+/// Only the hash is stored, so a copy of the session file holds no usable cookie.
+fn token_key(token: &str) -> String {
+    hex::encode(Sha256::digest(token.as_bytes()))
+}
+
+/// `MACHINA_SESSION_FILE` overrides the path; set it empty to keep sessions in memory only.
+pub fn session_file_from_env() -> Option<PathBuf> {
+    let path =
+        std::env::var("MACHINA_SESSION_FILE").unwrap_or_else(|_| DEFAULT_SESSION_FILE.to_string());
+    (!path.is_empty()).then(|| PathBuf::from(path))
+}
+
+/// Saved sessions that are still valid. A file others could have read or written is ignored.
+fn load_sessions(path: &Path) -> HashMap<String, SessionData> {
+    let Ok(meta) = std::fs::metadata(path) else {
+        return HashMap::new();
+    };
+    if meta.permissions().mode() & 0o077 != 0 {
+        warn!(
+            "ignoring session file {}: it must be mode 0600",
+            path.display()
+        );
+        return HashMap::new();
+    }
+    let parsed = std::fs::read(path)
+        .map_err(|e| e.to_string())
+        .and_then(|raw| {
+            serde_json::from_slice::<HashMap<String, SessionData>>(&raw).map_err(|e| e.to_string())
+        });
+    match parsed {
+        Ok(mut sessions) => {
+            let latest = unix_now() + 300;
+            sessions.retain(|_, data| data.live() && data.created_at <= latest);
+            sessions
+        }
+        Err(e) => {
+            warn!("ignoring session file {}: {e}", path.display());
+            HashMap::new()
+        }
+    }
+}
+
+fn write_sessions(path: &Path, sessions: &HashMap<String, SessionData>) -> std::io::Result<()> {
+    let tmp = path.with_extension("tmp");
+    let _ = std::fs::remove_file(&tmp);
+    let mut file = std::fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .mode(0o600)
+        .open(&tmp)?;
+    file.write_all(&serde_json::to_vec(sessions)?)?;
+    std::fs::rename(&tmp, path)
+}
+
 struct WsTokenData {
     actor: RequestActor,
     created_at: Instant,
@@ -127,6 +207,24 @@ impl SessionStore {
             native: crate::native_auth::NativeAuthStore::new(),
             max_sessions_global: max_sessions_global.max(1),
             max_sessions_per_user,
+            file: None,
+        }
+    }
+
+    /// Restore sessions saved at `path` and keep it up to date from now on.
+    pub fn persist_to(mut self, path: PathBuf) -> Self {
+        self.sessions = Arc::new(RwLock::new(load_sessions(&path)));
+        self.file = Some(Arc::new(path));
+        self
+    }
+
+    /// Called with the write lock held, so saves land in the order of the changes.
+    fn save(&self, sessions: &HashMap<String, SessionData>) {
+        let Some(path) = &self.file else { return };
+        if let Err(e) = write_sessions(path, sessions) {
+            // An out-of-date file could bring a signed-out session back after a restart.
+            let _ = std::fs::remove_file(path.as_path());
+            warn!("could not save sessions to {}: {e}", path.display());
         }
     }
 
@@ -135,19 +233,14 @@ impl SessionStore {
         let sessions = self.sessions.read().unwrap_or_else(|e| e.into_inner());
         sessions
             .values()
-            .filter(|d| {
-                d.created_at.elapsed().as_secs() < SESSION_TTL_SECS && d.actor.username == username
-            })
+            .filter(|d| d.live() && d.actor.username == username)
             .count()
     }
 
     /// Non-expired browser cookie sessions (API tokens are not counted).
     pub fn active_session_count(&self) -> usize {
         let sessions = self.sessions.read().unwrap_or_else(|e| e.into_inner());
-        sessions
-            .values()
-            .filter(|d| d.created_at.elapsed().as_secs() < SESSION_TTL_SECS)
-            .count()
+        sessions.values().filter(|d| d.live()).count()
     }
 
     fn create_session(&self, actor: RequestActor) -> String {
@@ -160,7 +253,7 @@ impl SessionStore {
         let mut sessions = self.sessions.write().unwrap_or_else(|e| e.into_inner());
 
         // Purge expired sessions
-        sessions.retain(|_, data| data.created_at.elapsed().as_secs() < SESSION_TTL_SECS);
+        sessions.retain(|_, data| data.live());
 
         // Global cap only (oldest session anywhere).
         if sessions.len() >= self.max_sessions_global {
@@ -192,13 +285,14 @@ impl SessionStore {
         }
 
         sessions.insert(
-            token.clone(),
+            token_key(&token),
             SessionData {
                 actor,
-                created_at: Instant::now(),
+                created_at: unix_now(),
                 public_id,
             },
         );
+        self.save(&sessions);
         token
     }
 
@@ -206,8 +300,8 @@ impl SessionStore {
         // Use a read lock so concurrent requests don't serialize. Expired entries are
         // pruned lazily in the write paths (create_session, list_browser_sessions).
         let sessions = self.sessions.read().unwrap_or_else(|e| e.into_inner());
-        let data = sessions.get(token)?;
-        if data.created_at.elapsed().as_secs() < SESSION_TTL_SECS {
+        let data = sessions.get(&token_key(token))?;
+        if data.live() {
             Some(data.actor.clone())
         } else {
             None
@@ -217,8 +311,8 @@ impl SessionStore {
     /// Public id for the given session cookie token, if still valid.
     pub fn session_public_id(&self, token: &str) -> Option<String> {
         let sessions = self.sessions.read().unwrap_or_else(|e| e.into_inner());
-        sessions.get(token).and_then(|data| {
-            if data.created_at.elapsed().as_secs() < SESSION_TTL_SECS {
+        sessions.get(&token_key(token)).and_then(|data| {
+            if data.live() {
                 Some(data.public_id.clone())
             } else {
                 None
@@ -226,14 +320,14 @@ impl SessionStore {
         })
     }
 
-    /// All non-expired browser sessions (in-memory).
+    /// All non-expired browser sessions.
     pub fn list_browser_sessions(&self, current_public_id: Option<&str>) -> Vec<SessionListEntry> {
         let mut sessions = self.sessions.write().unwrap_or_else(|e| e.into_inner());
-        sessions.retain(|_, data| data.created_at.elapsed().as_secs() < SESSION_TTL_SECS);
+        sessions.retain(|_, data| data.live());
         let mut out: Vec<SessionListEntry> = sessions
             .values()
             .map(|data| {
-                let age = data.created_at.elapsed().as_secs();
+                let age = data.age_secs();
                 SessionListEntry {
                     session_id: data.public_id.clone(),
                     username: data.actor.username.clone(),
@@ -257,6 +351,7 @@ impl SessionStore {
             .map(|(t, _)| t.clone());
         if let Some(t) = token {
             sessions.remove(&t);
+            self.save(&sessions);
             return true;
         }
         false
@@ -264,7 +359,9 @@ impl SessionStore {
 
     pub fn remove_session(&self, token: &str) {
         let mut sessions = self.sessions.write().unwrap_or_else(|e| e.into_inner());
-        sessions.remove(token);
+        if sessions.remove(&token_key(token)).is_some() {
+            self.save(&sessions);
+        }
     }
 
     /// Short-lived WebSocket token (reusable until expiry — supports React remount / reconnect).
@@ -1924,6 +2021,48 @@ mod rate_limit_tests {
         assert!(pam_non_root_hint_for(None).is_none());
         let h = pam_non_root_hint_for(Some(1000)).unwrap();
         assert!(h.contains("unix_chkpwd") && h.contains("1000"));
+    }
+
+    #[test]
+    fn sessions_survive_a_restart_until_signed_out() {
+        let dir = std::env::temp_dir().join(format!("machina-sessions-{}", rand::random::<u64>()));
+        std::fs::create_dir(&dir).unwrap();
+        let path = dir.join("sessions.json");
+        let open = || SessionStore::new(10, 0).persist_to(path.clone());
+        let actor = browser_actor("sus".into(), None, Role::Admin, AuthSource::Pam);
+
+        let token = open().create_session(actor.clone());
+        let saved = std::fs::read_to_string(&path).unwrap();
+        assert!(!saved.contains(&token));
+        let mode = std::fs::metadata(&path).unwrap().permissions().mode();
+        assert_eq!(mode & 0o777, 0o600);
+
+        let restarted = open();
+        assert_eq!(restarted.validate_session(&token).unwrap().username, "sus");
+        restarted.remove_session(&token);
+        assert!(open().validate_session(&token).is_none());
+
+        let revoked = open().create_session(actor.clone());
+        let store = open();
+        let id = store.session_public_id(&revoked).unwrap();
+        assert!(store.revoke_session_by_public_id(&id));
+        assert!(open().validate_session(&revoked).is_none());
+
+        // A file other users can read is not trusted.
+        let token = open().create_session(actor.clone());
+        std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o644)).unwrap();
+        assert!(open().validate_session(&token).is_none());
+
+        // Age carries over a restart, so an expired session stays expired.
+        let old = SessionData {
+            actor,
+            created_at: unix_now() - SESSION_TTL_SECS,
+            public_id: "old".into(),
+        };
+        std::fs::remove_file(&path).unwrap();
+        write_sessions(&path, &HashMap::from([(token_key("old"), old)])).unwrap();
+        assert!(open().validate_session("old").is_none());
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     // Env var + global state: kept in one test to avoid races with parallel tests.

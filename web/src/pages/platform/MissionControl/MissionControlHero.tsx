@@ -2,11 +2,9 @@
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
 import { countAlertNotices } from '../../../utils/fleetAlerts'
-import { AlertTriangle, Search } from 'lucide-react'
+import { AlertTriangle } from 'lucide-react'
 import { Link } from 'react-router'
 import { formatFleetDisplayTitle } from '../../../utils/fleetDisplayName'
-import { dispatchOpenSpotlight } from '../../../utils/platformJarvisShell'
-import MissionControlHeroArt from './MissionControlHeroArt'
 import type { MissionControlFleetState } from './useMissionControlFleet'
 
 type Props = {
@@ -16,7 +14,7 @@ type Props = {
 }
 
 export default function MissionControlHero({ state, warnings, onCreateVm }: Props) {
-  const { cluster, hosts, running, onlineHosts, storagePct, needsAttention, attentionMode, setAttentionMode } = state
+  const { cluster, hosts, onlineHosts, needsAttention, attentionMode, setAttentionMode } = state
   const fleetTitle = formatFleetDisplayTitle(cluster, hosts)
   const healthy = !state.loading && hosts.length > 0 && warnings === 0 && onlineHosts === hosts.length
 
@@ -73,14 +71,6 @@ export default function MissionControlHero({ state, warnings, onCreateVm }: Prop
           <button type="button" onClick={onCreateVm} className="btn-primary">
             New VM
           </button>
-          <Link to="/platform/vms" className="apple-text-link">
-            Machine Finder <span aria-hidden>›</span>
-          </Link>
-          <button type="button" className="apple-text-link" onClick={() => dispatchOpenSpotlight()}>
-            <Search className="w-4 h-4" />
-            Search
-            <span className="font-mono text-[12px] text-[var(--text-muted)] ml-1">⌘K</span>
-          </button>
           {needsAttention > 0 && (
             <button
               type="button"
@@ -93,18 +83,7 @@ export default function MissionControlHero({ state, warnings, onCreateVm }: Prop
             </button>
           )}
         </div>
-        {!state.loading && !controlPlaneDown && !standalone ? (
-          <MissionControlHeroArt hosts={hosts.length} online={onlineHosts} running={running} />
-        ) : null}
-        {!state.loading && !controlPlaneDown && !standalone ? (
-          <ul className="nl-chip-row" aria-label="Fleet status">
-            <li className="nl-chip" data-tone={onlineHosts === hosts.length && hosts.length > 0 ? 'ok' : 'warn'}><i aria-hidden />{onlineHosts}/{hosts.length} hosts online</li>
-            <li className="nl-chip" data-tone="info"><i aria-hidden />{running} VM{running === 1 ? '' : 's'} running</li>
-            <li className="nl-chip" data-tone={warnings > 0 ? 'warn' : 'ok'}><i aria-hidden />{warnings > 0 ? `${warnings} alert${warnings === 1 ? '' : 's'}` : 'No alerts'}</li>
-          </ul>
-        ) : null}
       </header>
-
     </>
   )
 }

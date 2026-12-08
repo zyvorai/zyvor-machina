@@ -2,25 +2,18 @@
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
 import { Link } from 'react-router'
-import { Camera, Layers, Monitor, Network, Plus, ShieldCheck, Tv } from 'lucide-react'
+import { Camera, Layers, Network, ShieldCheck, Tv } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
-
-type Props = {
-  onCreateVm: () => void
-}
 
 const DESTINATIONS: Array<{
   id: string
   label: string
   subtitle: string
-  href?: string
-  action?: 'create'
+  href: string
   icon: LucideIcon
   from: string
   to: string
 }> = [
-  { id: 'finder', label: 'Machine Finder', subtitle: 'Inventory, power, migrate', href: '/platform/vms', icon: Monitor, from: '#0a84ff', to: '#5e5ce6' },
-  { id: 'create', label: 'Create a VM', subtitle: 'Four steps from image to boot', action: 'create', icon: Plus, from: '#30d158', to: '#0a84ff' },
   { id: 'live-wall', label: 'Live Preview Wall', subtitle: 'Live VNC thumbnails of running VMs', href: '/platform/mission-control/live', icon: Tv, from: '#bf5af2', to: '#ff375f' },
   { id: 'security', label: 'Security', subtitle: 'Firewall, risk, compliance', href: '/platform/zeus/security', icon: ShieldCheck, from: '#ff9f0a', to: '#ff375f' },
   { id: 'recovery', label: 'Recovery', subtitle: 'Snapshots and backups', href: '/platform/backups', icon: Camera, from: '#64d2ff', to: '#0a84ff' },
@@ -28,7 +21,7 @@ const DESTINATIONS: Array<{
   { id: 'network', label: 'Network', subtitle: 'Path and topology', href: '/platform/network-canvas', icon: Network, from: '#5e5ce6', to: '#64d2ff' },
 ]
 
-export default function MissionControlLaunchpad({ onCreateVm }: Props) {
+export default function MissionControlLaunchpad() {
   return (
     <section className="apple-section" data-testid="mission-control-launchpad">
       <p className="apple-eyebrow">Explore</p>
@@ -52,15 +45,9 @@ export default function MissionControlLaunchpad({ onCreateVm }: Props) {
           )
           return (
             <li key={d.id}>
-              {d.action === 'create' ? (
-                <button type="button" className="nl-tile" style={{ ['--tile-glow' as string]: d.from }} onClick={onCreateVm}>
-                  {body}
-                </button>
-              ) : (
-                <Link to={d.href!} className="nl-tile" style={{ ['--tile-glow' as string]: d.from }}>
-                  {body}
-                </Link>
-              )}
+              <Link to={d.href} className="nl-tile" style={{ ['--tile-glow' as string]: d.from }}>
+                {body}
+              </Link>
             </li>
           )
         })}

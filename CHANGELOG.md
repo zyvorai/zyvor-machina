@@ -15,6 +15,15 @@
 - **"Needs attention" says why**, with links. The setup checklist no longer marks failover done on a single host.
 - **Task counts.** Failed counts all recent failures, not only those among the newest tasks; KubeVirt inventory runs
   are hidden as routine; the Templates page no longer links to itself.
+- **Home page redrawn.** One card per machine shows how full it is and names the apps and VMs on it, replacing the
+  illustration, topology diagram, pulse tiles, capacity gauges and summary cards that repeated the same figures. The
+  checklist shrinks to one line once most steps are done; the destination cards are no longer underlined. The monthly
+  cost estimate from the old summary card is not shown.
+- **Fewer repeats on the home page.** Machine Finder, Search, Create a VM and Recovery are no longer offered twice or
+  more; the top bar and one button each remain.
+- **Sign-ins survive a restart.** The daemon saves browser sessions (token hashes only, mode 0600) in
+  `/var/lib/machina/sessions.json`, so a deploy no longer signs you out. The 24-hour limit, sign-out and admin revoke
+  work as before; set `MACHINA_SESSION_FILE=` (empty) to keep sessions in memory only.
 - **Dependency updates.** `jsonwebtoken` 12 (moves `rsa` to 0.10) and DOMPurify 3.5.1 in the docs site.
 - **Older tasks stay visible.** Routine upkeep is left out by the controller before the newest 200 are taken, so it no
   longer crowds your own operations off the Tasks page.
