@@ -238,16 +238,22 @@ fn plan(
     }
 
     // The platform agent writes `<vm>-cloud-init.iso` next to the disk; it is attached
-    // as a CD, so it is not one of the disks.
+    // as a CD, so it is not one of the disks. After a snapshot revert the CD is an overlay
+    // on it, and only the snapshot's saved definition still names the ISO.
     let seed_iso = format!("{vm}-cloud-init.iso");
-    for cd in current.iter().filter(|d| d.device == "cdrom") {
-        let p = Path::new(&cd.path);
-        if p.file_name().is_some_and(|n| n == seed_iso.as_str())
-            && current
-                .iter()
-                .any(|d| d.device == "disk" && Path::new(&d.path).parent() == p.parent())
-        {
-            files.insert(cd.path.clone());
+    let saved = snapshot_xmls
+        .iter()
+        .map(|snap| file_disks(section(snap, "<domain ", "</domain>")));
+    for definition in std::iter::once(current.clone()).chain(saved) {
+        for cd in definition.iter().filter(|d| d.device == "cdrom") {
+            let p = Path::new(&cd.path);
+            if p.file_name().is_some_and(|n| n == seed_iso.as_str())
+                && definition
+                    .iter()
+                    .any(|d| d.device == "disk" && Path::new(&d.path).parent() == p.parent())
+            {
+                files.insert(cd.path.clone());
+            }
         }
     }
 
@@ -439,14 +445,48 @@ mod tests {
                  </devices></domain>"
             )
         };
-        let files = |iso: &str, in_use: &[&str]| {
-            plan("web", &xml(iso), &[], &set(&[]), &set(in_use)).files
-        };
-        assert_eq!(files("/img/web-cloud-init.iso", &[]), ["/img/web-cloud-init.iso"]);
+        let files =
+            |iso: &str, in_use: &[&str]| plan("web", &xml(iso), &[], &set(&[]), &set(in_use)).files;
+        assert_eq!(
+            files("/img/web-cloud-init.iso", &[]),
+            ["/img/web-cloud-init.iso"]
+        );
         assert!(files("/img/web-cloud-init.iso", &["/img/web-cloud-init.iso"]).is_empty());
         assert!(files("/img/db-cloud-init.iso", &[]).is_empty());
         assert!(files("/isos/web-cloud-init.iso", &[]).is_empty());
         assert!(files("/img/installer.iso", &[]).is_empty());
+    }
+
+    #[test]
+    fn removes_the_agent_seed_iso_after_a_snapshot_revert() {
+        let current = "<domain type='kvm'><devices>
+          <disk type='file' device='disk'><source file='/img/web.1700'/><target dev='vda'/></disk>
+          <disk type='file' device='cdrom'><source file='/img/web-cloud-init.1700'/><target dev='sda'/></disk>
+        </devices></domain>";
+        let snapshot = "<domainsnapshot><name>s1</name>
+          <disks>
+            <disk name='vda' snapshot='external' type='file'><source file='/img/web.1700'/></disk>
+            <disk name='sda' snapshot='external' type='file'><source file='/img/web-cloud-init.1700'/></disk>
+          </disks>
+          <domain type='kvm'><devices>
+            <disk type='file' device='disk'><source file='/img/web.qcow2'/><target dev='vda'/></disk>
+            <disk type='file' device='cdrom'><source file='/img/web-cloud-init.iso'/><target dev='sda'/></disk>
+          </devices></domain>
+        </domainsnapshot>";
+        let files = |in_use: &[&str]| {
+            plan(
+                "web",
+                current,
+                &[snapshot.to_string()],
+                &set(&["/img/web.qcow2"]),
+                &set(in_use),
+            )
+            .files
+        };
+        assert!(files(&[]).iter().any(|f| f == "/img/web-cloud-init.iso"));
+        assert!(!files(&["/img/web-cloud-init.iso"])
+            .iter()
+            .any(|f| f == "/img/web-cloud-init.iso"));
     }
 
     #[test]

@@ -33,6 +33,7 @@ import { cinemaHubPath, studioHubPath } from '../../../utils/consoleExperienceMo
 import { DetailPanel } from '../DetailPanel'
 import type { FleetCommandCenterProps } from './fleetCommandCenterTypes'
 import { useForceStopConfirm } from '../../../hooks/useForceStopConfirm'
+import { commandCenterHint } from './commandCenterHint'
 
 export default function FleetCommandCenter({
   selectedVm,
@@ -252,11 +253,7 @@ export default function FleetCommandCenter({
         <Sparkles className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[#0a84ff]" />
         <p className="text-[var(--text-secondary)]">
           <span className="font-medium text-[var(--text-primary)]">Zyra — </span>
-          {healthScore != null && healthScore < 70
-            ? 'Health score is low. Review backups and guest agent connectivity.'
-            : selectedVm.guest_ip
-              ? 'Machine is reachable. Console and SSH are ready.'
-              : 'No guest IP yet. Check network and guest tools.'}
+          {commandCenterHint(vmState, healthScore, selectedVm.guest_ip)}
         </p>
       </div>
     </div>
