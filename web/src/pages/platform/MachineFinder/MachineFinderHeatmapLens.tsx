@@ -25,7 +25,7 @@ export default function MachineFinderHeatmapLens() {
     <div className="card p-4 space-y-3" data-testid="machine-finder-heatmap">
       <div className="flex items-center justify-between">
         <h2 className="font-medium text-[var(--text-primary)]">Fleet heatmap</h2>
-        <Link to="/platform/zyra" className="btn-secondary text-xs">Open Zyra OS</Link>
+        <Link to="/platform/zyra" className="btn-secondary text-xs">Open Zyra Assistant</Link>
       </div>
       {data.hotspots?.length > 0 && (
         <p className="text-sm text-amber-700/90">Hotspots: {data.hotspots.join(', ')}</p>

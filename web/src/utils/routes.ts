@@ -484,7 +484,7 @@ export const routeLabels: Record<string, string> = {
   '/platform/marketplace': 'Marketplace',
   '/platform/upgrade': 'Agent Upgrades',
   '/fleet': 'Fleet',
-  '/platform/zyra': 'Zyra OS',
+  '/platform/zyra': 'Zyra Assistant',
   '/platform/zeus/security': 'Security Center',
   '/platform/zyra/rightsizing': 'Rightsizing',
   '/platform/zyra/incidents': 'Incidents',

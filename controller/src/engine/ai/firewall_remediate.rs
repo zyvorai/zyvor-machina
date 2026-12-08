@@ -83,7 +83,7 @@ pub async fn propose(pool: &DbPool) -> anyhow::Result<FirewallRemediateProposal>
                 host_id: host_id.to_string(),
                 hostname,
                 label: "Firewall drift detected".into(),
-                review: "Rules changed outside Zyra OS — review or revert to baseline".into(),
+                review: "Rules changed outside Machina — review or revert to baseline".into(),
                 action: "investigate_drift".into(),
                 risk: "Warning".into(),
                 priority: 2,

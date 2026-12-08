@@ -104,7 +104,7 @@ export default function PlatformIntegrations({ embedded }: { embedded?: boolean 
 
         <MacGlassPanel title="Desktop density">
           <p className="text-sm text-[var(--text-muted)] mb-3">
-            Start with <strong className="text-[var(--text-primary)]">Normal</strong> for a clean Finder-style desktop. Switch to Power or Advanced when you need Zeus, firewall modules, and the full menus.
+            Start with <strong className="text-[var(--text-primary)]">Normal</strong> for a simpler menu. Switch to Power or Advanced when you need the firewall modules, and the full menus.
           </p>
           <PlatformDesktopTierPicker tier={tier} onChange={setTier} />
         </MacGlassPanel>
