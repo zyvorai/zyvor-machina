@@ -28,6 +28,7 @@ import { useActiveWorkspace } from '../../hooks/useActiveWorkspace'
 import { useToastContext } from '../../contexts/ToastContext'
 import { formatUserError } from '../../utils/apiError'
 import { hubLinkClasses, statusToneClass } from '../../utils/semanticColors'
+import { rowAction } from '../../utils/rowAction'
 
 type TabId = 'users' | 'workspaces'
 
@@ -309,7 +310,7 @@ export default function PlatformUsers({ embedded }: { embedded?: boolean } = {})
                         <tr
                           key={w.name}
                           className="cursor-pointer hover:bg-[var(--surface-hover)]"
-                          onClick={() => switchWorkspace(w.name)}
+                          {...rowAction(() => switchWorkspace(w.name))}
                         >
                           <td className="font-medium text-[var(--text-primary)]">
                             {w.name}

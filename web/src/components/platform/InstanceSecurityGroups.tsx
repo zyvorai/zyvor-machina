@@ -11,9 +11,11 @@ import {
   type NativeSecurityGroup,
 } from '../../api/securityGroups'
 import { formatUserError } from '../../utils/apiError'
+import { useConfirmAction } from '../../hooks/useConfirmAction'
 
 /** The security groups on one instance, with what the datapath says about each (advisory / enforced / auditing …). */
 export default function InstanceSecurityGroups({ vmId }: { vmId: string }) {
+  const [ask, confirmDialog] = useConfirmAction()
   const [attached, setAttached] = useState<NativeSecurityGroup[] | null>(null)
   const [all, setAll] = useState<NativeSecurityGroup[]>([])
   const [pick, setPick] = useState('')
@@ -65,7 +67,7 @@ export default function InstanceSecurityGroups({ vmId }: { vmId: string }) {
             <button
               type="button"
               className="ml-auto px-2 py-1 text-xs rounded border border-[var(--apple-hairline)]"
-              onClick={() => void act(() => detachInstanceSecurityGroup(vmId, g.id))}
+              onClick={() => ask({ title: `Detach ${g.name}?`, message: 'Its rules stop applying to this instance, which can open it to more traffic.', confirmLabel: 'Detach', run: () => act(() => detachInstanceSecurityGroup(vmId, g.id)) })}
             >
               Detach
             </button>
@@ -93,6 +95,7 @@ export default function InstanceSecurityGroups({ vmId }: { vmId: string }) {
           Attach
         </button>
       </div>
+      {confirmDialog}
     </section>
   )
 }

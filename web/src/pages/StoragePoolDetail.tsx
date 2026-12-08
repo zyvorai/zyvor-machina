@@ -15,6 +15,7 @@ import {
   ArrowLeft, Play, Square, RefreshCw, Trash2, HardDrive, Plus, Code,
   X, Copy, Maximize, ToggleLeft, ToggleRight, Download,
 } from 'lucide-react'
+import ModalBackdrop from '../components/ModalBackdrop'
 
 export default function StoragePoolDetail() {
   const { pool: poolName } = useParams<{ pool: string }>()
@@ -293,7 +294,7 @@ export default function StoragePoolDetail() {
       <ConfirmDialog open={!!deleteTarget} title="Delete Volume" message={`Delete volume '${deleteTarget?.vol}'?`} confirmLabel="Delete" onConfirm={handleDeleteVol} onCancel={() => setDeleteTarget(null)} />
 
       {resizeTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm" onClick={() => setResizeTarget(null)}>
+        <ModalBackdrop label="Resize volume" onClose={() => setResizeTarget(null)}>
           <div className="bg-[var(--apple-surface-elevated)] border border-[var(--apple-hairline)] rounded-2xl shadow-2xl w-full max-w-md mx-4" onClick={(e) => e.stopPropagation()}>
             <div className="p-5 border-b border-[var(--apple-hairline)] flex items-center justify-between">
               <span className="text-lg font-semibold">Resize Volume</span>
@@ -311,11 +312,11 @@ export default function StoragePoolDetail() {
               <button onClick={handleResize} disabled={!(parseFloat(resizeGb) > 0)} className="btn-primary text-sm disabled:opacity-40 disabled:cursor-not-allowed">Resize</button>
             </div>
           </div>
-        </div>
+        </ModalBackdrop>
       )}
 
       {cloneTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm" onClick={() => setCloneTarget(null)}>
+        <ModalBackdrop label="Clone volume" onClose={() => setCloneTarget(null)}>
           <div className="bg-[var(--apple-surface-elevated)] border border-[var(--apple-hairline)] rounded-2xl shadow-2xl w-full max-w-md mx-4" onClick={(e) => e.stopPropagation()}>
             <div className="p-5 border-b border-[var(--apple-hairline)] flex items-center justify-between">
               <span className="text-lg font-semibold">Clone Volume</span>
@@ -333,11 +334,11 @@ export default function StoragePoolDetail() {
               <button onClick={handleClone} className="px-4 py-2 bg-green-600 hover:bg-green-500 rounded-lg text-sm text-white font-medium transition">Clone</button>
             </div>
           </div>
-        </div>
+        </ModalBackdrop>
       )}
 
       {showCreateVol && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm" onClick={() => setShowCreateVol(false)}>
+        <ModalBackdrop label="Create volume" onClose={() => setShowCreateVol(false)}>
           <div className="bg-[var(--apple-surface-elevated)] border border-[var(--apple-hairline)] rounded-2xl shadow-2xl w-full max-w-md mx-4" onClick={(e) => e.stopPropagation()}>
             <div className="p-5 border-b border-[var(--apple-hairline)] flex items-center justify-between">
               <span className="text-lg font-semibold">Create Volume</span>
@@ -366,7 +367,7 @@ export default function StoragePoolDetail() {
               <button onClick={handleCreateVol} disabled={creatingVol || !newVolName.trim() || !(parseFloat(newVolCapacity) > 0)} className="btn-primary text-sm disabled:opacity-40 disabled:cursor-not-allowed">{creatingVol ? 'Creating…' : 'Create'}</button>
             </div>
           </div>
-        </div>
+        </ModalBackdrop>
       )}
       </>
       )}

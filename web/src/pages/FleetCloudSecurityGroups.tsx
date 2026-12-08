@@ -26,6 +26,7 @@ import { TahoeTableWrap, TahoeToolbar } from '../components/platform/tahoe/Tahoe
 import { formatUserError } from '../utils/apiError'
 import { statusActionLinkClasses } from '../utils/semanticColors'
 import { Loader2, RefreshCw, Shield } from 'lucide-react'
+import { rowAction } from '../utils/rowAction'
 
 // Native security groups — this feature is libvirt/SQLite-native and does not
 // depend on a wired external cloud (there's no old external-cloud gate
@@ -207,7 +208,7 @@ function FleetCloudSecurityGroupsContent() {
                 {filteredGroups.map((g) => (
                   <tr
                     key={g.id}
-                    onClick={() => setSelectedId(g.id)}
+                    {...rowAction(() => setSelectedId(g.id))}
                     className={`cursor-pointer ${selectedId === g.id ? 'bg-[var(--accent-soft)]' : ''}`}
                   >
                     <td>

@@ -1034,22 +1034,6 @@ div.fixed.inset-0 { margin-block: 0 !important; }
   border-radius: 0.375rem;
 }
 
-.mac-wallpaper-swatch-tahoe {
-  background: linear-gradient(135deg, rgb(8, 12, 22), rgb(30, 58, 95));
-}
-
-.mac-wallpaper-swatch-aurora {
-  background: linear-gradient(135deg, rgb(10, 8, 24), rgb(124, 58, 237));
-}
-
-.mac-wallpaper-swatch-midnight {
-  background: linear-gradient(135deg, rgb(0, 0, 0), rgb(15, 23, 42));
-}
-
-.mac-wallpaper-swatch-ocean {
-  background: linear-gradient(135deg, rgb(2, 10, 18), rgb(6, 78, 120));
-}
-
 .mac-popout-root {
   border: 1px solid rgba(255, 255, 255, 0.08);
 }

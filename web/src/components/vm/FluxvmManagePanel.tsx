@@ -11,6 +11,7 @@ import { createSnapshot, deleteSnapshot, listSnapshots, revertSnapshot, type Sna
 import { deleteBackup, fetchBackups, restoreBackup, triggerBackup, type BackupInfo } from '../../api/backup'
 import { formatUserError } from '../../utils/apiError'
 import { useToastContext } from '../../contexts/ToastContext'
+import { useConfirmAction } from '../../hooks/useConfirmAction'
 
 /** What each FluxVM engine supports from Machina. */
 export function fluxvmCaps(engine?: string | null) {
@@ -57,6 +58,7 @@ const heading = 'text-sm font-semibold text-[var(--text-primary)] flex items-cen
 const hint = 'text-xs text-[var(--text-muted)]'
 
 export default function FluxvmManagePanel({ name, engine, state, vcpus, memoryMb, interfaces, cdroms = [], disks = [], onChanged }: Props) {
+  const [ask, confirmDialog] = useConfirmAction()
   const toast = useToastContext()
   const caps = fluxvmCaps(engine)
   const running = state === 'running'
@@ -278,9 +280,9 @@ export default function FluxvmManagePanel({ name, engine, state, vcpus, memoryMb
                 <span className="font-mono text-xs">{s.name}</span>
                 {s.creation_time > 0 && <span className="text-xs text-[var(--text-muted)]">{new Date(s.creation_time * 1000).toLocaleString()}</span>}
                 <button type="button" className="btn-ghost text-xs inline-flex items-center gap-1" disabled={busy !== null}
-                  onClick={() => run(`restore-${s.name}`, () => revertSnapshot(name, s.name, conn), `Restored ${s.name}`)}><RotateCcw className="w-3 h-3" /> Restore</button>
+                  onClick={() => ask({ title: `Restore snapshot ${s.name}?`, message: 'The machine goes back to this snapshot. Everything written since is lost.', confirmLabel: 'Restore', run: () => run(`restore-${s.name}`, () => revertSnapshot(name, s.name, conn), `Restored ${s.name}`) })}><RotateCcw className="w-3 h-3" /> Restore</button>
                 <button type="button" className="btn-ghost text-xs inline-flex items-center gap-1" disabled={busy !== null}
-                  onClick={() => run(`del-${s.name}`, () => deleteSnapshot(name, s.name, conn), `Deleted ${s.name}`)}><Trash2 className="w-3 h-3" /> Delete</button>
+                  onClick={() => ask({ title: `Delete snapshot ${s.name}?`, message: 'You will not be able to go back to this point. This cannot be undone.', confirmLabel: 'Delete', run: () => run(`del-${s.name}`, () => deleteSnapshot(name, s.name, conn), `Deleted ${s.name}`) })}><Trash2 className="w-3 h-3" /> Delete</button>
               </li>
             ))}
           </ul>
@@ -306,9 +308,9 @@ export default function FluxvmManagePanel({ name, engine, state, vcpus, memoryMb
                   <span className="font-mono text-xs">{b.id}</span>
                   <span className="text-xs text-[var(--text-muted)]">{b.size}</span>
                   <button type="button" className="btn-ghost text-xs disabled:opacity-50" disabled={busy !== null || running} title={running ? 'Stop the VM first' : undefined}
-                    onClick={() => run(`brestore-${b.id}`, () => restoreBackup({ backup_id: b.id, backend: conn, vm_name: name }), `Restored ${b.id}`)}>Restore</button>
+                    onClick={() => ask({ title: `Restore backup ${b.id}?`, message: 'The disk is overwritten with this backup. Everything written since is lost.', confirmLabel: 'Restore', run: () => run(`brestore-${b.id}`, () => restoreBackup({ backup_id: b.id, backend: conn, vm_name: name }), `Restored ${b.id}`) })}>Restore</button>
                   <button type="button" className="btn-ghost text-xs" disabled={busy !== null}
-                    onClick={() => run(`bdel-${b.id}`, () => deleteBackup(b.id, conn), `Deleted ${b.id}`)}>Delete</button>
+                    onClick={() => ask({ title: `Delete backup ${b.id}?`, message: 'The backup file is removed. This cannot be undone.', confirmLabel: 'Delete', run: () => run(`bdel-${b.id}`, () => deleteBackup(b.id, conn), `Deleted ${b.id}`) })}>Delete</button>
                 </li>
               ))}
             </ul>
@@ -354,6 +356,7 @@ export default function FluxvmManagePanel({ name, engine, state, vcpus, memoryMb
           </button>
         </div>
       )}
+      {confirmDialog}
     </div>
   )
 }

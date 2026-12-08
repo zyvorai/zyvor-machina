@@ -52,6 +52,7 @@ import {
 import { useToastContext } from '../../contexts/ToastContext'
 import { formatUserError } from '../../utils/apiError'
 import {statusBadgeClasses, hubLinkClasses} from '../../utils/semanticColors'
+import ModalBackdrop from '../../components/ModalBackdrop'
 
 type TabId = 'disks' | 'pools' | 'tiers' | 'sla'
 
@@ -663,7 +664,7 @@ export default function PlatformStorage() {
         }}
       />
       {resizePool && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm" onClick={() => setResizePool(null)}>
+        <ModalBackdrop label="Edit pool capacity" onClose={() => setResizePool(null)}>
           <div className="bg-[var(--apple-surface-elevated)] border border-[var(--apple-hairline)] rounded-2xl shadow-2xl w-full max-w-sm mx-4" onClick={(e) => e.stopPropagation()}>
             <div className="p-5 border-b border-[var(--apple-hairline)]">
               <span className="text-lg font-semibold">Edit pool capacity</span>
@@ -714,7 +715,7 @@ export default function PlatformStorage() {
               </button>
             </div>
           </div>
-        </div>
+        </ModalBackdrop>
       )}
     </PlatformPageChrome>
   )

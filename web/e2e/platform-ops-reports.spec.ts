@@ -8,7 +8,7 @@ test('Reports runbooks tab executes catalog playbook', async ({ page }) => {
   await mockPlatformApi(page, { tier: 'power' })
   await page.goto('/platform/reports?tab=runbooks')
   await expect(page.getByText('Host offline recovery')).toBeVisible({ timeout: 15_000 })
-  await page.getByRole('button', { name: 'Execute' }).click()
+  await page.getByRole('button', { name: 'Show steps' }).click()
   await expect(page.getByRole('dialog')).toBeVisible({ timeout: 10_000 })
   await expect(page.getByRole('dialog')).toContainText('Verify host heartbeat')
   await expect(page.getByRole('dialog')).toContainText('systemctl status libvirtd')
@@ -32,11 +32,11 @@ test('Operations hub links to runbooks', async ({ page }) => {
   await expect(page.getByText('Host offline recovery')).toBeVisible({ timeout: 15_000 })
 })
 
-test('Reports runbooks tab shows empty catalog and executions', async ({ page }) => {
+test('Reports runbooks tab shows empty catalog and history', async ({ page }) => {
   await mockPlatformApi(page, { tier: 'power', emptyRunbooks: true })
   await page.goto('/platform/reports?tab=runbooks')
   await expect(page.getByText('No runbooks')).toBeVisible({ timeout: 15_000 })
-  await expect(page.getByText('No runbook executions yet')).toBeVisible({ timeout: 15_000 })
+  await expect(page.getByText('Nothing here yet')).toBeVisible({ timeout: 15_000 })
 })
 
 test('Monitoring loads fleet summary', async ({ page }) => {

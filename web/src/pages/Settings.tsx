@@ -35,10 +35,12 @@ import {
 } from '../api/observability'
 import IdentitySsoPanel from '../components/IdentitySsoPanel'
 import { getMetricsTraces, type HttpTraceSpan } from '../api/metrics'
+import { useConfirmAction } from '../hooks/useConfirmAction'
 const SETTINGS_TABS = ['roles', 'tokens', 'alerts', 'webhooks', 'schedules', 'notifications', 'snapshots'] as const
 type Tab = (typeof SETTINGS_TABS)[number]
 
 export default function SettingsPage() {
+  const [ask, confirmDialog] = useConfirmAction()
   const [tab, setTab] = usePlatformTabState(SETTINGS_TABS, { defaultTab: 'roles' })
   const [loading, setLoading] = useState(true)
   const toast = useToastContext()
@@ -90,6 +92,8 @@ export default function SettingsPage() {
   const [httpTraces, setHttpTraces] = useState<HttpTraceSpan[] | null>(null)
   const [tracesLoading, setTracesLoading] = useState(false)
 
+  const [failed, setFailed] = useState<string[]>([])
+
   const load = useCallback(async () => {
     const results = await Promise.allSettled([
       listRoles(), listTokens(), listAlertRules(), listAlerts(),
@@ -114,6 +118,9 @@ export default function SettingsPage() {
     else setObsSettings(null)
     if (results[11].status === 'fulfilled') setIntegrations(results[11].value)
     else setIntegrations(null)
+    // An empty list and a list that could not be read look the same, so name the latter.
+    const lists = ['roles', 'API tokens', 'alert rules', 'alerts', 'webhooks', 'schedules', 'virtual machines', 'notification channels', 'snapshot schedules']
+    setFailed(lists.filter((_, i) => results[i].status === 'rejected'))
     setLoading(false)
   }, [])
 
@@ -147,6 +154,11 @@ export default function SettingsPage() {
       }
       contentLoading={loading}
     >
+      {failed.length > 0 && (
+        <p role="alert" className={`text-sm ${statusToneClass('error')}`}>
+          Could not load {failed.join(', ')}. Anything shown empty here may not be. Refresh to try again.
+        </p>
+      )}
       <p className="text-xs text-[var(--text-muted)] break-words">
         Libvirt secrets (Ceph, iSCSI, TLS, …) are managed on the{' '}
         <Link to="/secrets" className={`underline ${statusActionLinkClasses('info')}`}>Secrets</Link> page (define XML + optional base64 value).
@@ -665,7 +677,7 @@ export default function SettingsPage() {
                     <td className="px-6 py-3 text-sm">{t.username}</td>
                     <td className="px-6 py-3 text-xs"><span className="px-2 py-0.5 bg-[var(--surface-hover)] rounded">{t.role}</span></td>
                     <td className="px-6 py-3 text-xs text-[var(--text-muted)]">{t.created}</td>
-                    <td className="px-6 py-3 text-right"><button onClick={async () => { try { await deleteToken(t.token); toast.success('Deleted'); load() } catch (e: unknown) { toast.error(formatUserError(e)) } }} aria-label="Delete token" title="Delete token" className="p-1 hover:bg-red-600/20 rounded"><Trash2 className={`w-4 h-4 ${statusToneClass('error')}`} aria-hidden="true" /></button></td>
+                    <td className="px-6 py-3 text-right"><button onClick={() => ask({ title: `Delete token ${t.name}?`, message: 'Anything signing in with it stops working. This cannot be undone.', confirmLabel: 'Delete', run: async () => { try { await deleteToken(t.token); toast.success('Deleted'); load() } catch (e: unknown) { toast.error(formatUserError(e)) } } })} aria-label="Delete token" title="Delete token" className="p-1 hover:bg-red-600/20 rounded"><Trash2 className={`w-4 h-4 ${statusToneClass('error')}`} aria-hidden="true" /></button></td>
                   </tr>
                 ))}
                 {tokens.length === 0 && <tr><td colSpan={6} className="px-6 py-8 text-center text-[var(--text-muted)]">No API tokens. Create one to authenticate scripts and automation.</td></tr>}
@@ -873,6 +885,7 @@ export default function SettingsPage() {
           }
         }}
       />
+      {confirmDialog}
     </PageLayout>
   )
 }

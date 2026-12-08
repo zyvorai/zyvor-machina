@@ -10,6 +10,7 @@ import PageLayout from '../components/PageLayout'
 import { Shield, Trash2, RefreshCw, Search, Code, X, Plus } from 'lucide-react'
 import { formatUserError } from '../utils/apiError'
 import { statusToneClass } from '../utils/semanticColors'
+import ModalBackdrop from '../components/ModalBackdrop'
 
 const DEFAULT_FILTER_XML = `<filter name='my-filter' chain='root'>
   <rule action='accept' direction='in'>
@@ -142,7 +143,7 @@ export default function NWFiltersPage() {
       <ConfirmDialog open={!!deleteTarget} title="Delete Network Filter" message={`Delete filter '${deleteTarget}'?`} confirmLabel="Delete" onConfirm={handleDelete} onCancel={() => setDeleteTarget(null)} />
 
       {xmlContent !== null && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm" onClick={() => setXmlContent(null)}>
+        <ModalBackdrop label={xmlName} onClose={() => setXmlContent(null)}>
           <div className="bg-[var(--apple-surface-elevated)] border border-[var(--apple-hairline)] rounded-2xl shadow-2xl w-full max-w-3xl mx-4 max-h-[80vh] flex flex-col" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between p-5 border-b border-[var(--apple-hairline)]">
               <span className="text-lg font-semibold font-mono">{xmlName}</span>
@@ -150,11 +151,11 @@ export default function NWFiltersPage() {
             </div>
             <pre className="p-5 text-sm text-[var(--text-secondary)] overflow-auto whitespace-pre-wrap font-mono flex-1">{xmlContent}</pre>
           </div>
-        </div>
+        </ModalBackdrop>
       )}
 
       {showCreate && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm" onClick={() => setShowCreate(false)}>
+        <ModalBackdrop label="Create network filter" onClose={() => setShowCreate(false)}>
           <div className="bg-[var(--apple-surface-elevated)] border border-[var(--apple-hairline)] rounded-2xl shadow-2xl w-full max-w-3xl mx-4 max-h-[80vh] flex flex-col" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between p-5 border-b border-[var(--apple-hairline)]">
               <span className="text-lg font-semibold">Create Network Filter</span>
@@ -178,7 +179,7 @@ export default function NWFiltersPage() {
               </div>
             </div>
           </div>
-        </div>
+        </ModalBackdrop>
       )}
     </PageLayout>
   )

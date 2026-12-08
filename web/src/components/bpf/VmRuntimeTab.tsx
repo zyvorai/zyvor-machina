@@ -15,6 +15,7 @@ import {
 } from '../../api/bpf'
 import { statusPillClasses } from '../../utils/semanticColors'
 import { Empty, Metrics, headRowCls, rowCls, thCls, useBpfAction, useBpfLoad } from './shared'
+import { rowAction } from '../../utils/rowAction'
 
 const FEATURES: { id: BpfVmIntelFeature; label: string }[] = [
   { id: 'flight', label: 'KVM exits & vCPU scheduling' },
@@ -168,7 +169,7 @@ export default function VmRuntimeTab() {
                   <tr
                     key={v.name}
                     className={`${rowCls} cursor-pointer ${selected === v.name ? 'bg-[var(--border-subtle)]' : ''}`}
-                    onClick={() => setSelected(v.name)}
+                    {...rowAction(() => setSelected(v.name))}
                   >
                     <td className="py-1.5 pr-2 font-medium text-[#0071e3]">{v.name}</td>
                     <td className="py-1.5 pr-2 tabular-nums">{v.vcpus}</td>

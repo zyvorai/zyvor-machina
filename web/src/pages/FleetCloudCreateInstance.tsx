@@ -15,6 +15,7 @@ import FleetCloudFooter from '../components/FleetCloudFooter'
 import PageLayout from '../components/PageLayout'
 import FleetCloudSubNav from '../components/FleetCloudSubNav'
 import { formatUserError } from '../utils/apiError'
+import { rowAction } from '../utils/rowAction'
 
 // Native instance creation — there's no old external-cloud gate component to gate
 // it behind: the daemon's external-cloud-client integration has since been
@@ -230,7 +231,7 @@ export default function FleetCloudCreateInstancePage() {
                   <tr
                     key={f.id}
                     className={`cursor-pointer hover:bg-[var(--apple-surface)] ${flavorId === f.id ? 'bg-[color-mix(in_srgb,var(--accent)_10%,transparent)]' : ''}`}
-                    onClick={() => setFlavorId(f.id)}
+                    {...rowAction(() => setFlavorId(f.id))}
                   >
                     <td className="px-3 py-2">
                       <input type="radio" checked={flavorId === f.id} readOnly />

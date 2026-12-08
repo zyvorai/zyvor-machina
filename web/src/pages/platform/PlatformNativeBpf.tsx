@@ -60,6 +60,7 @@ import GroupedTabs from '../../components/kit/GroupedTabs'
 import { useToastContext } from '../../contexts/ToastContext'
 import { formatUserError } from '../../utils/apiError'
 import { hubLinkClasses, statusPillClasses, statusToneClass } from '../../utils/semanticColors'
+import { useConfirmAction } from '../../hooks/useConfirmAction'
 
 const TABS = [
   'Overview', 'Flows', 'L7', 'Accounting', 'Live', 'DNS & processes', 'Captures', 'QoS & telemetry',
@@ -114,6 +115,7 @@ function liveSummary(ev: LiveEvent): string {
 }
 
 export default function PlatformNativeBpf() {
+  const [ask, confirmDialog] = useConfirmAction()
   const toast = useToastContext()
   const [tab, setTab] = useState<Tab>('Overview')
   const [status, setStatus] = useState<BpfStatus | null>(null)
@@ -322,7 +324,7 @@ export default function PlatformNativeBpf() {
                     <button
                       type="button"
                       className="btn-secondary text-xs inline-flex items-center gap-1"
-                      onClick={() => run(detachBpfInterface(i.name), `Detached ${i.name}`)}
+                      onClick={() => ask({ title: `Detach from ${i.name}?`, message: 'Traffic on this interface is no longer watched or filtered.', confirmLabel: 'Detach', run: () => run(detachBpfInterface(i.name), `Detached ${i.name}`) })}
                     >
                       <Unplug className="w-3 h-3" /> Detach
                     </button>
@@ -521,7 +523,7 @@ export default function PlatformNativeBpf() {
               type="button"
               className="btn-secondary text-xs"
               disabled={accounting.length === 0}
-              onClick={() => run(resetBpfAccounting(), 'Accounting reset', () => void loadTab())}
+              onClick={() => ask({ title: 'Reset all traffic counters?', message: 'Totals for every machine start again from zero. This cannot be undone.', confirmLabel: 'Reset', run: () => run(resetBpfAccounting(), 'Accounting reset', () => void loadTab()) })}
             >
               Reset all
             </button>
@@ -562,7 +564,7 @@ export default function PlatformNativeBpf() {
                             <button
                               type="button"
                               className="btn-secondary text-xs"
-                              onClick={() => run(resetBpfAccounting(r.vm ?? undefined), `Reset ${r.vm}`, () => void loadTab())}
+                              onClick={() => ask({ title: `Reset counters for ${r.vm}?`, message: 'Its totals start again from zero. This cannot be undone.', confirmLabel: 'Reset', run: () => run(resetBpfAccounting(r.vm ?? undefined), `Reset ${r.vm}`, () => void loadTab()) })}
                             >
                               Reset
                             </button>
@@ -844,6 +846,7 @@ export default function PlatformNativeBpf() {
       {available && tab === 'QUIC LB' && <QuicLbTab />}
       {available && tab === 'AF_XDP' && <AfxdpTab />}
       {available && tab === 'Scheduler' && <SchedulerTab />}
+      {confirmDialog}
     </PlatformPageChrome>
   )
 }

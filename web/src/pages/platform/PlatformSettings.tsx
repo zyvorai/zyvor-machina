@@ -85,6 +85,10 @@ export default function PlatformSettings({ embedded }: { embedded?: boolean }) {
   const [controllerUser, setControllerUser] = useState('')
   const [controllerPass, setControllerPass] = useState('')
   const [directControllerUrl, setDirectControllerUrl] = useState('')
+  // Forms appear only once their real values have arrived: saving a placeholder
+  // would overwrite the configuration the page failed to read.
+  const [loaded, setLoaded] = useState(false)
+  const [aiLoaded, setAiLoaded] = useState(false)
 
   const load = useCallback(async () => {
     setError(null)
@@ -105,7 +109,9 @@ export default function PlatformSettings({ embedded }: { embedded?: boolean }) {
       setCpuRules(cpu)
       setCpuJson(JSON.stringify(cpu, null, 2))
       setQuotas(q)
+      setLoaded(true)
       if (aiSettings) {
+        setAiLoaded(true)
         setAi(aiSettings)
         setFleetPeers((aiSettings.fleet_peer_urls ?? []).join('\n'))
         setMode(aiSettings.enabled ? (aiSettings.mode === 'autopilot' ? 'autopilot' : aiSettings.mode === 'autopilot_preview' ? 'autopilot_preview' : 'advisor') : 'off')
@@ -185,6 +191,8 @@ export default function PlatformSettings({ embedded }: { embedded?: boolean }) {
           </div>
         </SettingsBlock>
       )}
+      {loaded && (
+      <>
       <SettingsBlock embedded={embedded} title="Cluster">
         <input className="input" aria-label="Cluster name" value={clusterName} onChange={(e) => setClusterName(e.target.value)} />
         <button type="button" className="btn-secondary text-sm" onClick={async () => {
@@ -246,6 +254,12 @@ export default function PlatformSettings({ embedded }: { embedded?: boolean }) {
           } catch (e: unknown) { toast.error(formatUserError(e)) }
         }}>Save quota</button>
       </SettingsBlock>
+      {!aiLoaded && (
+        <SettingsBlock embedded={embedded} title="Zyra AI (BYOK)">
+          <p className="text-sm text-[var(--text-muted)]">These settings could not be loaded, so they are not shown. Refresh to try again.</p>
+        </SettingsBlock>
+      )}
+      {aiLoaded && (
       <SettingsBlock embedded={embedded} title="Zyra AI (BYOK)" subtitle="Deterministic engines work with AI disabled. Optional LLM improves NL parsing and explanations. Configure providers under Settings → AI Providers.">
         <label className="flex items-center gap-2 text-sm text-[var(--text-primary)]">
           <input type="checkbox" checked={ai.enabled} onChange={(e) => setAi({ ...ai, enabled: e.target.checked })} />
@@ -324,6 +338,7 @@ export default function PlatformSettings({ embedded }: { embedded?: boolean }) {
           } catch (e: unknown) { toast.error(formatUserError(e)) }
         }}>Save AI settings</button>
       </SettingsBlock>
+      )}
       <SettingsBlock embedded={embedded} title="CPU compatibility matrix">
         <textarea className="input font-mono text-xs min-h-32" aria-label="CPU compatibility matrix" value={cpuJson} onChange={(e) => setCpuJson(e.target.value)} />
         <button type="button" className="btn-secondary text-sm" onClick={async () => {
@@ -335,6 +350,8 @@ export default function PlatformSettings({ embedded }: { embedded?: boolean }) {
           } catch (e: unknown) { toast.error(formatUserError(e)) }
         }}>Save matrix ({cpuRules.length} rules)</button>
       </SettingsBlock>
+      </>
+      )}
     </PlatformPageChrome>
   )
 }
