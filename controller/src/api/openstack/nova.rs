@@ -287,6 +287,8 @@ pub async fn create_server(
                 template_ref,
                 name: s.name.clone(),
                 memory: "4Gi".into(),
+                vcpus: None,
+                disk_gib: None,
                 host_id: None,
                 desired_state: "running".into(),
                 cloud_init_user: None,

@@ -76,7 +76,7 @@ export default function PlatformDeveloper() {
           <div className="apple-metric-band">
             {guestkitDaemon && (
               <div className="min-w-0">
-                <div className="apple-metric-value">{guestkitDaemon.reachable ? 'Reachable' : 'Unreachable'}</div>
+                <div className="apple-metric-value">{!guestkitDaemon.enabled ? 'Disabled' : guestkitDaemon.reachable ? 'Reachable' : 'Unreachable'}</div>
                 <div className="apple-metric-label">GuestKit</div>
               </div>
             )}

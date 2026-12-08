@@ -381,6 +381,8 @@ export function useMachineFinder() {
           template_ref: `${payload.os}@${payload.templateVersion ?? '1.0.0'}`,
           name: payload.name,
           memory: spec.memory,
+          vcpus: spec.cores,
+          disk_gib: parseInt(spec.disk, 10),
           host_id: payload.hostId,
           template_vars: { hostname: payload.name, name: payload.name },
           cloud_init_user: cloudInitUserForOs(payload.os),

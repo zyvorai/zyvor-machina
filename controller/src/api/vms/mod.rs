@@ -548,6 +548,12 @@ pub struct CreateFromTemplateBody {
     pub name: String,
     #[serde(default = "default_memory")]
     pub memory: String,
+    /// vCPU count; a `flavor_id` takes precedence.
+    #[serde(default)]
+    pub vcpus: Option<u32>,
+    /// Root disk size. A template image that is already larger is not shrunk.
+    #[serde(default)]
+    pub disk_gib: Option<u64>,
     #[serde(default)]
     pub host_id: Option<Uuid>,
     #[serde(default = "default_desired")]
@@ -626,8 +632,11 @@ pub async fn create_from_template(
         .map(|(_, memory_mib)| format!("{memory_mib}Mi"))
         .unwrap_or_else(|| body.memory.clone());
     let mut vm = VirtualMachine::new(&name, &memory);
-    if let Some((vcpus, _)) = flavor {
-        vm.spec.cpu.cores = vcpus.max(1) as u32;
+    if let Some(vcpus) = flavor.map(|(v, _)| v.max(1) as u32).or(body.vcpus) {
+        vm.spec.cpu.cores = vcpus;
+    }
+    if let (Some(gib), Some(root)) = (body.disk_gib, vm.spec.storage.first_mut()) {
+        root.size = format!("{gib}Gi");
     }
     if let Some(network) = &body.network {
         if let Some(net) = vm.spec.network.first_mut() {

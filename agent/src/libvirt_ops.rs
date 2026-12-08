@@ -222,7 +222,7 @@ impl LibvirtCtx {
         let tmpl = template_source.filter(|s| !s.is_empty());
         if !Path::new(disk_path).exists() {
             if let Some(src) = tmpl {
-                create_disk_from_template(src, disk_path)?;
+                create_disk_from_template(src, disk_path, vm.root_disk_gib().ok())?;
             } else {
                 let size_gib = vm
                     .root_disk_gib()
@@ -240,7 +240,7 @@ impl LibvirtCtx {
                 std::fs::remove_file(disk_path).map_err(|e| {
                     LibvirtError::Operation(format!("remove stale disk {disk_path}: {e}"))
                 })?;
-                create_disk_from_template(src, disk_path)?;
+                create_disk_from_template(src, disk_path, vm.root_disk_gib().ok())?;
             }
         }
         // An existing disk of a live (already-defined) VM is its real, self-contained
@@ -1500,7 +1500,14 @@ fn maybe_cloud_init_iso(
 /// snapshot chain is at most overlay → vm-disk and always fully authorized.
 /// Trade-off: each VM consumes the base's full allocated size and creation copies
 /// the base rather than linking it.
-fn create_disk_from_template(template: &str, path: &str) -> Result<(), LibvirtError> {
+///
+/// The copy is then grown to `size_gib` (never shrunk); cloud-init expands the
+/// guest filesystem on first boot.
+fn create_disk_from_template(
+    template: &str,
+    path: &str,
+    size_gib: Option<u64>,
+) -> Result<(), LibvirtError> {
     if !Path::new(template).exists() {
         return Err(LibvirtError::NotFound(format!("template disk: {template}")));
     }
@@ -1514,6 +1521,31 @@ fn create_disk_from_template(template: &str, path: &str) -> Result<(), LibvirtEr
         return Err(LibvirtError::Operation(
             "qemu-img convert from template failed".into(),
         ));
+    }
+    if let Some(gib) = size_gib {
+        grow_qcow2(path, gib)?;
+    }
+    Ok(())
+}
+
+fn grow_qcow2(path: &str, size_gib: u64) -> Result<(), LibvirtError> {
+    let info = Command::new("qemu-img")
+        .args(["info", "--output=json", path])
+        .output()
+        .map_err(|e| LibvirtError::Operation(format!("qemu-img: {e}")))?;
+    let current = serde_json::from_slice::<serde_json::Value>(&info.stdout)
+        .ok()
+        .and_then(|v| v["virtual-size"].as_u64())
+        .ok_or_else(|| LibvirtError::Operation(format!("qemu-img info failed for {path}")))?;
+    if size_gib.saturating_mul(1 << 30) <= current {
+        return Ok(());
+    }
+    let status = Command::new("qemu-img")
+        .args(["resize", path, &format!("{size_gib}G")])
+        .status()
+        .map_err(|e| LibvirtError::Operation(format!("qemu-img: {e}")))?;
+    if !status.success() {
+        return Err(LibvirtError::Operation("qemu-img resize failed".into()));
     }
     Ok(())
 }
