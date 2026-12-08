@@ -143,10 +143,11 @@ async fn handle(ConnectInfo(peer): ConnectInfo<SocketAddr>, uri: Uri) -> Respons
     }
 }
 
-/// nft rules that send guests' requests for the metadata address to the local server.
+/// nft rules that send guests' requests for the metadata address to the local server, and drop anything
+/// that reaches the server's port another way (it listens on every address, as a redirect needs).
 pub fn redirect_rules(port: u16) -> String {
     format!(
-        "table ip machina_imds {{\n  chain pre {{\n    type nat hook prerouting priority dstnat; policy accept;\n    ip daddr {METADATA_ADDR} tcp dport 80 redirect to :{port}\n  }}\n}}\n"
+        "table ip machina_imds {{\n  chain pre {{\n    type nat hook prerouting priority dstnat; policy accept;\n    ip daddr {METADATA_ADDR} tcp dport 80 redirect to :{port}\n  }}\n  chain guard {{\n    type filter hook input priority filter; policy accept;\n    iifname != \"lo\" tcp dport {port} ct original ip daddr != {METADATA_ADDR} drop\n  }}\n}}\n"
     )
 }
 
@@ -284,5 +285,6 @@ mod tests {
         let r = redirect_rules(8169);
         assert!(r.contains("ip daddr 169.254.169.254 tcp dport 80 redirect to :8169"));
         assert!(r.contains("hook prerouting"));
+        assert!(r.contains("tcp dport 8169 ct original ip daddr != 169.254.169.254 drop"), "the port is closed to direct callers");
     }
 }

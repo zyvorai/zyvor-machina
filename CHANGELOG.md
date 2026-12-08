@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Firewall page.** With ufw on and denying by default, a port it blocks is no longer counted as exposed, and SSH
+  allowed through it is a warning instead of critical. Reachable port 6443 now counts. Process names no longer show
+  raw `ss` output.
+- **Metadata service.** Port 8169 only accepts guests' requests sent to 169.254.169.254, not direct connections.
 - **More project permissions.** Application groups, volumes, ports, elastic IPs, load balancer members, QoS bindings,
   resize proposals and Atlas VM actions now check the machine's project.
 - **Installs.** Packages and the offline bundle create the TLS certificate their configuration points at. New installs

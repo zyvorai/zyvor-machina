@@ -96,10 +96,33 @@ pub fn compute_firewall_score(
         });
     }
 
-    let critical_ports = ports
+    // One port listening on both IPv4 and IPv6 is one exposure.
+    let count = |risk: ExposureRisk| {
+        ports
+            .iter()
+            .filter(|p| p.risk == risk)
+            .map(|p| (p.port, p.protocol.as_str()))
+            .collect::<std::collections::BTreeSet<_>>()
+            .len()
+    };
+    let critical_ports = count(ExposureRisk::Critical);
+    // SSH has its own line above.
+    let review_ports = ports
         .iter()
-        .filter(|p| p.risk == ExposureRisk::Critical)
-        .count();
+        .filter(|p| p.risk == ExposureRisk::Warning && p.port != 22)
+        .map(|p| p.port)
+        .collect::<std::collections::BTreeSet<_>>();
+    if !review_ports.is_empty() {
+        let points = (review_ports.len() as i32) * 3;
+        score -= points;
+        let list = review_ports.iter().map(u16::to_string).collect::<Vec<_>>().join(", ");
+        breakdown.push(ScoreBreakdownItem {
+            category: "ports_to_review".into(),
+            status: "warning".into(),
+            points: -points,
+            detail: format!("Reachable ports worth reviewing: {list}"),
+        });
+    }
     if critical_ports > 0 && !db_public {
         score -= (critical_ports as i32) * 5;
         breakdown.push(ScoreBreakdownItem {
