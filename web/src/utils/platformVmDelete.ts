@@ -21,11 +21,12 @@ export async function queuePlatformVmDelete(
   vm: VmDeleteTarget,
   toast: ToastApi,
   tier: PlatformDesktopTier,
+  deleteDisks = false,
 ) {
   if (vm.inventory_source === 'kubevirt') {
     throw new Error('KubeVirt guests must be deleted from the cluster')
   }
-  const r = await vmDelete(vm.id, true)
+  const r = await vmDelete(vm.id, true, deleteDisks)
   purgeVmShortcuts([vm.name])
   if (r.status === 'completed' || !r.task_id) {
     toast.success(`Removed ${vm.name}`)

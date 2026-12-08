@@ -558,7 +558,7 @@ export function useMachineFinder() {
     }
   }
 
-  const handleBatchDelete = async () => {
+  const handleBatchDelete = async (deleteDisks = false) => {
     setBatchDeleteOpen(false)
     setBatchDeleteBusy(true)
     try {
@@ -569,7 +569,7 @@ export function useMachineFinder() {
         toast.error('KubeVirt guests must be deleted from the cluster')
         return
       }
-      const r = await batchVmDelete(libvirtIds, true)
+      const r = await batchVmDelete(libvirtIds, true, deleteDisks)
       const okItems = r.results.filter((x) => !x.error)
       const failItems = r.results.filter((x) => x.error)
       if (okItems.length > 0) {
@@ -664,9 +664,9 @@ export function useMachineFinder() {
     setDeleteVmTarget(vm)
   }
 
-  const doVmDeleteAction = async (vm: PlatformVm) => {
+  const doVmDeleteAction = async (vm: PlatformVm, deleteDisks = false) => {
     try {
-      await queuePlatformVmDelete(vm, toast, tier)
+      await queuePlatformVmDelete(vm, toast, tier, deleteDisks)
       if (selectedVmId === vm.id) setSelectedVmId(null)
       setSelectedVmIds((prev) => {
         if (!prev.has(vm.id)) return prev

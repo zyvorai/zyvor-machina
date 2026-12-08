@@ -237,6 +237,20 @@ fn plan(
         }
     }
 
+    // The platform agent writes `<vm>-cloud-init.iso` next to the disk; it is attached
+    // as a CD, so it is not one of the disks.
+    let seed_iso = format!("{vm}-cloud-init.iso");
+    for cd in current.iter().filter(|d| d.device == "cdrom") {
+        let p = Path::new(&cd.path);
+        if p.file_name().is_some_and(|n| n == seed_iso.as_str())
+            && current
+                .iter()
+                .any(|d| d.device == "disk" && Path::new(&d.path).parent() == p.parent())
+        {
+            files.insert(cd.path.clone());
+        }
+    }
+
     let prefix = format!("{}-seed.", seed_file_name(vm));
     let mut seed_dirs = BTreeSet::new();
     for path in &referenced {
@@ -413,6 +427,26 @@ mod tests {
             .collect();
         assert!(kept.contains(&("/img/golden.qcow2", "used by another VM")));
         assert!(kept.iter().any(|(path, _)| *path == "disk vdb"));
+    }
+
+    #[test]
+    fn removes_only_its_own_agent_seed_iso() {
+        let xml = |iso: &str| {
+            format!(
+                "<domain><devices>
+                 <disk type='file' device='disk'><source file='/img/web.qcow2'/><target dev='vda'/></disk>
+                 <disk type='file' device='cdrom'><source file='{iso}'/><target dev='sda'/></disk>
+                 </devices></domain>"
+            )
+        };
+        let files = |iso: &str, in_use: &[&str]| {
+            plan("web", &xml(iso), &[], &set(&[]), &set(in_use)).files
+        };
+        assert_eq!(files("/img/web-cloud-init.iso", &[]), ["/img/web-cloud-init.iso"]);
+        assert!(files("/img/web-cloud-init.iso", &["/img/web-cloud-init.iso"]).is_empty());
+        assert!(files("/img/db-cloud-init.iso", &[]).is_empty());
+        assert!(files("/isos/web-cloud-init.iso", &[]).is_empty());
+        assert!(files("/img/installer.iso", &[]).is_empty());
     }
 
     #[test]
