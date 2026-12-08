@@ -25,20 +25,20 @@ After upload, paste each `youtubeId` into `hypersdk-web/src/data/product-demo-vi
 - **Tags:** Machina, Cinema, VNC, libvirt, KVM, Zyvor, virtualization
 - **youtubeId:** _paste after upload_
 
-## 02 — Mission Control Live Wall
+## 02 — Overview Live Wall
 
 - **File:** `02-mission-control-live-wall.mp4`
-- **Title:** Machina Mission Control — Live Preview Wall
-- **Description:** Watch live VM thumbnails on the Mission Control wall, then jump straight into Cinema. https://zyvor.dev/machina
-- **Tags:** Machina, Mission Control, fleet, NOC, Zyvor
+- **Title:** Machina Overview — Live Preview Wall
+- **Description:** Watch live VM thumbnails on the Overview wall, then jump straight into Cinema. https://zyvor.dev/machina
+- **Tags:** Machina, Overview, fleet, NOC, Zyvor
 - **youtubeId:** _paste after upload_
 
-## 03 — Machine Finder Gallery
+## 03 — Virtual Machines Gallery
 
 - **File:** `03-machine-finder-gallery.mp4`
-- **Title:** Machina Machine Finder Gallery → Open Cinema
+- **Title:** Machina Virtual Machines Gallery → Open Cinema
 - **Description:** Browse machines as a cinematic gallery of posters, then open Cinema from a tile. https://zyvor.dev/machina
-- **Tags:** Machina, Machine Finder, Gallery, Cinema, Zyvor
+- **Tags:** Machina, Virtual Machines, Gallery, Cinema, Zyvor
 - **youtubeId:** _paste after upload_
 
 ## 04 — Studio + Ops Shelf
@@ -81,11 +81,11 @@ After upload, paste each `youtubeId` into `hypersdk-web/src/data/product-demo-vi
 - **Tags:** Machina, Zeus, AI, Spotlight, Zyvor
 - **youtubeId:** _paste after upload_
 
-## 09 — Network Canvas
+## 09 — Network Map
 
 - **File:** `09-network-canvas.mp4`
-- **Title:** Machina Network Canvas — service topology at a glance
-- **Description:** Pan and zoom the Network Canvas to see how hosts, networks, and VMs connect. https://zyvor.dev/machina
+- **Title:** Machina Network Map — service topology at a glance
+- **Description:** Pan and zoom the Network Map to see how hosts, networks, and VMs connect. https://zyvor.dev/machina
 - **Tags:** Machina, network, topology, canvas, Zyvor
 - **youtubeId:** _paste after upload_
 

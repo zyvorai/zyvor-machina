@@ -24,18 +24,18 @@
       "id": "02",
       "slug": "mission-control-live-wall",
       "title": "Machina · Live Preview Wall",
-      "youtubeTitle": "Machina Mission Control — Live Preview Wall",
-      "description": "Watch live VM thumbnails on the Mission Control wall, then jump straight into Cinema.",
-      "tags": ["Machina", "Mission Control", "fleet", "NOC", "Zyvor"],
+      "youtubeTitle": "Machina Overview — Live Preview Wall",
+      "description": "Watch live VM thumbnails on the Overview wall, then jump straight into Cinema.",
+      "tags": ["Machina", "Overview", "fleet", "NOC", "Zyvor"],
       "durationTargetSec": 70
     },
     {
       "id": "03",
       "slug": "machine-finder-gallery",
-      "title": "Machina · Machine Finder Gallery",
-      "youtubeTitle": "Machina Machine Finder Gallery → Open Cinema",
+      "title": "Machina · Virtual Machines Gallery",
+      "youtubeTitle": "Machina Virtual Machines Gallery → Open Cinema",
       "description": "Browse machines as a cinematic gallery of posters, then open Cinema from a tile.",
-      "tags": ["Machina", "Machine Finder", "Gallery", "Cinema", "Zyvor"],
+      "tags": ["Machina", "Virtual Machines", "Gallery", "Cinema", "Zyvor"],
       "durationTargetSec": 70
     },
     {
@@ -86,9 +86,9 @@
     {
       "id": "09",
       "slug": "network-canvas",
-      "title": "Machina · Network Canvas",
-      "youtubeTitle": "Machina Network Canvas — service topology at a glance",
-      "description": "Pan and zoom the Network Canvas to see how hosts, networks, and VMs connect.",
+      "title": "Machina · Network Map",
+      "youtubeTitle": "Machina Network Map — service topology at a glance",
+      "description": "Pan and zoom the Network Map to see how hosts, networks, and VMs connect.",
       "tags": ["Machina", "network", "topology", "canvas", "Zyvor"],
       "durationTargetSec": 65
     },
