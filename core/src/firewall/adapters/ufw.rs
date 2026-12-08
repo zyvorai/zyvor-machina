@@ -47,55 +47,9 @@ impl FirewallAdapter for UfwAdapter {
         let numbered = run_cmd("ufw", &["status", "numbered"]).unwrap_or_default();
         let mut rules = Vec::new();
         for line in numbered.lines() {
-            if !line.contains(']') {
-                continue;
+            if let Some(rule) = parse_rule(line) {
+                rules.push(rule);
             }
-            let num = line
-                .split(']')
-                .next()
-                .and_then(|s| s.trim_start_matches('[').parse::<usize>().ok())
-                .unwrap_or(0);
-            let action = if line.contains("ALLOW") {
-                "allow"
-            } else if line.contains("DENY") {
-                "deny"
-            } else if line.contains("REJECT") {
-                "reject"
-            } else if line.contains("LIMIT") {
-                "limit"
-            } else {
-                continue;
-            };
-            let proto = if line.contains("tcp") {
-                "tcp"
-            } else if line.contains("udp") {
-                "udp"
-            } else {
-                "all"
-            };
-            let port = line
-                .split_whitespace()
-                .find(|t| t.contains('/'))
-                .map(|t| t.split('/').next().unwrap_or("*").to_string())
-                .unwrap_or_else(|| "*".into());
-            rules.push(FirewallRule {
-                id: format!("ufw-{num}"),
-                direction: if line.contains("OUT") {
-                    "outbound".into()
-                } else {
-                    "inbound".into()
-                },
-                protocol: proto.into(),
-                ports: port,
-                sources: vec![extract_ufw_source(line)],
-                targets: vec![],
-                action: action.into(),
-                temporary: false,
-                expires_at: None,
-                description: Some(line.to_string()),
-                scope: "host".into(),
-                backend_ref: Some(format!("ufw rule {num}")),
-            });
         }
         Ok(rules)
     }
@@ -106,14 +60,84 @@ impl FirewallAdapter for UfwAdapter {
     }
 }
 
-fn extract_ufw_source(line: &str) -> String {
-    if line.contains("Anywhere") {
-        return "0.0.0.0/0".into();
+/// Interfaces that only carry traffic from this host's own guests and containers.
+const INTERNAL_IFACES: [&str; 8] = ["lo", "virbr", "cni", "flannel", "docker", "br-", "veth", "mc"];
+
+/// One line of `ufw status numbered`: `[ 1] <to>   ALLOW IN   <from>   # comment`.
+///
+/// A destination this cannot read (an application profile, an address) counts as every port, so an
+/// unfamiliar rule never makes an open port look closed.
+fn parse_rule(line: &str) -> Option<FirewallRule> {
+    let (num, rest) = line.trim().strip_prefix('[')?.split_once(']')?;
+    let num: usize = num.trim().parse().ok()?;
+    let rest = rest.split('#').next().unwrap_or("");
+    let (at, word, action) = [("ALLOW", "allow"), ("LIMIT", "limit"), ("DENY", "deny"), ("REJECT", "reject")]
+        .into_iter()
+        .find_map(|(word, action)| rest.find(word).map(|at| (at, word, action)))?;
+    let to = rest[..at].replace("(v6)", "");
+    let mut from = rest[at + word.len()..].trim();
+    let mut direction = "inbound";
+    for (flag, dir) in [("IN", "inbound"), ("OUT", "outbound"), ("FWD", "forward")] {
+        if let Some(tail) = from.strip_prefix(flag) {
+            direction = dir;
+            from = tail.trim();
+        }
     }
-    line.split_whitespace()
-        .find(|t| t.contains('.') || t.contains(':'))
-        .unwrap_or("any")
-        .to_string()
+    let (to, iface) = match to.split_once(" on ") {
+        Some((to, iface)) => (to.trim().to_string(), Some(iface.trim().to_string())),
+        None => (to.trim().to_string(), None),
+    };
+    let spec = to.split_whitespace().last().unwrap_or("");
+    let (port, protocol) = spec.split_once('/').unwrap_or((spec, "all"));
+    let numeric = !port.is_empty() && port.chars().all(|c| c.is_ascii_digit() || c == ',' || c == ':');
+    let source = match iface {
+        Some(i) if INTERNAL_IFACES.iter().any(|p| i.starts_with(p)) => format!("on {i}"),
+        _ if from.starts_with("Anywhere") => "0.0.0.0/0".to_string(),
+        _ => from.split_whitespace().next().unwrap_or("any").to_string(),
+    };
+    Some(FirewallRule {
+        id: format!("ufw-{num}"),
+        direction: direction.into(),
+        protocol: if numeric && matches!(protocol, "tcp" | "udp") { protocol.into() } else { "all".into() },
+        ports: if numeric { port.into() } else { "*".into() },
+        sources: vec![source],
+        targets: vec![],
+        action: action.into(),
+        temporary: false,
+        expires_at: None,
+        description: Some(line.to_string()),
+        scope: "host".into(),
+        backend_ref: Some(format!("ufw rule {num}")),
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::parse_rule;
+
+    fn read(line: &str) -> (String, String, String, String, String) {
+        let r = parse_rule(line).unwrap();
+        (r.direction, r.action, r.ports, r.protocol, r.sources[0].clone())
+    }
+
+    fn rule(d: &str, a: &str, p: &str, proto: &str, from: &str) -> (String, String, String, String, String) {
+        (d.into(), a.into(), p.into(), proto.into(), from.into())
+    }
+
+    #[test]
+    fn reads_the_rule_forms_ufw_prints() {
+        assert_eq!(read("[ 1] 22/tcp                     ALLOW IN    Anywhere"), rule("inbound", "allow", "22", "tcp", "0.0.0.0/0"));
+        assert_eq!(read("[ 2] 22                         LIMIT IN    Anywhere (v6)"), rule("inbound", "limit", "22", "all", "0.0.0.0/0"));
+        assert_eq!(read("[ 3] 80,443/tcp                 ALLOW IN    Anywhere"), rule("inbound", "allow", "80,443", "tcp", "0.0.0.0/0"));
+        assert_eq!(read("[ 4] 6000:6010/udp              DENY IN     Anywhere"), rule("inbound", "deny", "6000:6010", "udp", "0.0.0.0/0"));
+        assert_eq!(read("[ 5] 5432                       ALLOW IN    10.0.0.0/8   # db"), rule("inbound", "allow", "5432", "all", "10.0.0.0/8"));
+        assert_eq!(read("[10] Anywhere on virbr0         ALLOW IN    Anywhere"), rule("inbound", "allow", "*", "all", "on virbr0"));
+        assert_eq!(read("[11] Anywhere on eth0           ALLOW IN    Anywhere"), rule("inbound", "allow", "*", "all", "0.0.0.0/0"));
+        // An application profile could open anything.
+        assert_eq!(read("[12] OpenSSH                    ALLOW IN    Anywhere"), rule("inbound", "allow", "*", "all", "0.0.0.0/0"));
+        assert!(parse_rule("Status: active").is_none());
+        assert!(parse_rule("     To                         Action      From").is_none());
+    }
 }
 
 pub fn apply_profile_ops(profile: &str, enable: bool) -> Result<Vec<String>, LibvirtError> {

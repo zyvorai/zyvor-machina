@@ -15,7 +15,7 @@ pub fn gather_firewall_inventory(hostname: &str) -> Result<FirewallInventory, Li
     let mut posture = adapter.read_posture()?;
     let rules = adapter.read_rules()?;
     let mut open_ports = scan_open_ports().unwrap_or_default();
-    enrich_port_exposure(&mut open_ports, &rules);
+    enrich_port_exposure(&mut open_ports, &posture, &rules);
     let services = ports_to_services(&open_ports);
     let score = compute_firewall_score(&posture, &rules, &open_ports);
     let profiles_available: Vec<String> = builtin_profiles().into_iter().map(|p| p.name).collect();

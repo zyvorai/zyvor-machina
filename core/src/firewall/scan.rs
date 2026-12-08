@@ -5,7 +5,7 @@ use std::collections::HashMap;
 use std::process::Command;
 
 use super::detect::find_bin;
-use super::types::{ExposureRisk, FirewallRule, OpenPort};
+use super::types::{ExposureRisk, FirewallBackend, FirewallPosture, FirewallRule, OpenPort};
 use crate::LibvirtError;
 
 pub fn scan_open_ports() -> Result<Vec<OpenPort>, LibvirtError> {
@@ -36,10 +36,7 @@ fn scan_with_ss() -> Result<Vec<OpenPort>, LibvirtError> {
         let proto = parts[0].to_lowercase();
         let local = parts[4];
         let (bind, port) = parse_local_addr(local);
-        let process = line
-            .split("users:(")
-            .nth(1)
-            .map(|s| s.trim_end_matches(')').to_string());
+        let process = process_names(line);
         let service_name = services
             .get(&port)
             .cloned()
@@ -56,6 +53,20 @@ fn scan_with_ss() -> Result<Vec<OpenPort>, LibvirtError> {
         });
     }
     Ok(ports)
+}
+
+/// `users:(("sshd",pid=1,fd=3),("systemd",pid=1,fd=4))` as `sshd, systemd`.
+fn process_names(line: &str) -> Option<String> {
+    let users = line.split_once("users:(")?.1;
+    let mut names: Vec<&str> = Vec::new();
+    for entry in users.split("(\"").skip(1) {
+        if let Some((name, _)) = entry.split_once('"') {
+            if !names.contains(&name) {
+                names.push(name);
+            }
+        }
+    }
+    (!names.is_empty()).then(|| names.join(", "))
 }
 
 fn scan_proc_net() -> Result<Vec<OpenPort>, LibvirtError> {
@@ -139,26 +150,43 @@ fn guess_service(port: u16) -> String {
     }
 }
 
-pub fn enrich_port_exposure(ports: &mut [OpenPort], rules: &[FirewallRule]) {
+/// Whether the host firewall drops what no rule allows. Only ufw's rules are read well enough to rely on;
+/// with any other backend a port listening publicly is treated as reachable.
+fn filters_inbound(posture: &FirewallPosture) -> bool {
+    posture.backend == FirewallBackend::Ufw
+        && posture.enabled
+        && matches!(posture.default_inbound.as_deref(), Some("deny" | "reject"))
+}
+
+pub fn enrich_port_exposure(ports: &mut [OpenPort], posture: &FirewallPosture, rules: &[FirewallRule]) {
+    let filtered = filters_inbound(posture);
     for port in ports.iter_mut() {
-        let public_bind = port.bind_address == "0.0.0.0"
-            || port.bind_address == "*"
-            || port.bind_address.is_empty();
-        let allowed_any = rules.iter().any(|r| {
-            r.action == "allow"
-                && rule_matches_port(r, port.port, &port.protocol)
-                && r.sources
-                    .iter()
-                    .any(|s| s == "any" || s == "0.0.0.0/0" || s == "Anywhere")
-        });
-        port.allowed_from = rules
+        let public_bind = matches!(port.bind_address.as_str(), "0.0.0.0" | "*" | "::" | "");
+        let loopback = port.bind_address.starts_with("127.") || port.bind_address.starts_with("::1");
+        let allows: Vec<&FirewallRule> = rules
             .iter()
-            .filter(|r| r.action == "allow" && rule_matches_port(r, port.port, &port.protocol))
-            .flat_map(|r| r.sources.clone())
+            .filter(|r| {
+                matches!(r.action.as_str(), "allow" | "limit")
+                    && r.direction == "inbound"
+                    && rule_matches_port(r, port.port, &port.protocol)
+            })
             .collect();
+        let allowed_any = allows
+            .iter()
+            .flat_map(|r| &r.sources)
+            .any(|s| s == "any" || s == "0.0.0.0/0" || s == "Anywhere");
+        port.allowed_from = allows.iter().flat_map(|r| r.sources.clone()).collect();
         port.allowed_from.sort();
         port.allowed_from.dedup();
-        port.risk = classify_port_risk(port.port, public_bind, allowed_any);
+        if filtered && public_bind && port.allowed_from.is_empty() {
+            port.allowed_from.push("Blocked by firewall".into());
+        }
+        let exposed = !loopback && (allowed_any || (public_bind && !filtered));
+        port.risk = classify_port_risk(port.port, exposed);
+        // SSH let through a default-deny firewall is how the host is administered: worth a look, not an alarm.
+        if filtered && port.port == 22 && port.risk == ExposureRisk::Critical {
+            port.risk = ExposureRisk::Warning;
+        }
         if port.risk == ExposureRisk::Critical {
             port.evidence.push(format!(
                 "{} port {} is exposed broadly",
@@ -169,20 +197,26 @@ pub fn enrich_port_exposure(ports: &mut [OpenPort], rules: &[FirewallRule]) {
 }
 
 fn rule_matches_port(rule: &FirewallRule, port: u16, proto: &str) -> bool {
-    if rule.ports == "*" || rule.ports.is_empty() {
+    if !matches!(rule.protocol.as_str(), "all" | "") && !proto.starts_with(rule.protocol.as_str()) {
+        return false;
+    }
+    if rule.ports == "*" || rule.ports.is_empty() || rule.ports == proto {
         return true;
     }
-    if rule.ports.contains('/') {
-        return rule.ports.starts_with(&port.to_string());
-    }
-    rule.ports == port.to_string() || rule.ports == proto
+    // `22`, `22/tcp`, `80,443` and `6000:6010`.
+    let spec = rule.ports.split('/').next().unwrap_or("");
+    spec.split(',').any(|part| match part.split_once(':') {
+        Some((lo, hi)) => matches!((lo.parse::<u16>(), hi.parse::<u16>()), (Ok(lo), Ok(hi)) if (lo..=hi).contains(&port)),
+        None => part.parse::<u16>() == Ok(port),
+    })
 }
 
-pub fn classify_port_risk(port: u16, public_bind: bool, allowed_any: bool) -> ExposureRisk {
-    let sensitive = matches!(port, 22 | 3306 | 5432 | 6379 | 27017 | 9200 | 10250 | 3389);
-    if sensitive && (public_bind || allowed_any) {
+pub fn classify_port_risk(port: u16, exposed: bool) -> ExposureRisk {
+    if !exposed {
+        ExposureRisk::Safe
+    } else if matches!(port, 22 | 3306 | 5432 | 6379 | 27017 | 9200 | 10250 | 3389) {
         ExposureRisk::Critical
-    } else if public_bind && matches!(port, 9090 | 9100 | 8080) {
+    } else if matches!(port, 6443 | 8080 | 9090 | 9100) {
         ExposureRisk::Warning
     } else {
         ExposureRisk::Safe
@@ -234,4 +268,80 @@ pub fn ports_to_services(ports: &[OpenPort]) -> Vec<super::types::AllowedService
             }
         })
         .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::firewall::types::StealthLevel;
+
+    fn ufw(enabled: bool) -> FirewallPosture {
+        FirewallPosture {
+            enabled,
+            backend: FirewallBackend::Ufw,
+            profile: None,
+            stealth_level: StealthLevel::Off,
+            default_inbound: enabled.then(|| "deny".to_string()),
+            default_outbound: None,
+            backend_zone: None,
+            status_line: None,
+            drift_detected: false,
+            last_changed: None,
+        }
+    }
+
+    fn listening(port: u16, bind: &str) -> OpenPort {
+        OpenPort {
+            port,
+            protocol: "tcp".into(),
+            service_name: guess_service(port),
+            bind_address: bind.into(),
+            process: None,
+            allowed_from: vec![],
+            risk: ExposureRisk::Safe,
+            evidence: vec![],
+        }
+    }
+
+    fn allow(ports: &str, from: &str) -> FirewallRule {
+        FirewallRule {
+            id: ports.into(),
+            direction: "inbound".into(),
+            protocol: "tcp".into(),
+            ports: ports.into(),
+            sources: vec![from.into()],
+            targets: vec![],
+            action: "allow".into(),
+            temporary: false,
+            expires_at: None,
+            description: None,
+            scope: "host".into(),
+            backend_ref: None,
+        }
+    }
+
+    fn risks(posture: &FirewallPosture, rules: &[FirewallRule]) -> Vec<ExposureRisk> {
+        let mut ports = vec![listening(22, "0.0.0.0"), listening(10250, "*"), listening(6443, "::"), listening(5432, "127.0.0.1")];
+        enrich_port_exposure(&mut ports, posture, rules);
+        ports.into_iter().map(|p| p.risk).collect()
+    }
+
+    #[test]
+    fn a_default_deny_firewall_decides_what_is_exposed() {
+        use ExposureRisk::{Critical, Safe, Warning};
+        assert_eq!(risks(&ufw(false), &[]), [Critical, Critical, Warning, Safe]);
+        assert_eq!(risks(&ufw(true), &[]), [Safe, Safe, Safe, Safe]);
+        assert_eq!(risks(&ufw(true), &[allow("22", "0.0.0.0/0")]), [Warning, Safe, Safe, Safe]);
+        assert_eq!(risks(&ufw(true), &[allow("6000:11000", "0.0.0.0/0")]), [Safe, Critical, Warning, Safe]);
+        assert_eq!(risks(&ufw(true), &[allow("10250", "10.0.0.0/8")]), [Safe, Safe, Safe, Safe]);
+        let nft = FirewallPosture { backend: FirewallBackend::Nftables, ..ufw(true) };
+        assert_eq!(risks(&nft, &[]), [Critical, Critical, Warning, Safe]);
+    }
+
+    #[test]
+    fn process_names_come_without_pids() {
+        let line = r#"tcp LISTEN 0 128 0.0.0.0:22 0.0.0.0:* users:(("sshd",pid=4,fd=3),("systemd",pid=1,fd=141))   "#;
+        assert_eq!(process_names(line).as_deref(), Some("sshd, systemd"));
+        assert_eq!(process_names("udp UNCONN 0 0 0.0.0.0:8472 0.0.0.0:*"), None);
+    }
 }
