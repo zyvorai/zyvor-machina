@@ -16,6 +16,8 @@ use crate::state::SharedAgentState;
 pub struct AgentService {
     pub state: SharedAgentState,
     pub libvirt: Arc<std::sync::Mutex<libvirt_ops::LibvirtCtx>>,
+    /// Serializes VM create and delete, which no longer both run under `libvirt`.
+    provision: Arc<std::sync::Mutex<()>>,
 }
 
 impl AgentService {
@@ -23,7 +25,40 @@ impl AgentService {
         state: SharedAgentState,
         libvirt: Arc<std::sync::Mutex<libvirt_ops::LibvirtCtx>>,
     ) -> Self {
-        Self { state, libvirt }
+        Self {
+            state,
+            libvirt,
+            provision: Arc::default(),
+        }
+    }
+
+    /// Creates a VM on a dedicated libvirt connection: copying a template disk
+    /// takes minutes, and holding the shared connection that long makes
+    /// heartbeat and inventory time out.
+    async fn provision_call<T, F>(&self, f: F) -> Result<T, Status>
+    where
+        F: FnOnce(&libvirt_ops::LibvirtCtx) -> Result<T, machina_core::LibvirtError>
+            + Send
+            + 'static,
+        T: Send + 'static,
+    {
+        let libvirt = self.libvirt.clone();
+        let provision = self.provision.clone();
+        tokio::task::spawn_blocking(move || {
+            let _serial = provision.lock().unwrap_or_else(|e| e.into_inner());
+            let uri = libvirt
+                .lock()
+                .map_err(|e| machina_core::LibvirtError::Internal(e.to_string()))?
+                .uri()
+                .to_string();
+            let mut ctx = libvirt_ops::LibvirtCtx::open(&uri)?;
+            let r = f(&ctx);
+            let _ = ctx.conn.close();
+            r
+        })
+        .await
+        .map_err(|e| Status::internal(e.to_string()))?
+        .map_err(|e| Status::internal(e.to_string()))
     }
 
     async fn libvirt_call<T, F>(&self, f: F) -> Result<T, Status>
@@ -511,7 +546,6 @@ impl HostAgent for AgentService {
         }
         let vm: VirtualMachine = serde_json::from_str(&req.spec_json)
             .map_err(|e| Status::invalid_argument(e.to_string()))?;
-        let libvirt = self.libvirt.clone();
         let disk_path = req.disk_path.clone();
         let template_source = req.template_source.clone();
         let cloud = libvirt_ops::CloudInitParams {
@@ -524,20 +558,16 @@ impl HostAgent for AgentService {
             .and_then(|p| p.to_str())
             .unwrap_or("/var/lib/libvirt/images")
             .to_string();
-        let (name, uuid) = tokio::task::spawn_blocking(move || {
-            let ctx = libvirt
-                .lock()
-                .map_err(|e| machina_core::LibvirtError::Internal(e.to_string()))?;
-            let tpl = if template_source.is_empty() {
-                None
-            } else {
-                Some(template_source.as_str())
-            };
-            ctx.apply_vm(&vm, &disk_path, tpl, &cloud, &images_dir)
-        })
-        .await
-        .map_err(|e| Status::internal(e.to_string()))?
-        .map_err(|e| Status::internal(e.to_string()))?;
+        let (name, uuid) = self
+            .provision_call(move |ctx| {
+                let tpl = if template_source.is_empty() {
+                    None
+                } else {
+                    Some(template_source.as_str())
+                };
+                ctx.apply_vm(&vm, &disk_path, tpl, &cloud, &images_dir)
+            })
+            .await?;
         Ok(Response::new(ApplyVmResponse {
             vm_name: name,
             uuid,
@@ -619,7 +649,9 @@ impl HostAgent for AgentService {
         let libvirt = self.libvirt.clone();
         let vm_name = req.vm_name.clone();
         let delete_disks = req.delete_disks;
+        let provision = self.provision.clone();
         tokio::task::spawn_blocking(move || {
+            let _serial = provision.lock().unwrap_or_else(|e| e.into_inner());
             let ctx = libvirt
                 .lock()
                 .map_err(|e| machina_core::LibvirtError::Internal(e.to_string()))?;
@@ -2887,5 +2919,34 @@ chpasswd:
   expire: false
 "#;
         assert_eq!(infer_guest_auth_mode(user_data), "password");
+    }
+}
+
+#[cfg(test)]
+mod provision_tests {
+    use super::*;
+    use std::time::Duration;
+
+    #[tokio::test]
+    async fn creating_a_vm_does_not_block_inventory() {
+        let ctx = libvirt_ops::LibvirtCtx::open("test:///default").unwrap();
+        let svc = AgentService::new(
+            crate::state::shared_state("test".into()),
+            Arc::new(std::sync::Mutex::new(ctx)),
+        );
+        let (listed, wait_listed) = std::sync::mpsc::channel::<()>();
+        // A create that only finishes once inventory has answered.
+        let create = svc.provision_call(move |_| {
+            wait_listed
+                .recv_timeout(Duration::from_secs(10))
+                .map_err(|e| machina_core::LibvirtError::Internal(e.to_string()))
+        });
+        let inventory = async {
+            tokio::time::sleep(Duration::from_millis(100)).await;
+            svc.libvirt_call(|ctx| ctx.list_vms()).await.unwrap();
+            listed.send(()).unwrap();
+        };
+        let (created, ()) = tokio::join!(create, inventory);
+        created.unwrap();
     }
 }
