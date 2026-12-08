@@ -2,27 +2,22 @@
 
 ## Purpose
 
-Recommendations — Machina Platform page at `/platform/recommendations`.
-
-## When to use it
-
-- Operate **Recommendations** when your job matches this page
-- Use Overview (`/platform`) for fleet-wide work; use Core routes for this host only
-- Confirm PAM/OIDC login and roles if actions are missing
+Suggested improvements that you can act on or dismiss.
 
 ## How to get there
 
 - Route: `/platform/recommendations`
-- Nav: **Platform → Recommendations** (or spotlight / Finder search)
+- Search: press ⌘K (Ctrl+K) and type **Recommendations**
 
-## Operate from the console (UX)
+## What you can do
 
-1. Open the route against the Machina daemon (`https://<host>:5092`) and wait for live data.
-2. Act on / dismiss recs.
-3. **Empty:** Estate looks good.
-4. **Success:** Rec applied or cleared.
+- Act on / dismiss recs.
 
-If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Overview enrollment.
+**If it is empty:** Estate looks good.
+
+**It worked when:** Rec applied or cleared.
+
+If the page stays empty, check the daemon (`/api/v1/health`), the libvirt connection, and whether the feature needs Fleet Cloud or the platform controller.
 
 ## Related pages
 

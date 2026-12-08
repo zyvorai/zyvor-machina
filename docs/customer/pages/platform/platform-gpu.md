@@ -2,29 +2,24 @@
 
 ## Purpose
 
-GPUs — Machina Platform page at `/platform/gpu`.
-
-## When to use it
-
-- Operate **GPUs** when your job matches this page
-- Use Overview (`/platform`) for fleet-wide work; use Core routes for this host only
-- Confirm PAM/OIDC login and roles if actions are missing
+The GPUs in the fleet and which host has them.
 
 ## How to get there
 
 - Route: `/platform/gpu`
-- Nav: **Platform → GPUs** (or spotlight / Finder search)
+- Search: press ⌘K (Ctrl+K) and type **GPUs**
 
-## Operate from the console (UX)
+## What you can do
 
-1. Open the route against the Machina daemon (`https://<host>:5092`) and wait for live data.
-2. Browse hosts.
-3. Create VM here.
-4. Open Zyra.
-5. **Empty:** No GPU inventory → tag hosts.
-6. **Success:** GPUs discovered.
+- Browse hosts.
+- Create VM here.
+- Open Zyra.
 
-If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Overview enrollment.
+**If it is empty:** No GPU inventory → tag hosts.
+
+**It worked when:** GPUs discovered.
+
+If the page stays empty, check the daemon (`/api/v1/health`), the libvirt connection, and whether the feature needs Fleet Cloud or the platform controller.
 
 ## Related pages
 

@@ -2,29 +2,22 @@
 
 ## Purpose
 
-Advanced Create — Machina Platform page at `/platform/create-advanced`.
-
-## When to use it
-
-- Operate **Advanced VM install** when your job matches this page
-- Use Overview (`/platform`) for fleet-wide work; use Core routes for this host only
-- Confirm PAM/OIDC login and roles if actions are missing
+Install a VM with your own virt-install path or URL.
 
 ## How to get there
 
 - Route: `/platform/create-advanced`
-- Nav: **Platform → Advanced Create** (or spotlight / Finder search)
+- Search: press ⌘K (Ctrl+K) and type **Advanced Create**
 
-## Operate from the console (UX)
+## What you can do
 
-1. Open the route against the Machina daemon (`https://<host>:5092`) and wait for live data.
-2. Filters / tabs: **Default DHCP**.
-3. virt-install path/URL.
-4. Create from ISO.
-5. **Empty:** —.
-6. **Success:** Install task running.
+- Switch tabs or filter: Default DHCP.
+- virt-install path/URL.
+- Create from ISO.
 
-If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Overview enrollment.
+**It worked when:** Install task running.
+
+If the page stays empty, check the daemon (`/api/v1/health`), the libvirt connection, and whether the feature needs Fleet Cloud or the platform controller.
 
 ## Related pages
 

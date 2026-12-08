@@ -13,14 +13,14 @@ The fleet network pane: libvirt networks across hosts, overlay segments with eas
 ## How to get there
 
 - Route: `/platform/networks`
-- Nav: **Platform → Networks** (or spotlight / Finder search)
+- Search: press ⌘K (Ctrl+K) and type **Networks**
 
 ## What you can do
 
-1. **Networks**: import libvirt networks from online hosts, or create a bridge-backed network. Search with the filter box; **Activate** / **Deactivate** / remove per row.
-2. **Overlay segments**: **Create segment** with a CIDR, gateway, east-west default (allow or deny) and an optional Zyra firewall profile. Open a segment to see its allowed and blocked paths and micro-segmentation grade.
-3. **IPAM pools**: segments with IPAM enabled show reservations and the next free offset.
-4. **Emergency Unlock Segment** lifts a segment's east-west deny when it is blocking legitimate traffic during an incident.
+- **Networks**: import libvirt networks from online hosts, or create a bridge-backed network. Search with the filter box; **Activate** / **Deactivate** / remove per row.
+- **Overlay segments**: **Create segment** with a CIDR, gateway, east-west default (allow or deny) and an optional Zyra firewall profile. Open a segment to see its allowed and blocked paths and micro-segmentation grade.
+- **IPAM pools**: segments with IPAM enabled show reservations and the next free offset.
+- **Emergency Unlock Segment** lifts a segment's east-west deny when it is blocking legitimate traffic during an incident.
 
 ## If something is wrong
 

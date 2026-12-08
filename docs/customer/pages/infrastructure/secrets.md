@@ -2,27 +2,22 @@
 
 ## Purpose
 
-Secrets — Machina Infrastructure page at `/secrets`.
-
-## When to use it
-
-- Operate **Secrets** when your job matches this page
-- Use Overview (`/platform`) for fleet-wide work; use Core routes for this host only
-- Confirm PAM/OIDC login and roles if actions are missing
+libvirt secrets, such as storage credentials.
 
 ## How to get there
 
 - Route: `/secrets`
-- Nav: **Infrastructure → Secrets** (or spotlight / Finder search)
+- Search: press ⌘K (Ctrl+K) and type **Secrets**
 
-## Operate from the console (UX)
+## What you can do
 
-1. Open the route against the Machina daemon (`https://<host>:5092`) and wait for live data.
-2. Create/delete secret.
-3. **Empty:** No secrets found.
-4. **Success:** Secret listed.
+- Create/delete secret.
 
-If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Overview enrollment.
+**If it is empty:** No secrets found.
+
+**It worked when:** Secret listed.
+
+If the page stays empty, check the daemon (`/api/v1/health`), the libvirt connection, and whether the feature needs Fleet Cloud or the platform controller.
 
 ## Related pages
 

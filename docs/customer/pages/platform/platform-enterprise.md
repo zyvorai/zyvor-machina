@@ -2,30 +2,23 @@
 
 ## Purpose
 
-Enterprise Features — Machina Platform page at `/platform/enterprise`.
-
-## When to use it
-
-- Operate **Enterprise Features** when your job matches this page
-- Use Overview (`/platform`) for fleet-wide work; use Core routes for this host only
-- Confirm PAM/OIDC login and roles if actions are missing
+Secret providers, FIPS and related policies.
 
 ## How to get there
 
 - Route: `/platform/enterprise`
-- Nav: **Platform → Enterprise Features** (or spotlight / Finder search)
+- Search: press ⌘K (Ctrl+K) and type **Enterprise Features**
 
-## Operate from the console (UX)
+## What you can do
 
-1. Open the route against the Machina daemon (`https://<host>:5092`) and wait for live data.
-2. Filters / tabs: **Secrets / FIPS etc.**.
-3. Register provider.
-4. Sync.
-5. Save policy.
-6. **Empty:** —.
-7. **Success:** Policy saved.
+- Switch tabs or filter: Secrets / FIPS etc..
+- Register provider.
+- Sync.
+- Save policy.
 
-If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Overview enrollment.
+**It worked when:** Policy saved.
+
+If the page stays empty, check the daemon (`/api/v1/health`), the libvirt connection, and whether the feature needs Fleet Cloud or the platform controller.
 
 ## Related pages
 

@@ -2,32 +2,27 @@
 
 ## Purpose
 
-Blueprints — Machina Platform page at `/platform/blueprints`.
-
-## When to use it
-
-- Operate **Blueprints** when your job matches this page
-- Use Overview (`/platform`) for fleet-wide work; use Core routes for this host only
-- Confirm PAM/OIDC login and roles if actions are missing
+Saved actions you can run across a set of VMs.
 
 ## How to get there
 
 - Route: `/platform/blueprints`
-- Nav: **Platform → Blueprints** (or spotlight / Finder search)
+- Search: press ⌘K (Ctrl+K) and type **Blueprints**
 
-## Operate from the console (UX)
+## What you can do
 
-1. Open the route against the Machina daemon (`https://<host>:5092`) and wait for live data.
-2. Filters / tabs: **Launchpad / Studio**.
-3. New shortcut.
-4. Create from VMs.
-5. AI generate.
-6. Run.
-7. Delete.
-8. **Empty:** Create shortcut to populate Launchpad.
-9. **Success:** Blueprint run → tasks.
+- Switch tabs or filter: Launchpad / Studio.
+- New shortcut.
+- Create from VMs.
+- AI generate.
+- Run.
+- Delete.
 
-If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Overview enrollment.
+**If it is empty:** Create shortcut to populate Launchpad.
+
+**It worked when:** Blueprint run → tasks.
+
+If the page stays empty, check the daemon (`/api/v1/health`), the libvirt connection, and whether the feature needs Fleet Cloud or the platform controller.
 
 ## Related pages
 

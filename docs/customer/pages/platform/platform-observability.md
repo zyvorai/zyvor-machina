@@ -2,28 +2,23 @@
 
 ## Purpose
 
-Observability — Machina Platform page at `/platform/observability`.
-
-## When to use it
-
-- Operate **Observability** when your job matches this page
-- Use Overview (`/platform`) for fleet-wide work; use Core routes for this host only
-- Confirm PAM/OIDC login and roles if actions are missing
+Service level objectives and API traces.
 
 ## How to get there
 
 - Route: `/platform/observability`
-- Nav: **Platform → Observability** (or spotlight / Finder search)
+- Search: press ⌘K (Ctrl+K) and type **Observability**
 
-## Operate from the console (UX)
+## What you can do
 
-1. Open the route against the Machina daemon (`https://<host>:5092`) and wait for live data.
-2. Filters / tabs: **SLO / traces panels**.
-3. Refresh.
-4. **Empty:** No SLO policies / No API traces.
-5. **Success:** Metrics & traces present.
+- Switch tabs or filter: SLO / traces panels.
+- Refresh.
 
-If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Overview enrollment.
+**If it is empty:** No SLO policies / No API traces.
+
+**It worked when:** Metrics & traces present.
+
+If the page stays empty, check the daemon (`/api/v1/health`), the libvirt connection, and whether the feature needs Fleet Cloud or the platform controller.
 
 ## Related pages
 

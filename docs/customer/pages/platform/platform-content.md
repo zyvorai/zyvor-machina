@@ -2,31 +2,26 @@
 
 ## Purpose
 
-Images & ISOs — Machina Platform page at `/platform/content`.
-
-## When to use it
-
-- Operate **Content Library** when your job matches this page
-- Use Overview (`/platform`) for fleet-wide work; use Core routes for this host only
-- Confirm PAM/OIDC login and roles if actions are missing
+ISOs and images, with an approval step before people can use them.
 
 ## How to get there
 
 - Route: `/platform/content`
-- Nav: **Platform → Images & ISOs** (or spotlight / Finder search)
+- Search: press ⌘K (Ctrl+K) and type **Images & ISOs**
 
-## Operate from the console (UX)
+## What you can do
 
-1. Open the route against the Machina daemon (`https://<host>:5092`) and wait for live data.
-2. Filters / tabs: **All / Pending / Approved**.
-3. Upload.
-4. Download URL.
-5. Create from ISO.
-6. Approve.
-7. **Empty:** No images → upload for approval.
-8. **Success:** Image Approved.
+- Switch tabs or filter: All / Pending / Approved.
+- Upload.
+- Download URL.
+- Create from ISO.
+- Approve.
 
-If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Overview enrollment.
+**If it is empty:** No images → upload for approval.
+
+**It worked when:** Image Approved.
+
+If the page stays empty, check the daemon (`/api/v1/health`), the libvirt connection, and whether the feature needs Fleet Cloud or the platform controller.
 
 ## Related pages
 

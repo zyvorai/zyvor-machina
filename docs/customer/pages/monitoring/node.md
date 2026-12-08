@@ -2,31 +2,26 @@
 
 ## Purpose
 
-Host Overview — Machina Monitoring page at `/node`.
-
-## When to use it
-
-- Operate **Host overview** when your job matches this page
-- Use Overview (`/platform`) for fleet-wide work; use Core routes for this host only
-- Confirm PAM/OIDC login and roles if actions are missing
+This host's CPU, memory and disk use, with history, processes and package upgrades.
 
 ## How to get there
 
 - Route: `/node`
-- Nav: **Monitoring → Host Overview** (or spotlight / Finder search)
+- Search: press ⌘K (Ctrl+K) and type **Host Overview**
 
-## Operate from the console (UX)
+## What you can do
 
-1. Open the route against the Machina daemon (`https://<host>:5092`) and wait for live data.
-2. Filters / tabs: **Resource gauges; history charts**.
-3. Refresh.
-4. Install/start libvirt.
-5. Kill process.
-6. Package upgrade links.
-7. **Empty:** Could not load host info.
-8. **Success:** CPU/mem/disk gauges live.
+- Switch tabs or filter: Resource gauges; history charts.
+- Refresh.
+- Install/start libvirt.
+- Kill process.
+- Package upgrade links.
 
-If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Overview enrollment.
+**If it is empty:** Could not load host info.
+
+**It worked when:** CPU/mem/disk gauges live.
+
+If the page stays empty, check the daemon (`/api/v1/health`), the libvirt connection, and whether the feature needs Fleet Cloud or the platform controller.
 
 ## Related pages
 

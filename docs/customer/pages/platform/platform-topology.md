@@ -2,28 +2,23 @@
 
 ## Purpose
 
-Topology — Machina Platform page at `/platform/topology`.
-
-## When to use it
-
-- Operate **Topology** when your job matches this page
-- Use Overview (`/platform`) for fleet-wide work; use Core routes for this host only
-- Confirm PAM/OIDC login and roles if actions are missing
+A graph of hosts and networks.
 
 ## How to get there
 
 - Route: `/platform/topology`
-- Nav: **Platform → Topology** (or spotlight / Finder search)
+- Search: press ⌘K (Ctrl+K) and type **Topology**
 
-## Operate from the console (UX)
+## What you can do
 
-1. Open the route against the Machina daemon (`https://<host>:5092`) and wait for live data.
-2. Enroll host.
-3. Import networks.
-4. **Empty:** Enroll hosts and import networks.
-5. **Success:** Twin graph populated.
+- Enroll host.
+- Import networks.
 
-If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Overview enrollment.
+**If it is empty:** Enroll hosts and import networks.
+
+**It worked when:** Twin graph populated.
+
+If the page stays empty, check the daemon (`/api/v1/health`), the libvirt connection, and whether the feature needs Fleet Cloud or the platform controller.
 
 ## Related pages
 

@@ -2,28 +2,23 @@
 
 ## Purpose
 
-Datacenter View — Machina Platform page at `/platform/datacenter`.
-
-## When to use it
-
-- Operate **Datacenter** when your job matches this page
-- Use Overview (`/platform`) for fleet-wide work; use Core routes for this host only
-- Confirm PAM/OIDC login and roles if actions are missing
+The hosts the controller manages, in one inventory.
 
 ## How to get there
 
 - Route: `/platform/datacenter`
-- Nav: **Platform → Datacenter View** (or spotlight / Finder search)
+- Search: press ⌘K (Ctrl+K) and type **Datacenter View**
 
-## Operate from the console (UX)
+## What you can do
 
-1. Open the route against the Machina daemon (`https://<host>:5092`) and wait for live data.
-2. Filters / tabs: **Multi-hypervisor scope**.
-3. Refresh inventory.
-4. **Empty:** Empty inventory → enroll hosts.
-5. **Success:** Hosts listed with honest scope.
+- Switch tabs or filter: Multi-hypervisor scope.
+- Refresh inventory.
 
-If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Overview enrollment.
+**If it is empty:** Empty inventory → enroll hosts.
+
+**It worked when:** Hosts listed with honest scope.
+
+If the page stays empty, check the daemon (`/api/v1/health`), the libvirt connection, and whether the feature needs Fleet Cloud or the platform controller.
 
 ## Related pages
 

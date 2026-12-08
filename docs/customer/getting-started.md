@@ -2,68 +2,61 @@
 
 ## What you need
 
-| Requirement | Notes |
-|-------------|--------|
-| Linux host with KVM/libvirt | Machina daemon builds/runs on Linux |
-| URL | **`https://<host>:5092`** (TLS on by default) |
-| Login | A Linux account on the host (PAM) for every install type. LDAP/OIDC when configured. The generated `admin` password (`sudo machinactl show-login`) is for the controller API only, not the console |
-| Browser | Modern Chromium, Firefox, or Safari |
+| | |
+|---|---|
+| A Machina host | Linux with KVM and libvirt, already installed ([install guide](../INSTALL.md)) |
+| Its address | `https://<host>:5092` |
+| A sign-in | A Linux account on that host, or your LDAP or single sign-on account if configured |
+| A browser | A current Chrome, Edge, Firefox or Safari |
 
-## 1. Open the dashboard
+## 1. Open Machina
 
-Open `https://<host>:5092`. Accept the self-signed certificate in labs, or install your org cert in production.
+Go to `https://<host>:5092`. A new install uses a self-signed certificate, so your browser warns you once. Install your
+organisation's certificate for production use.
 
-Health check:
+To check that the server is up:
 
 ```bash
-curl -sk https://localhost:5092/api/v1/health
+curl -sk https://<host>:5092/api/v1/health
 ```
 
 ## 2. Sign in
 
-| Mode | What you do |
-|------|-------------|
-| PAM (default) | A Linux username and password on the host. Enter the username, continue, then the password (two steps). No such user yet: `sudo useradd -m alice && sudo passwd alice`. Details: [INSTALL.md](../INSTALL.md#signing-in-console-and-controller-api) |
-| Generated `admin` | **Not accepted by the console.** `sudo machinactl show-login` prints it for the controller API on `:5093` |
-| LDAP | Directory credentials when LDAP is enabled |
-| OIDC | SSO via `/auth/oidc/login` when configured |
+Enter your username, continue, then enter your password.
 
-RBAC roles: Admin / Operator / ReadOnly via `roles.json`, OIDC groups, or API tokens. Empty `roles.json` means everyone is Admin — fix that before production.
+- **Linux account (the default).** Create one if you have none: `sudo useradd -m alice && sudo passwd alice`.
+- **The generated `admin` password does not work here.** `sudo machinactl show-login` prints it for the controller API on
+  port 5093 only.
+- **LDAP or single sign-on** work when your administrator has set them up.
 
-## 3. Orient yourself
+There are three roles: Admin, Operator and ReadOnly. **Until `roles.json` is configured, every account is an Admin.**
+Configure it before production use ([sign-in details](../INSTALL.md#signing-in-console-and-controller-api)).
 
-After sign-in you get a **Mac-style desktop**: menubar (Zyvor mark + Machina / View / Window / Help), left **icon rail** sidebar, and Spotlight (`⌘K` or Window menu).
+## 3. Find your way around
 
-1. **Sidebar** — pinned icons (Overview, VMs, Virtual Machines, Hosts, Settings) plus Workloads / Infra / Ops / Secure / Admin section flyouts. Hover a section icon for its routes; chevron at the bottom expands labels.
-2. **Platform** (`/platform`) — Overview for the fleet.
-3. **Classic home** (`/`) — this hypervisor’s guests and host health.
-4. **Fleet Cloud** (`/fleet-cloud`) — native instances; use the pill nav (Overview / Instances / … / **More**).
-5. Settings → Appearance → **Desktop density** (Normal / Power / Advanced) controls how much of the fleet surface is unlocked; **Apple** light theme is the default.
+On a fleet install you land on **Overview**: one card for each host, with its VMs, and anything that needs attention. A
+single-host install without the controller shows that host's dashboard instead.
 
-## 4. First workflows
+- **Top bar:** Virtual Machines, then the Workloads, Infra, Ops, Secure and Admin menus.
+- **Search:** press `⌘K` (or click the magnifier) to jump to any page, VM or action.
+- **New VM:** the blue button in the top bar.
+- **Settings → Appearance:** light or dark theme, and how much detail pages show (Normal, Power User or Advanced).
 
-### A. List and open a VM console
+On a narrow screen the menus move behind a menu button.
 
-`/vms` → select a VM → Console (VNC/SPICE/SSH/serial/RDP as available).
+## 4. Do something
 
-### B. Create a VM
+| To | Go to |
+|---|---|
+| Create a VM | **New VM** |
+| Open a VM's console | **Virtual Machines** → the VM → Console |
+| Check a host | **Infra** → Hosts |
+| Launch a self-service instance | **More** → Fleet Cloud |
+| Run local containers | **Workloads** → Containers (needs Podman or Docker) |
 
-`/create` or Platform → VM Builder / Advanced Create.
-
-### C. Check host health
-
-`/node` or Platform → Hosts.
-
-### D. Fleet Cloud
-
-`/fleet-cloud` pages work out of the box — instances, images, volumes, security groups, networking, load balancers, and keypairs are all native, no external cloud connection or credentials required.
-
-### E. Containers (Vessel)
-
-**Infrastructure → Containers** (`/containers`) when Podman/Docker is connected — see [Admin basics](admin-basics.md).
-
-## Next steps
+## Next
 
 - [Using the Dashboard](using-the-dashboard.md)
+- [Common workflows](workflows.md)
 - [Admin basics](admin-basics.md)
-- [Page guides](pages/README.md)
+- [Page-by-page guides](pages/README.md)

@@ -2,28 +2,23 @@
 
 ## Purpose
 
-Live Metrics — Machina Monitoring page at `/events`.
-
-## When to use it
-
-- Operate **Live Metrics** when your job matches this page
-- Use Overview (`/platform`) for fleet-wide work; use Core routes for this host only
-- Confirm PAM/OIDC login and roles if actions are missing
+Live per-VM metrics charts.
 
 ## How to get there
 
 - Route: `/events`
-- Nav: **Monitoring → Live Metrics** (or spotlight / Finder search)
+- Search: press ⌘K (Ctrl+K) and type **Live Metrics**
 
-## Operate from the console (UX)
+## What you can do
 
-1. Open the route against the Machina daemon (`https://<host>:5092`) and wait for live data.
-2. Filters / tabs: **Per-VM metrics**.
-3. Refresh.
-4. **Empty:** No running VMs with metrics.
-5. **Success:** Charts update for running guests.
+- Switch tabs or filter: Per-VM metrics.
+- Refresh.
 
-If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Overview enrollment.
+**If it is empty:** No running VMs with metrics.
+
+**It worked when:** Charts update for running guests.
+
+If the page stays empty, check the daemon (`/api/v1/health`), the libvirt connection, and whether the feature needs Fleet Cloud or the platform controller.
 
 ## Related pages
 

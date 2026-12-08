@@ -12,13 +12,13 @@ Migration Radar: bring VMs into Machina from OVF/OVA, VMDK or cloud images. Gues
 ## How to get there
 
 - Route: `/platform/migration`
-- Nav: **Platform → Migration Assistant** (or spotlight / Finder search)
+- Search: press ⌘K (Ctrl+K) and type **Migration Assistant**
 
 ## What you can do
 
-1. Pick a source: **OVF / OVA File**, **VMDK File** or **Cloud Image** — each opens the import wizard.
-2. **Plan waves** groups VMs into migration waves (needs GuestKit).
-3. **GuestKit jobs** (`?tab=jobs`) is the queue of offline inspect / doctor / migrate-plan jobs; enter a disk path such as `/var/lib/libvirt/images/vm.qcow2` to run one.
+- Pick a source: **OVF / OVA File**, **VMDK File** or **Cloud Image** — each opens the import wizard.
+- **Plan waves** groups VMs into migration waves (needs GuestKit).
+- **GuestKit jobs** (`?tab=jobs`) is the queue of offline inspect / doctor / migrate-plan jobs; enter a disk path such as `/var/lib/libvirt/images/vm.qcow2` to run one.
 
 ## If something is wrong
 

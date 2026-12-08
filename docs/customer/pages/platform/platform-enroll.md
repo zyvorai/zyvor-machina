@@ -13,14 +13,14 @@ Join new KVM hypervisors to the control plane. You generate a one-time join toke
 ## How to get there
 
 - Route: `/platform/enroll`
-- Nav: **Platform → Add Host** (or spotlight / Finder search)
+- Search: press ⌘K (Ctrl+K) and type **Add Host**
 
 ## What you can do
 
-1. Under **Join token**, generate a token. The **Active token** panel shows the token, its expiry and a ready-made **Install command**; copy either.
-2. On the new KVM host (with libvirt installed), run the install command, or `machina-agent join --controller URL --token TOKEN`.
-3. The host appears on [Hosts](platform-hosts.md) once its first heartbeat arrives. Run **Validate** there.
-4. **Recent tokens** lists issued tokens with their state. Used and revoked tokens stay for audit.
+- Under **Join token**, generate a token. The **Active token** panel shows the token, its expiry and a ready-made **Install command**; copy either.
+- On the new KVM host (with libvirt installed), run the install command, or `machina-agent join --controller URL --token TOKEN`.
+- The host appears on [Hosts](platform-hosts.md) once its first heartbeat arrives. Run **Validate** there.
+- **Recent tokens** lists issued tokens with their state. Used and revoked tokens stay for audit.
 
 ## If something is wrong
 

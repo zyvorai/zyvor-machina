@@ -2,29 +2,22 @@
 
 ## Purpose
 
-AI Providers — Machina Platform page at `/platform/ai-providers`.
-
-## When to use it
-
-- Operate **AI Providers** when your job matches this page
-- Use Overview (`/platform`) for fleet-wide work; use Core routes for this host only
-- Confirm PAM/OIDC login and roles if actions are missing
+The language model providers Zyra can use.
 
 ## How to get there
 
 - Route: `/platform/ai-providers`
-- Nav: **Platform → AI Providers** (or spotlight / Finder search)
+- Search: press ⌘K (Ctrl+K) and type **AI Providers**
 
-## Operate from the console (UX)
+## What you can do
 
-1. Open the route against the Machina daemon (`https://<host>:5092`) and wait for live data.
-2. Add provider.
-3. Save.
-4. Delete.
-5. **Empty:** —.
-6. **Success:** Provider usable by Zyra.
+- Add provider.
+- Save.
+- Delete.
 
-If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Overview enrollment.
+**It worked when:** Provider usable by Zyra.
+
+If the page stays empty, check the daemon (`/api/v1/health`), the libvirt connection, and whether the feature needs Fleet Cloud or the platform controller.
 
 ## Related pages
 

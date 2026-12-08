@@ -2,29 +2,24 @@
 
 ## Purpose
 
-Maintenance — Machina Platform page at `/platform/maintenance`.
-
-## When to use it
-
-- Operate **Maintenance** when your job matches this page
-- Use Overview (`/platform`) for fleet-wide work; use Core routes for this host only
-- Confirm PAM/OIDC login and roles if actions are missing
+Plan maintenance windows and apply host upgrades.
 
 ## How to get there
 
 - Route: `/platform/maintenance`
-- Nav: **Platform → Maintenance** (or spotlight / Finder search)
+- Search: press ⌘K (Ctrl+K) and type **Maintenance**
 
-## Operate from the console (UX)
+## What you can do
 
-1. Open the route against the Machina daemon (`https://<host>:5092`) and wait for live data.
-2. Schedule window.
-3. Apply upgrades.
-4. Enroll host.
-5. **Empty:** No hosts / No windows.
-6. **Success:** Window scheduled.
+- Schedule window.
+- Apply upgrades.
+- Enroll host.
 
-If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Overview enrollment.
+**If it is empty:** No hosts / No windows.
+
+**It worked when:** Window scheduled.
+
+If the page stays empty, check the daemon (`/api/v1/health`), the libvirt connection, and whether the feature needs Fleet Cloud or the platform controller.
 
 ## Related pages
 

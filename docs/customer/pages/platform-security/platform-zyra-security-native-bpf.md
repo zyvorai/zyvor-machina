@@ -14,7 +14,7 @@ Operate Machina's built-in eBPF datapath on a host. One root service, `machina-b
 ## How to get there
 
 - Route: `/platform/zyra/security/native-bpf`
-- Nav: **Security Center → Native eBPF** (or spotlight / Finder search for "eBPF")
+- Search: press ⌘K (Ctrl+K) and type **Native eBPF**
 - Per-VM container rules live in a different place: VM detail → **Guest policy** (see [Guest policy](../core/vm-guest-policy.md))
 
 ## Before you start

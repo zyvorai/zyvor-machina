@@ -2,29 +2,24 @@
 
 ## Purpose
 
-Server Groups — Machina Fleet Cloud page at `/fleet-cloud/server-groups`.
-
-## When to use it
-
-- Operate **Server Groups** when your job matches this page
-- Use Overview (`/platform`) for fleet-wide work; use Core routes for this host only
-- Confirm PAM/OIDC login and roles if actions are missing
+Keep related instances together, or apart on different hosts.
 
 ## How to get there
 
 - Route: `/fleet-cloud/server-groups`
-- Nav: **Fleet Cloud → Server Groups** (or spotlight / Finder search)
+- Search: press ⌘K (Ctrl+K) and type **Server Groups**
 
-## Operate from the console (UX)
+## What you can do
 
-1. Open the route against the Machina daemon (`https://<host>:5092`) and wait for live data.
-2. Add to group.
-3. Delete.
-4. Refresh.
-5. **Empty:** No anti-affinity groups yet.
-6. **Success:** Group has members.
+- Add to group.
+- Delete.
+- Refresh.
 
-If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Overview enrollment.
+**If it is empty:** No anti-affinity groups yet.
+
+**It worked when:** Group has members.
+
+If the page stays empty, check the daemon (`/api/v1/health`), the libvirt connection, and whether the feature needs Fleet Cloud or the platform controller.
 
 ## Related pages
 

@@ -40,7 +40,7 @@ function summaryOf(file, dir) {
 const lines = [
   '# Page-by-page guides',
   '',
-  'Each guide follows: Purpose → When to use it → How to get there → What you can do → Related pages.',
+  'Each guide says what the page is for, where to find it and what you can do there.',
   '',
   'Every route is also listed in the [complete page index](../PAGE_INDEX.md).',
   '',

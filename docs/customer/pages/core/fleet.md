@@ -2,31 +2,26 @@
 
 ## Purpose
 
-Fleet — Machina Core page at `/fleet`.
-
-## When to use it
-
-- Operate **Fleet** when your job matches this page
-- Use Overview (`/platform`) for fleet-wide work; use Core routes for this host only
-- Confirm PAM/OIDC login and roles if actions are missing
+Other Machina hosts added as peers: their VMs in one list, and placement suggestions for new ones.
 
 ## How to get there
 
 - Route: `/fleet`
-- Nav: **Core → Fleet** (or spotlight / Finder search)
+- Search: press ⌘K (Ctrl+K) and type **Fleet**
 
-## Operate from the console (UX)
+## What you can do
 
-1. Open the route against the Machina daemon (`https://<host>:5092`) and wait for live data.
-2. Filters / tabs: **Peer list; placement vCPU/mem**.
-3. Refresh.
-4. Create on best peer.
-5. Start/Shutdown/Stop peer VMs.
-6. Placement suggest.
-7. **Empty:** No fleet peers → add peers in Settings.
-8. **Success:** Peers online; VMs aggregated.
+- Switch tabs or filter: Peer list; placement vCPU/mem.
+- Refresh.
+- Create on best peer.
+- Start/Shutdown/Stop peer VMs.
+- Placement suggest.
 
-If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Overview enrollment.
+**If it is empty:** No fleet peers → add peers in Settings.
+
+**It worked when:** Peers online; VMs aggregated.
+
+If the page stays empty, check the daemon (`/api/v1/health`), the libvirt connection, and whether the feature needs Fleet Cloud or the platform controller.
 
 ## Related pages
 

@@ -2,29 +2,24 @@
 
 ## Purpose
 
-Security Groups — Machina Fleet Cloud page at `/fleet-cloud/security-groups`.
-
-## When to use it
-
-- Operate **Security Groups** when your job matches this page
-- Use Overview (`/platform`) for fleet-wide work; use Core routes for this host only
-- Confirm PAM/OIDC login and roles if actions are missing
+Firewall rules that you attach to instances.
 
 ## How to get there
 
 - Route: `/fleet-cloud/security-groups`
-- Nav: **Fleet Cloud → Security Groups** (or spotlight / Finder search)
+- Search: press ⌘K (Ctrl+K) and type **Security Groups**
 
-## Operate from the console (UX)
+## What you can do
 
-1. Open the route against the Machina daemon (`https://<host>:5092`) and wait for live data.
-2. Create group.
-3. Add rules.
-4. Delete.
-5. **Empty:** No security groups.
-6. **Success:** Rules applied; attachable.
+- Create group.
+- Add rules.
+- Delete.
 
-If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Overview enrollment.
+**If it is empty:** No security groups.
+
+**It worked when:** Rules applied; attachable.
+
+If the page stays empty, check the daemon (`/api/v1/health`), the libvirt connection, and whether the feature needs Fleet Cloud or the platform controller.
 
 ## Related pages
 

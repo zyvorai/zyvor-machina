@@ -2,31 +2,24 @@
 
 ## Purpose
 
-Rightsizing — Machina Platform / Security page at `/platform/zyra/rightsizing`.
-
-## When to use it
-
-- Operate **VM Rightsizing** when your job matches this page
-- Use Overview (`/platform`) for fleet-wide work; use Core routes for this host only
-- Confirm PAM/OIDC login and roles if actions are missing
+VMs that look too large or too small, with a resize you can queue.
 
 ## How to get there
 
 - Route: `/platform/zyra/rightsizing`
-- Nav: **Platform / Security → Rightsizing** (or spotlight / Finder search)
+- Search: press ⌘K (Ctrl+K) and type **Rightsizing**
 
 ## Notes
 
-- Formerly documented under `/platform/zeus*` (except Security Center Center, which remains `/platform/zeus/security`).
+- Formerly documented under `/platform/zeus*` (except Security Center, which remains `/platform/zeus/security`).
 
-## Operate from the console (UX)
+## What you can do
 
-1. Open the route against the Machina daemon (`https://<host>:5092`) and wait for live data.
-2. Queue single resize.
-3. **Empty:** —.
-4. **Success:** Resize task queued.
+- Queue single resize.
 
-If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Overview enrollment.
+**It worked when:** Resize task queued.
+
+If the page stays empty, check the daemon (`/api/v1/health`), the libvirt connection, and whether the feature needs Fleet Cloud or the platform controller.
 
 ## Related pages
 

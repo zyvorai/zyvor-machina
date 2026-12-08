@@ -2,29 +2,22 @@
 
 ## Purpose
 
-Developer Hub — Machina Platform page at `/platform/developer`.
-
-## When to use it
-
-- Operate **Developer** when your job matches this page
-- Use Overview (`/platform`) for fleet-wide work; use Core routes for this host only
-- Confirm PAM/OIDC login and roles if actions are missing
+The API description, SDK and Terraform pointers, and an API console.
 
 ## How to get there
 
 - Route: `/platform/developer`
-- Nav: **Platform → Developer Hub** (or spotlight / Finder search)
+- Search: press ⌘K (Ctrl+K) and type **Developer Hub**
 
-## Operate from the console (UX)
+## What you can do
 
-1. Open the route against the Machina daemon (`https://<host>:5092`) and wait for live data.
-2. Filters / tabs: **SDK & Terraform / API Console**.
-3. OpenAPI.
-4. Try API Console.
-5. **Empty:** —.
-6. **Success:** Spec loads; call succeeds.
+- Switch tabs or filter: SDK & Terraform / API Console.
+- OpenAPI.
+- Try API Console.
 
-If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Overview enrollment.
+**It worked when:** Spec loads; call succeeds.
+
+If the page stays empty, check the daemon (`/api/v1/health`), the libvirt connection, and whether the feature needs Fleet Cloud or the platform controller.
 
 ## Related pages
 

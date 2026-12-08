@@ -33,8 +33,7 @@ Building the eBPF programs needs a nightly Rust toolchain and `bpf-linker`; `mak
 
 ## Supported distributions
 
-Ubuntu, Debian, Fedora, RHEL / AlmaLinux / Rocky Linux, openSUSE and Arch Linux. The live screenshots on this site
-come from Ubuntu 26.04.
+Ubuntu, Debian, Fedora, RHEL / AlmaLinux / Rocky Linux, openSUSE and Arch Linux.
 
 ## Build
 

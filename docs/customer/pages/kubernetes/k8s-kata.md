@@ -2,29 +2,24 @@
 
 ## Purpose
 
-Kata + Cloud Hypervisor — Machina Kubernetes page at `/k8s/kata`.
-
-## When to use it
-
-- Operate **Kata + Cloud Hypervisor** when your job matches this page
-- Use Overview (`/platform`) for fleet-wide work; use Core routes for this host only
-- Confirm PAM/OIDC login and roles if actions are missing
+Set up Kata Containers with Cloud Hypervisor so that pods run inside lightweight VMs.
 
 ## How to get there
 
 - Route: `/k8s/kata`
-- Nav: **Kubernetes → Kata + Cloud Hypervisor** (or spotlight / Finder search)
+- Search: press ⌘K (Ctrl+K) and type **Kata + Cloud Hypervisor**
 
-## Operate from the console (UX)
+## What you can do
 
-1. Open the route against the Machina daemon (`https://<host>:5092`) and wait for live data.
-2. Install sequence.
-3. Apply RuntimeClass.
-4. Refresh contexts.
-5. **Empty:** Need cluster context.
-6. **Success:** RuntimeClass present; pod with kata-clh.
+- Install sequence.
+- Apply RuntimeClass.
+- Refresh contexts.
 
-If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Overview enrollment.
+**If it is empty:** Need cluster context.
+
+**It worked when:** RuntimeClass present; pod with kata-clh.
+
+If the page stays empty, check the daemon (`/api/v1/health`), the libvirt connection, and whether the feature needs Fleet Cloud or the platform controller.
 
 ## Related pages
 

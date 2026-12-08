@@ -2,8 +2,7 @@
 
 ## Purpose
 
-Bare Metal — Machina Platform page at `/platform/baremetal`. It takes physical servers
-from a BMC address to joined hypervisor hosts: register or discover them, commission them,
+Take physical servers from a BMC address to joined hypervisor hosts: register or discover them, commission them,
 keep a pool by zone, deploy an OS image, and watch them join. Full guide:
 [Bare-metal provisioning](../../../baremetal-provisioning.md).
 
@@ -16,7 +15,7 @@ keep a pool by zone, deploy an OS image, and watch them join. Full guide:
 ## How to get there
 
 - Route: `/platform/baremetal`
-- Nav: **Platform → Bare Metal** (or spotlight / Finder search)
+- Search: press ⌘K (Ctrl+K) and type **Bare Metal**
 - Roles: operators can look and allocate; administrators register, power, commission and deploy.
 
 ## What is on the page

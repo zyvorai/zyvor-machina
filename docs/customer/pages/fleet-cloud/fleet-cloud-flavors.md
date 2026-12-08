@@ -2,29 +2,24 @@
 
 ## Purpose
 
-Flavors — Machina Fleet Cloud page at `/fleet-cloud/flavors`.
-
-## When to use it
-
-- Operate **Flavors** when your job matches this page
-- Use Overview (`/platform`) for fleet-wide work; use Core routes for this host only
-- Confirm PAM/OIDC login and roles if actions are missing
+The instance sizes (vCPUs, memory, disk) people can choose from.
 
 ## How to get there
 
 - Route: `/fleet-cloud/flavors`
-- Nav: **Fleet Cloud → Flavors** (or spotlight / Finder search)
+- Search: press ⌘K (Ctrl+K) and type **Flavors**
 
-## Operate from the console (UX)
+## What you can do
 
-1. Open the route against the Machina daemon (`https://<host>:5092`) and wait for live data.
-2. Create flavor.
-3. Delete.
-4. Open.
-5. **Empty:** No flavors from Compute.
-6. **Success:** Flavor selectable in create.
+- Create flavor.
+- Delete.
+- Open.
 
-If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Overview enrollment.
+**If it is empty:** No flavors from Compute.
+
+**It worked when:** Flavor selectable in create.
+
+If the page stays empty, check the daemon (`/api/v1/health`), the libvirt connection, and whether the feature needs Fleet Cloud or the platform controller.
 
 ## Related pages
 

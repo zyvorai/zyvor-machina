@@ -2,27 +2,22 @@
 
 ## Purpose
 
-Storage Tiers — Machina Platform page at `/platform/storage-tiers`.
-
-## When to use it
-
-- Operate **Storage Tiers** when your job matches this page
-- Use Overview (`/platform`) for fleet-wide work; use Core routes for this host only
-- Confirm PAM/OIDC login and roles if actions are missing
+Define the storage tiers that pools belong to.
 
 ## How to get there
 
 - Route: `/platform/storage-tiers`
-- Nav: **Platform → Storage Tiers** (or spotlight / Finder search)
+- Search: press ⌘K (Ctrl+K) and type **Storage Tiers**
 
-## Operate from the console (UX)
+## What you can do
 
-1. Open the route against the Machina daemon (`https://<host>:5092`) and wait for live data.
-2. Define/edit tiers.
-3. **Empty:** No storage tiers.
-4. **Success:** Tier list non-empty.
+- Define/edit tiers.
 
-If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Overview enrollment.
+**If it is empty:** No storage tiers.
+
+**It worked when:** Tier list non-empty.
+
+If the page stays empty, check the daemon (`/api/v1/health`), the libvirt connection, and whether the feature needs Fleet Cloud or the platform controller.
 
 ## Related pages
 

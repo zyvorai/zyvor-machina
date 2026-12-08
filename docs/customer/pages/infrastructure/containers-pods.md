@@ -4,27 +4,22 @@
 
 Podman pods via Vessel — create and manage shared-namespace container groups (not Kubernetes pods).
 
-## When to use it
-
-- Operate **Container Pods** when your job matches this page
-- Use Overview (`/platform`) for fleet-wide work; use Core routes for this host only
-- Confirm PAM/OIDC login and roles if actions are missing
-
 ## How to get there
 
 - Route: `/containers/pods`
-- Nav: **Infrastructure → Container Pods** (or spotlight / Finder search)
+- Search: press ⌘K (Ctrl+K) and type **Container Pods**
 
-## Operate from the console (UX)
+## What you can do
 
-1. Open the route against the Machina daemon (`https://<host>:5092`) and wait for live data.
-2. Create pod.
-3. Start/Stop.
-4. Refresh.
-5. **Empty:** No pods.
-6. **Success:** Pod running.
+- Create pod.
+- Start/Stop.
+- Refresh.
 
-If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Overview enrollment.
+**If it is empty:** No pods.
+
+**It worked when:** Pod running.
+
+If the page stays empty, check the daemon (`/api/v1/health`), the libvirt connection, and whether the feature needs Fleet Cloud or the platform controller.
 
 ## Related pages
 

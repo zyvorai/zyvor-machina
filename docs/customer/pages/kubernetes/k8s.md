@@ -2,30 +2,25 @@
 
 ## Purpose
 
-Kubernetes — Machina Kubernetes page at `/k8s`.
-
-## When to use it
-
-- Operate **Kubernetes** when your job matches this page
-- Use Overview (`/platform`) for fleet-wide work; use Core routes for this host only
-- Confirm PAM/OIDC login and roles if actions are missing
+The state of the cluster and its nodes.
 
 ## How to get there
 
 - Route: `/k8s`
-- Nav: **Kubernetes → Kubernetes** (or spotlight / Finder search)
+- Search: press ⌘K (Ctrl+K) and type **Kubernetes**
 
-## Operate from the console (UX)
+## What you can do
 
-1. Open the route against the Machina daemon (`https://<host>:5092`) and wait for live data.
-2. Filters / tabs: **Cluster/node status**.
-3. Refresh contexts.
-4. Open workloads.
-5. Open Security Center.
-6. **Empty:** No cluster nodes.
-7. **Success:** Nodes Ready.
+- Switch tabs or filter: Cluster/node status.
+- Refresh contexts.
+- Open workloads.
+- Open Security Center.
 
-If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Overview enrollment.
+**If it is empty:** No cluster nodes.
+
+**It worked when:** Nodes Ready.
+
+If the page stays empty, check the daemon (`/api/v1/health`), the libvirt connection, and whether the feature needs Fleet Cloud or the platform controller.
 
 ## Related pages
 

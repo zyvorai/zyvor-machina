@@ -2,27 +2,22 @@
 
 ## Purpose
 
-Network Topology — Machina Fleet Cloud page at `/fleet-cloud/topology`.
-
-## When to use it
-
-- Operate **Network topology** when your job matches this page
-- Use Overview (`/platform`) for fleet-wide work; use Core routes for this host only
-- Confirm PAM/OIDC login and roles if actions are missing
+A diagram of the networks and the instances on them.
 
 ## How to get there
 
 - Route: `/fleet-cloud/topology`
-- Nav: **Fleet Cloud → Network Topology** (or spotlight / Finder search)
+- Search: press ⌘K (Ctrl+K) and type **Network Topology**
 
-## Operate from the console (UX)
+## What you can do
 
-1. Open the route against the Machina daemon (`https://<host>:5092`) and wait for live data.
-2. Inspect graph.
-3. **Empty:** Empty until nets/instances.
-4. **Success:** Topology shows nets+VMs.
+- Inspect graph.
 
-If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Overview enrollment.
+**If it is empty:** Empty until nets/instances.
+
+**It worked when:** Topology shows nets+VMs.
+
+If the page stays empty, check the daemon (`/api/v1/health`), the libvirt connection, and whether the feature needs Fleet Cloud or the platform controller.
 
 ## Related pages
 

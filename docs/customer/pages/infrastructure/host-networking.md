@@ -2,30 +2,23 @@
 
 ## Purpose
 
-Host Networking — Machina Infrastructure page at `/host-networking`.
-
-## When to use it
-
-- Operate **Host Networking** when your job matches this page
-- Use Overview (`/platform`) for fleet-wide work; use Core routes for this host only
-- Confirm PAM/OIDC login and roles if actions are missing
+The host's bridges, routes, DNS and firewall rules.
 
 ## How to get there
 
 - Route: `/host-networking`
-- Nav: **Infrastructure → Host Networking** (or spotlight / Finder search)
+- Search: press ⌘K (Ctrl+K) and type **Host Networking**
 
-## Operate from the console (UX)
+## What you can do
 
-1. Open the route against the Machina daemon (`https://<host>:5092`) and wait for live data.
-2. Filters / tabs: **Bridges/routes/DNS/firewall**.
-3. Create Bridge.
-4. Add Rule.
-5. Refresh diagnostics.
-6. **Empty:** —.
-7. **Success:** Bridge/rule applied.
+- Switch tabs or filter: Bridges/routes/DNS/firewall.
+- Create Bridge.
+- Add Rule.
+- Refresh diagnostics.
 
-If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Overview enrollment.
+**It worked when:** Bridge/rule applied.
+
+If the page stays empty, check the daemon (`/api/v1/health`), the libvirt connection, and whether the feature needs Fleet Cloud or the platform controller.
 
 ## Related pages
 

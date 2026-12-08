@@ -2,29 +2,24 @@
 
 ## Purpose
 
-Volume Snapshots — Machina Fleet Cloud page at `/fleet-cloud/volume-snapshots`.
-
-## When to use it
-
-- Operate **Volume Snapshots** when your job matches this page
-- Use Overview (`/platform`) for fleet-wide work; use Core routes for this host only
-- Confirm PAM/OIDC login and roles if actions are missing
+Take and delete point-in-time copies of volumes.
 
 ## How to get there
 
 - Route: `/fleet-cloud/volume-snapshots`
-- Nav: **Fleet Cloud → Volume Snapshots** (or spotlight / Finder search)
+- Search: press ⌘K (Ctrl+K) and type **Volume Snapshots**
 
-## Operate from the console (UX)
+## What you can do
 
-1. Open the route against the Machina daemon (`https://<host>:5092`) and wait for live data.
-2. Create snapshot.
-3. Delete.
-4. Refresh.
-5. **Empty:** No snapshots.
-6. **Success:** Snapshot listed.
+- Create snapshot.
+- Delete.
+- Refresh.
 
-If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Overview enrollment.
+**If it is empty:** No snapshots.
+
+**It worked when:** Snapshot listed.
+
+If the page stays empty, check the daemon (`/api/v1/health`), the libvirt connection, and whether the feature needs Fleet Cloud or the platform controller.
 
 ## Related pages
 

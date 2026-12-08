@@ -44,5 +44,3 @@ RDP only appears once the agent confirms the guest is listening on port 3389. Fl
 ## VM detail
 
 The VM detail page leads with a live console preview, so the first thing an operator sees is the machine itself.
-
-![VM detail with live console](/machina-vm-detail.png)

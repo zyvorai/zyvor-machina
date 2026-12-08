@@ -4,31 +4,26 @@
 
 Virtual machine inventory for this libvirt host.
 
-## When to use it
-
-- Operate **Virtual Machines** when your job matches this page
-- Use Overview (`/platform`) for fleet-wide work; use Core routes for this host only
-- Confirm PAM/OIDC login and roles if actions are missing
-
 ## How to get there
 
 - Route: `/vms`
-- Nav: **Core → Virtual Machines** (or spotlight / Finder search)
+- Search: press ⌘K (Ctrl+K) and type **Virtual Machines**
 
-## Operate from the console (UX)
+## What you can do
 
-1. Open the route against the Machina daemon (`https://<host>:5092`) and wait for live data.
-2. Filters / tabs: **Search; tag filter; Table/Grid; pin**.
-3. Create VM.
-4. Import VM.
-5. Start/Stop/Pause/Resume.
-6. Console/SSH.
-7. Bulk delete.
-8. Export JSON/CSV.
-9. **Empty:** No guests → Create VM / Import.
-10. **Success:** VM appears running; console opens.
+- Switch tabs or filter: Search; tag filter; Table/Grid; pin.
+- Create VM.
+- Import VM.
+- Start/Stop/Pause/Resume.
+- Console/SSH.
+- Bulk delete.
+- Export JSON/CSV.
 
-If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Overview enrollment.
+**If it is empty:** No guests → Create VM / Import.
+
+**It worked when:** VM appears running; console opens.
+
+If the page stays empty, check the daemon (`/api/v1/health`), the libvirt connection, and whether the feature needs Fleet Cloud or the platform controller.
 
 ## Related pages
 

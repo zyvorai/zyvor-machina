@@ -2,28 +2,21 @@
 
 ## Purpose
 
-System Check — Machina Monitoring page at `/system-check`.
-
-## When to use it
-
-- Operate **System Check** when your job matches this page
-- Use Overview (`/platform`) for fleet-wide work; use Core routes for this host only
-- Confirm PAM/OIDC login and roles if actions are missing
+Checks that the host is set up correctly and says what to fix.
 
 ## How to get there
 
 - Route: `/system-check`
-- Nav: **Monitoring → System Check** (or spotlight / Finder search)
+- Search: press ⌘K (Ctrl+K) and type **System Check**
 
-## Operate from the console (UX)
+## What you can do
 
-1. Open the route against the Machina daemon (`https://<host>:5092`) and wait for live data.
-2. Filters / tabs: **Check categories**.
-3. Run again.
-4. **Empty:** —.
-5. **Success:** All checks pass / actionable fails listed.
+- Switch tabs or filter: Check categories.
+- Run again.
 
-If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Overview enrollment.
+**It worked when:** All checks pass / actionable fails listed.
+
+If the page stays empty, check the daemon (`/api/v1/health`), the libvirt connection, and whether the feature needs Fleet Cloud or the platform controller.
 
 ## Related pages
 

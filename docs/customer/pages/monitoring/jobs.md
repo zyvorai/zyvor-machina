@@ -2,30 +2,25 @@
 
 ## Purpose
 
-Daemon Jobs — Machina Monitoring page at `/jobs`.
-
-## When to use it
-
-- Operate **Daemon Jobs** when your job matches this page
-- Use Overview (`/platform`) for fleet-wide work; use Core routes for this host only
-- Confirm PAM/OIDC login and roles if actions are missing
+Long-running work on this host, such as downloads and image builds.
 
 ## How to get there
 
 - Route: `/jobs`
-- Nav: **Monitoring → Daemon Jobs** (or spotlight / Finder search)
+- Search: press ⌘K (Ctrl+K) and type **Daemon Jobs**
 
-## Operate from the console (UX)
+## What you can do
 
-1. Open the route against the Machina daemon (`https://<host>:5092`) and wait for live data.
-2. Filters / tabs: **Job list**.
-3. Refresh.
-4. Open job.
-5. Create VM link.
-6. **Empty:** No jobs yet.
-7. **Success:** Job succeeded.
+- Switch tabs or filter: Job list.
+- Refresh.
+- Open job.
+- Create VM link.
 
-If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Overview enrollment.
+**If it is empty:** No jobs yet.
+
+**It worked when:** Job succeeded.
+
+If the page stays empty, check the daemon (`/api/v1/health`), the libvirt connection, and whether the feature needs Fleet Cloud or the platform controller.
 
 ## Related pages
 

@@ -2,31 +2,24 @@
 
 ## Purpose
 
-Networking — Machina Fleet Cloud page at `/fleet-cloud/networking`.
-
-## When to use it
-
-- Operate **Networking** when your job matches this page
-- Use Overview (`/platform`) for fleet-wide work; use Core routes for this host only
-- Confirm PAM/OIDC login and roles if actions are missing
+Create and delete instance networks and ports.
 
 ## How to get there
 
 - Route: `/fleet-cloud/networking`
-- Nav: **Fleet Cloud → Networking** (or spotlight / Finder search)
+- Search: press ⌘K (Ctrl+K) and type **Networking**
 
-## Operate from the console (UX)
+## What you can do
 
-1. Open the route against the Machina daemon (`https://<host>:5092`) and wait for live data.
-2. Filters / tabs: **Networks/ports**.
-3. Create network.
-4. Create port.
-5. Delete.
-6. Refresh.
-7. **Empty:** —.
-8. **Success:** Network/port created.
+- Switch tabs or filter: Networks/ports.
+- Create network.
+- Create port.
+- Delete.
+- Refresh.
 
-If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Overview enrollment.
+**It worked when:** Network/port created.
+
+If the page stays empty, check the daemon (`/api/v1/health`), the libvirt connection, and whether the feature needs Fleet Cloud or the platform controller.
 
 ## Related pages
 

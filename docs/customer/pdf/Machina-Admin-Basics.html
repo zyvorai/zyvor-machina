@@ -32,42 +32,53 @@ hr{border:none;border-top:1px solid #e5e7eb;margin:1.2em 0}
 <tr>
 <th>Port</th>
 <th>Service</th>
+<th>Who needs to reach it</th>
 </tr>
 </thead>
 <tbody><tr>
-<td><strong>5092</strong></td>
-<td><code>machina-daemon</code> — HTTPS UI + <code>/api/v1</code> + WebSocket</td>
+<td>5092</td>
+<td><code>machina-daemon</code>: web console, API, WebSockets (HTTPS)</td>
+<td>Users</td>
 </tr>
 <tr>
-<td><strong>5093</strong></td>
-<td>Optional controller (multi-host)</td>
+<td>5093</td>
+<td><code>machina-controller</code> (fleet installs)</td>
+<td>The host itself; the daemon forwards to it</td>
 </tr>
 <tr>
-<td><strong>3000</strong></td>
-<td>Vite dev (<code>web/</code>) proxying to <code>:5092</code></td>
+<td>50051</td>
+<td><code>machina-agent</code> on each managed host</td>
+<td>The controller</td>
 </tr>
 </tbody></table>
-<h2>Auth</h2>
+<p>The full list is in the <a href="../handbook/README.md#ports">handbook</a>.</p>
+<h2>Before production</h2>
 <ul>
-<li>Default: PAM against host accounts.</li>
-<li>Optional: LDAP, OIDC SSO.</li>
-<li>Set strong <code>MACHINA_JWT_SECRET</code>; replace self-signed TLS for production.</li>
-<li>Never enable <code>MACHINA_DAEMON_SKIP_AUTH</code> / <code>MACHINA_SKIP_AUTH</code> outside labs.</li>
-<li>Configure <code>roles.json</code> so not everyone is Admin.</li>
+<li><strong>Roles.</strong> Configure <code>roles.json</code>. Without it every account that can sign in is an Admin.</li>
+<li><strong>Certificate.</strong> Replace the self-signed certificate.</li>
+<li><strong>Secrets.</strong> Set a strong <code>MACHINA_JWT_SECRET</code>.</li>
+<li><strong>Never</strong> set <code>MACHINA_DAEMON_SKIP_AUTH</code> or <code>MACHINA_SKIP_AUTH</code> outside a lab.</li>
+<li><strong>Backups.</strong> Back up the controller (<code>sudo machinactl backup all</code>) and test a restore.</li>
+<li><strong>Alerts.</strong> Add a notification channel, or alerts reach no one.</li>
 </ul>
-<h2>Install sketch</h2>
-<p>Use <code>./machinactl deploy</code> / <code>install.sh</code> from the customer bundle or repo docs. Verify health on <code>:5092</code>.</p>
-<h2>Vessel (containers)</h2>
-<p>Podman or Docker on the host is optional but enabled by default:</p>
+<p>See also <a href="../CUSTOMER_SITE_READINESS.md">customer site readiness</a>.</p>
+<h2>Sign-in methods</h2>
+<p>Linux accounts (PAM) work by default. LDAP, OIDC and SAML can be added:
+<a href="../handbook/admin-configuration.md">admin configuration</a>.</p>
+<h2>Installing and checking</h2>
+<p>Build and install with <code>./machinactl deploy</code>, then check with <code>./machinactl status</code> and <code>./machinactl health</code>.
+Details: <a href="../INSTALL.md">install guide</a>.</p>
+<h2>Containers</h2>
+<p>Podman or Docker on the host is optional and used if found:</p>
 <pre><code class="language-toml">[vessel]
 enabled = true
 # socket = &quot;/run/podman/podman.sock&quot;
 auto_discover = true
 </code></pre>
-<p>If the engine is down, the daemon still starts; use <strong>Infrastructure → Containers</strong> or <code>POST /api/v1/vessel/reconnect</code> after fixing the socket.</p>
+<p>If the engine is down, Machina still starts. Fix the socket, then reconnect from <strong>Workloads</strong> → Containers.</p>
 <h2>Related</h2>
 <ul>
 <li><a href="getting-started.md">Getting Started</a></li>
-<li>Handbook admin guide in <code>docs/handbook/</code> when present</li>
+<li><a href="../handbook/admin-configuration.md">Admin configuration</a></li>
 </ul>
 </main></body></html>

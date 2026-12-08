@@ -2,30 +2,25 @@
 
 ## Purpose
 
-Import VM — Machina Core page at `/import`.
-
-## When to use it
-
-- Operate **Import guest VM** when your job matches this page
-- Use Overview (`/platform`) for fleet-wide work; use Core routes for this host only
-- Confirm PAM/OIDC login and roles if actions are missing
+Turn an existing disk image into a VM on this host.
 
 ## How to get there
 
 - Route: `/import`
-- Nav: **Core → Import VM** (or spotlight / Finder search)
+- Search: press ⌘K (Ctrl+K) and type **Import VM**
 
-## Operate from the console (UX)
+## What you can do
 
-1. Open the route against the Machina daemon (`https://<host>:5092`) and wait for live data.
-2. Filters / tabs: **Source path picker**.
-3. Browse disk.
-4. Import from Fleet Cloud Images.
-5. Create VM.
-6. **Empty:** Need readable disk image.
-7. **Success:** Domain defined; appears on /vms.
+- Switch tabs or filter: Source path picker.
+- Browse disk.
+- Import from Fleet Cloud Images.
+- Create VM.
 
-If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Overview enrollment.
+**If it is empty:** Need readable disk image.
+
+**It worked when:** Domain defined; appears on /vms.
+
+If the page stays empty, check the daemon (`/api/v1/health`), the libvirt connection, and whether the feature needs Fleet Cloud or the platform controller.
 
 ## Related pages
 

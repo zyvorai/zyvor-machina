@@ -2,29 +2,24 @@
 
 ## Purpose
 
-Monitoring — Machina Platform page at `/platform/activity`.
-
-## When to use it
-
-- Operate **Monitoring** when your job matches this page
-- Use Overview (`/platform`) for fleet-wide work; use Core routes for this host only
-- Confirm PAM/OIDC login and roles if actions are missing
+Live CPU, memory and pressure for VMs and hosts.
 
 ## How to get there
 
 - Route: `/platform/activity`
-- Nav: **Platform → Monitoring** (or spotlight / Finder search)
+- Search: press ⌘K (Ctrl+K) and type **Monitoring**
 
-## Operate from the console (UX)
+## What you can do
 
-1. Open the route against the Machina daemon (`https://<host>:5092`) and wait for live data.
-2. Filters / tabs: **VMs / Hosts**.
-3. Refresh.
-4. Switch scope.
-5. **Empty:** No running VMs / No hosts.
-6. **Success:** Live CPU/mem/PSI.
+- Switch tabs or filter: VMs / Hosts.
+- Refresh.
+- Switch scope.
 
-If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Overview enrollment.
+**If it is empty:** No running VMs / No hosts.
+
+**It worked when:** Live CPU/mem/PSI.
+
+If the page stays empty, check the daemon (`/api/v1/health`), the libvirt connection, and whether the feature needs Fleet Cloud or the platform controller.
 
 ## Related pages
 

@@ -4,31 +4,26 @@
 
 Launchpad tiles live on Overview (`/platform`) — there is no separate `/platform/launchpad` route.
 
-## When to use it
-
-- Operate **Launchpad (on Overview)** when your job matches this page
-- Use Overview (`/platform`) for fleet-wide work; use Core routes for this host only
-- Confirm PAM/OIDC login and roles if actions are missing
-
 ## How to get there
 
 - Route: `/platform/launchpad`
-- Nav: **Platform → Launchpad (Overview)** (or spotlight / Finder search)
+- Search: press ⌘K (Ctrl+K) and type **Launchpad (Overview)**
 
 ## Notes
 
 - There is **no** standalone `/platform/launchpad` route — Launchpad tiles are embedded on Overview.
 
-## Operate from the console (UX)
+## What you can do
 
-1. Open the route against the Machina daemon (`https://<host>:5092`) and wait for live data.
-2. Filters / tabs: **Operations launchpad on Overview**.
-3. Open /platform.
-4. Use Operations launchpad tiles (Create VM, Security, Finder, Recovery, GPU, Migration, Templates, Cinema, Live Wall).
-5. **Empty:** There is no separate /platform/launchpad route.
-6. **Success:** Tile opens the target surface.
+- Switch tabs or filter: Operations launchpad on Overview.
+- Open /platform.
+- Use Operations launchpad tiles (Create VM, Security, Finder, Recovery, GPU, Migration, Templates, Cinema, Live Wall).
 
-If the page stays empty, check daemon health (`/api/v1/health`), libvirt connectivity, and whether the feature requires Fleet Cloud or Overview enrollment.
+**If it is empty:** There is no separate /platform/launchpad route.
+
+**It worked when:** Tile opens the target surface.
+
+If the page stays empty, check the daemon (`/api/v1/health`), the libvirt connection, and whether the feature needs Fleet Cloud or the platform controller.
 
 ## Related pages
 
