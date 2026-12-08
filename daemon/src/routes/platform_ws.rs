@@ -117,7 +117,9 @@ async fn platform_spice_ws_proxy(
     Query(q): Query<PlatformWsQuery>,
 ) -> impl IntoResponse {
     let path = format!("{}/ws/v1/platform/spice/{vm_id}", controller_ws_base());
-    ws.on_upgrade(move |socket| relay_platform_ws(socket, path, q.token))
+    // spice-html5 requests the 'binary' subprotocol too; see platform_vnc_ws_proxy.
+    ws.protocols(["binary"])
+        .on_upgrade(move |socket| relay_platform_ws(socket, path, q.token))
 }
 
 /// `GET /ws/v1/baremetal/{id}/sol?token=` -> the controller's serial-over-LAN WebSocket, so

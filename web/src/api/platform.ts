@@ -2439,6 +2439,8 @@ export const createFromTemplate = (body: {
   template_ref: string
   name: string
   memory?: string
+  vcpus?: number
+  disk_gib?: number
   host_id?: string
   cloud_init_user?: string
   cloud_init_password?: string

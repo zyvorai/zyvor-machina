@@ -537,8 +537,7 @@ export default function SimpleCreateVmWizard({ open, onClose, onCreate, initial 
             <p>
               <span className="text-[var(--text-muted)]">Size:</span>{' '}
               <span className="text-[var(--text-primary)]">
-                {specPreview.cores} vCPU · {specPreview.memory} RAM
-                {needsReadiness ? '' : ` · ${specPreview.disk} disk`}
+                {specPreview.cores} vCPU · {specPreview.memory} RAM · {specPreview.disk} disk
               </span>
             </p>
             <p>
