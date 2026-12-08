@@ -22,8 +22,8 @@ Login follows the apple.com account sign-in ([`PremiumLoginShell`](../../web/src
 column (app icon, title, stacked fields with floating labels and an arrow button), quiet footer. The
 password row appears under the username after **Continue**. The page stays light in every theme.
 
-The home page opens like an apple.com product page: large plain headline, pill CTA, an isometric
-host-and-guests illustration (`MissionControlHeroArt`) and the fleet pulse as bento tiles.
+The home page opens like an apple.com product page: large plain headline and pill CTA, followed by one
+card per machine (`MissionControlMachines`).
 
 Shell / nav / tiers: [APPLE-UX-CONTRACT.md](APPLE-UX-CONTRACT.md).
 

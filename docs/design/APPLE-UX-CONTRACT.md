@@ -226,7 +226,7 @@ Mission Control and tier switching live in the Machina menu; on phones everythin
   drawing is `docs/brand/machina-icon.svg`. The `zyvor-` file names are historical.
 - **Page headers**: eyebrow 12px/700/.14em caps in link blue, title `clamp(24px, 2.6vw, 34px)`, lede
   ≤70ch; route changes fade-rise (`.nl-fade-rise`); `Reveal` + `useCountUp` for entrances.
-- **Mission Control signature visuals**: `MissionControlPulse` (count-up figures, `Sparkline`s, "Live ·
-  updated Ns ago" from a quiet 30s refresh) and `FleetHero` (controller → hosts → VM dots, animated flow
-  speed from running VMs; offline hosts dashed red). Both honour `prefers-reduced-motion`.
+- **Mission Control signature visual**: `MissionControlMachines`, one card per machine (ring gauges, then
+  apps and VMs by name; offline hosts outlined red) with "Live · updated Ns ago" from a quiet 30s refresh.
+  It honours `prefers-reduced-motion`. Show each figure once on the page.
 - Removed state: `machina-platform-sidebar-*` and `machina-sidenav-*` localStorage keys are cleared on load.
