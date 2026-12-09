@@ -1930,6 +1930,21 @@ async fn vm_snapshot_revert(state: &AppState, msg: &TaskMessage) -> anyhow::Resu
     if !resp.ok {
         anyhow::bail!("revert failed: {}", resp.message);
     }
+    // A revert can change the power state (a disk-only snapshot leaves the guest off), and the
+    // VM row only learns that from the next inventory sync, up to a sync interval away. Ask for
+    // one now so the page shows what happened instead of the old state.
+    if let Err(e) = enqueue_task(
+        state,
+        "host.inventory",
+        serde_json::json!({ "host_id": host_id.to_string() }),
+        Some("host"),
+        Some(host_id),
+        Some(host_id),
+    )
+    .await
+    {
+        tracing::warn!(host_id = %host_id, "host.inventory enqueue failed after revert: {}", e.message);
+    }
     state.emit_event(
         "vm.snapshot.revert",
         format!("Reverted {} to {}", row.0, snap_name),

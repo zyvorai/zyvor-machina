@@ -19,5 +19,5 @@ export function revertPowerNote(vmState: string | undefined, snapshotState: stri
       ? ' A running VM may be powered off by the revert. Start it again afterwards if it is.'
       : ' The VM may be powered off by the revert. Start it again afterwards if it is.'
   }
-  return `${unknownVm ? ' If the VM is running, it' : ' The VM'} is powered off by the revert and stays off until you start it.`
+  return `${unknownVm ? ' If the VM is running, it' : ' The VM'} is powered off by the revert. Start it again afterwards; a VM the controller keeps running is started for you.`
 }

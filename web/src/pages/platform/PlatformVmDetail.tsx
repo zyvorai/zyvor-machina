@@ -18,7 +18,7 @@ import GuestFsFreezeBanner from '../../components/platform/GuestFsFreezeBanner'
 import GuestObservabilityStrip from '../../components/platform/GuestObservabilityStrip'
 import PlatformEmptyState from '../../components/platform/PlatformEmptyState'
 import GuestAiInsightsPanel from '../../components/platform/GuestAiInsightsPanel'
-import { getVmGuestAiInsights } from '../../api/platform'
+import { getPlatformTask, getVmGuestAiInsights } from '../../api/platform'
 import { deleteK8sKubevirtVm, postK8sKubevirtVmLifecycle } from '../../api/k8s'
 import MachinaVmOutageRca from '../../components/ai/MachinaVmOutageRca'
 import MachinaExplainObjectPanel from '../../components/ai/MachinaExplainObjectPanel'
@@ -153,6 +153,7 @@ import { buildVmSpotlightPrefill, vmDetailBlockers } from '../../utils/vmDetailS
 import { sshNatHostPort } from '../../utils/vmPortForwardServices'
 import { formatBytes } from '../../utils/vm'
 import { revertPowerNote } from '../../utils/snapshotRevert'
+import { taskFailureReason, waitForTask } from '../../utils/waitForTask'
 import { getSession, type SessionRole } from '../../api/auth'
 import { listIsos, type ImageFile } from '../../api/extras'
 import { BrowseHostPathModal, isHostDiskImageFileName, isIsoFileName } from '../../components/BrowseHostPathModal'
@@ -328,6 +329,8 @@ export default function PlatformVmDetail() {
   const canBrowseHost = sessionRole === 'admin'
 
   const loadSeq = useRef(0)
+  const vmIdRef = useRef(id)
+  vmIdRef.current = id
   // Guards the one-time auto-pick of a migration destination. Keeping destHost
   // out of load's deps stops setDestHost() from recreating load and refetching
   // every endpoint a second time on mount.
@@ -753,17 +756,40 @@ export default function PlatformVmDetail() {
   }, [id, setContextVmId])
 
   const act = async (label: string, fn: () => Promise<unknown>) => {
-    try {
-      const r = await fn()
-      if (r && typeof r === 'object' && 'task_id' in r && typeof (r as { task_id: string }).task_id === 'string') {
-        toastQueuedOperation(toast, label, (r as { task_id: string }).task_id, tier)
-      } else {
-        toast.success(label)
-      }
+    const actedOn = id
+    const refresh = async () => {
       await load()
       if (tab === 'overview') await loadComputeTopology()
       if (tab === 'disks' || tab === 'devices' || tab === 'network' || tab === 'settings' || tab === 'advanced' || tab === 'overview') await loadLibvirtDetails()
       if (vm?.observed_state === 'running' || vm?.observed_state === 'paused') await loadPendingConfig()
+    }
+    try {
+      const r = await fn()
+      let taskId: string | null = null
+      if (r && typeof r === 'object' && 'task_id' in r && typeof (r as { task_id: string }).task_id === 'string') {
+        taskId = (r as { task_id: string }).task_id
+        toastQueuedOperation(toast, label, taskId, tier)
+      } else {
+        toast.success(label)
+      }
+      await refresh()
+      // The action is only queued here, so the reload above still shows the old state. Reload again
+      // once the task has finished (power, revert and snapshot changes take seconds), unless the
+      // user has moved on to another machine meanwhile.
+      if (taskId) {
+        const queued = taskId
+        void waitForTask(() => getPlatformTask(queued)).then(async (done) => {
+          if (vmIdRef.current !== actedOn) return
+          if (done.status === 'failed') {
+            toast.error(`${label.replace(/ queued$/i, '')} failed: ${taskFailureReason(done.message)}`)
+          }
+          if (done.status === 'timeout') return
+          await refresh().catch(() => undefined)
+          // A follow-up task (a host inventory sync after a revert) lands a moment later.
+          await new Promise((r) => setTimeout(r, 4000))
+          if (vmIdRef.current === actedOn) await refresh().catch(() => undefined)
+        })
+      }
     } catch (e: unknown) {
       toast.error(formatUserError(e))
     }
