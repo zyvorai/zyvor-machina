@@ -1,8 +1,6 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
-import { readdirSync, readFileSync, statSync } from 'node:fs'
-import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 /**
@@ -15,21 +13,18 @@ import { describe, expect, it } from 'vitest'
 const BASELINE = 34
 const PATTERN = /Number\([^)]*\)\s*\|\|\s*\d+/
 
-function sourceFiles(dir: string, out: string[] = []): string[] {
-  for (const name of readdirSync(dir)) {
-    const p = join(dir, name)
-    if (statSync(p).isDirectory()) sourceFiles(p, out)
-    else if (/\.tsx?$/.test(name) && !/\.test\.tsx?$/.test(name)) out.push(p)
-  }
-  return out
-}
+const SOURCES = import.meta.glob(['../**/*.ts', '../**/*.tsx', '!../**/*.test.ts', '!../**/*.test.tsx'], {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+}) as Record<string, string>
 
 describe('number fallbacks in forms', () => {
   it('does not add new `Number(x) || N` defaults', () => {
     const hits: string[] = []
-    for (const f of sourceFiles(join(__dirname, '..'))) {
-      readFileSync(f, 'utf8').split('\n').forEach((line, i) => {
-        if (PATTERN.test(line)) hits.push(`${f.split('/src/')[1]}:${i + 1}`)
+    for (const [file, text] of Object.entries(SOURCES)) {
+      text.split('\n').forEach((line: string, i: number) => {
+        if (PATTERN.test(line)) hits.push(`${file}:${i + 1}`)
       })
     }
     expect(hits.length, `new fallbacks (baseline ${BASELINE}):\n${hits.join('\n')}`).toBeLessThanOrEqual(BASELINE)
