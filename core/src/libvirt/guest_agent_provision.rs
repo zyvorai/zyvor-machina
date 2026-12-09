@@ -13,10 +13,15 @@ use crate::LibvirtError;
 
 use super::subprocess::VmCreateLogSink;
 
+/// The in-guest agent from zyvor-guestkit (`crates/zyvor-guest-agent`, shipped in `zyvor-vm-tools`).
+pub const DEFAULT_AGENT_BINARY: &str = "/usr/local/bin/guestkitd";
+/// Name of the agent binary on the NoCloud seed ISO.
+pub const SEED_AGENT_NAME: &str = "guestkitd";
+
 pub const DEFAULT_CLOUD_INIT_USER: &str = "machina";
 
 const GUESTKIT_UNIT: &str = r#"[Unit]
-Description=GuestKit Agent (QGA-compatible virtio channel)
+Description=Zyvor GuestKit Agent (guestkitd, virtio channel)
 After=network.target
 ConditionPathExists=/dev/virtio-ports/org.qemu.guest_agent.0
 # Tolerate a burst of early-boot failures (e.g. the binary install from the seed racing
@@ -26,7 +31,8 @@ StartLimitIntervalSec=300
 StartLimitBurst=30
 
 [Service]
-ExecStart=/usr/local/bin/guestkit agent --channel virtio
+ExecStart=/usr/local/bin/guestkitd
+Environment=RUST_LOG=info
 Restart=on-failure
 RestartSec=5
 User=root
@@ -45,7 +51,7 @@ pub fn effective_guest_agent_cfg(cfg: Option<&LibvirtConfig>) -> (bool, PathBuf)
             PathBuf::from(&c.guestkit_agent_binary),
         )
     })
-    .unwrap_or((true, PathBuf::from("/usr/local/bin/guestkit")))
+    .unwrap_or((true, PathBuf::from(DEFAULT_AGENT_BINARY)))
 }
 
 pub fn guest_agent_enabled(cfg: Option<&LibvirtConfig>) -> bool {
@@ -55,7 +61,7 @@ pub fn guest_agent_enabled(cfg: Option<&LibvirtConfig>) -> bool {
 pub fn resolve_guestkit_binary(cfg: Option<&LibvirtConfig>) -> PathBuf {
     let (_, mut path) = effective_guest_agent_cfg(cfg);
     if !path.is_absolute() {
-        path = PathBuf::from("/usr/local/bin/guestkit");
+        path = PathBuf::from(DEFAULT_AGENT_BINARY);
     }
     path
 }
@@ -125,18 +131,18 @@ pub fn append_guestkit_cloud_config(user_data: &mut String, binary_on_seed: bool
             "  - mount -L cidata /run/guestkit-seed 2>/dev/null || mount /dev/sr0 /run/guestkit-seed 2>/dev/null || mount /dev/cdrom /run/guestkit-seed 2>/dev/null || true\n",
         );
         user_data.push_str(
-            "  - test -f /run/guestkit-seed/guestkit && install -m755 /run/guestkit-seed/guestkit /usr/local/bin/guestkit || true\n",
+            "  - test -f /run/guestkit-seed/guestkitd && install -m755 /run/guestkit-seed/guestkitd /usr/local/bin/guestkitd || true\n",
         );
         user_data.push_str("  - umount /run/guestkit-seed 2>/dev/null || true\n");
         // Fallbacks for guests where the seed is already mounted somewhere findable.
         user_data.push_str(
-            "  - test -x /usr/local/bin/guestkit || (test -f /mnt/cdrom/guestkit && install -m755 /mnt/cdrom/guestkit /usr/local/bin/guestkit) || true\n",
+            "  - test -x /usr/local/bin/guestkitd || (test -f /mnt/cdrom/guestkitd && install -m755 /mnt/cdrom/guestkitd /usr/local/bin/guestkitd) || true\n",
         );
         user_data.push_str(
-            "  - test -x /usr/local/bin/guestkit || (test -f /mnt/cidata/guestkit && install -m755 /mnt/cidata/guestkit /usr/local/bin/guestkit) || true\n",
+            "  - test -x /usr/local/bin/guestkitd || (test -f /mnt/cidata/guestkitd && install -m755 /mnt/cidata/guestkitd /usr/local/bin/guestkitd) || true\n",
         );
         user_data.push_str(
-            "  - test -x /usr/local/bin/guestkit || for m in /run/media/*/guestkit /media/*/guestkit; do [ -f \"$m\" ] && install -m755 \"$m\" /usr/local/bin/guestkit && break; done\n",
+            "  - test -x /usr/local/bin/guestkitd || for m in /run/media/*/guestkitd /media/*/guestkitd; do [ -f \"$m\" ] && install -m755 \"$m\" /usr/local/bin/guestkitd && break; done\n",
         );
     }
     user_data.push_str("  - systemctl daemon-reload\n");
@@ -158,13 +164,13 @@ pub fn stage_guestkit_seed_files(
             log,
             "machina",
             &format!(
-                "guestkit-agent: binary not found at {} — install guestkit on hypervisor",
+                "guestkit-agent: guestkitd not found at {} — install zyvor-vm-tools or set [libvirt].guestkit_agent_binary",
                 binary.display()
             ),
         );
         return Ok(());
     }
-    let dest = work_dir.join("guestkit");
+    let dest = work_dir.join(SEED_AGENT_NAME);
     fs::copy(&binary, &dest).map_err(|e| {
         LibvirtError::Operation(format!(
             "copy guestkit agent to seed dir {}: {e}",
@@ -357,5 +363,30 @@ pub fn guestkit_status(cfg: Option<&LibvirtConfig>) -> GuestkitStatus {
         cli_path: cli.map(|p| p.display().to_string()),
         agent_binary_found: agent.is_file(),
         agent_binary: agent.display().to_string(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_seed_runs_guestkitd_not_the_cli() {
+        let mut ud = String::from("#cloud-config\n");
+        append_guestkit_cloud_config(&mut ud, true);
+        assert!(ud.contains("ExecStart=/usr/local/bin/guestkitd"));
+        assert!(!ud.contains("guestkit agent --channel"));
+        assert!(ud.contains("install -m755 /run/guestkit-seed/guestkitd /usr/local/bin/guestkitd"));
+        // Every install path must name guestkitd, never the old CLI binary.
+        assert!(!ud.contains("/usr/local/bin/guestkit \n"));
+        assert!(!ud.contains("/usr/local/bin/guestkit "));
+    }
+
+    #[test]
+    fn default_binary_is_guestkitd() {
+        assert_eq!(
+            resolve_guestkit_binary(None),
+            PathBuf::from("/usr/local/bin/guestkitd")
+        );
     }
 }

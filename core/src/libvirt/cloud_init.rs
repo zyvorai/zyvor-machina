@@ -160,7 +160,7 @@ pub fn materialize_cloud_init_seed_if_requested(
         meta_data.display()
     );
     let mut cmd = Command::new("genisoimage");
-    let guestkit_staged = work_dir.join("guestkit");
+    let guestkit_staged = work_dir.join("guestkitd");
     if guestkit_staged.is_file() {
         cmd.args([
             "-output",

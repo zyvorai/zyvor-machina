@@ -1134,7 +1134,7 @@ fn default_libvirt_uri() -> String {
 }
 
 fn default_guestkit_agent_binary() -> String {
-    "/usr/local/bin/guestkit".to_string()
+    "/usr/local/bin/guestkitd".to_string()
 }
 
 fn default_backup_dir() -> String {
