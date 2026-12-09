@@ -226,7 +226,21 @@ pub fn inject_guestkit_into_disk(
         "--agent-binary",
         binary.to_string_lossy().as_ref(),
     ]);
-    let out = super::subprocess::run_command_streaming(cmd, &summary, "guestkit", log)?;
+    // The seed installs the agent too, so an injection that cannot even start (no `guestkit` CLI on
+    // this host) must not fail VM creation.
+    let out = match super::subprocess::run_command_streaming(cmd, &summary, "guestkit", log) {
+        Ok(out) => out,
+        Err(e) => {
+            super::subprocess::log_line(
+                log,
+                "machina",
+                &format!(
+                    "guestkit inject-agent not run ({e}); the cloud-init seed installs the agent"
+                ),
+            );
+            return Ok(());
+        }
+    };
     if !out.status.success() {
         super::subprocess::log_line(
             log,
