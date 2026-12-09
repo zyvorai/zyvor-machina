@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
 import { useEffect, useRef, useState } from 'react'
+import { closeRfb } from '../utils/closeRfb'
 import { Keyboard, Maximize, Minimize, Monitor, RefreshCw } from 'lucide-react'
 import { getWsToken } from '../api/client'
 import { statusBgClass } from '../utils/semanticColors'
@@ -246,6 +247,7 @@ export default function VNCViewer({
     ) return
 
     let cancelled = false
+    let rfbClosed = false
     let raf = 0
 
     async function connect() {
@@ -359,6 +361,7 @@ export default function VNCViewer({
           }
         })
         rfb.addEventListener('disconnect', () => {
+          rfbClosed = true
           if (!cancelled) {
             setStatus('disconnected')
             vp?.setConnected(false)
@@ -462,9 +465,7 @@ export default function VNCViewer({
         }
         clipHandlerRef.current = null
         clipRef.current?.registerBridge(null)
-        if (typeof rfb.disconnect === 'function') {
-          try { rfb.disconnect() } catch { /* ignore */ }
-        }
+        closeRfb(rfb, rfbClosed)
       }
       rfbRef.current = null
     }
