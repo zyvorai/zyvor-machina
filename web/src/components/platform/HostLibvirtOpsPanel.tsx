@@ -29,6 +29,7 @@ export default function HostLibvirtOpsPanel({ hostId, online = true }: Props) {
   const [selectedNetwork, setSelectedNetwork] = useState('')
   const [volumeName, setVolumeName] = useState('')
   const [volumeSizeGiB, setVolumeSizeGiB] = useState('10')
+  const volumeSizeOk = /^\d+$/.test(volumeSizeGiB.trim()) && Number(volumeSizeGiB) >= 1
   const [busy, setBusy] = useState(false)
 
   const load = useCallback(async () => {
@@ -145,19 +146,22 @@ export default function HostLibvirtOpsPanel({ hostId, online = true }: Props) {
                 className="input text-sm w-20"
                 type="number"
                 min={1}
+                step={1}
+                aria-invalid={!volumeSizeOk}
                 value={volumeSizeGiB}
                 onChange={(e) => setVolumeSizeGiB(e.target.value)}
               />
               <span className="text-xs text-[var(--text-muted)]">GiB</span>
+              {!volumeSizeOk && <span role="alert" className="text-xs text-red-600">Enter a whole number of GiB, 1 or more.</span>}
               <button
                 type="button"
                 className="btn-secondary text-xs"
-                disabled={busy || !selectedPool || !volumeName.trim()}
+                disabled={busy || !selectedPool || !volumeName.trim() || !volumeSizeOk}
                 onClick={() =>
                   void run('Volume created', 'storage.volume.create', {
                     pool: selectedPool,
                     name: volumeName.trim(),
-                    size_gib: Number(volumeSizeGiB) || 10,
+                    size_gib: Number(volumeSizeGiB),
                   })
                 }
               >

@@ -19,6 +19,7 @@ import {
 import { listPlatformHosts, type PlatformHost } from '../../api/platform'
 import { useToastContext } from '../../contexts/ToastContext'
 import { formatUserError } from '../../utils/apiError'
+import { scheduleIntervalProblem } from '../../utils/scheduleInterval'
 
 export default function PlatformScheduledJobs() {
   const toast = useToastContext()
@@ -55,15 +56,17 @@ export default function PlatformScheduledJobs() {
 
   useEffect(() => { void load() }, [load])
 
+  const intervalProblem = scheduleIntervalProblem(intervalMinutes)
+
   const add = async () => {
-    if (!name.trim() || saving) return
+    if (!name.trim() || saving || intervalProblem) return
     setSaving(true)
     try {
       await createScheduledJob({
         name: name.trim(),
         operation,
         target_host_id: targetHostId || undefined,
-        interval_minutes: Number(intervalMinutes) || 60,
+        interval_minutes: Number(intervalMinutes),
       })
       toast.success('Scheduled job created')
       await load()
@@ -118,7 +121,7 @@ export default function PlatformScheduledJobs() {
                 <option key={op} value={op}>{op}</option>
               ))}
             </select>
-            <input className="input text-sm" aria-label="Interval minutes" type="number" min={1} placeholder="Interval (minutes)" value={intervalMinutes} onChange={(e) => setIntervalMinutes(e.target.value)} />
+            <input className="input text-sm" aria-label="Interval minutes" aria-invalid={intervalProblem != null} type="number" min={1} step={1} placeholder="Interval (minutes)" value={intervalMinutes} onChange={(e) => setIntervalMinutes(e.target.value)} />
             <select className="input text-sm" aria-label="Target host" value={targetHostId} onChange={(e) => setTargetHostId(e.target.value)}>
               <option value="">All hosts (optional)</option>
               {hosts.map((h) => (
@@ -126,7 +129,10 @@ export default function PlatformScheduledJobs() {
               ))}
             </select>
           </div>
-          <button type="button" className="btn-primary text-sm mt-3 flex items-center gap-1.5" disabled={saving || !name.trim()} onClick={() => void add()}>
+          <p role={intervalProblem ? 'alert' : undefined} className={`text-xs mt-2 ${intervalProblem ? 'text-red-600' : 'text-[var(--text-muted)]'}`}>
+            {intervalProblem ?? `Runs every ${Number(intervalMinutes)} minute${Number(intervalMinutes) === 1 ? '' : 's'}.`}
+          </p>
+          <button type="button" className="btn-primary text-sm mt-3 flex items-center gap-1.5" disabled={saving || !name.trim() || intervalProblem != null} onClick={() => void add()}>
             <Plus className="w-4 h-4" /> {saving ? 'Saving…' : 'Add job'}
           </button>
           <p className="text-xs text-[var(--text-muted)] mt-2">Only whitelisted operations may be scheduled.</p>
