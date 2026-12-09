@@ -757,6 +757,7 @@ export default function PlatformVmDetail() {
 
   const act = async (label: string, fn: () => Promise<unknown>) => {
     const actedOn = id
+    if (!actedOn) return
     const refresh = async () => {
       await load()
       if (tab === 'overview') await loadComputeTopology()
@@ -785,9 +786,16 @@ export default function PlatformVmDetail() {
           }
           if (done.status === 'timeout') return
           await refresh().catch(() => undefined)
-          // A follow-up task (a host inventory sync after a revert) lands a moment later.
-          await new Promise((r) => setTimeout(r, 4000))
-          if (vmIdRef.current === actedOn) await refresh().catch(() => undefined)
+          // The change does not end with the task: an inventory sync follows a revert, and the
+          // controller may start the VM again a moment later. Keep the header current for a
+          // minute, without reloading the whole page each time.
+          for (let i = 0; i < 12; i += 1) {
+            await new Promise((r) => setTimeout(r, 5000))
+            if (vmIdRef.current !== actedOn) return
+            await getPlatformVm(actedOn)
+              .then((v) => { if (vmIdRef.current === actedOn) setVm(v) })
+              .catch(() => undefined)
+          }
         })
       }
     } catch (e: unknown) {
