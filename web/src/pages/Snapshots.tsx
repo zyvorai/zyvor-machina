@@ -12,6 +12,7 @@ import { Trash2, RotateCcw, RefreshCw, Camera, AlertTriangle } from 'lucide-reac
 import { formatUserError } from '../utils/apiError'
 import { statusActionLinkClasses, statusBadgeClasses, statusToneClass } from '../utils/semanticColors'
 import { snapshotStateSeverity } from '../utils/snapshotHealth'
+import { revertPowerNote } from '../utils/snapshotRevert'
 
 function SnapshotStateBadge({ state }: { state: string }) {
   const sev = snapshotStateSeverity(state)
@@ -128,7 +129,7 @@ export default function SnapshotsPage() {
         </TahoeTableWrap>
       )}
       <ConfirmDialog open={!!deleteTarget} title="Delete Snapshot" message={`Delete snapshot '${deleteTarget?.name}' from VM '${deleteTarget?.vm_name}'?`} confirmLabel="Delete" onConfirm={handleDelete} onCancel={() => setDeleteTarget(null)} />
-      <ConfirmDialog open={!!revertTarget} variant="warning" title="Revert Snapshot" message={`Revert VM '${revertTarget?.vm_name}' to snapshot '${revertTarget?.name}'? The guest's current disk and memory state will be discarded.`} confirmLabel="Revert" onConfirm={handleRevert} onCancel={() => setRevertTarget(null)} />
+      <ConfirmDialog open={!!revertTarget} variant="warning" title="Revert Snapshot" message={`Revert VM '${revertTarget?.vm_name}' to snapshot '${revertTarget?.name}'? The guest's current disk and memory state will be discarded.${revertPowerNote(undefined, revertTarget?.state)}`} confirmLabel="Revert" onConfirm={handleRevert} onCancel={() => setRevertTarget(null)} />
     </PageLayout>
   )
 }

@@ -67,6 +67,7 @@ import RdpConsoleLink from '../components/RdpConsoleLink'
 import { libvirtErrorHints } from '../utils/libvirtHints'
 import { triggerBackup } from '../api/backup'
 import { snapshotDisks } from '../utils/snapshotDisks'
+import { revertPowerNote } from '../utils/snapshotRevert'
 import { listUsbDevices, attachUsb, detachUsb, listIsos, UsbDevice, ImageFile, getVmTags, setVmTags as apiSetVmTags, listPciDevices, PciDevice, saveVmAsTemplate, listIommuGroups, IommuGroup } from '../api/extras'
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
 import {
@@ -3548,7 +3549,7 @@ export default function VMDetailsPage() {
         open={revertSnapName !== null}
         variant="warning"
         title="Revert Snapshot"
-        message={`This will revert the VM to snapshot '${revertSnapName}'. The guest's current disk and memory state will be discarded.`}
+        message={`This will revert the VM to snapshot '${revertSnapName}'. The guest's current disk and memory state will be discarded.${revertPowerNote(vm?.state, snapshots.find((s) => s.name === revertSnapName)?.state)}`}
         confirmLabel="Revert"
         onConfirm={confirmRevertSnapshot}
         onCancel={() => setRevertSnapName(null)}
