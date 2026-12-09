@@ -162,11 +162,11 @@ export default function GuestAgentSetupDialog({
                 title="2. Inject the agent (Linux, systemd)"
                 lines={[
                   `guestkit agent-inject ${disk} \\`,
-                  '  --agent-binary /usr/local/bin/guestkit --dry-run   # preview, writes nothing',
+                  '  --agent-binary /usr/local/bin/guestkitd --dry-run   # preview, writes nothing',
                   `guestkit agent-inject ${disk} \\`,
-                  '  --agent-binary /usr/local/bin/guestkit             # apply',
+                  '  --agent-binary /usr/local/bin/guestkitd             # apply',
                 ]}
-                note="Disk path assumes the default image location; confirm it on the VM's Disks tab. The agent binary should be a static (musl) build."
+                note="Disk path assumes the default image location; confirm it on the VM's Disks tab. The agent binary is the guestkitd daemon (a static musl build), not the guestkit command."
               />
               <CommandBlock
                 title="3. Start and verify"
