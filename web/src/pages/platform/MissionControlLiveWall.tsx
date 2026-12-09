@@ -10,6 +10,7 @@ import ConsoleTheatrePreview from '../../components/platform/fleet/ConsoleTheatr
 import { cinemaHubPath } from '../../utils/consoleExperienceMode'
 import { formatUserError } from '../../utils/apiError'
 import VmStatusBadge from '../../components/VmStatusBadge'
+import { vmDisplayState } from '../../utils/vmDisplayState'
 
 const MAX_LIVE = 6
 
@@ -58,7 +59,7 @@ export default function MissionControlLiveWall() {
               <li key={vm.id} className="flex flex-col" data-testid={`live-wall-tile-${vm.name}`}>
                 <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-[var(--apple-hairline)]">
                   <span className="font-medium text-sm text-[var(--text-primary)] truncate">{vm.name}</span>
-                  <VmStatusBadge state={vm.observed_state ?? 'unknown'} />
+                  <VmStatusBadge state={vmDisplayState(vm.observed_state, vm.lifecycle_phase)} />
                 </div>
                 <div className="min-h-[12rem] bg-[var(--apple-fill-tertiary)]">
                   <ConsoleTheatrePreview vmId={vm.id} vmName={vm.name} connected variant="tile" />

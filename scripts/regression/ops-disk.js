@@ -184,6 +184,32 @@ async function cleanup() {
     return `${diskTarget} attached bus=${diskBus}${winGuest ? ' (offline)' : ''}`;
   });
 
+  // Regression: libvirt reads a block-resize size as KiB unless told it is bytes, which once
+  // made every resize 1024x too large. Check the capacity on the volume itself, not the reply.
+  await mark('disk-resize-exact', async () => {
+    const r = await api('POST', `/api/v1/vms/${VM}/disk/resize/${diskTarget}`, { size_gb: 3 });
+    if (!ok(r.status)) throw new Error(`${r.status} ${r.body.slice(0, 140)}`);
+    let cap = 0;
+    for (let i = 0; i < 10; i++) {
+      const vols = await getJson('/api/v1/storage/pools/default/volumes');
+      cap = (vols.find((v) => v.name === VOL) || {}).capacity_gb;
+      if (Math.abs(cap - 3) < 0.01) break;
+      await new Promise((x) => setTimeout(x, 500));
+    }
+    if (Math.abs(cap - 3) >= 0.01) throw new Error(`capacity_gb=${cap}, wanted 3`);
+    return 'grown to exactly 3 GiB';
+  });
+
+  await mark('disk-resize-shrink-refused', async () => {
+    const r = await api('POST', `/api/v1/vms/${VM}/disk/resize/${diskTarget}`, { size_gb: 1 });
+    if (ok(r.status)) throw new Error(`shrink accepted: ${r.status}`);
+    if (!/larger/i.test(r.body)) throw new Error(`unclear refusal: ${r.body.slice(0, 120)}`);
+    const vols = await getJson('/api/v1/storage/pools/default/volumes');
+    const cap = (vols.find((v) => v.name === VOL) || {}).capacity_gb;
+    if (Math.abs(cap - 3) >= 0.01) throw new Error(`capacity changed to ${cap}`);
+    return 'refused, still 3 GiB';
+  });
+
   await mark('disk-detach', async () => {
     if (winGuest) {
       await api('POST', `/api/v1/vms/${VM}/stop`);

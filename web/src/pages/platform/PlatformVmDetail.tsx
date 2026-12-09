@@ -168,6 +168,7 @@ import { listVmSchedules, createVmSchedule, deleteVmSchedule, type VmSchedule, t
 import { useBreadcrumbName } from '../../contexts/BreadcrumbNameContext'
 import { useForceRebootConfirm, useForceStopConfirm } from '../../hooks/useForceStopConfirm'
 import { useConfirmAction } from '../../hooks/useConfirmAction'
+import { vmDisplayState } from '../../utils/vmDisplayState'
 
 export default function PlatformVmDetail() {
   const [ask, confirmDialog] = useConfirmAction()
@@ -970,8 +971,8 @@ export default function PlatformVmDetail() {
       title={vm?.name ?? 'Virtual machine'}
       subtitle={vm ? (
         <span className="flex flex-wrap items-center gap-2 text-sm">
-          <VmStatusBadge state={vm.observed_state} />
-          {vm.lifecycle_phase && vm.lifecycle_phase !== vm.observed_state && (
+          <VmStatusBadge state={vmDisplayState(vm.observed_state, vm.lifecycle_phase)} />
+          {vm.lifecycle_phase && vm.lifecycle_phase !== vmDisplayState(vm.observed_state, vm.lifecycle_phase) && (
             <VmStatusBadge state={vm.lifecycle_phase} />
           )}
           <span className="text-[var(--text-muted)] max-sm:hidden" aria-hidden>·</span>

@@ -8,6 +8,7 @@ import VmStatusBadge from '../VmStatusBadge'
 import { cinemaHubPath, studioHubPath } from '../../utils/consoleExperienceMode'
 import { loadVmPosterScreenshot } from '../../utils/vmPosterScreenshot'
 import { vmLaunchpadGradient } from '../../utils/vmVisual'
+import { vmDisplayState } from '../../utils/vmDisplayState'
 
 type Props = {
   vms: PlatformVm[]
@@ -31,7 +32,7 @@ function VmGalleryTile({ vm }: { vm: PlatformVm }) {
         <div className="absolute inset-0 bg-black/50 backdrop-blur-[1px]" />
         <div className={`absolute inset-0 opacity-40 bg-gradient-to-br ${vmLaunchpadGradient(vm.name)}`} />
         <div className="absolute bottom-2 left-2 right-2 flex items-end justify-between gap-2">
-          <VmStatusBadge state={vm.observed_state ?? vm.desired_state ?? 'unknown'} />
+          <VmStatusBadge state={vmDisplayState(vm.observed_state ?? vm.desired_state ?? 'unknown', vm.lifecycle_phase)} />
           {running ? <span className="text-[10px] text-emerald-600">VNC ready</span> : null}
         </div>
       </div>
