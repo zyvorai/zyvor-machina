@@ -3,7 +3,8 @@
 
 import { useEffect, useRef, useState } from 'react'
 
-/** Animates a number toward `target` over `ms` (ease-out). Jumps straight there with reduced motion. */
+/** Animates a number toward `target` over `ms` (ease-out). Jumps straight there with reduced motion.
+ *  Intermediate values are whole numbers: callers print the value as is, and a fraction such as 7.83279…% overflows the tile. */
 export function useCountUp(target: number | null, ms = 600): number | null {
   const [value, setValue] = useState<number | null>(target)
   const from = useRef<number>(0)
@@ -17,7 +18,7 @@ export function useCountUp(target: number | null, ms = 600): number | null {
     const tick = (now: number) => {
       const t = Math.min(1, (now - start) / ms)
       const e = 1 - Math.pow(1 - t, 3)
-      setValue(a + (target - a) * e)
+      setValue(t < 1 ? Math.round(a + (target - a) * e) : target)
       if (t < 1) raf = requestAnimationFrame(tick)
       else from.current = target
     }
