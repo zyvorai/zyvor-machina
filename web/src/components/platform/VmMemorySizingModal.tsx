@@ -6,6 +6,7 @@ import { MacSheet } from './mac/PlatformMacUi'
 import { invokeVmLibvirt, queryVmLibvirt } from '../../api/platformVmLibvirt'
 import { setVmMemory } from '../../api/platform'
 import { formatUserError } from '../../utils/apiError'
+import { memorySizingProblem } from '../../utils/memorySizing'
 import type { CpuMemoryTopology } from '../../api/platformVmLibvirt'
 
 type Props = {
@@ -37,15 +38,16 @@ export default function VmMemorySizingModal({ open, vmId, vmName, running, onClo
       .finally(() => setLoading(false))
   }, [open, vmId, onError])
 
+  const problem = memorySizingProblem(currentGiB, maxGiB)
+
   const save = async () => {
+    if (problem) return
     setSaving(true)
     try {
       const maxMb = Number(maxGiB) * 1024
       const curMb = Number(currentGiB) * 1024
-      if (maxMb > 0) {
-        await setVmMemory(vmId, maxMb)
-      }
-      if (running && curMb > 0 && curMb <= maxMb) {
+      await setVmMemory(vmId, maxMb)
+      if (running) {
         await invokeVmLibvirt(vmId, 'live.memory', { memory_mb: curMb })
       }
       onNotify(`Memory updated for ${vmName}`)
@@ -66,15 +68,16 @@ export default function VmMemorySizingModal({ open, vmId, vmName, running, onClo
         <div className="space-y-4">
           <label className="block text-sm">
             <span className="text-[var(--text-muted)]">Current memory (GiB)</span>
-            <input type="number" min={1} className="input mt-1 w-full" value={currentGiB} onChange={(e) => setCurrentGiB(e.target.value)} />
+            <input type="number" min={1} step={1} className="input mt-1 w-full" value={currentGiB} onChange={(e) => setCurrentGiB(e.target.value)} />
             {running && <span className="text-xs text-[var(--text-muted)] mt-1 block">Balloon on running guest (requires guest balloon driver).</span>}
           </label>
           <label className="block text-sm">
             <span className="text-[var(--text-muted)]">Maximum memory (GiB)</span>
-            <input type="number" min={1} className="input mt-1 w-full" value={maxGiB} onChange={(e) => setMaxGiB(e.target.value)} />
+            <input type="number" min={1} step={1} className="input mt-1 w-full" value={maxGiB} onChange={(e) => setMaxGiB(e.target.value)} />
             <span className="text-xs text-[var(--text-muted)] mt-1 block">Persistent domain limit — may require reboot if lowered below current.</span>
           </label>
-          <button type="button" className="btn-primary text-sm w-full" disabled={saving} onClick={() => void save()}>
+          {problem && <p role="alert" className="text-xs text-red-600">{problem}</p>}
+          <button type="button" className="btn-primary text-sm w-full" disabled={saving || problem != null} onClick={() => void save()}>
             {saving ? 'Saving…' : 'Apply memory'}
           </button>
         </div>
