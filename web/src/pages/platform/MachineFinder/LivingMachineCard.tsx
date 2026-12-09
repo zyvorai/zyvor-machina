@@ -14,6 +14,7 @@ import { statusPillClasses } from '../../../utils/semanticColors'
 import { openCenterPopout } from '../../../utils/platformCenterPopout'
 import { cinemaHubPath, cinemaPopoutPath } from '../../../utils/consoleExperienceMode'
 import type { MachineFinderOverlay } from './machineFinderTypes'
+import { vmDisplayState } from '../../../utils/vmDisplayState'
 
 type Props = {
   vm: PlatformVm
@@ -161,7 +162,7 @@ export default function LivingMachineCard({
 
       <div className="text-center space-y-1">
         <p className="font-medium text-sm text-[var(--text-primary)] truncate px-1">{vm.name}</p>
-        <VmStatusBadge state={vm.observed_state} />
+        <VmStatusBadge state={vmDisplayState(vm.observed_state, vm.lifecycle_phase)} />
       </div>
 
       <dl className="mt-2 space-y-1 text-xs text-[var(--text-muted)]">

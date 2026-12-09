@@ -14,6 +14,7 @@ import type { MachineFinderState } from './useMachineFinder'
 import MachineFinderTableUsageCell from '../../../components/platform/MachineFinderTableUsageCell'
 import MachineFinderParityBadges from '../../../components/platform/MachineFinderParityBadges'
 import { rowAction } from '../../../utils/rowAction'
+import { vmDisplayState } from '../../../utils/vmDisplayState'
 
 type Props = {
   state: MachineFinderState
@@ -91,7 +92,7 @@ export default function MachineFinderTableLens({ state }: Props) {
                   <MachineFinderParityBadges vm={v} batchVmIds={runningLibvirtIds} />
                 </td>
                 <td className="p-3 text-xs text-[var(--text-muted)] capitalize">{v.inventory_source ?? 'libvirt'}</td>
-                <td className="p-3"><VmStatusBadge state={v.observed_state} /></td>
+                <td className="p-3"><VmStatusBadge state={vmDisplayState(v.observed_state, v.lifecycle_phase)} /></td>
                 <td className="p-3 text-[var(--text-muted)]">
                   {v.inventory_source === 'kubevirt'
                     ? (v.k8s_namespace ? `${v.k8s_namespace}/` : 'k8s/')
