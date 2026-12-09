@@ -6,6 +6,7 @@ import PlatformStepWizard from './PlatformStepWizard'
 import { createStoragePool } from '../../api/platformStorage'
 import { useToastContext } from '../../contexts/ToastContext'
 import { formatUserError } from '../../utils/apiError'
+import { dirPathProblem, resourceNameProblem } from '../../utils/resourceName'
 
 const STEPS = ['Backend', 'Path', 'Review']
 
@@ -51,9 +52,12 @@ export default function StoragePoolWizard({ open, onClose, onCreated }: Props) {
     }
   }
 
+  const nameProblem = resourceNameProblem(name)
+  const pathProblem = poolBackend === 'directory' ? dirPathProblem(path) : null
+
   const canNext = () => {
-    if (step === 0) return name.trim().length > 0
-    if (step === 1) return path.trim().length > 0
+    if (step === 0) return name.trim().length > 0 && nameProblem == null
+    if (step === 1) return path.trim().length > 0 && pathProblem == null
     return true
   }
 
@@ -89,7 +93,8 @@ export default function StoragePoolWizard({ open, onClose, onCreated }: Props) {
         <div className="space-y-4">
           <label className="block text-sm">
             <span className="text-[var(--text-muted)]">Pool name</span>
-            <input className="input w-full mt-1" value={name} onChange={(e) => setName(e.target.value)} />
+            <input className="input w-full mt-1" value={name} onChange={(e) => setName(e.target.value)} aria-invalid={nameProblem != null} />
+            {nameProblem && <span role="alert" className="block text-xs text-red-600 mt-1">{nameProblem}</span>}
           </label>
           <label className="block text-sm">
             <span className="text-[var(--text-muted)]">Backend</span>
@@ -121,7 +126,8 @@ export default function StoragePoolWizard({ open, onClose, onCreated }: Props) {
         <div className="space-y-3">
           <label className="block text-sm">
             <span className="text-[var(--text-muted)]">{pathLabel()}</span>
-            <input className="input w-full mt-1 font-mono text-xs" value={path} onChange={(e) => setPath(e.target.value)} />
+            <input className="input w-full mt-1 font-mono text-xs" value={path} onChange={(e) => setPath(e.target.value)} aria-invalid={pathProblem != null} />
+            {pathProblem && <span role="alert" className="block text-xs text-red-600 mt-1">{pathProblem}</span>}
           </label>
           <p className="text-xs text-[var(--text-muted)]">{hint()}</p>
         </div>

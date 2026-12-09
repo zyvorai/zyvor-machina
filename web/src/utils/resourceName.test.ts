@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
 import { describe, expect, it } from 'vitest'
-import { resourceNameProblem, vlanProblem } from './resourceName'
+import { dirPathProblem, resourceNameProblem, vlanProblem } from './resourceName'
 
 describe('resourceNameProblem', () => {
   it('accepts what the server accepts', () => {
@@ -30,5 +30,16 @@ describe('vlanProblem', () => {
   })
   it('rejects everything else', () => {
     for (const v of ['0', '4095', '99999', '-3', '1.5', 'abc', '1e3']) expect(vlanProblem(v)).not.toBeNull()
+  })
+})
+
+describe('dirPathProblem', () => {
+  it('accepts an absolute path, and waits on an empty one', () => {
+    for (const v of ['', '/var/lib/libvirt/images', '/srv/pool-1/']) expect(dirPathProblem(v)).toBeNull()
+  })
+  it('rejects a relative path and any ".." segment', () => {
+    expect(dirPathProblem('images')).toMatch(/absolute/)
+    expect(dirPathProblem('./images')).toMatch(/absolute/)
+    expect(dirPathProblem('/var/../etc')).toMatch(/\.\./)
   })
 })

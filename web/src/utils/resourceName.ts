@@ -23,3 +23,12 @@ export function vlanProblem(vlan: string): string | null {
   if (!/^\d+$/.test(v) || Number(v) < 1 || Number(v) > 4094) return 'A VLAN ID is a whole number from 1 to 4094.'
   return null
 }
+
+/** Why `path` cannot be the folder of a directory storage pool, or null when it can (an empty path waits). */
+export function dirPathProblem(path: string): string | null {
+  const p = path.trim()
+  if (p === '') return null
+  if (!p.startsWith('/')) return 'Use an absolute path, starting with /, for example /var/lib/libvirt/images.'
+  if (p.split('/').includes('..')) return 'The path cannot contain "..".'
+  return null
+}
