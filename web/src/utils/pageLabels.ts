@@ -3,18 +3,27 @@
 
 import { navGroups, routeLabels, navGroupItems } from './routes'
 
-/** Human-readable label for an app route path. */
-export function getPageLabel(path: string): string {
+/** The label registered for a route (route table or nav entry), or null for a path nothing registers. */
+function knownLabel(path: string): string | null {
   const base = path.split('?')[0] || '/'
   if (routeLabels[base]) return routeLabels[base]
-
   for (const group of navGroups) {
     for (const item of navGroupItems(group)) {
-      const itemPath = item.to.split('?')[0]
-      if (itemPath === base) return item.label
+      if (item.to.split('?')[0] === base) return item.label
     }
   }
+  return null
+}
 
-  const segments = base.split('/').filter(Boolean)
+/** Whether a route has a registered label. Detail pages (`/platform/vms/<id>`) and redirect aliases do not. */
+export function hasPageLabel(path: string): boolean {
+  return knownLabel(path) != null
+}
+
+/** Human-readable label for an app route path. */
+export function getPageLabel(path: string): string {
+  const known = knownLabel(path)
+  if (known) return known
+  const segments = (path.split('?')[0] || '/').split('/').filter(Boolean)
   return segments[segments.length - 1] || 'Page'
 }
