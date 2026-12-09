@@ -8,6 +8,7 @@ import OperatingSurfaceLayout from '../../components/platform/OperatingSurfaceLa
 import PlatformEmptyState from '../../components/platform/PlatformEmptyState'
 import PlatformPageChrome, { PlatformBackLink, PlatformRefreshButton } from '../../components/platform/PlatformPageChrome'
 import { MacGlassPanel, MacListRow } from '../../components/platform/mac/PlatformMacUi'
+import { channelTargetProblem } from '../../utils/channelTarget'
 import {
   channelTargetLabel,
   createAlertRule,
@@ -91,8 +92,9 @@ export default function PlatformAlertRules() {
     }
   }
 
+  const chProblem = channelTargetProblem(chKind, chTarget)
   const addChannel = async () => {
-    if (!chName.trim() || !chTarget.trim() || saving) return
+    if (!chName.trim() || !chTarget.trim() || chProblem || saving) return
     setSaving(true)
     try {
       const ch = await createNotificationChannel({ name: chName.trim(), kind: chKind, target: chTarget.trim() })
@@ -174,9 +176,10 @@ export default function PlatformAlertRules() {
                 <option value="email">Email</option>
                 <option value="webhook">Webhook</option>
               </select>
-              <input className="input text-sm" aria-label="Channel target" placeholder={chKind === 'email' ? 'you@example.com' : 'https://hooks.example.com/…'} value={chTarget} onChange={(e) => setChTarget(e.target.value)} />
+              <input className="input text-sm" aria-label="Channel target" placeholder={chKind === 'email' ? 'you@example.com' : 'https://hooks.example.com/…'} value={chTarget} aria-invalid={chProblem ? true : undefined} onChange={(e) => setChTarget(e.target.value)} />
             </div>
-            <button type="button" className="btn-primary text-sm mt-3 flex items-center gap-1.5" disabled={saving || !chName.trim() || !chTarget.trim()} onClick={() => void addChannel()}>
+            {chProblem ? <p role="alert" className="text-xs text-red-600 mt-2">{chProblem}</p> : null}
+            <button type="button" className="btn-primary text-sm mt-3 flex items-center gap-1.5" disabled={saving || !chName.trim() || !chTarget.trim() || Boolean(chProblem)} onClick={() => void addChannel()}>
               <Plus className="w-4 h-4" /> Add channel
             </button>
           </div>

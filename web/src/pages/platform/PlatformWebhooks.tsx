@@ -153,7 +153,7 @@ export default function PlatformWebhooks({ embedded }: { embedded?: boolean } = 
           <PlatformEmptyState
             icon={Webhook}
             title="No webhook endpoints"
-            subtitle="Add an HTTPS URL to receive fleet event notifications."
+            subtitle="Add an http(s) URL to receive fleet event notifications. Use https for anything outside a trusted network."
           />
         ) : (
           <MacGlassPanel title="Registered endpoints">
