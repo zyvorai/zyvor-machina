@@ -83,7 +83,9 @@ export default function PlatformUsers({ embedded }: { embedded?: boolean } = {})
     if (!/^[a-zA-Z0-9._-]+$/.test(username)) {
       return 'Username may only contain letters, numbers, dot, dash, and underscore.'
     }
+    if (username.length > 64) return 'Username can be at most 64 characters.'
     if (newPassword.length < 8) return 'Password must be at least 8 characters.'
+    if (!newPassword.trim()) return 'Password cannot be blank.'
     return null
   }
 
@@ -112,13 +114,18 @@ export default function PlatformUsers({ embedded }: { embedded?: boolean } = {})
 
   useEffect(() => { void load() }, [load])
 
-  const switchWorkspace = (name: string) => {
+  // The unassigned bucket is listed as "default" but is the empty project everywhere else.
+  const workspaceKey = (name: string) => (name === 'default' ? '' : name)
+
+  const switchWorkspace = (listed: string) => {
+    const name = workspaceKey(listed)
     setWorkspace(name)
     navigate(name ? `/platform/vms?project=${encodeURIComponent(name)}` : '/platform/vms')
   }
 
   const scrollToAddUser = () => {
-    document.getElementById('users-add-form')?.scrollIntoView({ behavior: 'smooth' })
+    setTab('users')
+    window.setTimeout(() => document.getElementById('users-add-form')?.scrollIntoView({ behavior: 'smooth' }), 0)
   }
 
   return (
@@ -260,8 +267,8 @@ export default function PlatformUsers({ embedded }: { embedded?: boolean } = {})
                           <button
                             type="button"
                             className="btn-secondary text-xs"
-                            disabled={me?.username === u.username}
-                            title={me?.username === u.username ? 'Cannot delete your own account' : undefined}
+                            disabled={!me || me.username === u.username}
+                            title={!me ? 'Still loading who you are' : me.username === u.username ? 'Cannot delete your own account' : undefined}
                             onClick={() => setDeleteUserId(u.id)}
                           >
                             Delete
@@ -314,7 +321,7 @@ export default function PlatformUsers({ embedded }: { embedded?: boolean } = {})
                         >
                           <td className="font-medium text-[var(--text-primary)]">
                             {w.name}
-                            {workspace === w.name && (
+                            {workspace === workspaceKey(w.name) && (
                               <span className="ml-2 text-xs text-[var(--link)] border border-[var(--apple-hairline)] px-2 py-0.5 rounded">active</span>
                             )}
                           </td>

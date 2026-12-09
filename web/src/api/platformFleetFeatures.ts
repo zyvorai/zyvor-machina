@@ -195,8 +195,11 @@ export const startMigrationWave = (id: string, maxParallel: number) =>
   platformFetch<MigrationWaveDetail>(`/api/v1/migration-waves/${id}/start`, json('POST', { max_parallel: maxParallel }))
 export const pauseMigrationWave = (id: string) =>
   platformFetch<MigrationWaveDetail>(`/api/v1/migration-waves/${id}/pause`, json('POST'))
-export const advanceMigrationWave = (id: string) =>
-  platformFetch<MigrationWaveDetail>(`/api/v1/migration-waves/${id}/advance`, json('POST', {}))
+export const advanceMigrationWave = (id: string, maxParallel?: number) =>
+  platformFetch<MigrationWaveDetail>(
+    `/api/v1/migration-waves/${id}/advance`,
+    json('POST', maxParallel === undefined ? {} : { max_parallel: maxParallel }),
+  )
 export const cancelMigrationWave = (id: string) =>
   platformFetch<MigrationWaveDetail>(`/api/v1/migration-waves/${id}/cancel`, json('POST'))
 export const setWaveCutover = (id: string, itemId: string, state: string, note: string) =>

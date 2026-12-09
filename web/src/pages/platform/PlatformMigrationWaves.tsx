@@ -23,6 +23,7 @@ import {
 } from '../../api/platformFleetFeatures'
 import { useToastContext } from '../../contexts/ToastContext'
 import { formatUserError } from '../../utils/apiError'
+import { WAVE_MAX_ITEMS, WAVE_PLANNED_AT_MAX, waveNameProblem, waveParallelProblem } from '../../utils/waveRules'
 
 const EXAMPLE = JSON.stringify(
   [{ name: 'web-01', config: { command: 'vsphere', vm: '/dc1/vm/web-01', output_dir: '/var/lib/libvirt/images' } }],
@@ -39,13 +40,19 @@ export function parseWaveItems(text: string): { items: { name: string; config: R
     return { error: 'Items must be valid JSON.' }
   }
   if (!Array.isArray(parsed) || parsed.length === 0) return { error: 'Items must be a non-empty JSON array.' }
+  if (parsed.length > WAVE_MAX_ITEMS) return { error: `A wave can hold at most ${WAVE_MAX_ITEMS} items.` }
   const items: { name: string; config: Record<string, unknown> }[] = []
+  const seen = new Set<string>()
   for (const it of parsed as unknown[]) {
     const o = it as { name?: unknown; config?: unknown }
     if (typeof o?.name !== 'string' || !o.name.trim()) return { error: 'Every item needs a name.' }
     if (typeof o.config !== 'object' || o.config === null || Array.isArray(o.config)) {
       return { error: `Item "${o.name}" needs a config object.` }
     }
+    const itemName = o.name.trim()
+    if (itemName.length > 128) return { error: `Item "${itemName.slice(0, 20)}…" has a name over 128 characters.` }
+    if (seen.has(itemName)) return { error: `Item "${itemName}" appears twice.` }
+    seen.add(itemName)
     items.push({ name: o.name.trim(), config: o.config as Record<string, unknown> })
   }
   return { items }
@@ -60,7 +67,9 @@ export default function PlatformMigrationWaves() {
   const [name, setName] = useState('')
   const [plannedAt, setPlannedAt] = useState('')
   const [itemsText, setItemsText] = useState(EXAMPLE)
-  const [parallel, setParallel] = useState(3)
+  const [parallel, setParallel] = useState('3')
+  const nameProblem = waveNameProblem(name)
+  const parallelProblem = waveParallelProblem(parallel)
   const [confirmDelete, setConfirmDelete] = useState(false)
 
   const load = useCallback(async () => {
@@ -90,14 +99,16 @@ export default function PlatformMigrationWaves() {
     try { setSelected(await getMigrationWave(id)) } catch (e: unknown) { toast.error(formatUserError(e)) }
   }
 
-  const act = async (label: string, fn: () => Promise<unknown>) => {
+  const act = async (label: string, fn: () => Promise<unknown>): Promise<boolean> => {
     try {
       const res = await fn()
       toast.success(label)
       if (res && typeof res === 'object' && 'items' in res) setSelected(res as MigrationWaveDetail)
       setWaves(await listMigrationWaves())
+      return true
     } catch (e: unknown) {
       toast.error(formatUserError(e))
+      return false
     }
   }
 
@@ -125,11 +136,12 @@ export default function PlatformMigrationWaves() {
       <OperatingSurfaceLayout testId="platform-migration-waves-page">
         <MacGlassPanel title="Plan a wave" subtitle="Each item is a VM name and the Transiva migration config for it. Configs are stored encrypted and never shown again.">
           <div className="grid gap-3 max-w-3xl">
-            <input className="input text-sm" aria-label="Wave name" placeholder="Name" value={name} onChange={(e) => setName(e.target.value)} />
-            <input className="input text-sm" aria-label="Planned for" placeholder="Planned for (free text, optional)" value={plannedAt} onChange={(e) => setPlannedAt(e.target.value)} />
+            <input className="input text-sm" aria-label="Wave name" placeholder="Name" aria-invalid={nameProblem ? true : undefined} value={name} onChange={(e) => setName(e.target.value)} />
+            {nameProblem ? <p role="alert" className="text-xs text-red-600">{nameProblem}</p> : null}
+            <input className="input text-sm" aria-label="Planned for" placeholder="Planned for (free text, optional)" maxLength={WAVE_PLANNED_AT_MAX} value={plannedAt} onChange={(e) => setPlannedAt(e.target.value)} />
             <textarea className="input text-xs font-mono" aria-label="Wave items" rows={8} value={itemsText} onChange={(e) => setItemsText(e.target.value)} />
           </div>
-          <button type="button" className="btn-primary text-sm mt-3 flex items-center gap-1.5" disabled={!name.trim()} onClick={create}>
+          <button type="button" className="btn-primary text-sm mt-3 flex items-center gap-1.5" disabled={!name.trim() || Boolean(nameProblem)} onClick={create}>
             <Plus className="w-4 h-4" /> Plan wave
           </button>
         </MacGlassPanel>
@@ -152,10 +164,10 @@ export default function PlatformMigrationWaves() {
             subtitle={`${selected.status}${selected.auto_advance ? ` · advancing, ${selected.max_parallel} at a time` : ''}`}
             action={
               <div className="flex gap-2 items-center">
-                <input className="input text-xs w-16" type="number" min={1} max={20} aria-label="At a time" value={parallel} onChange={(e) => setParallel(Number(e.target.value))} />
-                <button type="button" className="btn-primary text-xs" onClick={() => void act('Wave started', () => startMigrationWave(selected.id, parallel))}>Start</button>
+                <input className="input text-xs w-16" type="number" min={1} max={20} aria-label="At a time" value={parallel} aria-invalid={parallelProblem ? true : undefined} onChange={(e) => setParallel(e.target.value)} />
+                <button type="button" className="btn-primary text-xs" disabled={Boolean(parallelProblem)} title={parallelProblem ?? undefined} onClick={() => void act('Wave started', () => startMigrationWave(selected.id, Number(parallel)))}>Start</button>
                 <button type="button" className="btn-secondary text-xs" onClick={() => void act('Wave paused', () => pauseMigrationWave(selected.id))}>Pause</button>
-                <button type="button" className="btn-secondary text-xs" onClick={() => void act('Advanced one pass', () => advanceMigrationWave(selected.id))}>Advance once</button>
+                <button type="button" className="btn-secondary text-xs" disabled={Boolean(parallelProblem)} title={parallelProblem ?? undefined} onClick={() => void act('Advanced one pass', () => advanceMigrationWave(selected.id, Number(parallel)))}>Advance once</button>
                 <button type="button" className="btn-secondary text-xs" onClick={() => void act('Wave cancelled', () => cancelMigrationWave(selected.id))}>Cancel</button>
                 <button type="button" className="btn-secondary text-xs p-1.5" aria-label="Delete wave" onClick={() => setConfirmDelete(true)}>
                   <Trash2 className="w-3.5 h-3.5" />
@@ -199,8 +211,7 @@ export default function PlatformMigrationWaves() {
         onCancel={() => setConfirmDelete(false)}
         onConfirm={async () => {
           if (selected) {
-            await act('Wave deleted', () => deleteMigrationWave(selected.id))
-            setSelected(null)
+            if (await act('Wave deleted', () => deleteMigrationWave(selected.id))) setSelected(null)
           }
           setConfirmDelete(false)
         }}
