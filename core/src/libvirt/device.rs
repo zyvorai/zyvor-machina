@@ -195,6 +195,27 @@ pub(crate) fn target_dev_present(xml: &str, target: &str) -> bool {
         || xml.contains(&format!("target dev=\"{target}\""))
 }
 
+/// `VIR_DOMAIN_BLOCK_RESIZE_BYTES`: without it libvirt reads the size as KiB, so a size already in
+/// bytes comes out 1024 times too large (a request for 1 GiB grew the disk to 1 TiB).
+const BLOCK_RESIZE_BYTES: u32 = 1;
+
+/// A disk can only grow: refuse a size below the current capacity before libvirt is asked.
+fn resize_verdict(
+    target: &str,
+    capacity_bytes: u64,
+    requested_bytes: u64,
+) -> Result<(), LibvirtError> {
+    const GIB: u64 = 1024 * 1024 * 1024;
+    if requested_bytes < capacity_bytes {
+        return Err(LibvirtError::Invalid(format!(
+            "Disk '{target}' is {} GiB; a disk can only be made larger, not {} GiB.",
+            capacity_bytes.div_ceil(GIB),
+            requested_bytes / GIB
+        )));
+    }
+    Ok(())
+}
+
 /// Resize a block device attached to a VM (in GB).
 /// Note: size_bytes = size_gb * 1024^3, max 10240 GB = ~11 TB, fits in u64.
 pub fn resize_block_device(
@@ -206,12 +227,17 @@ pub fn resize_block_device(
     crate::validate::validate_disk_gb(size_gb)?;
     let domain = lookup_domain(conn, vm_name)?;
     let size_bytes = size_gb * 1024 * 1024 * 1024;
-    domain.block_resize(target, size_bytes, 0).map_err(|e| {
-        LibvirtError::Operation(format!(
-            "Failed to resize disk '{target}' on '{}': {e}",
-            vm_name
-        ))
-    })?;
+    if let Ok(info) = domain.get_block_info(target, 0) {
+        resize_verdict(target, info.capacity, size_bytes)?;
+    }
+    domain
+        .block_resize(target, size_bytes, BLOCK_RESIZE_BYTES)
+        .map_err(|e| {
+            LibvirtError::Operation(format!(
+                "Failed to resize disk '{target}' on '{}': {e}",
+                vm_name
+            ))
+        })?;
     Ok(())
 }
 
@@ -420,6 +446,26 @@ fn extract_attr(xml: &str, tag: &str, attr: &str) -> Option<String> {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn a_disk_can_grow_but_not_shrink() {
+        const GIB: u64 = 1024 * 1024 * 1024;
+        assert!(super::resize_verdict("vda", 40 * GIB, 80 * GIB).is_ok());
+        assert!(super::resize_verdict("vda", 40 * GIB, 40 * GIB).is_ok());
+        let e = super::resize_verdict("vda", 40 * GIB, GIB)
+            .unwrap_err()
+            .to_string();
+        assert!(
+            e.contains("vda") && e.contains("40 GiB") && e.contains("only be made larger"),
+            "{e}"
+        );
+    }
+
+    #[test]
+    fn libvirt_is_told_the_size_is_in_bytes() {
+        // flag value 1 = VIR_DOMAIN_BLOCK_RESIZE_BYTES; flags 0 would read the size as KiB
+        assert_eq!(super::BLOCK_RESIZE_BYTES, 1);
+    }
+
     use super::disk_type_for_target;
 
     const XML: &str = "<domain><devices>\
