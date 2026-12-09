@@ -137,32 +137,41 @@ pub fn create_vm(
     // at it; repeated failed creates leaked images into the pool directory.
     let existing_disk_was_supplied = !req.existing_disk.trim().is_empty();
     let cloud_init_iso_was_supplied = !req.cloud_init_iso.trim().is_empty();
-    super::mkosi::materialize_mkosi_if_requested(conn, &mut req, libvirt_cfg, log)?;
-    super::virt_builder::materialize_virt_builder_if_requested(conn, &mut req, libvirt_cfg, log)?;
-    super::cloud_init::materialize_cloud_init_seed_if_requested(&mut req, libvirt_cfg, log)?;
-    if !req.existing_disk.trim().is_empty() {
-        super::guest_agent_provision::inject_guestkit_into_disk(
-            req.existing_disk.trim(),
-            Some(libvirt_cfg),
+    // Every step from here on runs in one closure so that ANY failure (not only a failed define)
+    // reaches the cleanup below; an early `?` used to leave the new disk and seed behind.
+    let r = (|| -> Result<(), LibvirtError> {
+        super::mkosi::materialize_mkosi_if_requested(conn, &mut req, libvirt_cfg, log)?;
+        super::virt_builder::materialize_virt_builder_if_requested(
+            conn,
+            &mut req,
+            libvirt_cfg,
             log,
         )?;
-    }
-    let r = match backend {
-        VmCreateBackend::VirtInstall => {
-            subprocess::log_line(log, "machina", "Defining VM with virt-install…");
-            super::virt_install::create_vm_virt_install(conn, &req, libvirt_uri, log)
+        super::cloud_init::materialize_cloud_init_seed_if_requested(&mut req, libvirt_cfg, log)?;
+        if !req.existing_disk.trim().is_empty() {
+            super::guest_agent_provision::inject_guestkit_into_disk(
+                req.existing_disk.trim(),
+                Some(libvirt_cfg),
+                log,
+            )?;
         }
-        VmCreateBackend::LibvirtXml => {
-            if super::virt_install::create_request_uses_virt_install_extensions(&req) {
-                return Err(LibvirtError::Invalid(
+        match backend {
+            VmCreateBackend::VirtInstall => {
+                subprocess::log_line(log, "machina", "Defining VM with virt-install…");
+                super::virt_install::create_vm_virt_install(conn, &req, libvirt_uri, log)
+            }
+            VmCreateBackend::LibvirtXml => {
+                if super::virt_install::create_request_uses_virt_install_extensions(&req) {
+                    return Err(LibvirtError::Invalid(
                     "This request uses virt-install-only fields (virt_install_define_only, virt_install_location, virt_install_pxe, root_disk_storage_pool/volume, virt_install_disk_backing_store). Set create_backend to \"virt_install\" or omit it when the server default is virt_install."
                         .into(),
                 ));
+                }
+                subprocess::log_line(log, "machina", "Defining VM with libvirt XML…");
+                create_vm_libvirt_xml(conn, &req, libvirt_cfg, log)
             }
-            subprocess::log_line(log, "machina", "Defining VM with libvirt XML…");
-            create_vm_libvirt_xml(conn, &req, libvirt_cfg, log)
         }
-    };
+    })();
     if r.is_ok() {
         if let Ok(missing) = super::domain::missing_file_disk_paths(conn, &req.name) {
             if !missing.is_empty() {
@@ -313,6 +322,8 @@ fn create_vm_libvirt_xml(
         None
     };
 
+    // Removes the blank disk made below if anything after it fails (see NewDiskGuard).
+    let mut new_disk: Option<NewDiskGuard> = None;
     let disk_path = if !req.existing_disk.is_empty() {
         let disk = std::path::Path::new(&req.existing_disk);
         if !disk.is_absolute() {
@@ -331,6 +342,7 @@ fn create_vm_libvirt_xml(
         crate::validate::validate_disk_gb(req.disk_gb)?;
         let path = find_disk_path(conn, &req.name)?;
         create_qcow2_disk(&path, req.disk_gb, log)?;
+        new_disk = Some(NewDiskGuard::new(&path, &req.name));
         super::guest_agent_provision::inject_guestkit_into_disk(&path, Some(libvirt_cfg), log)?;
         path
     };
@@ -375,7 +387,53 @@ fn create_vm_libvirt_xml(
     Domain::define_xml(conn, &xml)
         .map_err(|e| LibvirtError::Operation(format!("Failed to define VM '{}': {e}", req.name)))?;
 
+    if let Some(g) = new_disk.as_mut() {
+        g.keep();
+    }
     Ok(())
+}
+
+/// Deletes a blank disk this create call made unless [`keep`](Self::keep) is called, so a create
+/// that fails after `qemu-img create` does not leave an image behind that nothing points at.
+struct NewDiskGuard {
+    path: String,
+    vm: String,
+    armed: bool,
+}
+
+impl NewDiskGuard {
+    fn new(path: &str, vm: &str) -> Self {
+        Self {
+            path: path.to_string(),
+            vm: vm.to_string(),
+            armed: true,
+        }
+    }
+
+    fn keep(&mut self) {
+        self.armed = false;
+    }
+}
+
+impl Drop for NewDiskGuard {
+    fn drop(&mut self) {
+        if !self.armed {
+            return;
+        }
+        match std::fs::remove_file(&self.path) {
+            Ok(()) => tracing::info!(
+                "VM '{}': create failed — removed the new disk {}",
+                self.vm,
+                self.path
+            ),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+            Err(e) => tracing::warn!(
+                "VM '{}': create failed and the new disk {} could not be removed: {e}",
+                self.vm,
+                self.path
+            ),
+        }
+    }
 }
 
 pub fn find_disk_path(conn: &Connect, vm_name: &str) -> Result<String, LibvirtError> {
@@ -805,7 +863,7 @@ fn generate_domain_xml(
 
 #[cfg(test)]
 mod tests {
-    use super::{generate_domain_xml, vcpu_max_for};
+    use super::{generate_domain_xml, vcpu_max_for, NewDiskGuard};
     use crate::state::CreateVmRequest;
 
     fn domain_xml(secure_boot: bool, vtpm: bool, firmware: &str) -> String {
@@ -869,5 +927,27 @@ mod tests {
         // ...but never below the requested boot count (large VMs).
         assert_eq!(vcpu_max_for(24), 24);
         assert_eq!(vcpu_max_for(32), 32);
+    }
+
+    #[test]
+    fn a_new_disk_is_removed_unless_creation_succeeds() {
+        let dir = std::env::temp_dir().join(format!("machina-guard-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let gone = dir.join("failed.qcow2");
+        let kept = dir.join("ok.qcow2");
+        std::fs::write(&gone, b"x").unwrap();
+        std::fs::write(&kept, b"x").unwrap();
+        {
+            let _g = NewDiskGuard::new(gone.to_str().unwrap(), "t");
+        }
+        {
+            let mut g = NewDiskGuard::new(kept.to_str().unwrap(), "t");
+            g.keep();
+        }
+        assert!(!gone.exists(), "a failed create must remove its disk");
+        assert!(kept.exists(), "a successful create must keep its disk");
+        // Dropping a guard whose file is already gone must not panic.
+        drop(NewDiskGuard::new(gone.to_str().unwrap(), "t"));
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }
