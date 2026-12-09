@@ -81,7 +81,7 @@ export default function LivingMachineCard({
         if (overlay === 'default' || overlay === 'health' || overlay === 'cost') {
           const metrics = await getPlatformVmMetrics(vm.id).catch(() => null)
           if (!cancelled && metrics) {
-            setCpuPct(metrics.cpu_percent ?? null)
+            setCpuPct(metrics.cpu_percent != null ? Math.round(metrics.cpu_percent) : null)
             if (memTotal > 0 && metrics.memory_used_mib) {
               setMemPct(Math.round((metrics.memory_used_mib / memTotal) * 100))
             }

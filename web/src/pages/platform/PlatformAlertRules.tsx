@@ -25,6 +25,7 @@ import {
 } from '../../api/day2'
 import { useToastContext } from '../../contexts/ToastContext'
 import { formatUserError } from '../../utils/apiError'
+import { alertCooldownProblem, alertThresholdProblem } from '../../utils/alertRule'
 
 export default function PlatformAlertRules() {
   const toast = useToastContext()
@@ -46,6 +47,8 @@ export default function PlatformAlertRules() {
   const [chKind, setChKind] = useState('slack')
   const [chTarget, setChTarget] = useState('')
   const loadSeq = useRef(0)
+  const thresholdProblem = alertThresholdProblem(threshold, metric)
+  const cooldownProblem = alertCooldownProblem(cooldown)
 
   const load = useCallback(async () => {
     const seq = ++loadSeq.current
@@ -66,18 +69,18 @@ export default function PlatformAlertRules() {
   useEffect(() => { void load() }, [load])
 
   const add = async () => {
-    if (!name.trim() || saving) return
+    if (!name.trim() || saving || thresholdProblem || cooldownProblem) return
     setSaving(true)
     try {
       await createAlertRule({
         name: name.trim(),
         metric,
         comparator,
-        threshold: Number(threshold) || 0,
+        threshold: Number(threshold),
         severity,
         scope_project: scopeProject.trim() || undefined,
         scope_tag: scopeTag.trim() || undefined,
-        cooldown_minutes: Number(cooldown) || 30,
+        cooldown_minutes: Number(cooldown),
       })
       toast.success('Alert rule created')
       await load()
@@ -195,17 +198,20 @@ export default function PlatformAlertRules() {
               <option value="gt">greater than (gt)</option>
               <option value="lt">less than (lt)</option>
             </select>
-            <input className="input text-sm" aria-label="Threshold" type="number" min={0} placeholder="Threshold (% or count)" value={threshold} onChange={(e) => setThreshold(e.target.value)} />
+            <input className="input text-sm" aria-label="Threshold" type="number" min={0} aria-invalid={thresholdProblem ? true : undefined} placeholder="Threshold (% or count)" value={threshold} onChange={(e) => setThreshold(e.target.value)} />
             <select className="input text-sm" aria-label="Severity" value={severity} onChange={(e) => setSeverity(e.target.value as AlertSeverity)}>
               <option value="info">info</option>
               <option value="warning">warning</option>
               <option value="critical">critical</option>
             </select>
-            <input className="input text-sm" aria-label="Cooldown minutes" type="number" min={0} placeholder="Cooldown (minutes)" value={cooldown} onChange={(e) => setCooldown(e.target.value)} />
+            <input className="input text-sm" aria-label="Cooldown minutes" type="number" min={1} step={1} aria-invalid={cooldownProblem ? true : undefined} placeholder="Cooldown (minutes)" value={cooldown} onChange={(e) => setCooldown(e.target.value)} />
             <input className="input text-sm" aria-label="Scope project" placeholder="Scope project (optional)" value={scopeProject} onChange={(e) => setScopeProject(e.target.value)} />
             <input className="input text-sm" aria-label="Scope tag" placeholder="Scope tag (optional)" value={scopeTag} onChange={(e) => setScopeTag(e.target.value)} />
           </div>
-          <button type="button" className="btn-primary text-sm mt-3 flex items-center gap-1.5" disabled={saving || !name.trim()} onClick={() => void add()}>
+          {(thresholdProblem || cooldownProblem) && (
+            <p role="alert" className="text-xs text-red-600 mt-2">{thresholdProblem ?? cooldownProblem}</p>
+          )}
+          <button type="button" className="btn-primary text-sm mt-3 flex items-center gap-1.5" disabled={saving || !name.trim() || !!thresholdProblem || !!cooldownProblem} onClick={() => void add()}>
             <Plus className="w-4 h-4" /> {saving ? 'Saving…' : 'Add rule'}
           </button>
         </MacGlassPanel>
