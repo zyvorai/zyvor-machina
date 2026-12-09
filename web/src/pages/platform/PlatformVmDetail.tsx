@@ -152,6 +152,7 @@ import { putVmDomainXml } from '../../api/platformVmLibvirt'
 import { buildVmSpotlightPrefill, vmDetailBlockers } from '../../utils/vmDetailSpotlight'
 import { sshNatHostPort } from '../../utils/vmPortForwardServices'
 import { formatBytes } from '../../utils/vm'
+import { revertPowerNote } from '../../utils/snapshotRevert'
 import { getSession, type SessionRole } from '../../api/auth'
 import { listIsos, type ImageFile } from '../../api/extras'
 import { BrowseHostPathModal, isHostDiskImageFileName, isIsoFileName } from '../../components/BrowseHostPathModal'
@@ -2859,7 +2860,7 @@ export default function PlatformVmDetail() {
         title={snapDestructiveConfirm?.action === 'delete' ? 'Delete Snapshot' : 'Revert Snapshot'}
         message={snapDestructiveConfirm?.action === 'delete'
           ? `Permanently delete snapshot '${snapDestructiveConfirm?.snapName}'? This cannot be undone.`
-          : `Revert this VM to snapshot '${snapDestructiveConfirm?.snapName}'? The guest's current disk and memory state will be discarded.`}
+          : `Revert this VM to snapshot '${snapDestructiveConfirm?.snapName}'? The guest's current disk and memory state will be discarded.${revertPowerNote(vm?.observed_state, undefined)}`}
         confirmLabel={snapDestructiveConfirm?.action === 'delete' ? 'Delete' : 'Revert'}
         variant={snapDestructiveConfirm?.action === 'delete' ? 'danger' : 'warning'}
         onCancel={() => setSnapDestructiveConfirm(null)}
