@@ -744,6 +744,18 @@ async fn host_inventory(state: &AppState, msg: &TaskMessage) -> anyhow::Result<(
             .execute(&state.pool)
             .await?;
 
+            // A graceful shutdown or start finishes its task before the guest has changed state,
+            // which leaves the phase on "stopping" / "starting". Once the inventory shows the new
+            // state, bring the phase up to date, but not while another task owns the phase.
+            let phase: Option<String> =
+                crate::db::query_scalar("SELECT COALESCE(lifecycle_phase, 'idle') FROM vms WHERE id = ?")
+                    .bind(id)
+                    .fetch_optional(&state.pool)
+                    .await?;
+            if phase.as_deref().is_some_and(vm_lifecycle::phase_follows_power_state) {
+                let _ = vm_lifecycle::sync_phase_from_observed(&state.pool, id).await;
+            }
+
             if domain_active {
                 crate::engine::vm_sleep::observe_activity(
                     &state.pool,
