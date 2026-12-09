@@ -502,14 +502,40 @@ pub fn snapshot_action_precheck(
     let external =
         snap_xml.contains("snapshot='external'") || snap_xml.contains("snapshot=\"external\"");
 
+    let snapshot_state = xml::extract_simple_text(&snap_xml, "state").unwrap_or_default();
     let action = action.trim().to_ascii_lowercase();
-    let (ok, blocked, message) = match action.as_str() {
+    let (ok, blocked, message) =
+        snapshot_action_verdict(&action, running, external, vfio, &snapshot_state)?;
+
+    Ok(SnapshotActionPrecheck {
+        ok,
+        blocked,
+        message,
+        vm_running: running,
+        external_snapshot: external,
+        has_vfio_hostdev: vfio,
+    })
+}
+
+/// What the UI is told before a snapshot delete, revert or clone: `(ok, blocked, message)`.
+///
+/// The delete rule matches `delete_snapshot`, which refuses an external snapshot on a running
+/// guest, so the answer here must not promise that it will work. A revert to a snapshot without
+/// memory leaves the guest powered off.
+fn snapshot_action_verdict(
+    action: &str,
+    running: bool,
+    external: bool,
+    vfio: bool,
+    snapshot_state: &str,
+) -> Result<(bool, bool, String), LibvirtError> {
+    Ok(match action {
         "delete" => {
             if running && external {
                 (
-                    true,
                     false,
-                    "Running guest with external snapshot — libvirt will delete metadata only; disk chains may remain until merged offline."
+                    true,
+                    "This VM is running and the snapshot is external, so deleting it would leave its overlay files unmerged. Shut the VM down first, then delete the snapshot."
                         .into(),
                 )
             } else if running && vfio {
@@ -523,11 +549,19 @@ pub fn snapshot_action_precheck(
             }
         }
         "revert" => {
+            let keeps_memory = matches!(snapshot_state, "running" | "paused");
             if running && vfio {
                 (
                     false,
                     true,
                     "Reverting snapshots while VFIO passthrough devices are attached is not supported on a running guest."
+                        .into(),
+                )
+            } else if running && !keeps_memory {
+                (
+                    true,
+                    false,
+                    "This snapshot has no memory state, so the revert powers the VM off. A VM the controller keeps running is started again automatically a moment later; otherwise start it yourself. Unsaved data in the guest is lost."
                         .into(),
                 )
             } else if running {
@@ -558,15 +592,6 @@ pub fn snapshot_action_precheck(
                 "unknown snapshot action precheck: {other}"
             )));
         }
-    };
-
-    Ok(SnapshotActionPrecheck {
-        ok,
-        blocked,
-        message,
-        vm_running: running,
-        external_snapshot: external,
-        has_vfio_hostdev: vfio,
     })
 }
 
@@ -575,4 +600,42 @@ fn extract_parent_name(xml_str: &str) -> Option<String> {
     blocks
         .first()
         .and_then(|block| xml::extract_simple_text(block, "name"))
+}
+
+#[cfg(test)]
+mod verdict_tests {
+    use super::snapshot_action_verdict;
+
+    #[test]
+    fn delete_of_an_external_snapshot_on_a_running_vm_is_blocked() {
+        let (ok, blocked, message) = snapshot_action_verdict("delete", true, true, false, "disk-snapshot").unwrap();
+        assert!(!ok && blocked);
+        assert!(message.contains("Shut the VM down first"));
+    }
+
+    #[test]
+    fn delete_is_allowed_when_the_vm_is_off_or_the_snapshot_is_internal() {
+        assert_eq!(snapshot_action_verdict("delete", false, true, false, "disk-snapshot").unwrap(), (true, false, String::new()));
+        assert_eq!(snapshot_action_verdict("delete", true, false, false, "running").unwrap(), (true, false, String::new()));
+    }
+
+    #[test]
+    fn revert_of_a_disk_only_snapshot_on_a_running_vm_warns_about_the_power_off() {
+        let (ok, blocked, message) = snapshot_action_verdict("revert", true, true, false, "disk-snapshot").unwrap();
+        assert!(ok && !blocked);
+        assert!(message.contains("powers the VM off"));
+    }
+
+    #[test]
+    fn revert_to_a_snapshot_with_memory_only_mentions_the_io_pause() {
+        let (_, _, message) = snapshot_action_verdict("revert", true, false, false, "running").unwrap();
+        assert!(message.contains("briefly pause I/O"));
+        assert!(!message.contains("powers the VM off"));
+    }
+
+    #[test]
+    fn revert_of_a_stopped_vm_and_unknown_actions() {
+        assert_eq!(snapshot_action_verdict("revert", false, true, false, "disk-snapshot").unwrap(), (true, false, String::new()));
+        assert!(snapshot_action_verdict("explode", true, true, false, "").is_err());
+    }
 }
