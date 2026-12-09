@@ -55,6 +55,7 @@ export default function PlatformUsers({ embedded }: { embedded?: boolean } = {})
   const [role, setRole] = useState('operator')
   const [addBusy, setAddBusy] = useState(false)
   const [search, setSearch] = useState('')
+  const [wsSearch, setWsSearch] = useState('')
 
   const filteredRows = useMemo(() => {
     const q = search.trim().toLowerCase()
@@ -285,7 +286,7 @@ export default function PlatformUsers({ embedded }: { embedded?: boolean } = {})
 
         {tab === 'workspaces' && (
           <>
-            <TahoeToolbar search={search} onSearchChange={setSearch} placeholder="Search workspaces…" />
+            <TahoeToolbar search={wsSearch} onSearchChange={setWsSearch} placeholder="Search workspaces…" />
             {!fleet ? (
               <p className="text-sm text-[var(--text-muted)] py-6 text-center">Loading workspaces…</p>
             ) : fleet.workspaces.length === 0 ? (
@@ -310,7 +311,7 @@ export default function PlatformUsers({ embedded }: { embedded?: boolean } = {})
                   <tbody>
                     {fleet.workspaces
                       .filter((w) => {
-                        const q = search.trim().toLowerCase()
+                        const q = wsSearch.trim().toLowerCase()
                         return !q || w.name.toLowerCase().includes(q)
                       })
                       .map((w) => (

@@ -18,3 +18,19 @@ export function templatePublishProblem(name: string, version: string, disk: stri
   if (!disk.trim().startsWith('/')) return 'The disk path must be absolute, like /var/lib/libvirt/images/base.qcow2.'
   return null
 }
+
+/** What publishing a marketplace plugin needs. Null means ready. */
+export function pluginPublishProblem(slug: string, name: string, version: string, author: string): string | null {
+  if (!slug.trim()) return 'Enter a slug.'
+  if (!/^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/.test(slug.trim())) return 'The slug can use letters, digits, - and _ only, up to 64 characters.'
+  if (!name.trim()) return 'Enter a name.'
+  if (!version.trim()) return 'Enter a version.'
+  if (!author.trim()) return 'Enter an author.'
+  return null
+}
+
+/** A password or key needs an account to belong to; without a user the controller silently picks "ubuntu". */
+export function cloudUserProblem(user: string, password: string, key: string): string | null {
+  if (user.trim()) return null
+  return password || key.trim() ? 'Enter the account name the password or key belongs to.' : null
+}

@@ -1,7 +1,7 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
-import { templatePublishProblem, vmNameProblem } from '../../utils/templateForms'
+import { cloudUserProblem, pluginPublishProblem, templatePublishProblem, vmNameProblem } from '../../utils/templateForms'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { GitBranch, Loader2, Package, Plus, Star, Upload } from 'lucide-react'
@@ -67,11 +67,12 @@ export default function PlatformTemplates() {
   const [pluginCategory, setPluginCategory] = useState<string>('All')
   const [pluginLoading, setPluginLoading] = useState(false)
   const [pluginPublishOpen, setPluginPublishOpen] = useState(false)
-  const [pluginSlug, setPluginSlug] = useState('my-plugin')
-  const [pluginName, setPluginName] = useState('My Plugin')
-  const [pluginDesc, setPluginDesc] = useState('Integration module')
+  const [pluginSlug, setPluginSlug] = useState('')
+  const [pluginName, setPluginName] = useState('')
+  const [pluginDesc, setPluginDesc] = useState('')
   const [pluginVersion, setPluginVersion] = useState('1.0.0')
-  const [pluginAuthor, setPluginAuthor] = useState('Zyvor')
+  const [pluginAuthor, setPluginAuthor] = useState('')
+  const [pluginFormCategory, setPluginFormCategory] = useState<string>('automation')
   const [pluginAction, setPluginAction] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
@@ -220,7 +221,7 @@ export default function PlatformTemplates() {
           hostname: deployHostname || vmName,
           name: vmName,
         },
-        cloud_init_user: cloudUser || undefined,
+        cloud_init_user: cloudUser.trim() || undefined,
         cloud_init_password: cloudPass || undefined,
         cloud_init_ssh_pubkey: cloudKey || undefined,
       })
@@ -260,15 +261,18 @@ export default function PlatformTemplates() {
     }
   }
 
+  const pluginProblem = pluginPublishProblem(pluginSlug, pluginName, pluginVersion, pluginAuthor)
+  const cloudUserIssue = cloudUserProblem(cloudUser, cloudPass, cloudKey)
   const publishPlugin = async () => {
+    if (pluginProblem) return
     try {
       await publishMarketplacePlugin({
-        slug: pluginSlug,
-        name: pluginName,
-        category: pluginCategory === 'All' ? 'automation' : pluginCategory,
-        description: pluginDesc,
-        version: pluginVersion,
-        author: pluginAuthor,
+        slug: pluginSlug.trim(),
+        name: pluginName.trim(),
+        category: pluginFormCategory,
+        description: pluginDesc.trim(),
+        version: pluginVersion.trim(),
+        author: pluginAuthor.trim(),
       })
       toast.success('Plugin published')
       setPluginPublishOpen(false)
@@ -502,7 +506,8 @@ export default function PlatformTemplates() {
                 </p>
                 <label className="block text-sm">
                   <span className="text-[var(--text-muted)]">Cloud-init user</span>
-                  <input className="input w-full mt-1" value={cloudUser} onChange={(e) => setCloudUser(e.target.value)} />
+                  <input className="input w-full mt-1" placeholder="Blank uses ubuntu" aria-invalid={cloudUserIssue ? true : undefined} value={cloudUser} onChange={(e) => setCloudUser(e.target.value)} />
+                  {cloudUserIssue ? <span role="alert" className="block text-xs text-red-600 mt-1">{cloudUserIssue}</span> : null}
                 </label>
                 <label className="block text-sm">
                   <span className="text-[var(--text-muted)]">Password (optional)</span>
@@ -535,7 +540,7 @@ export default function PlatformTemplates() {
                 </div>
               </>
             )}
-            <button type="button" className="btn-primary text-sm w-full flex items-center justify-center gap-2" disabled={deploying || Boolean(deployNameProblem) || readinessLoading || (readiness != null && !readiness.ready)} onClick={() => void deploy(deploySheet, deployName.trim())}>
+            <button type="button" className="btn-primary text-sm w-full flex items-center justify-center gap-2" disabled={deploying || Boolean(deployNameProblem) || Boolean(cloudUserIssue) || readinessLoading || (readiness != null && !readiness.ready)} onClick={() => void deploy(deploySheet, deployName.trim())}>
               {deploying ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
               Deploy VM
             </button>
@@ -645,7 +650,11 @@ export default function PlatformTemplates() {
           <input aria-label="Plugin description" className="input text-sm md:col-span-2" placeholder="Description" value={pluginDesc} onChange={(e) => setPluginDesc(e.target.value)} />
           <input aria-label="Plugin version" className="input text-sm" placeholder="Version" value={pluginVersion} onChange={(e) => setPluginVersion(e.target.value)} />
           <input aria-label="Plugin author" className="input text-sm" placeholder="Author" value={pluginAuthor} onChange={(e) => setPluginAuthor(e.target.value)} />
-          <button type="button" className="btn-primary text-sm md:col-span-2" onClick={() => void publishPlugin()}>Publish</button>
+          <select aria-label="Plugin category" className="input text-sm md:col-span-2" value={pluginFormCategory} onChange={(e) => setPluginFormCategory(e.target.value)}>
+            {PLUGIN_CATEGORIES.filter((c) => c !== 'All').map((c) => <option key={c} value={c}>{c}</option>)}
+          </select>
+          {pluginProblem && (pluginSlug || pluginName || pluginVersion || pluginAuthor) ? <p role="alert" className="text-xs text-red-600 md:col-span-2">{pluginProblem}</p> : null}
+          <button type="button" className="btn-primary text-sm md:col-span-2" disabled={Boolean(pluginProblem)} onClick={() => void publishPlugin()}>Publish</button>
         </div>
       </MacSheet>
     </PlatformPageChrome>

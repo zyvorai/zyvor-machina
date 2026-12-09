@@ -24,6 +24,9 @@ import { aiGenerateBlueprint } from '../../api/ai'
 import { useToastContext } from '../../contexts/ToastContext'
 import { formatUserError } from '../../utils/apiError'
 import { hubLinkClasses } from '../../utils/semanticColors'
+import { BLUEPRINT_ACTIONS, blueprintProblem, needsRunConfirm, parseActions } from '../../utils/blueprint'
+
+type RunTarget = { id: string; name: string; actions: string[]; vm_count: number }
 
 type TabId = 'launchpad' | 'studio'
 
@@ -46,6 +49,18 @@ export default function PlatformBlueprints() {
   const [nlPrompt, setNlPrompt] = useState('Nightly backup for all production VMs')
   const [preview, setPreview] = useState<{ name: string; description: string; actions: string[] } | null>(null)
   const [generating, setGenerating] = useState(false)
+  const [allVms, setAllVms] = useState<{ id: string; name: string }[]>([])
+  const [vmSearch, setVmSearch] = useState('')
+  const [selectedVms, setSelectedVms] = useState<string[]>([])
+  const [confirmRun, setConfirmRun] = useState<RunTarget | null>(null)
+
+  useEffect(() => {
+    listPlatformVms().then((v) => setAllVms(v.map((x) => ({ id: x.id, name: x.name })))).catch(() => {})
+  }, [])
+
+  const actionList = parseActions(actions)
+  const problem = blueprintProblem(name, actionList) ?? (selectedVms.length === 0 ? 'Select at least one VM.' : null)
+  const shownVms = allVms.filter((v) => v.name.toLowerCase().includes(vmSearch.trim().toLowerCase()))
 
   const load = useCallback(async () => {
     setError(null)
@@ -62,13 +77,12 @@ export default function PlatformBlueprints() {
 
   const createFromVms = async () => {
     try {
-      const vms = await listPlatformVms()
-      const actionList = actions.split(',').map((a) => a.trim()).filter(Boolean)
+      if (problem) return
       await createBlueprint({
-        name,
-        description: 'Automation blueprint',
+        name: name.trim(),
+        description: preview?.description || 'Automation blueprint',
         actions: actionList,
-        vm_ids: vms.slice(0, 5).map((v) => v.id),
+        vm_ids: selectedVms,
       })
       toast.success('Shortcut created')
       await load()
@@ -76,6 +90,15 @@ export default function PlatformBlueprints() {
     } catch (e: unknown) {
       toast.error(formatUserError(e))
     }
+  }
+
+  const requestRun = (bp: RunTarget) => {
+    if (bp.vm_count === 0) {
+      toast.error('This blueprint has no VMs')
+      return
+    }
+    if (needsRunConfirm(bp.actions)) setConfirmRun(bp)
+    else void runShortcut(bp.id)
   }
 
   const runShortcut = async (id: string) => {
@@ -161,7 +184,7 @@ export default function PlatformBlueprints() {
                     type="button"
                     className="btn-primary text-xs flex items-center gap-1 shrink-0"
                     disabled={running === bp.id}
-                    onClick={() => void runShortcut(bp.id)}
+                    onClick={() => requestRun({ id: bp.id, name: bp.name, actions: bp.actions ?? [], vm_count: bp.vm_count })}
                   >
                     <Play className={`w-3.5 h-3.5 ${running === bp.id ? 'animate-pulse' : ''}`} />
                     {running === bp.id ? 'Running…' : 'Run'}
@@ -186,13 +209,15 @@ export default function PlatformBlueprints() {
                 try {
                   const r = await aiGenerateBlueprint(nlPrompt)
                   setPreview({ name: r.name, description: r.description, actions: r.actions })
+                  const kept = r.actions.filter((a) => (BLUEPRINT_ACTIONS as readonly string[]).includes(a))
+                  if (kept.length < r.actions.length) toast.warning(`Dropped unsupported actions: ${r.actions.filter((a) => !kept.includes(a)).join(', ')}`)
                   setName(r.name)
-                  setActions(r.actions.join(','))
+                  setActions(kept.join(','))
                 } catch (e: unknown) { toast.error(formatUserError(e)) }
                 finally { setGenerating(false) }
               }}>{generating ? 'Generating…' : 'Preview blueprint'}</button>
               {preview && (
-                <button type="button" className="btn-secondary text-sm" onClick={() => void createFromVms()}>Save to Launchpad</button>
+                <button type="button" className="btn-secondary text-sm" disabled={problem !== null} onClick={() => void createFromVms()}>Save to Launchpad</button>
               )}
             </div>
             {preview && (
@@ -202,7 +227,25 @@ export default function PlatformBlueprints() {
           <MacGlassPanel title="Manual shortcut">
             <label className="text-sm">Name<input className="input block mt-1" value={name} onChange={(e) => setName(e.target.value)} /></label>
             <label className="text-sm">Actions (comma-separated)<input className="input block mt-1" value={actions} onChange={(e) => setActions(e.target.value)} placeholder="start,stop,backup" /></label>
-            <button type="button" className="btn-primary text-sm flex items-center gap-2" onClick={() => void createFromVms()}><Plus className="w-4 h-4" /> Create from VMs</button>
+            <div className="text-sm mt-2">
+              <span>VMs ({selectedVms.length} selected)</span>
+              <input className="input block mt-1" aria-label="Search VMs" placeholder="Search VMs" value={vmSearch} onChange={(e) => setVmSearch(e.target.value)} />
+              <div className="mt-1 max-h-48 overflow-y-auto rounded border border-[var(--apple-hairline)] p-2 space-y-1">
+                {shownVms.length === 0 && <p className="text-xs text-[var(--text-muted)]">No VMs match.</p>}
+                {shownVms.map((v) => (
+                  <label key={v.id} className="flex items-center gap-2">
+                    <input
+                      type="checkbox"
+                      checked={selectedVms.includes(v.id)}
+                      onChange={(e) => setSelectedVms((cur) => e.target.checked ? [...cur, v.id] : cur.filter((x) => x !== v.id))}
+                    />
+                    {v.name}
+                  </label>
+                ))}
+              </div>
+            </div>
+            {problem && <p role="alert" className="text-xs text-red-600">{problem}</p>}
+            <button type="button" className="btn-primary text-sm flex items-center gap-2" disabled={problem !== null} onClick={() => void createFromVms()}><Plus className="w-4 h-4" /> Create from VMs</button>
           </MacGlassPanel>
           <div className="space-y-4">
             {rows.map((bp) => (
@@ -210,7 +253,7 @@ export default function PlatformBlueprints() {
                 <p className="text-xs text-[var(--text-muted)]">{bp.description || 'No description'}</p>
                 <p className="text-xs text-[var(--text-muted)]">{(bp.actions ?? []).join(', ')} · {bp.vm_ids?.length ?? 0} VMs</p>
                 <div className="flex gap-2">
-                  <button type="button" className="btn-primary text-xs flex items-center gap-1" onClick={() => void runShortcut(bp.id)}>
+                  <button type="button" className="btn-primary text-xs flex items-center gap-1" disabled={running === bp.id} onClick={() => requestRun({ id: bp.id, name: bp.name, actions: bp.actions ?? [], vm_count: bp.vm_ids?.length ?? 0 })}>
                     <Play className="w-3 h-3" /> Run
                   </button>
                   <button type="button" className="btn-destructive text-xs flex items-center gap-1" onClick={() => setConfirmDeleteId(bp.id)}><Trash2 className="w-3 h-3" /> Delete</button>
@@ -221,6 +264,19 @@ export default function PlatformBlueprints() {
           {rows.length === 0 && !error && <p className="text-[var(--text-muted)] text-sm">Create a shortcut in Studio to populate the Launchpad.</p>}
         </>
       )}
+      <ConfirmDialog
+        open={confirmRun !== null}
+        title="Run Blueprint"
+        message={confirmRun ? `Run "${confirmRun.name}" (${confirmRun.actions.join(', ')}) on ${confirmRun.vm_count} VM${confirmRun.vm_count === 1 ? '' : 's'}?` : ''}
+        confirmLabel="Run"
+        variant="danger"
+        onCancel={() => setConfirmRun(null)}
+        onConfirm={async () => {
+          const id = confirmRun!.id
+          setConfirmRun(null)
+          await runShortcut(id)
+        }}
+      />
       <ConfirmDialog
         open={confirmDeleteId !== null}
         title="Delete Blueprint"
