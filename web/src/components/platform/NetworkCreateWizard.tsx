@@ -6,6 +6,7 @@ import PlatformStepWizard from './PlatformStepWizard'
 import { createPlatformNetwork } from '../../api/platform'
 import { useToastContext } from '../../contexts/ToastContext'
 import { formatUserError } from '../../utils/apiError'
+import { resourceNameProblem, vlanProblem } from '../../utils/resourceName'
 
 const STEPS = ['Network', 'Bridge', 'Review']
 
@@ -32,7 +33,7 @@ export default function NetworkCreateWizard({ open, onClose, onCreated, suggestD
   const [busy, setBusy] = useState(false)
 
   const canNext = () => {
-    if (step === 0) return name.trim().length > 0
+    if (step === 0) return name.trim().length > 0 && resourceNameProblem(name) == null && vlanProblem(vlan) == null
     if (step === 1) return bridge.trim().length > 0
     return true
   }
@@ -96,11 +97,13 @@ export default function NetworkCreateWizard({ open, onClose, onCreated, suggestD
           </div>
           <label className="block text-sm">
             <span className="text-[var(--text-muted)]">Custom name</span>
-            <input className="input w-full mt-1" value={name} onChange={(e) => setName(e.target.value)} />
+            <input className="input w-full mt-1" value={name} onChange={(e) => setName(e.target.value)} aria-invalid={resourceNameProblem(name) != null} />
+            {resourceNameProblem(name) && <span role="alert" className="block text-xs text-red-600 mt-1">{resourceNameProblem(name)}</span>}
           </label>
           <label className="block text-sm">
             <span className="text-[var(--text-muted)]">VLAN ID (optional)</span>
-            <input className="input w-full mt-1" value={vlan} onChange={(e) => setVlan(e.target.value)} placeholder="e.g. 100" />
+            <input className="input w-full mt-1" value={vlan} onChange={(e) => setVlan(e.target.value)} placeholder="e.g. 100" aria-invalid={vlanProblem(vlan) != null} />
+            {vlanProblem(vlan) && <span role="alert" className="block text-xs text-red-600 mt-1">{vlanProblem(vlan)}</span>}
           </label>
         </div>
       )}

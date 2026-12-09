@@ -69,6 +69,17 @@ pub async fn list_networks(
     Ok(Json(rows))
 }
 
+/// An 802.1Q VLAN id: 1 to 4094 (0 and 4095 are reserved).
+fn validate_vlan_id(v: i32) -> Result<(), ApiError> {
+    if (1..=4094).contains(&v) {
+        Ok(())
+    } else {
+        Err(ApiError::bad_request(format!(
+            "VLAN id {v} is out of range (use 1 to 4094)"
+        )))
+    }
+}
+
 pub async fn create_network(
     State(state): State<AppState>,
     Extension(actor): Extension<AuthUser>,
@@ -81,6 +92,9 @@ pub async fn create_network(
         ));
     }
     machina_spec::validate_name(&body.name).map_err(|e| ApiError::bad_request(e.to_string()))?;
+    if let Some(v) = body.vlan_id {
+        validate_vlan_id(v)?;
+    }
     let cluster_id: Uuid = crate::db::query_scalar("SELECT id FROM clusters LIMIT 1")
         .fetch_one(&state.pool)
         .await?;
@@ -194,6 +208,7 @@ pub async fn patch_network(
     require_operator(&actor)?;
     crate::api::cloud::protect_network(&state, id).await?;
     if let Some(v) = body.vlan_id {
+        validate_vlan_id(v)?;
         crate::db::query("UPDATE networks SET vlan_id = ? WHERE id = ?")
             .bind(v)
             .bind(id)
@@ -354,4 +369,19 @@ pub async fn live_networks(
     Ok(Json(
         serde_json::json!({ "host_id": host_id, "networks": nets }),
     ))
+}
+
+#[cfg(test)]
+mod vlan_tests {
+    use super::validate_vlan_id;
+
+    #[test]
+    fn only_802_1q_ids_are_accepted() {
+        for ok in [1, 100, 4094] {
+            assert!(validate_vlan_id(ok).is_ok(), "{ok}");
+        }
+        for bad in [-5, 0, 4095, 99999] {
+            assert!(validate_vlan_id(bad).is_err(), "{bad}");
+        }
+    }
 }
