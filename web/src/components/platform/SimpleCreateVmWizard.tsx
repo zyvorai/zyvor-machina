@@ -15,6 +15,7 @@ import {
   type PlatformTemplate,
 } from '../../api/platform'
 import { readSshPubkeyFile } from '../../utils/sshPubkeyImport'
+import { resourceNameProblem } from '../../utils/resourceName'
 import PlatformStepWizard from './PlatformStepWizard'
 import VmWizardReadinessBanner from './VmWizardReadinessBanner'
 import type { TemplateReadiness } from '../../api/platform'
@@ -222,7 +223,7 @@ export default function SimpleCreateVmWizard({ open, onClose, onCreate, initial 
   }, [networks])
 
   const canNext = () => {
-    if (step === 0) return name.trim().length > 0
+    if (step === 0) return name.trim().length > 0 && resourceNameProblem(name) == null
     if (step === 1) return Boolean(os)
     if (step === 2) return sizeStepValid(sizeState)
     if (step === 3 && needsReadiness && readiness && !readiness.ready) return false
@@ -287,10 +288,16 @@ export default function SimpleCreateVmWizard({ open, onClose, onCreate, initial 
               onChange={(e) => setName(e.target.value)}
               placeholder="my-app-server"
               autoFocus
+              aria-invalid={resourceNameProblem(name) != null}
+              aria-describedby="vm-name-hint"
             />
           </label>
-          <p className="text-xs text-[var(--text-muted)]">
-            Use lowercase letters, numbers, and hyphens. Hostname for cloud-init defaults to this name.
+          <p
+            id="vm-name-hint"
+            role={resourceNameProblem(name) ? 'alert' : undefined}
+            className={`text-xs ${resourceNameProblem(name) ? 'text-red-600' : 'text-[var(--text-muted)]'}`}
+          >
+            {resourceNameProblem(name) ?? 'Use lowercase letters, numbers, and hyphens. Hostname for cloud-init defaults to this name.'}
           </p>
         </div>
       )}
