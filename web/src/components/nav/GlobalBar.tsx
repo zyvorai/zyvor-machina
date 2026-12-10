@@ -170,7 +170,7 @@ export default function GlobalBar({ onBurger, needsAttention = 0 }: { onBurger: 
               </span>
             ) : null}
             {desktop && desktop.failed_tasks_24h > 0 ? (
-              <Link to={operationsHubHref(tier)} className="gnb-tasks">
+              <Link to={operationsHubHref(tier)} className="gnb-tasks" title="Tasks that failed in the last 24 hours">
                 <i />{desktop.failed_tasks_24h} failed task{desktop.failed_tasks_24h === 1 ? '' : 's'}
               </Link>
             ) : null}
