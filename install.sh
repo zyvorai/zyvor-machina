@@ -1401,6 +1401,14 @@ install_files() {
     done
     ok "Scripts -> /usr/local/share/machina/scripts/"
 
+    # Libraries sourced by machinactl (netpol, flow, vm, metal)
+    mkdir -p /usr/local/share/machina/scripts/lib
+    for lib in netpol-ctl.sh metal-ctl.sh; do
+        [ -f "scripts/lib/$lib" ] || continue
+        install -Dm755 "scripts/lib/$lib" "/usr/local/share/machina/scripts/lib/$lib"
+    done
+    ok "machinactl libraries -> /usr/local/share/machina/scripts/lib/"
+
     mkdir -p /usr/local/share/machina/packer
     if [ -f contrib/packer/build-linux-image.sh ]; then
         install -Dm755 contrib/packer/build-linux-image.sh /usr/local/share/machina/packer/build-linux-image.sh
