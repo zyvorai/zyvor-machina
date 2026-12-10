@@ -75,6 +75,7 @@ export default function PlatformHa() {
       onErrorRetry={() => void load()}
       prepend={<PlatformBackLink to="/platform/operations" label="Operations" />}
       title="High Availability"
+      loading={loading && !status}
       subtitle={
         <span className="flex flex-col gap-1">
           <span className="text-[var(--text-muted)]">HA cluster status, policy, and host fencing controls.</span>
@@ -91,8 +92,8 @@ export default function PlatformHa() {
     >
       <div className="space-y-6 xl:space-y-0 xl:columns-2 xl:gap-6 [&>*]:break-inside-avoid xl:[&>*]:mb-6">
         <MacGlassPanel title="HA Events" >
-          {!status || status.events.length === 0 ? (
-            <PlatformEmptyState icon={CheckCircle2} title="No HA events" subtitle="All hosts are healthy." />
+          {!status ? null : status.events.length === 0 ? (
+            <PlatformEmptyState icon={CheckCircle2} title="No HA events" subtitle="No failovers or host-offline events recorded." />
           ) : (
             <div className="divide-y divide-border/40">
               {status.events.map((ev) => (
@@ -108,7 +109,7 @@ export default function PlatformHa() {
         </MacGlassPanel>
 
         <MacGlassPanel title="Host Fencing" >
-          {hosts.length === 0 ? (
+          {!status ? null : hosts.length === 0 ? (
             <PlatformEmptyState icon={AlertTriangle} title="No hosts" subtitle="Enroll hosts to enable fencing." />
           ) : (
             <div className="divide-y divide-border/40">
@@ -137,7 +138,7 @@ export default function PlatformHa() {
         </MacGlassPanel>
 
         <MacGlassPanel title="Fence Events" >
-          {fenceEvents.length === 0 ? (
+          {!status ? null : fenceEvents.length === 0 ? (
             <PlatformEmptyState icon={CheckCircle2} title="No fence events" subtitle="No hosts have been fenced recently." />
           ) : (
             <div className="divide-y divide-border/40">
@@ -148,7 +149,7 @@ export default function PlatformHa() {
                   subtitle={ev.message ?? undefined}
                   trailing={<span className="text-xs text-muted-foreground">{new Date(ev.created_at).toLocaleString()}</span>}
                   badge={
-                    <span className={`text-xs px-1.5 py-0.5 rounded ${ev.success ? 'bg-emerald-500/10 text-emerald-9000' : 'bg-red-500/10 text-red-9000'}`}>
+                    <span className={`text-xs px-1.5 py-0.5 rounded ${ev.success ? 'bg-emerald-500/10 text-emerald-400' : 'bg-red-500/10 text-red-400'}`}>
                       {ev.success ? 'OK' : 'Failed'}
                     </span>
                   }
