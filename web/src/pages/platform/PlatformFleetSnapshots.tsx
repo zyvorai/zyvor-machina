@@ -29,6 +29,8 @@ export default function PlatformFleetSnapshots() {
   const [quiesce, setQuiesce] = useState(false)
   const [saving, setSaving] = useState(false)
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null)
+  const nameMissing = !name.trim()
+  const coversEveryVm = !project.trim() && !tagFilter.trim()
 
   const load = useCallback(async () => {
     setError(null)
@@ -45,7 +47,7 @@ export default function PlatformFleetSnapshots() {
   useEffect(() => { void load() }, [load])
 
   const add = async () => {
-    if (!name.trim()) return
+    if (nameMissing) return
     setSaving(true)
     try {
       await createFleetSnapshotSchedule({
@@ -89,7 +91,7 @@ export default function PlatformFleetSnapshots() {
       <OperatingSurfaceLayout testId="platform-fleet-snapshots-page">
       <MacGlassPanel title="New schedule">
         <div className="grid gap-3 md:grid-cols-2 max-w-2xl">
-          <input className="input text-sm" aria-label="Schedule name" placeholder="Name" value={name} onChange={(e) => setName(e.target.value)} />
+          <input className="input text-sm" aria-label="Schedule name" placeholder="Name" value={name} onChange={(e) => setName(e.target.value)} aria-invalid={nameMissing} />
           <input className="input text-sm" aria-label="Project" placeholder="Project (optional)" value={project} onChange={(e) => setProject(e.target.value)} />
           <input className="input text-sm md:col-span-2" aria-label="Tag filter" placeholder="Tag filter (optional)" value={tagFilter} onChange={(e) => setTagFilter(e.target.value)} />
           <label className="flex items-center gap-2 text-sm text-[var(--text-secondary)]">
@@ -99,7 +101,11 @@ export default function PlatformFleetSnapshots() {
             <input type="checkbox" checked={quiesce} onChange={(e) => setQuiesce(e.target.checked)} /> Guest quiesce (app-consistent)
           </label>
         </div>
-        <button type="button" className="btn-primary text-sm mt-3 flex items-center gap-1.5" disabled={saving} onClick={() => void add()}>
+        {nameMissing && <p role="alert" className="text-xs text-[var(--danger,#ff3b30)] mt-2">Give the schedule a name.</p>}
+        {!nameMissing && coversEveryVm && (
+          <p className="text-xs text-[var(--text-muted)] mt-2">No project or tag: this schedule snapshots every managed VM.</p>
+        )}
+        <button type="button" className="btn-primary text-sm mt-3 flex items-center gap-1.5" disabled={saving || nameMissing} onClick={() => void add()}>
           <Plus className="w-4 h-4" /> {saving ? 'Saving…' : 'Add schedule'}
         </button>
         <p className="text-xs text-[var(--text-muted)] mt-2">Runs about once per 23h per schedule.</p>

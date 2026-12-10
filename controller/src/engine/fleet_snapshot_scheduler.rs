@@ -91,6 +91,17 @@ async fn enqueue_snapshots_for_schedule(
         .bind(project)
         .fetch_all(pool)
         .await?
+    } else if !tag_filter.is_empty() {
+        // A tag with no project selects that tag across every project, never the whole fleet.
+        crate::db::query_as(
+            "SELECT id, name, host_id FROM vms
+             WHERE managed = TRUE AND COALESCE(inventory_source, 'libvirt') = 'libvirt'
+               AND lifecycle_phase NOT IN ('retired', 'deleting')
+               AND EXISTS (SELECT 1 FROM json_each(COALESCE(tags,'[]')) WHERE value = ?)",
+        )
+        .bind(tag_filter)
+        .fetch_all(pool)
+        .await?
     } else {
         crate::db::query_as(
             "SELECT id, name, host_id FROM vms
