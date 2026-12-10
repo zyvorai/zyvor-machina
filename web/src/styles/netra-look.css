@@ -93,6 +93,10 @@ html.light-theme {
 html[data-theme='tahoe'],
 html[data-ui-shell='default'],
 #root[data-ui-shell='default'] {
+  /* apple.com dark link blue: #0066cc / #0071e3 on black are only ~3.8:1 */
+  --apple-link: #2997ff;
+  --machina-status-info: #2997ff;
+  --machina-accent-ai: #2997ff;
   --nl-hairline: rgba(255, 255, 255, 0.12);
   --nl-fill: rgba(255, 255, 255, 0.08);
   --nl-skeleton: #1d1d1f;
@@ -1111,6 +1115,8 @@ html[data-theme='tahoe'] [data-testid='cinema-control-strip'] [class*='hover:bg-
 
 /* Blue text that sits on an --accent-soft tint (selected chips, active rows). */
 :is(html[data-theme='tahoe-light'], html.apple-light, html.light-theme) .text-\[var\(--accent\)\] { color: var(--accent-text); }
+/* Dark: #0071e3 on near-black is ~3.9:1; use the apple.com dark link blue. */
+html[data-theme='tahoe'] .text-\[var\(--accent\)\] { color: #2997ff; }
 
 /* Links inside running text must not rely on colour alone (WCAG 1.4.1). Buttons-as-links and
    nav/menu/card links are excluded; they are not part of a sentence. */
