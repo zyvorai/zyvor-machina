@@ -277,7 +277,13 @@ pub fn parse_documents(text: &str) -> (Vec<VmNetworkPolicy>, Validation) {
                     format!("not representable as JSON: {e}"),
                 ),
             },
-            Err(e) => v.err(format!("document[{i}]"), format!("invalid YAML: {e}")),
+            Err(e) => {
+                v.err(format!("document[{i}]"), format!("invalid YAML: {e}"));
+                // A syntax error does not consume input, so serde_yaml's document
+                // iterator would return the same error forever (an unbounded loop
+                // that also grows `v`). Nothing after it can be parsed anyway.
+                break;
+            }
         }
     }
     let mut flat = Vec::new();
