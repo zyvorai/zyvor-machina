@@ -125,13 +125,16 @@ pub async fn create_app(manager: LibvirtManager, config: MachinaConfig) -> Route
         tracing::info!("Serving web UI from {}", dir.display());
         let index = dir.join("index.html");
         // Avoid stale SPA shells after upgrades (hashed asset names change; old index.html must not linger in cache).
+        // `npm run build` writes a .br and .gz next to each text asset; ServeDir picks one when the browser accepts it.
         let static_ui = ServiceBuilder::new()
             .layer(middleware::from_fn(json_not_found_for_api_paths))
-            .layer(SetResponseHeaderLayer::overriding(
-                header::CACHE_CONTROL,
-                HeaderValue::from_static("no-cache, must-revalidate"),
-            ))
-            .service(ServeDir::new(&dir).fallback(ServeFile::new(index)));
+            .layer(middleware::from_fn(static_cache_control))
+            .service(
+                ServeDir::new(&dir)
+                    .precompressed_br()
+                    .precompressed_gzip()
+                    .fallback(ServeFile::new(index)),
+            );
         router = router.fallback_service(static_ui);
     } else {
         router = router.fallback(json_not_found_handler);
@@ -149,6 +152,43 @@ pub async fn create_app(manager: LibvirtManager, config: MachinaConfig) -> Route
             header::X_CONTENT_TYPE_OPTIONS,
             HeaderValue::from_static("nosniff"),
         ))
+}
+
+/// True for the build's content-hashed files (`/assets/<name>-<hash>.<ext>`): their name changes whenever their bytes do.
+fn is_hashed_asset(path: &str) -> bool {
+    let Some(name) = path.strip_prefix("/assets/") else {
+        return false;
+    };
+    if name.contains('/') {
+        return false;
+    }
+    let stem = name.split('.').next().unwrap_or("");
+    let hash = stem.rsplit('-').next().unwrap_or("");
+    stem.contains('-') && hash.len() >= 8 && hash.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+}
+
+/// Hashed assets are cached for a year; everything else (index.html, theme-boot.js, the SPA fallback) is revalidated so an
+/// upgrade is picked up. Only a real file gets the long lifetime: not an error, and not the SPA's index.html fallback for a missing name.
+async fn static_cache_control(
+    req: http::Request<axum::body::Body>,
+    next: middleware::Next,
+) -> axum::response::Response {
+    let immutable = is_hashed_asset(req.uri().path());
+    let mut resp = next.run(req).await;
+    // A missing asset falls back to index.html with a 200: that must not be cached as if it were the script.
+    let is_html = resp
+        .headers()
+        .get(header::CONTENT_TYPE)
+        .and_then(|v| v.to_str().ok())
+        .is_some_and(|v| v.starts_with("text/html"));
+    let value = if immutable && resp.status() == http::StatusCode::OK && !is_html {
+        "public, max-age=31536000, immutable"
+    } else {
+        "no-cache, must-revalidate"
+    };
+    resp.headers_mut()
+        .insert(header::CACHE_CONTROL, HeaderValue::from_static(value));
+    resp
 }
 
 /// Content-Security-Policy for the embedded web UI and API responses. The UI ships no inline
@@ -365,6 +405,16 @@ mod tests {
         }
     }
 
+    #[test]
+    fn only_content_hashed_assets_are_immutable() {
+        for p in ["/assets/index-BjK4hDE7.js", "/assets/vm-BRHi4g5F.js", "/assets/index-DEgF4ejb.css", "/assets/a-b-c_D1e2F3g4.js"] {
+            assert!(is_hashed_asset(p), "{p}");
+        }
+        for p in ["/", "/index.html", "/theme-boot.js", "/assets/", "/assets/x.js", "/assets/index-short.js", "/assets/sub/index-BjK4hDE7.js", "/novnc/app-BjK4hDE7.js", "/api/v1/assets/index-BjK4hDE7.js"] {
+            assert!(!is_hashed_asset(p), "{p}");
+        }
+    }
+
     #[tokio::test]
     async fn unknown_api_is_json_404_and_spa_routes_get_index() {
         let dir = std::env::temp_dir().join(format!("machina-spa-test-{}", std::process::id()));
@@ -403,6 +453,63 @@ mod tests {
         let (st, body) = get_path("/vms/some-vm").await;
         assert_eq!(st, http::StatusCode::OK);
         assert!(body.contains("spa"));
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    #[tokio::test]
+    async fn static_ui_serves_precompressed_assets_and_caches_only_hashed_ones() {
+        let dir = std::env::temp_dir().join(format!("machina-pre-test-{}", std::process::id()));
+        std::fs::create_dir_all(dir.join("assets")).unwrap();
+        std::fs::write(dir.join("index.html"), "<html>spa</html>").unwrap();
+        std::fs::write(dir.join("assets/app-AbCd1234.js"), "plain js").unwrap();
+        std::fs::write(dir.join("assets/app-AbCd1234.js.br"), "brotli bytes").unwrap();
+        std::fs::write(dir.join("assets/app-AbCd1234.js.gz"), "gzip bytes").unwrap();
+        let static_ui = ServiceBuilder::new()
+            .layer(middleware::from_fn(json_not_found_for_api_paths))
+            .layer(middleware::from_fn(static_cache_control))
+            .service(
+                ServeDir::new(&dir)
+                    .precompressed_br()
+                    .precompressed_gzip()
+                    .fallback(ServeFile::new(dir.join("index.html"))),
+            );
+        let app = Router::new().fallback_service(static_ui);
+        let get = |p: &'static str, enc: &'static str| {
+            let app = app.clone();
+            async move {
+                let resp = app
+                    .oneshot(
+                        Request::builder()
+                            .uri(p)
+                            .header("accept-encoding", enc)
+                            .body(Body::empty())
+                            .unwrap(),
+                    )
+                    .await
+                    .unwrap();
+                let h = |n: &str| {
+                    resp.headers()
+                        .get(n)
+                        .map(|v| v.to_str().unwrap().to_string())
+                        .unwrap_or_default()
+                };
+                let out = (h("content-encoding"), h("cache-control"), h("content-type"));
+                let body = axum::body::to_bytes(resp.into_body(), 4096).await.unwrap();
+                (out, String::from_utf8_lossy(&body).to_string())
+            }
+        };
+        let (h, body) = get("/assets/app-AbCd1234.js", "gzip, br").await;
+        assert_eq!(h.0, "br");
+        assert_eq!(body, "brotli bytes");
+        assert_eq!(h.1, "public, max-age=31536000, immutable");
+        assert!(h.2.contains("javascript"), "{}", h.2);
+        let (h, body) = get("/assets/app-AbCd1234.js", "gzip").await;
+        assert_eq!((h.0.as_str(), body.as_str()), ("gzip", "gzip bytes"));
+        let (h, body) = get("/assets/app-AbCd1234.js", "identity").await;
+        assert_eq!((h.0.as_str(), body.as_str()), ("", "plain js"));
+        // the SPA shell and a missing asset are never pinned in a cache
+        assert_eq!(get("/", "br").await.0 .1, "no-cache, must-revalidate");
+        assert_eq!(get("/assets/gone-AbCd1234.js", "br").await.0 .1, "no-cache, must-revalidate");
         std::fs::remove_dir_all(&dir).ok();
     }
 
