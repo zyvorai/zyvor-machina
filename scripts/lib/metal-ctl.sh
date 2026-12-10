@@ -64,6 +64,7 @@ metal_main() {
                     *) np_die "unknown option $1" ;;
                 esac
             done
+            case "$type" in redfish|ipmi) [[ -n "$bmc" ]] || np_die "metal add: --bmc ADDR is required for a $type BMC" ;; esac
             # Password only through the environment, and into the request body via jq.
             BMC_PW="${MACHINA_BMC_PASSWORD:-}" jq -n --arg h "$host" --arg b "$bmc" --arg t "$type" \
                 --arg u "$user" --arg m "$mac" --arg z "$zone" \
