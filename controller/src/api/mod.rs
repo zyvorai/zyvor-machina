@@ -26,7 +26,7 @@ pub(crate) mod enrollment;
 mod fleet_pki;
 pub(crate) mod join_events;
 mod enterprise_security;
-mod error;
+pub mod error;
 mod events;
 mod fence;
 mod flavors;

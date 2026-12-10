@@ -231,6 +231,53 @@ impl IntoResponse for ApiError {
     }
 }
 
+/// axum's own extractors (a malformed id in the path, a body that is not valid JSON, a wrong content type) reject with a
+/// plain-text body, which breaks the `{error, error_code}` shape every other failure uses. This middleware turns those
+/// into the standard envelope: any 4xx that is `text/plain` can only have come from an extractor, since `ApiError`
+/// always answers with JSON.
+pub async fn json_extractor_rejections(
+    req: axum::extract::Request,
+    next: axum::middleware::Next,
+) -> Response {
+    let resp = next.run(req).await;
+    let plain = resp
+        .headers()
+        .get(axum::http::header::CONTENT_TYPE)
+        .and_then(|v| v.to_str().ok())
+        .is_some_and(|v| v.starts_with("text/plain"));
+    if !resp.status().is_client_error() || !plain {
+        return resp;
+    }
+    let status = resp.status();
+    let bytes = axum::body::to_bytes(resp.into_body(), 8 * 1024)
+        .await
+        .unwrap_or_default();
+    let text = String::from_utf8_lossy(&bytes).trim().to_string();
+    let message = if text.is_empty() {
+        status
+            .canonical_reason()
+            .unwrap_or("bad request")
+            .to_string()
+    } else {
+        text
+    };
+    let code = match status {
+        StatusCode::PAYLOAD_TOO_LARGE => "payload_too_large",
+        StatusCode::UNSUPPORTED_MEDIA_TYPE => "unsupported_media_type",
+        _ => "invalid_request",
+    };
+    ApiError {
+        status,
+        message,
+        error_code: Some(code.into()),
+        remediation: Some(
+            "Check the request path, query and body against the API reference.".into(),
+        ),
+        object_ref: None,
+    }
+    .into_response()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -238,9 +285,18 @@ mod tests {
     #[tokio::test]
     async fn a_unique_violation_is_a_409() {
         let pool = crate::db::testing::pool().await;
-        crate::db::query("CREATE TABLE t (name TEXT UNIQUE)").execute(&pool).await.unwrap();
-        crate::db::query("INSERT INTO t VALUES ('a')").execute(&pool).await.unwrap();
-        let err = crate::db::query("INSERT INTO t VALUES ('a')").execute(&pool).await.unwrap_err();
+        crate::db::query("CREATE TABLE t (name TEXT UNIQUE)")
+            .execute(&pool)
+            .await
+            .unwrap();
+        crate::db::query("INSERT INTO t VALUES ('a')")
+            .execute(&pool)
+            .await
+            .unwrap();
+        let err = crate::db::query("INSERT INTO t VALUES ('a')")
+            .execute(&pool)
+            .await
+            .unwrap_err();
         assert_eq!(ApiError::from(err).status, StatusCode::CONFLICT);
     }
 
@@ -278,5 +334,70 @@ mod tests {
     fn not_found_from_agent_maps_to_404() {
         let e = ApiError::from_upstream("Not found: vm missing");
         assert_eq!(e.status, StatusCode::NOT_FOUND);
+    }
+    #[tokio::test]
+    async fn extractor_rejections_become_the_json_envelope() {
+        use axum::body::Body;
+        use axum::routing::{get, post};
+        use tower::ServiceExt;
+        let app = axum::Router::new()
+            .route(
+                "/vms/{id}",
+                get(|axum::extract::Path(_id): axum::extract::Path<uuid::Uuid>| async { "ok" }),
+            )
+            .route(
+                "/echo",
+                post(|Json(v): Json<serde_json::Value>| async move { Json(v) }),
+            )
+            .route("/fail", get(|| async { ApiError::not_found("no such vm") }))
+            .layer(axum::middleware::from_fn(json_extractor_rejections));
+        let call = |method: &'static str,
+                    uri: &'static str,
+                    ct: Option<&'static str>,
+                    body: &'static str| {
+            let app = app.clone();
+            async move {
+                let mut b = axum::http::Request::builder().method(method).uri(uri);
+                if let Some(ct) = ct {
+                    b = b.header("content-type", ct);
+                }
+                let resp = app
+                    .oneshot(b.body(Body::from(body)).unwrap())
+                    .await
+                    .unwrap();
+                let status = resp.status();
+                let ct = resp
+                    .headers()
+                    .get("content-type")
+                    .map(|v| v.to_str().unwrap().to_string())
+                    .unwrap_or_default();
+                let bytes = axum::body::to_bytes(resp.into_body(), 4096).await.unwrap();
+                (
+                    status,
+                    ct,
+                    serde_json::from_slice::<serde_json::Value>(&bytes).unwrap_or_default(),
+                )
+            }
+        };
+        let (st, ct, v) = call("GET", "/vms/not-a-uuid", None, "").await;
+        assert_eq!(st, StatusCode::BAD_REQUEST);
+        assert!(ct.starts_with("application/json"), "{ct}");
+        assert_eq!(v["error_code"], "invalid_request");
+        assert!(v["error"].as_str().unwrap().contains("not-a-uuid"), "{v}");
+        let (st, _, v) = call("POST", "/echo", Some("application/json"), "{bad").await;
+        assert!(st.is_client_error());
+        assert_eq!(v["error_code"], "invalid_request", "{v}");
+        let (st, _, v) = call("POST", "/echo", Some("text/plain"), "{}").await;
+        assert_eq!(st, StatusCode::UNSUPPORTED_MEDIA_TYPE);
+        assert_eq!(v["error_code"], "unsupported_media_type");
+        // ApiError answers and good requests pass through untouched
+        let (st, _, v) = call("GET", "/fail", None, "").await;
+        assert_eq!(
+            (st, v["error_code"].as_str()),
+            (StatusCode::NOT_FOUND, Some("not_found"))
+        );
+        let (st, _, v) = call("GET", "/vms/00000000-0000-0000-0000-000000000000", None, "").await;
+        assert_eq!(st, StatusCode::OK);
+        assert!(v.is_null());
     }
 }
