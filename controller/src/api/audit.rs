@@ -31,6 +31,13 @@ pub struct AuditQuery {
     pub limit: i64,
 }
 
+/// Escape `%`, `_` and `\` so user text matches literally in a `LIKE ? ESCAPE '\'` filter.
+pub(crate) fn escape_like(s: &str) -> String {
+    s.replace('\\', "\\\\")
+        .replace('%', "\\%")
+        .replace('_', "\\_")
+}
+
 fn default_limit() -> i64 {
     100
 }
@@ -42,11 +49,6 @@ pub async fn list_audit_logs(
 ) -> Result<Json<Vec<AuditRow>>, ApiError> {
     require_admin(&actor)?;
     let limit = q.limit.clamp(1, 500);
-    fn escape_like(s: &str) -> String {
-        s.replace('\\', "\\\\")
-            .replace('%', "\\%")
-            .replace('_', "\\_")
-    }
     let rows = match (&q.action, &q.actor) {
         (Some(action), Some(actor_filter)) if !action.is_empty() && !actor_filter.is_empty() => {
             crate::db::query_as::<_, AuditRow>(
