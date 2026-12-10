@@ -231,7 +231,7 @@ export default function PlatformBlueprints() {
               <span>VMs ({selectedVms.length} selected)</span>
               <input className="input block mt-1" aria-label="Search VMs" placeholder="Search VMs" value={vmSearch} onChange={(e) => setVmSearch(e.target.value)} />
               <div className="mt-1 max-h-48 overflow-y-auto rounded border border-[var(--apple-hairline)] p-2 space-y-1">
-                {shownVms.length === 0 && <p className="text-xs text-[var(--text-muted)]">No VMs match.</p>}
+                {shownVms.length === 0 && <p className="text-xs text-[var(--text-muted)]">{allVms.length === 0 ? 'There are no VMs yet. Create one first.' : 'No VMs match.'}</p>}
                 {shownVms.map((v) => (
                   <label key={v.id} className="flex items-center gap-2">
                     <input
