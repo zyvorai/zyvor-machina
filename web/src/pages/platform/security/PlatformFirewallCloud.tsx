@@ -36,6 +36,8 @@ export default function PlatformFirewallCloud() {
       .catch((e: unknown) => setError(formatUserError(e)))
   }, [])
 
+  const probeOff = /probe is off/i.test(summary)
+
   return (
     <PlatformPageChrome
       compact
@@ -64,9 +66,11 @@ export default function PlatformFirewallCloud() {
           <p className={`text-sm ${statusToneClass('warn')}`}>{criticalPorts} cloud rule(s) expose critical ports to the internet.</p>
         </MacGlassPanel>
       )}
-      <MacGlassPanel title="Security groups" subtitle={summary || 'Configure cloud CLI on controller host'}>
+      <MacGlassPanel title="Security groups" subtitle={probeOff ? undefined : summary || 'Configure cloud CLI on controller host'}>
         {rules.length === 0 ? (
-          <p className="text-sm text-[var(--text-muted)]">No cloud security groups detected. Install and configure aws/az/gcloud CLI.</p>
+          <p className="text-sm text-[var(--text-muted)]">{probeOff
+              ? 'Nothing to list: the cloud probe is off, so no cloud security groups are read.'
+              : 'No cloud security groups detected. Install and configure aws/az/gcloud CLI.'}</p>
         ) : (
           <TahoeTableWrap>
             <div className="divide-y divide-white/[0.04]">

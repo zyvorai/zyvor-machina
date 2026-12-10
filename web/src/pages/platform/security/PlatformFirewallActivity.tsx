@@ -133,7 +133,7 @@ export default function PlatformFirewallActivity() {
       panelTitle="Recent"
       isEmpty={totalEvents === 0}
       emptyTitle="No connection events yet"
-      emptySubtitle="Run machina-bpfd on the target host for live blocked flows and connection telemetry."
+      emptySubtitle="Events appear once machina-bpfd on a host observes blocked or allowed connections."
     >
       <p className="text-xs text-[var(--text-muted)] mb-4">{note || 'Live flows come from machina-bpfd on the target host'}</p>
       <div className="space-y-4">
