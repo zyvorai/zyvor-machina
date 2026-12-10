@@ -1,14 +1,14 @@
 # Installing Machina
 
-Three ways in, all from the same release assets. Pick by how much network the host has.
+Three ways in. Pick by what you have.
 
 | You have | Use |
 |----------|-----|
-| a package repo / the `.deb` or `.rpm` files | **Packages** — `apt`/`dnf` handle dependencies and upgrades |
-| an air-gapped or locked-down host | **Offline bundle** — one tarball, one script, no network |
+| the release tarball (any host, online or not) | **Offline bundle** — one tarball, one script, no network ([below](#air-gapped--offline-bundle)) |
+| `.deb`/`.rpm` files you built yourself | **Packages** — `apt`/`dnf` handle dependencies and upgrades |
 | the source tree | `./machinactl deploy` (builds from source; prerequisites and what it installs: [Quickstart](QUICKSTART.md#build-from-source-single-host)) |
 
-> **Availability:** [v0.5.0](https://github.com/zyvorai/zyvor-machina/releases/tag/v0.5.0) (2026-12-10) is the first release with the server packages: `.deb` and `.rpm` for amd64 and arm64, the offline bundle (`machina-0.5.0-linux-<arch>.tar.gz`), `SHA256SUMS-<arch>` and an SBOM. The macOS app is a separate release (`macos-v0.5.0`). You can still build the same assets with `scripts/release/build-release.sh`.
+> **Availability:** [v0.5.0](https://github.com/zyvorai/zyvor-machina/releases/tag/v0.5.0) (2026-12-10) ships the offline bundle for each architecture, `machina-0.5.0-linux-<arch>.tar.gz` (binaries, web UI, systemd units and `install.sh`), plus `SHA256SUMS-<arch>` and an SBOM. There are no `.deb` or `.rpm` files in the release; the package sections below apply if you build them yourself with `scripts/release/build-release.sh` (without `--bundle-only`). The macOS app is a separate release (`macos-v0.5.0`).
 
 Every release ships a `SHA256SUMS-<arch>` file per architecture (with a Sigstore bundle, `SHA256SUMS-<arch>.sigstore.json`) and a CycloneDX SBOM (`machina-<version>-<arch>.sbom.cdx.json`). Verify before installing:
 
@@ -26,7 +26,7 @@ sha256sum -c SHA256SUMS-amd64 --ignore-missing     # or SHA256SUMS-arm64
 
 A **single host** needs all three. A **fleet** is one controller plus an agent on each compute node.
 
-## Single host, packages (≈ 5 minutes)
+## Single host, packages you built (≈ 5 minutes)
 
 ```bash
 # Debian / Ubuntu

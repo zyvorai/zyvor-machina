@@ -5,7 +5,7 @@
 ## v0.5.0 — 2026-12-10
 
 The first server release since v0.4.1: four weeks of safety, permission and clarity work, plus a final test-host sweep
-(the first eight entries below). Packages for amd64 and arm64, the offline bundle, `SHA256SUMS-<arch>` and a
+(the first eight entries below). The installable tarball for amd64 and arm64 (no `.deb`/`.rpm`), `SHA256SUMS-<arch>` and a
 CycloneDX SBOM are attached to the GitHub release.
 
 - **Bad YAML can no longer hang the controller.** Sending any malformed YAML (a tab indent, an unterminated quote, a

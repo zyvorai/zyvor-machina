@@ -3,19 +3,20 @@
 # SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
 #
-# Assemble a Machina release from already-built binaries: three deb + three rpm packages (machina, machina-controller,
-# machina-agent), an offline bundle tarball with its own installer, SHA256SUMS and a CycloneDX SBOM.
+# Assemble a Machina release from already-built binaries: an offline bundle tarball with its own installer, SHA256SUMS and a
+# CycloneDX SBOM, plus (unless --bundle-only) three deb + three rpm packages (machina, machina-controller, machina-agent).
 #
-#   scripts/release/build-release.sh --version 1.2.0 --bin-dir target/release --web-dir web/dist [--out dist/release]
+#   scripts/release/build-release.sh --version 1.2.0 --bin-dir target/release --web-dir web/dist [--out dist/release] [--bundle-only]
 #
-# Needs nfpm (go install github.com/goreleaser/nfpm/v2/cmd/nfpm@latest). Runs anywhere (macOS or Linux): it packages
+# --bundle-only is what the GitHub release uses: it skips the deb/rpm packages and does not need nfpm. Otherwise needs nfpm
+# (go install github.com/goreleaser/nfpm/v2/cmd/nfpm@latest). Runs anywhere (macOS or Linux): it packages
 # prebuilt binaries and never compiles. The binaries' glibc floor is the build machine's: build on the oldest distro you
 # support (the release workflow uses ubuntu-22.04).
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(cd "$HERE/../.." && pwd)"
-VERSION="" BIN_DIR="" WEB_DIR="" OUT="$REPO/dist/release" ARCH=""
+VERSION="" BIN_DIR="" WEB_DIR="" OUT="$REPO/dist/release" ARCH="" BUNDLE_ONLY=0
 while [ $# -gt 0 ]; do
     case "$1" in
         --version) VERSION="$2"; shift 2 ;;
@@ -23,7 +24,8 @@ while [ $# -gt 0 ]; do
         --web-dir) WEB_DIR="$2"; shift 2 ;;
         --out) OUT="$2"; shift 2 ;;
         --arch) ARCH="$2"; shift 2 ;;
-        -h|--help) sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        --bundle-only) BUNDLE_ONLY=1; shift ;;
+        -h|--help) sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
         *) echo "unknown option: $1" >&2; exit 2 ;;
     esac
 done
@@ -36,7 +38,7 @@ REL_VERSION="$VERSION"   # tarball/SBOM names keep the plain version
 PKG_VERSION="${VERSION/-/\~}"
 [[ "$PKG_VERSION" =~ ^[0-9][0-9A-Za-z.+~]*$ ]] || { echo "unusable version: $VERSION" >&2; exit 2; }
 NFPM="${NFPM:-$(command -v nfpm || echo "$HOME/go/bin/nfpm")}"
-[ -x "$NFPM" ] || { echo "nfpm not found (go install github.com/goreleaser/nfpm/v2/cmd/nfpm@latest)" >&2; exit 1; }
+[ "$BUNDLE_ONLY" = 1 ] || [ -x "$NFPM" ] || { echo "nfpm not found (go install github.com/goreleaser/nfpm/v2/cmd/nfpm@latest)" >&2; exit 1; }
 for b in machina-daemon machina-controller machina-agent machina-bpfd; do
     [ -x "$BIN_DIR/$b" ] || { echo "missing binary: $BIN_DIR/$b" >&2; exit 1; }
 done
@@ -84,7 +86,8 @@ for n in machina machina-controller machina-agent; do
     [ "$n" = machina-controller ] && asm "$n" 0 postrm
 done
 
-# ── packages ───────────────────────────────────────────────────────────────────
+# ── packages (skipped with --bundle-only) ──────────────────────────────────────
+if [ "$BUNDLE_ONLY" = 0 ]; then
 export STAGE
 for n in machina machina-controller machina-agent; do
     # nfpm does not expand variables inside file paths, so render ${STAGE} ourselves (VERSION it expands itself).
@@ -109,6 +112,7 @@ for n in machina machina-controller machina-agent; do
         VERSION="$PKG_VERSION" "$NFPM" package --config "$STAGE/nfpm-$n.yaml" --packager "$fmt" --target "$OUT/" >/dev/null
     done
 done
+fi
 
 # ── offline bundle ─────────────────────────────────────────────────────────────
 B="$STAGE/bundle/machina-$REL_VERSION-linux-$ARCH"

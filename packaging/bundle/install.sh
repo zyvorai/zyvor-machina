@@ -134,7 +134,7 @@ fi
 
 echo
 echo "Done."
-has_role daemon && echo "  Web UI:   https://$(hostname -f 2>/dev/null || hostname):5092  (self-signed certificate until you add your own)"
+has_role daemon && echo "  Web UI:   https://$(hostname -f 2>/dev/null || hostname 2>/dev/null || uname -n):5092  (self-signed certificate until you add your own)"
 [ -f /etc/machina/INITIAL_ADMIN_PASSWORD ] && echo "  Sign in:  cat /etc/machina/INITIAL_ADMIN_PASSWORD   (root only — change it after first login)"
 [ -z "$JOIN" ] && has_role agent && ! has_role controller && echo "  Enrol this host: machina-agent join --controller URL --token TOKEN"
 exit 0
