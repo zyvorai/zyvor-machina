@@ -75,11 +75,13 @@ if command -v sha256sum >/dev/null 2>&1; then
 fi
 
 # 2. This machine can run it.
-[ "$(uname -m)" = x86_64 ] || die "this bundle is for x86_64 (this machine is $(uname -m))"
+BUNDLE_ARCH="$(cat "$HERE/ARCH" 2>/dev/null || echo amd64)"
+case "$(uname -m)" in x86_64) HOST_ARCH=amd64 ;; aarch64|arm64) HOST_ARCH=arm64 ;; *) HOST_ARCH="$(uname -m)" ;; esac
+[ "$HOST_ARCH" = "$BUNDLE_ARCH" ] || die "this bundle is for $BUNDLE_ARCH (this machine is $(uname -m))"
 missing=""
 need() { command -v "$1" >/dev/null 2>&1 || missing="$missing $1"; }
 if has_role daemon || has_role agent; then need virsh; need qemu-img; fi
-[ -z "$missing" ] || die "missing on this machine:$missing — install libvirt and QEMU first (Debian/Ubuntu: apt install libvirt-daemon-system qemu-system-x86 qemu-utils; RHEL: dnf install libvirt-daemon-kvm qemu-img). Nothing was changed."
+[ -z "$missing" ] || die "missing on this machine:$missing — install libvirt and QEMU first (Debian/Ubuntu: apt install libvirt-daemon-system qemu-system-x86 (qemu-system-arm on arm64) qemu-utils; RHEL: dnf install libvirt-daemon-kvm qemu-img). Nothing was changed."
 if ! "$HERE/bin/machina-daemon" --help >/dev/null 2>&1; then
     die "machina-daemon will not start here ($("$HERE/bin/machina-daemon" --help 2>&1 | head -1)). The bundle needs a newer glibc/libvirt than this OS provides; use the bundle built for your distro. Nothing was changed."
 fi
