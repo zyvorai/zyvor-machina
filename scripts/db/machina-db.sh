@@ -31,7 +31,8 @@ set -euo pipefail
 
 SANDBOX=""
 if [[ "${1:-}" == "--sandbox" ]]; then
-  SANDBOX="${2:?--sandbox needs a directory}"
+  [[ -n "${2:-}" ]] || { echo "machina-db: --sandbox needs a directory" >&2; exit 1; }
+  SANDBOX="$2"
   shift 2
   mkdir -p "$SANDBOX"
   SANDBOX="$(cd "$SANDBOX" && pwd)"
@@ -400,7 +401,8 @@ cmd_restore() {
   while [[ $# -gt 0 ]]; do
     case "$1" in --yes) yes=1; shift ;; -*) die "unknown option for restore: $1" ;; *) file="$1"; shift ;; esac
   done
-  [[ -n "$file" && -f "$file" ]] || die "usage: machina-db restore FILE --yes"
+  [[ -z "$file" || -f "$file" ]] || die "no such file: $file"
+  [[ -n "$file" ]] || die "usage: machina-db restore FILE --yes"
   [[ $yes == 1 ]] || die "restore replaces the current database contents; pass --yes to confirm"
   need_root
   local url; url="$(current_url)"

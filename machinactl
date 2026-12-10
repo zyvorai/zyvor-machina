@@ -679,9 +679,13 @@ cmd_verify() {
 
     info "Checking integrations status..."
     local int_code
-    int_code=$(curl -sk -o /dev/null -w "%{http_code}" "$API_URL/api/$API_VERSION/integrations/status" --max-time 5 2>/dev/null) || int_code="000"
+    local int_auth=()
+    [[ -n "${MACHINA_API_TOKEN:-}" ]] && int_auth=(-H "Authorization: Bearer ${MACHINA_API_TOKEN}")
+    int_code=$(curl -sk -o /dev/null -w "%{http_code}" "${int_auth[@]}" "$API_URL/api/$API_VERSION/integrations/status" --max-time 5 2>/dev/null) || int_code="000"
     if [[ "$int_code" == "200" ]]; then
         ok "Integrations status (HTTP $int_code)"
+    elif [[ "$int_code" == "401" || "$int_code" == "403" ]]; then
+        warn "Integrations status needs authentication (HTTP $int_code); set MACHINA_API_TOKEN to check it"
     else
         warn "Integrations status HTTP $int_code"
     fi
@@ -700,9 +704,9 @@ cmd_verify() {
     info "Checking libvirt..."
     if virsh list --all &>/dev/null; then
         local running
-        running=$(virsh list --state-running --name 2>/dev/null | grep -c . || echo "0")
+        running=$(virsh list --state-running --name 2>/dev/null | grep -c . || true)
         local total
-        total=$(virsh list --all --name 2>/dev/null | grep -c . || echo "0")
+        total=$(virsh list --all --name 2>/dev/null | grep -c . || true)
         ok "libvirt: $running running, $total total"
     else
         warn "virsh not accessible"
@@ -948,6 +952,7 @@ cmd_restore_all() {
             *) file="$1"; shift ;;
         esac
     done
+    [[ -z $file || -f $file ]] || { err "no such file: $file"; exit 1; }
     [[ -n $file && -f $file ]] || { err "Usage: machinactl restore FILE [--yes] [--no-restart]   (FILE from: machinactl backup all)"; exit 1; }
     local work; work="$(mktemp -d)"; trap "rm -rf '$work'" RETURN
     tar -xzf "$file" -C "$work" || { err "cannot read $file"; exit 1; }
@@ -1309,6 +1314,10 @@ cmd_bootstrap() {
 cmd_host() {
     local sub="${1:-}"; shift || true
     case "$sub" in
+        list|ls|drain|undrain|remove|rm)
+            [[ -r /etc/default/machina-platform ]] || { err "cannot read /etc/default/machina-platform (run as root on the controller)"; exit 1; } ;;
+    esac
+    case "$sub" in
         list|ls)
             _ctl GET /api/v1/hosts | python3 -c '
 import sys, json
@@ -1438,6 +1447,7 @@ cmd_show_login() {
 
 # ── tls ─────────────────────────────────────────────────────────────────
 cmd_tls() {
+    if [[ $# -gt 0 ]]; then err "machinactl tls takes no arguments (got: $*)"; exit 1; fi
     need_root
     step "TLS Certificate Setup"
 
@@ -1585,7 +1595,8 @@ cmd_sprite() {
             api_get "sprites" || exit 1
             ;;
         get)
-            local id="${1:?Usage: machinactl sprite get <id>}"
+            local id="${1:-}"
+            [[ -n "$id" ]] || { err "Usage: machinactl sprite get <id>"; exit 1; }
             api_get "sprites/$id" || exit 1
             ;;
         golden-images)

@@ -355,6 +355,9 @@ np_netpol_apply() {
     if [[ "$validate_only" == 1 ]]; then
         body=$(curl -sk -X POST "${NP_AUTH[@]}" -H 'Content-Type: application/yaml' --data-binary @- \
             "${NP_BASE}/vm-network-policies/validate" <<<"$text") || np_die "request failed"
+        if ! jq -e 'has("valid")' <<<"$body" >/dev/null 2>&1; then
+            np_die "validate failed: $(jq -r '.error // .message // "unexpected response"' <<<"$body" 2>/dev/null || echo "unexpected response")"
+        fi
         dry=1
     elif [[ "$dry" == 1 ]]; then
         body=$(np_api POST "/vm-network-policies?dry_run=1" -H 'Content-Type: application/yaml' --data-binary @- <<<"$text")
@@ -502,11 +505,13 @@ np_netpol_main() {
         apply|create|replace) np_netpol_apply "$@" ;;
         validate|lint) NP_VALIDATE=1 np_netpol_apply "$@" ;;
         get|ls|list) np_netpol_get "$@" ;;
-        delete|rm) np_api DELETE "/vm-network-policies/$(np_uri "${1:?usage: netpol delete NAME}")" | jq -r '"vmnetworkpolicy/\(.deleted // .name) deleted"' ;;
+        delete|rm) [[ -n "${1:-}" ]] || np_die "usage: netpol delete NAME"
+            np_api DELETE "/vm-network-policies/$(np_uri "$1")" | jq -r '"vmnetworkpolicy/\(.deleted // .name) deleted"' ;;
         enable|disable)
             [[ "$NP_FLEET" == 1 ]] || np_die "enable/disable is a fleet (controller) feature; on a single host, delete and re-apply"
             local on=true; [[ "$sub" == disable ]] && on=false
-            np_api PUT "/vm-network-policies/$(np_uri "${1:?usage: netpol $sub NAME}")/enabled" -H 'Content-Type: application/json' -d "{\"enabled\":$on}" >/dev/null
+            [[ -n "${1:-}" ]] || np_die "usage: netpol $sub NAME"
+            np_api PUT "/vm-network-policies/$(np_uri "$1")/enabled" -H 'Content-Type: application/json' -d "{\"enabled\":$on}" >/dev/null
             echo "vmnetworkpolicy/$1 ${sub}d"
             ;;
         test|trace) np_netpol_test "$@" ;;
@@ -980,7 +985,8 @@ np_netpol_jit() {
             echo "request $id $done"
             ;;
         revoke|delete|rm)
-            np_api DELETE "/vm-network-policies/$(np_uri "${1:?usage: netpol jit revoke NAME}")" >/dev/null
+            [[ -n "${1:-}" ]] || np_die "usage: netpol jit revoke NAME"
+            np_api DELETE "/vm-network-policies/$(np_uri "$1")" >/dev/null
             echo "temporary access $1 revoked"
             ;;
         help|-h|--help) np_jit_usage ;;
@@ -1457,13 +1463,15 @@ np_netpol_threat() {
         list|ls) np_threat_list ;;
         set|add|apply) np_threat_set "$@" ;;
         refresh)
-            np_api POST "/vm-network-policies/threat-feeds/$(np_uri "${1:?usage: netpol threat refresh NAME}")/refresh" \
+            [[ -n "${1:-}" ]] || np_die "usage: netpol threat refresh NAME"
+            np_api POST "/vm-network-policies/threat-feeds/$(np_uri "$1")/refresh" \
                 -H 'Content-Type: application/json' -d '{}' \
                 | jq -r --arg n "$1" '(.feed // .) as $f | "threatfeed/\($n) refreshed: \($f.domains // $f.domain_count) domains"'
             ;;
         rm|delete|remove)
             local body
-            body=$(np_api DELETE "/vm-network-policies/threat-feeds/$(np_uri "${1:?usage: netpol threat rm NAME}")")
+            [[ -n "${1:-}" ]] || np_die "usage: netpol threat rm NAME"
+            body=$(np_api DELETE "/vm-network-policies/threat-feeds/$(np_uri "$1")")
             if [[ "$(jq -r '.removed' <<<"$body")" == true ]]; then echo "threatfeed/$1 removed"; else echo "threatfeed/$1 not found"; fi
             ;;
         help|-h|--help) np_threat_usage ;;
