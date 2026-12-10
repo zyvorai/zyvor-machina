@@ -1,6 +1,7 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
+import { backupTargetProblems, buildBackupTargetConfig } from '../../utils/backupTarget'
 import { backupIntervalProblem, backupRetainProblem } from '../../utils/backupSchedule'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
@@ -16,10 +17,12 @@ import {
   getFleetBackups,
   listBackupTargets,
   listBackupTimeline,
+  listPlatformVms,
   restoreVmBackup,
   type BackupTarget,
   type BackupTimelineEntry,
   type FleetBackupOverview,
+  type PlatformVm,
 } from '../../api/platform'
 import {
   createBackupSchedule,
@@ -68,7 +71,12 @@ export default function PlatformBackups() {
   const [pendingRestore, setPendingRestore] = useState<BackupTimelineEntry | null>(null)
   const [targetName, setTargetName] = useState('nfs-primary')
   const [targetKind, setTargetKind] = useState('nfs')
+  const [targetBucket, setTargetBucket] = useState('')
+  const [targetPrefix, setTargetPrefix] = useState('')
+  const [targetEndpoint, setTargetEndpoint] = useState('')
   const [addingTarget, setAddingTarget] = useState(false)
+  const [vms, setVms] = useState<PlatformVm[]>([])
+  const [queueingBackup, setQueueingBackup] = useState(false)
   const [backupVmId, setBackupVmId] = useState('')
   const [backupTargetId, setBackupTargetId] = useState('')
   const [backupType, setBackupType] = useState<'full' | 'incremental'>('full')
@@ -87,17 +95,19 @@ export default function PlatformBackups() {
     const alive = () => seq === loadSeq.current
     setError(null)
     try {
-      const [t, f, tg, sc] = await Promise.all([
+      const [t, f, tg, sc, vl] = await Promise.all([
         listBackupTimeline(),
         getFleetBackups(),
         listBackupTargets(),
         listBackupSchedules().catch(() => [] as BackupSchedule[]),
+        listPlatformVms().catch(() => [] as PlatformVm[]),
       ])
       if (!alive()) return
       setTimeline(t)
       setFleet(f)
       setTargets(tg)
       setSchedules(sc)
+      setVms(vl)
     } catch (e: unknown) {
       if (alive()) setError(formatUserError(e))
     } finally {
@@ -135,11 +145,14 @@ export default function PlatformBackups() {
     }
   }
 
+  const targetFields = { kind: targetKind, bucket: targetBucket, prefix: targetPrefix, endpointUrl: targetEndpoint }
+  const targetProblems = backupTargetProblems(targetFields)
+  const targetInvalid = Object.keys(targetProblems).length > 0
   const addTarget = async () => {
-    if (!targetName.trim() || addingTarget) return
+    if (!targetName.trim() || addingTarget || targetInvalid) return
     setAddingTarget(true)
     try {
-      await createBackupTarget({ name: targetName.trim(), kind: targetKind })
+      await createBackupTarget({ name: targetName.trim(), kind: targetKind, config_json: buildBackupTargetConfig(targetFields) })
       toast.success('Backup destination added')
       await load()
     } catch (e: unknown) {
@@ -150,16 +163,20 @@ export default function PlatformBackups() {
   }
 
   const queueBackup = async () => {
-    if (!backupVmId.trim()) return
+    if (!backupVmId || queueingBackup) return
+    const vmName = vms.find((v) => v.id === backupVmId)?.name ?? backupVmId
+    setQueueingBackup(true)
     try {
-      await createVmBackupWithTarget(backupVmId.trim(), {
+      await createVmBackupWithTarget(backupVmId, {
         target_id: backupTargetId || undefined,
         backup_type: backupType,
       })
-      toast.success('Backup queued')
+      toast.success(`Backup queued for ${vmName}`)
       setBackupVmId('')
     } catch (e: unknown) {
       toast.error(formatUserError(e))
+    } finally {
+      setQueueingBackup(false)
     }
   }
 
@@ -240,8 +257,21 @@ export default function PlatformBackups() {
                 <option value="s3">s3</option>
                 <option value="local">local</option>
               </select>
-              <button type="button" disabled={addingTarget || !targetName.trim()} className="tahoe-btn-primary text-sm disabled:opacity-40 disabled:cursor-not-allowed" onClick={() => void addTarget()}>{addingTarget ? 'Adding…' : 'Add destination'}</button>
+              <button type="button" disabled={addingTarget || !targetName.trim() || targetInvalid} className="tahoe-btn-primary text-sm disabled:opacity-40 disabled:cursor-not-allowed" onClick={() => void addTarget()}>{addingTarget ? 'Adding…' : 'Add destination'}</button>
             </div>
+            {targetKind === 's3' ? (
+              <div className="grid gap-3 md:grid-cols-3 mb-2">
+                <input className="input text-sm" aria-label="S3 bucket" placeholder="Bucket (required)" aria-invalid={targetProblems.bucket ? true : undefined} value={targetBucket} onChange={(e) => setTargetBucket(e.target.value)} />
+                <input className="input text-sm" aria-label="S3 key prefix" placeholder="Prefix (default machina)" aria-invalid={targetProblems.prefix ? true : undefined} value={targetPrefix} onChange={(e) => setTargetPrefix(e.target.value)} />
+                <input className="input text-sm" aria-label="S3 endpoint URL" placeholder="Endpoint URL (optional, MinIO etc.)" aria-invalid={targetProblems.endpointUrl ? true : undefined} value={targetEndpoint} onChange={(e) => setTargetEndpoint(e.target.value)} />
+              </div>
+            ) : null}
+            {targetInvalid ? <p role="alert" className="text-xs text-red-600 mb-2">{targetProblems.bucket ?? targetProblems.prefix ?? targetProblems.endpointUrl}</p> : null}
+            <p className="text-xs text-[var(--text-muted)] mb-4">
+              {targetKind === 's3'
+                ? 'Credentials are not stored here: uploads use the AWS CLI environment of the controller host.'
+                : 'NFS and local destinations use the controller backup directory and take no extra settings.'}
+            </p>
             <ul className="divide-y divide-white/[0.04]">
               {targets.map((t) => (
                 <li key={t.id} className="py-2 flex justify-between gap-2 text-sm">
@@ -254,7 +284,10 @@ export default function PlatformBackups() {
           </MacGlassPanel>
           <MacGlassPanel title="Queue VM backup" subtitle="Full qcow2 or incremental (chains prior completed backup on host).">
             <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-4">
-              <input className="input text-sm" aria-label="VM ID" placeholder="VM id" value={backupVmId} onChange={(e) => setBackupVmId(e.target.value)} />
+              <select className="input text-sm" aria-label="VM" value={backupVmId} onChange={(e) => setBackupVmId(e.target.value)}>
+                <option value="">Select a VM…</option>
+                {vms.map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}
+              </select>
               <select className="input text-sm" aria-label="Backup type" value={backupType} onChange={(e) => setBackupType(e.target.value as 'full' | 'incremental')}>
                 <option value="full">Full backup</option>
                 <option value="incremental">Incremental</option>
@@ -263,7 +296,7 @@ export default function PlatformBackups() {
                 <option value="">Default target</option>
                 {targets.map((t) => <option key={t.id} value={t.id}>{t.name} ({t.kind})</option>)}
               </select>
-              <button type="button" className="btn-secondary text-sm" onClick={() => void queueBackup()}>Queue backup</button>
+              <button type="button" className="btn-secondary text-sm disabled:opacity-40 disabled:cursor-not-allowed" disabled={!backupVmId || queueingBackup} onClick={() => void queueBackup()}>{queueingBackup ? 'Queuing…' : 'Queue backup'}</button>
             </div>
           </MacGlassPanel>
         </div>
