@@ -1654,10 +1654,14 @@ cmd_sprite() {
 # ── VM network policy / labels / flows ───────────────────────────────────
 # Args: the remaining CLI args; consumes a leading or trailing --fleet.
 np_setup() {
+    # A source checkout has them next to this script; an installed machinactl finds them under /usr/local/share/machina.
+    local libdir="$SCRIPT_DIR/scripts/lib"
+    [[ -f "$libdir/netpol-ctl.sh" ]] || libdir=/usr/local/share/machina/scripts/lib
+    [[ -f "$libdir/netpol-ctl.sh" && -f "$libdir/metal-ctl.sh" ]] || { err "machinactl libraries not found (reinstall machina, or run ./machinactl from a source checkout)"; exit 1; }
     # shellcheck source=scripts/lib/netpol-ctl.sh
-    source "$SCRIPT_DIR/scripts/lib/netpol-ctl.sh"
+    source "$libdir/netpol-ctl.sh"
     # shellcheck source=scripts/lib/metal-ctl.sh
-    source "$SCRIPT_DIR/scripts/lib/metal-ctl.sh"
+    source "$libdir/metal-ctl.sh"
     NP_BASE="$API_URL/api/$API_VERSION"
     if [[ "${NP_FLEET:-0}" == 1 ]]; then
         NP_BASE="$API_URL/api/$API_VERSION/platform/controller/api/$API_VERSION"
