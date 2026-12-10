@@ -22,3 +22,25 @@ describe('templatePublishProblem', () => {
     expect(templatePublishProblem('a', '1', 'a.qcow2')).toMatch(/absolute/)
   })
 })
+
+import { cloudUserProblem, pluginPublishProblem } from './templateForms'
+
+describe('pluginPublishProblem', () => {
+  it('accepts a complete plugin', () => expect(pluginPublishProblem('my-plugin', 'My Plugin', '1.0.0', 'Zyvor')).toBeNull())
+  it('rejects bad slugs and empty fields', () => {
+    expect(pluginPublishProblem('my.plugin', 'n', '1', 'a')).toMatch(/slug/)
+    expect(pluginPublishProblem('', 'n', '1', 'a')).toMatch(/slug/)
+    expect(pluginPublishProblem('p', '', '1', 'a')).toMatch(/name/)
+    expect(pluginPublishProblem('p', 'n', '', 'a')).toMatch(/version/)
+    expect(pluginPublishProblem('p', 'n', '1', ' ')).toMatch(/author/)
+  })
+})
+
+describe('cloudUserProblem', () => {
+  it('needs a user only when a password or key is given', () => {
+    expect(cloudUserProblem('', '', '')).toBeNull()
+    expect(cloudUserProblem('', 'secret', '')).not.toBeNull()
+    expect(cloudUserProblem('', '', 'ssh-ed25519 AAAA')).not.toBeNull()
+    expect(cloudUserProblem('admin', 'secret', '')).toBeNull()
+  })
+})
