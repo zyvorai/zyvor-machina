@@ -53,13 +53,16 @@ async fn fetch_tasks(
     limit: i64,
 ) -> Result<Vec<TaskRow>, sqlx::Error> {
     let status = q.status.as_deref().unwrap_or("");
-    let operation = format!("%{}%", q.operation.as_deref().unwrap_or(""));
+    let operation = format!(
+        "%{}%",
+        super::audit::escape_like(q.operation.as_deref().unwrap_or(""))
+    );
     crate::db::query_as::<_, TaskRow>(
         "SELECT id, operation, status, progress, message,
                 strftime('%Y-%m-%dT%H:%M:%SZ', created_at) AS created_at
          FROM tasks
          WHERE (? = '' OR status = ?)
-           AND operation LIKE ?
+           AND operation LIKE ? ESCAPE '\\'
            AND (? = FALSE
                 OR operation NOT IN ('host.inventory', 'kubevirt.inventory')
                 OR status NOT IN ('completed', 'succeeded'))
@@ -244,5 +247,33 @@ mod list_tests {
         q.operation = Some("vm.".into());
         let rows = fetch_tasks(&pool, &q, 2).await.unwrap();
         assert_eq!(names(rows), ["vm.create"]);
+    }
+
+    #[tokio::test]
+    async fn operation_filter_matches_wildcard_characters_literally() {
+        let pool = crate::db::testing::pool().await;
+        for operation in ["vm.snapshot", "vmXsnapshot", "vm.create"] {
+            crate::db::query("INSERT INTO tasks (id, operation, status) VALUES (?, ?, 'completed')")
+                .bind(Uuid::new_v4())
+                .bind(operation)
+                .execute(&pool)
+                .await
+                .unwrap();
+        }
+        let count = |op: &str| {
+            let q = TaskQuery {
+                status: None,
+                operation: Some(op.into()),
+                limit: 50,
+                hide_routine: false,
+            };
+            let pool = pool.clone();
+            async move { fetch_tasks(&pool, &q, 50).await.unwrap().len() }
+        };
+        assert_eq!(count("").await, 3);
+        assert_eq!(count("vm.snap").await, 1);
+        assert_eq!(count("vm_snapshot").await, 0, "_ is not a wildcard");
+        assert_eq!(count("%").await, 0, "% is not a wildcard");
+        assert_eq!(count("vm\\").await, 0);
     }
 }

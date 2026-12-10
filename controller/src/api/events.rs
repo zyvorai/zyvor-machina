@@ -42,9 +42,9 @@ pub async fn list_events(
         crate::db::query_as::<_, EventRow>(
             "SELECT id, kind, message,
                     strftime('%Y-%m-%dT%H:%M:%SZ', created_at) AS created_at
-             FROM events WHERE kind LIKE ? ORDER BY created_at DESC LIMIT ?",
+             FROM events WHERE kind LIKE ? ESCAPE '\\' ORDER BY created_at DESC LIMIT ?",
         )
-        .bind(format!("%{kind}%"))
+        .bind(format!("%{}%", super::audit::escape_like(&kind)))
         .bind(limit)
         .fetch_all(&state.pool)
         .await?
