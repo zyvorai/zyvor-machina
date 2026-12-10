@@ -914,3 +914,31 @@ fn jit_rejects_bad_requests() {
         assert!(bad.policy("bob", now).is_err(), "{bad:?}");
     }
 }
+
+/// serde_yaml's multi-document iterator returns the same syntax error forever, so
+/// `parse_documents` used to spin (and grow its error list) on any malformed YAML.
+#[test]
+fn malformed_yaml_reports_one_error_and_terminates() {
+    for text in [
+        "a: b\u{0}c",
+        "a: b\u{1}c",
+        "a:\n\t- b",
+        "a: \"unterminated",
+        "{{{{ [[[[",
+    ] {
+        let (parsed, v) = parse_documents(text);
+        assert!(parsed.is_empty(), "{text:?}");
+        assert_eq!(v.errors.len(), 1, "{text:?}: {:?}", v.errors);
+        assert!(v.errors[0].message.starts_with("invalid YAML"), "{text:?}");
+    }
+}
+
+#[test]
+fn syntax_error_in_a_later_document_still_terminates() {
+    let (_, v) = parse_documents("kind: Nope\n---\na:\n\t- b\n");
+    assert!(v
+        .errors
+        .iter()
+        .any(|e| e.message.starts_with("invalid YAML")));
+    assert!(v.errors.len() < 10);
+}
