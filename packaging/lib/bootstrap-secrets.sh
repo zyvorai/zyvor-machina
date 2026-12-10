@@ -64,8 +64,9 @@ machina_tls_cert() {
         return 0
     fi
     mkdir -p "$dir"
-    name="$(hostname -f 2>/dev/null || hostname)"
-    ip="$(hostname -I 2>/dev/null | cut -d' ' -f1)"
+    # `hostname` is not installed in minimal images (Fedora containers); a missing command must not abort the install.
+    name="$(hostname -f 2>/dev/null || hostname 2>/dev/null || uname -n)"
+    ip="$({ hostname -I 2>/dev/null || true; } | cut -d' ' -f1)"
     san="DNS:$name,DNS:localhost,IP:127.0.0.1"
     [ -z "$ip" ] || san="$san,IP:$ip"
     if (umask 077 && openssl req -x509 -newkey rsa:3072 -sha256 -days 3650 -nodes -keyout "$dir/key.pem" -out "$dir/cert.pem" \

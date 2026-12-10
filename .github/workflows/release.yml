@@ -157,6 +157,8 @@ jobs:
         run: |
           test "$(uname -m)" = aarch64
           dpkg-deb -f release/machina-agent_*.deb Architecture | grep -qx arm64
+          # The runner image's package index can lag the mirror (404s on qemu/gstreamer), so refresh it first.
+          sudo apt-get update
           sudo env DEBIAN_FRONTEND=noninteractive MACHINA_NO_START=1 apt-get install -y ./release/machina_*.deb ./release/machina-controller_*.deb ./release/machina-agent_*.deb
           machina-daemon --help >/dev/null; machina-controller --help >/dev/null
           machina-agent --help >/dev/null; machina-bpfd --help >/dev/null
