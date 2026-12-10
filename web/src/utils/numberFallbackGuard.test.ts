@@ -10,7 +10,7 @@ import { describe, expect, it } from 'vitest'
  * remaining uses are listed by count and the number may only go down. When you remove one, lower
  * BASELINE; do not add new ones, validate the input and show the problem instead.
  */
-const BASELINE = 32
+const BASELINE = 30
 const PATTERN = /Number\([^)]*\)\s*\|\|\s*\d+/
 
 const SOURCES = import.meta.glob(['../**/*.ts', '../**/*.tsx', '!../**/*.test.ts', '!../**/*.test.tsx'], {

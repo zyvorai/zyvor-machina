@@ -54,11 +54,11 @@ export default function PlatformFailureDomains() {
         {report && (
           <>
             <MacGlassPanel
-              title={report.rack_loss_tolerant ? 'Rack loss is covered' : 'Rack loss is not covered'}
+              title={report.domains.length < 2 ? 'Rack loss cannot be assessed yet' : report.rack_loss_tolerant ? 'Rack loss is covered' : 'Rack loss is not covered'}
               subtitle="Memory check only: HA VMs of a lost rack against free memory on schedulable hosts elsewhere."
             >
               {report.findings.length === 0 ? (
-                <p className="text-sm text-[var(--text-secondary)]">No findings.</p>
+                <p className="text-sm text-[var(--text-secondary)]">{report.domains.length < 2 ? 'Label hosts with at least two racks to assess rack loss.' : 'No findings.'}</p>
               ) : (
                 <ul className="list-disc pl-5 text-sm text-[var(--text-secondary)] space-y-1">
                   {report.findings.map((f) => <li key={f}>{f}</li>)}

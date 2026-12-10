@@ -1,6 +1,7 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
+import { templatePublishProblem, vmNameProblem } from '../../utils/templateForms'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { GitBranch, Loader2, Package, Plus, Star, Upload } from 'lucide-react'
@@ -90,6 +91,7 @@ export default function PlatformTemplates() {
   const [cloudKey, setCloudKey] = useState('')
   const cloudKeyFileRef = useRef<HTMLInputElement>(null)
   const [deploying, setDeploying] = useState(false)
+  const [publishing, setPublishing] = useState(false)
   const [readiness, setReadiness] = useState<TemplateReadiness | null>(null)
   const [readinessLoading, setReadinessLoading] = useState(false)
   const [missingImages, setMissingImages] = useState<Awaited<ReturnType<typeof listMissingTemplateImages>> | null>(null)
@@ -231,12 +233,16 @@ export default function PlatformTemplates() {
     }
   }
 
+  const publishProblem = templatePublishProblem(name, version, disk)
+  const deployNameProblem = vmNameProblem(deployName)
   const add = async () => {
+    if (publishProblem || publishing) return
+    setPublishing(true)
     try {
       await createTemplate({
-        name,
-        version,
-        source_disk: disk,
+        name: name.trim(),
+        version: version.trim(),
+        source_disk: disk.trim(),
         cloud_init: true,
         os_family: tplCategory === 'Windows' ? 'windows' : 'linux',
         category: tplCategory,
@@ -249,6 +255,8 @@ export default function PlatformTemplates() {
       await load(false)
     } catch (e: unknown) {
       toast.error(formatUserError(e))
+    } finally {
+      setPublishing(false)
     }
   }
 
@@ -480,7 +488,8 @@ export default function PlatformTemplates() {
             />
             <label className="block text-sm">
               <span className="text-[var(--text-muted)]">VM name</span>
-              <input className="input w-full mt-1" value={deployName} onChange={(e) => setDeployName(e.target.value)} />
+              <input className="input w-full mt-1" aria-invalid={deployNameProblem ? true : undefined} value={deployName} onChange={(e) => setDeployName(e.target.value)} />
+              {deployNameProblem ? <span role="alert" className="block text-xs text-red-600 mt-1">{deployNameProblem}</span> : null}
             </label>
             <label className="block text-sm">
               <span className="text-[var(--text-muted)]">Hostname (substitutes <code className="text-xs">{'{{ hostname }}'}</code> in cloud-init)</span>
@@ -526,7 +535,7 @@ export default function PlatformTemplates() {
                 </div>
               </>
             )}
-            <button type="button" className="btn-primary text-sm w-full flex items-center justify-center gap-2" disabled={deploying || readinessLoading || (readiness != null && !readiness.ready)} onClick={() => void deploy(deploySheet, deployName)}>
+            <button type="button" className="btn-primary text-sm w-full flex items-center justify-center gap-2" disabled={deploying || Boolean(deployNameProblem) || readinessLoading || (readiness != null && !readiness.ready)} onClick={() => void deploy(deploySheet, deployName.trim())}>
               {deploying ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
               Deploy VM
             </button>
@@ -549,7 +558,8 @@ export default function PlatformTemplates() {
             <input type="checkbox" checked={featured} onChange={(e) => setFeatured(e.target.checked)} />
             Featured
           </label>
-          <button type="button" className="btn-primary text-sm md:col-span-2" onClick={() => void add()}>Publish to marketplace</button>
+          {publishProblem && (name || disk) ? <p role="alert" className="text-xs text-red-600 md:col-span-2">{publishProblem}</p> : null}
+          <button type="button" className="btn-primary text-sm md:col-span-2" disabled={Boolean(publishProblem) || publishing} onClick={() => void add()}>Publish to marketplace</button>
         </div>
       </MacSheet>
         </>

@@ -1,6 +1,7 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
+import { backupIntervalProblem, backupRetainProblem } from '../../utils/backupSchedule'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { Camera } from 'lucide-react'
@@ -162,16 +163,18 @@ export default function PlatformBackups() {
     }
   }
 
+  const intervalProblem = backupIntervalProblem(schedIntervalHours)
+  const retainProblem = backupRetainProblem(schedRetainCount)
   const addSchedule = async () => {
-    if (!schedName.trim() || addingSchedule) return
+    if (!schedName.trim() || addingSchedule || intervalProblem || retainProblem) return
     setAddingSchedule(true)
     try {
       await createBackupSchedule({
         name: schedName.trim(),
         project: schedProject.trim() || undefined,
         tag_filter: schedTag.trim() || undefined,
-        interval_hours: Number(schedIntervalHours) || 24,
-        retain_count: Number(schedRetainCount) || 0,
+        interval_hours: Number(schedIntervalHours),
+        retain_count: Number(schedRetainCount),
         enabled: schedEnabled,
       })
       toast.success('Backup schedule created')
@@ -273,13 +276,14 @@ export default function PlatformBackups() {
               <input className="input text-sm" aria-label="Schedule name" placeholder="Name" value={schedName} onChange={(e) => setSchedName(e.target.value)} />
               <input className="input text-sm" aria-label="Project" placeholder="Project (optional)" value={schedProject} onChange={(e) => setSchedProject(e.target.value)} />
               <input className="input text-sm" aria-label="Tag filter" placeholder="Tag filter (optional)" value={schedTag} onChange={(e) => setSchedTag(e.target.value)} />
-              <input className="input text-sm" aria-label="Interval hours" type="number" min={1} max={720} placeholder="Interval (hours)" value={schedIntervalHours} onChange={(e) => setSchedIntervalHours(e.target.value)} />
-              <input className="input text-sm" aria-label="Retain count" type="number" min={0} max={1000} placeholder="Retain count" value={schedRetainCount} onChange={(e) => setSchedRetainCount(e.target.value)} />
+              <input className="input text-sm" aria-label="Interval hours" type="number" min={1} max={720} placeholder="Interval (hours)" aria-invalid={intervalProblem ? true : undefined} value={schedIntervalHours} onChange={(e) => setSchedIntervalHours(e.target.value)} />
+              <input className="input text-sm" aria-label="Retain count" type="number" min={0} max={1000} placeholder="Retain count" aria-invalid={retainProblem ? true : undefined} value={schedRetainCount} onChange={(e) => setSchedRetainCount(e.target.value)} />
               <label className="flex items-center gap-2 text-sm text-[var(--text-secondary)]">
                 <input type="checkbox" checked={schedEnabled} onChange={(e) => setSchedEnabled(e.target.checked)} /> Enabled
               </label>
             </div>
-            <button type="button" className="btn-primary text-sm mt-3 flex items-center gap-1.5" disabled={addingSchedule || !schedName.trim()} onClick={() => void addSchedule()}>
+            {intervalProblem || retainProblem ? <p role="alert" className="text-xs text-red-600 mt-2">{intervalProblem ?? retainProblem}</p> : null}
+            <button type="button" className="btn-primary text-sm mt-3 flex items-center gap-1.5" disabled={addingSchedule || !schedName.trim() || Boolean(intervalProblem) || Boolean(retainProblem)} onClick={() => void addSchedule()}>
               <Plus className="w-4 h-4" /> {addingSchedule ? 'Saving…' : 'Add schedule'}
             </button>
           </MacGlassPanel>

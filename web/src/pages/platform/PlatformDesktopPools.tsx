@@ -1,6 +1,7 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
+import { poolSizeProblem } from '../../utils/backupSchedule'
 import { useCallback, useEffect, useState } from 'react'
 import { MonitorCog, Plus, Trash2 } from 'lucide-react'
 import ConfirmDialog from '../../components/ConfirmDialog'
@@ -33,9 +34,10 @@ export default function PlatformDesktopPools() {
   const [loading, setLoading] = useState(true)
   const [name, setName] = useState('')
   const [template, setTemplate] = useState('')
-  const [size, setSize] = useState(5)
+  const [size, setSize] = useState('5')
   const [persistent, setPersistent] = useState(false)
-  const [newSize, setNewSize] = useState(5)
+  const [newSize, setNewSize] = useState('5')
+  const [confirmShrink, setConfirmShrink] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
 
   const load = useCallback(async () => {
@@ -67,20 +69,26 @@ export default function PlatformDesktopPools() {
     try {
       const d = await getDesktopPool(id)
       setSelected(d)
-      setNewSize(d.size)
+      setNewSize(String(d.size))
     } catch (e: unknown) { toast.error(formatUserError(e)) }
   }
 
-  const act = async (label: string, fn: () => Promise<unknown>) => {
+  const act = async (label: string, fn: () => Promise<unknown>): Promise<boolean> => {
     try {
       const res = await fn()
       toast.success(label)
       if (res && typeof res === 'object' && 'members' in res) setSelected(res as DesktopPoolDetail)
       setPools(await listDesktopPools())
+      return true
     } catch (e: unknown) {
       toast.error(formatUserError(e))
+      return false
     }
   }
+
+  const sizeProblem = poolSizeProblem(size)
+  const newSizeProblem = poolSizeProblem(newSize)
+  const removing = selected && !newSizeProblem ? Math.max(0, selected.size - Number(newSize)) : 0
 
   const stopped = vms.filter((v) => v.observed_state !== 'running')
 
@@ -103,7 +111,8 @@ export default function PlatformDesktopPools() {
               <option value="">Template VM (must be stopped)…</option>
               {stopped.map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}
             </select>
-            <input className="input text-sm" type="number" min={1} max={100} aria-label="Pool size" value={size} onChange={(e) => setSize(Number(e.target.value))} />
+            <input className="input text-sm" type="number" min={1} max={100} aria-label="Pool size" aria-invalid={sizeProblem ? true : undefined} value={size} onChange={(e) => setSize(e.target.value)} />
+            {sizeProblem ? <p role="alert" className="text-xs text-red-600 md:col-span-2">{sizeProblem}</p> : null}
             <label className="flex items-center gap-2 text-sm text-[var(--text-secondary)]">
               <input type="checkbox" checked={persistent} onChange={(e) => setPersistent(e.target.checked)} /> Persistent (keep the user's disk)
             </label>
@@ -111,8 +120,8 @@ export default function PlatformDesktopPools() {
           <button
             type="button"
             className="btn-primary text-sm mt-3 flex items-center gap-1.5"
-            disabled={!name.trim() || !template}
-            onClick={() => void act('Pool created', () => createDesktopPool({ name: name.trim(), template_vm_id: template, size, persistent }))}
+            disabled={!name.trim() || !template || Boolean(sizeProblem)}
+            onClick={() => void act('Pool created', () => createDesktopPool({ name: name.trim(), template_vm_id: template, size: Number(size), persistent }))}
           >
             <Plus className="w-4 h-4" /> Create pool
           </button>
@@ -155,8 +164,8 @@ export default function PlatformDesktopPools() {
               ))}
             </ul>
             <div className="flex gap-3 mt-3 items-center">
-              <input className="input text-sm w-24" type="number" min={1} max={100} aria-label="New pool size" value={newSize} onChange={(e) => setNewSize(Number(e.target.value))} />
-              <button type="button" className="btn-secondary text-sm" onClick={() => void act('Pool resized', () => scaleDesktopPool(selected.id, newSize))}>Resize</button>
+              <input className="input text-sm w-24" type="number" min={1} max={100} aria-label="New pool size" aria-invalid={newSizeProblem ? true : undefined} value={newSize} onChange={(e) => setNewSize(e.target.value)} />
+              <button type="button" className="btn-secondary text-sm" disabled={Boolean(newSizeProblem) || Number(newSize) === selected.size} title={newSizeProblem ?? undefined} onClick={() => (removing > 0 ? setConfirmShrink(true) : void act('Pool resized', () => scaleDesktopPool(selected.id, Number(newSize))))}>Resize</button>
             </div>
           </MacGlassPanel>
         )}
@@ -170,10 +179,21 @@ export default function PlatformDesktopPools() {
         onCancel={() => setConfirmDelete(false)}
         onConfirm={async () => {
           if (selected) {
-            await act('Pool deleted', () => deleteDesktopPool(selected.id, true))
-            setSelected(null)
+            if (await act('Pool deleted', () => deleteDesktopPool(selected.id, true))) setSelected(null)
           }
           setConfirmDelete(false)
+        }}
+      />
+      <ConfirmDialog
+        open={confirmShrink}
+        title="Shrink pool"
+        message={`Shrinking "${selected?.name}" to ${newSize} removes up to ${removing} unassigned desktop VM(s). Continue?`}
+        confirmLabel="Shrink"
+        variant="danger"
+        onCancel={() => setConfirmShrink(false)}
+        onConfirm={async () => {
+          if (selected) await act('Pool resized', () => scaleDesktopPool(selected.id, Number(newSize)))
+          setConfirmShrink(false)
         }}
       />
     </PlatformPageChrome>
