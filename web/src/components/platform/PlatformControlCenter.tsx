@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
 import { countAlertNotices } from '../../utils/fleetAlerts'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import {
   SlidersHorizontal,
@@ -60,6 +60,7 @@ export default function PlatformControlCenter() {
   const [tier] = usePlatformDesktopTier()
   const { info } = usePlatformInfo()
   const [open, setOpen] = useState(false)
+  const triggerRef = useRef<HTMLButtonElement>(null)
   // Until the first load finishes the empty lists must not read as "healthy, 0/0 hosts".
   const [loaded, setLoaded] = useState(false)
   const { desktop, linuxHealth } = useFleetDesktop(open, 0)
@@ -126,6 +127,18 @@ export default function PlatformControlCenter() {
   useEffect(() => {
     setOpen(false)
   }, [location.pathname, location.search])
+
+  // Escape closes the panel and hands focus back to the button that opened it.
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      setOpen(false)
+      triggerRef.current?.focus()
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [open])
 
   const running = vms.filter((v) => v.observed_state === 'running').length
   const activeTasks = tasks.filter((t) => t.status === 'running' || t.status === 'pending').length
@@ -215,11 +228,12 @@ export default function PlatformControlCenter() {
   return (
     <div className="relative">
       <button
+        ref={triggerRef}
         type="button"
         onClick={() => setOpen((o) => !o)}
         className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-[var(--apple-fill-tertiary)]/80 border border-[var(--apple-hairline)] text-sm text-[var(--text-primary)] hover:bg-[var(--surface-hover)]/80 transition"
         aria-label="Control Center"
-        aria-haspopup="menu"
+        aria-haspopup="dialog"
         aria-expanded={open}
       >
         <SlidersHorizontal className="w-4 h-4" />
@@ -231,7 +245,7 @@ export default function PlatformControlCenter() {
       {open && (
         <>
           <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} aria-hidden />
-          <div className="absolute right-0 top-full mt-2 z-50 w-[min(26rem,calc(100vw-1.5rem))] glass-strong rounded-liquid-lg overflow-hidden animate-fade-in">
+          <div role="dialog" aria-label="Control Center" className="absolute right-0 top-full mt-2 z-50 w-[min(26rem,calc(100vw-1.5rem))] glass-strong rounded-liquid-lg overflow-hidden animate-fade-in">
             <div className="flex items-center justify-between px-4 py-3 border-b border-[var(--apple-hairline)]">
               <span className="font-semibold text-sm">Control Center</span>
               <button type="button" onClick={() => setOpen(false)} className="p-1 rounded-lg hover:bg-[var(--apple-fill-tertiary)] text-[var(--text-muted)]" aria-label="Close control center">
