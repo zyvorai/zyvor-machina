@@ -142,6 +142,7 @@ pub async fn create_app(manager: LibvirtManager, config: MachinaConfig) -> Route
         .layer(middleware::from_fn(http_metrics::record_request))
         .layer(Extension(http_metrics))
         .layer(middleware::from_fn(security_headers))
+        .layer(middleware::from_fn(reject_nul_bytes))
         .layer(TraceLayer::new_for_http().on_failure(log_failed_response))
         // Prevent MIME-sniffing on API responses and served static assets.
         .layer(SetResponseHeaderLayer::overriding(
@@ -197,6 +198,33 @@ fn is_non_spa_path(path: &str) -> bool {
                 .strip_prefix(p)
                 .is_some_and(|rest| rest.starts_with('/'))
     })
+}
+
+/// True when the raw path or query carries a percent-encoded NUL (`%00`).
+fn uri_has_nul(uri: &http::Uri) -> bool {
+    let has = |s: &str| s.to_ascii_lowercase().contains("%00");
+    has(uri.path()) || uri.query().is_some_and(has)
+}
+
+/// A NUL in a path or query reaches libvirt's C-string calls, where the `virt` crate unwraps
+/// the conversion and panics the worker (HTTP 500 "task panicked"). No resource name or
+/// filter can contain one, so refuse the request up front.
+async fn reject_nul_bytes(
+    req: axum::extract::Request,
+    next: middleware::Next,
+) -> axum::response::Response {
+    use axum::response::IntoResponse;
+    if uri_has_nul(req.uri()) {
+        return (
+            http::StatusCode::BAD_REQUEST,
+            axum::Json(serde_json::json!({
+                "error": "The request path or query contains a NUL character (%00)",
+                "error_code": "invalid_request",
+            })),
+        )
+            .into_response();
+    }
+    next.run(req).await
 }
 
 fn json_not_found() -> axum::response::Response {
@@ -293,6 +321,25 @@ mod tests {
     use axum::routing::get;
     use http::Request;
     use tower::ServiceExt;
+
+    #[test]
+    fn nul_in_path_or_query_is_detected() {
+        for u in [
+            "/api/v1/vms/%00",
+            "/api/v1/vms/a%00b/snapshots",
+            "/api/v1/vms?q=%00",
+            "/x?a=1&b=%2500%00",
+        ] {
+            assert!(uri_has_nul(&u.parse().unwrap()), "{u}");
+        }
+        for u in [
+            "/api/v1/vms/web-01",
+            "/api/v1/vms?q=100%25",
+            "/api/v1/vms/a%2000",
+        ] {
+            assert!(!uri_has_nul(&u.parse().unwrap()), "{u}");
+        }
+    }
 
     #[test]
     fn non_spa_paths() {
