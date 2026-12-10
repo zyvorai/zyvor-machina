@@ -7,7 +7,7 @@ import { hubLinkClasses, statusBadgeClasses, statusSurfaceClasses, statusToneCla
 
 export function ComplianceReportSummary({ report }: { report: Record<string, unknown> }) {
   const summary = typeof report.summary === 'string' ? report.summary : null
-  const findings = asArray(report.findings ?? report.items ?? report.violations ?? report.results)
+  const findings = asArray(report.findings ?? report.items ?? report.violations ?? report.results ?? report.critical_machines)
   const critical = report.critical_count ?? report.critical ?? findings.filter((f) => {
     const r = asRecord(f)
     return r?.severity === 'critical' || r?.risk === 'critical'
@@ -18,6 +18,11 @@ export function ComplianceReportSummary({ report }: { report: Record<string, unk
       {summary && <p className="text-sm text-[var(--text-secondary)]">{summary}</p>}
       <div className="flex flex-wrap gap-3 text-xs">
         <span className="px-2 py-1 rounded bg-[var(--apple-fill-tertiary)] text-[var(--text-secondary)]">{findings.length} finding(s)</span>
+        {typeof report.machines_scanned === 'number' && (
+          <span className="px-2 py-1 rounded bg-[var(--apple-fill-tertiary)] text-[var(--text-secondary)]">
+            {report.machines_scanned} scanned · {Number(report.compliant ?? 0)} compliant · {Number(report.warnings ?? 0)} warning(s)
+          </span>
+        )}
         {critical != null && Number(critical) > 0 && (
           <span className={`px-2 py-1 rounded ${statusBadgeClasses('error')}`}>{Number(critical)} critical</span>
         )}
@@ -27,7 +32,10 @@ export function ComplianceReportSummary({ report }: { report: Record<string, unk
           {findings.slice(0, 20).map((item, i) => {
             const row = asRecord(item) ?? { detail: String(item) }
             const title = String(row.title ?? row.rule ?? row.policy ?? row.name ?? `Finding ${i + 1}`)
-            const detail = String(row.detail ?? row.message ?? row.description ?? '')
+            const machineDetail = row.open_ports != null || row.score != null
+              ? [row.score != null ? `score ${String(row.score)}` : '', row.open_ports != null ? `${String(row.open_ports)} open ports` : ''].filter(Boolean).join(' · ')
+              : ''
+            const detail = String(row.detail ?? row.message ?? row.description ?? machineDetail)
             const target = row.target_id ?? row.host_id
             return (
               <li key={title} className="rounded-lg border border-white/[0.06] bg-[var(--apple-surface)] px-3 py-2 text-sm">
