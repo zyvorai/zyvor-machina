@@ -127,6 +127,7 @@ cp "$REPO/packaging/lib/bootstrap-secrets.sh" "$B/lib/"
 cp "$REPO/packaging/bundle/install.sh" "$B/install.sh"
 cp "$STAGE/doc/LICENSE" "$STAGE/doc/INSTALL.md" "$B/"
 echo "$REL_VERSION" >"$B/VERSION"
+echo "$ARCH" >"$B/ARCH"
 ( cd "$B" && find . -type f ! -name MANIFEST.sha256 -print0 | sort -z | xargs -0 shasum -a 256 >MANIFEST.sha256 )
 COPYFILE_DISABLE=1 tar -C "$STAGE/bundle" -czf "$OUT/machina-$REL_VERSION-linux-$ARCH.tar.gz" "machina-$REL_VERSION-linux-$ARCH"
 
