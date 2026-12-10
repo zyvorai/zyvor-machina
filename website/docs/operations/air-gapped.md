@@ -12,7 +12,7 @@ reaches a public address by default, with the setting that moves it to your mirr
 
 ## Install and join with no network
 
-1. Copy `machina-<version>-linux-amd64.tar.gz` (and `SHA256SUMS`) to the host, verify it, then
+1. Copy `machina-<version>-linux-amd64.tar.gz` (and `SHA256SUMS-amd64`) to the host, verify it, then
    `sudo ./install.sh --all`. See [Install](https://github.com/zyvorai/zyvor-machina/blob/main/docs/INSTALL.md#air-gapped--offline-bundle).
 2. Join more hosts from the same bundle:
    `sudo ./install.sh --agent --join https://<controller>:5094 --token-file /root/join.token --ca-sha256 <fp>`.

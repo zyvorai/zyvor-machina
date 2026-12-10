@@ -4,10 +4,11 @@ One path, copy-paste. Everything here uses commands that ship in the packages. D
 
 ## What you can download today
 
-Checked with `gh release list -R zyvorai/zyvor-machina` on 2026-12-02: the only published GitHub release is **Machina for macOS 0.5.0** (`macos-v0.5.0`, a DMG: a native client for a daemon/controller you run elsewhere). There are **no** `.deb`, `.rpm` or offline-bundle downloads on GitHub yet. To run the server you either
+The server release is [**Machina 0.5.0**](https://github.com/zyvorai/zyvor-machina/releases/tag/v0.5.0) (2026-12-10): `.deb` and `.rpm` packages for amd64 and arm64, an offline bundle, `SHA256SUMS-<arch>` and an SBOM. The Mac app is a separate release (`macos-v0.5.0`, a DMG: a native client for a daemon/controller you run elsewhere). To run the server you either
 
+- download the packages from the release above and follow section 1 onwards; or
 - build from source on a Linux host ([below](#build-from-source-single-host)); or
-- build the packages yourself with `scripts/release/build-release.sh` (the release workflow is built around it) or obtain them from Zyvor, then follow section 1 onwards.
+- build the packages yourself with `scripts/release/build-release.sh`.
 
 Sections 1 to 5 assume you have the packages.
 

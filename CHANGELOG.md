@@ -2,6 +2,34 @@
 
 ## Unreleased
 
+## v0.5.0 — 2026-12-10
+
+The first server release since v0.4.1: four weeks of safety, permission and clarity work, plus a final test-host sweep
+(the first eight entries below). Packages for amd64 and arm64, the offline bundle, `SHA256SUMS-<arch>` and a
+CycloneDX SBOM are attached to the GitHub release.
+
+- **Bad YAML can no longer hang the controller.** Sending any malformed YAML (a tab indent, an unterminated quote, a
+  control character) to `vm-network-policies` validate or apply sent the parser into an endless loop that grew until the
+  controller hit its 1 GB limit and was killed. The parser now stops at the first error and reports it.
+- **A `%00` in a request path or query is a `400`,** not a worker panic and a `500` (`GET /api/v1/vms/%00`).
+- **Tasks and Events filters match text literally.** `%` and `_` in the Tasks "Filter by operation" box or the events
+  `kind` filter used to match everything.
+- **Schedules.** A fleet snapshot or backup schedule that selects by tag only no longer runs on every VM, the form says
+  what is missing instead of doing nothing, and snapshot retention now deletes the older `fleet-*` snapshots beyond the
+  count you set (snapshots you took by hand are never touched).
+- **Alerts.** The unread count is no longer capped at 100, and titles use VM / HA instead of `vm` / `ha`.
+- **`machinactl`.** `health`, `doctor` and the API commands work against the installed daemon; missing arguments and
+  running without root give plain errors instead of sending a bad request (`netpol delete` with no name used to send a
+  `DELETE` to the whole collection); `verify` counts and explains a `401`. Installed copies now include the `netpol`
+  and `metal` command libraries.
+- **Pages tell the truth while loading or after an error.** The HA page no longer says "no HA events, all hosts are
+  healthy" before it has loaded or after a failed request. The compliance report lists the machines it counted (it
+  said "0 findings" next to "1 critical"). The Cloud Security Groups and Firewall Activity empty states no longer
+  tell you to install or start something that is already in place.
+- **Keyboard and contrast.** The Control Center closes on Escape, returns focus to its button and is a labelled dialog.
+  In the dark theme the accent and link blues now meet 4.5:1 contrast. Four pages used colour classes that do not
+  exist (`text-emerald-9000` and similar), so their badges were unstyled.
+
 - **Firewall page.** With ufw on and denying by default, a port it blocks is no longer counted as exposed, and SSH
   allowed through it is a warning instead of critical. Reachable port 6443 now counts. Process names no longer show
   raw `ss` output.
