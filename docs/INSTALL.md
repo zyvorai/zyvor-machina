@@ -8,12 +8,12 @@ Three ways in, all from the same release assets. Pick by how much network the ho
 | an air-gapped or locked-down host | **Offline bundle** — one tarball, one script, no network |
 | the source tree | `./machinactl deploy` (builds from source; prerequisites and what it installs: [Quickstart](QUICKSTART.md#build-from-source-single-host)) |
 
-> **Availability (checked with `gh release list -R zyvorai/zyvor-machina`, 2026-12-02):** the only published GitHub release is the macOS app (`macos-v0.5.0`). No `.deb`/`.rpm`/offline-bundle assets are attached to a GitHub release yet; build them with `scripts/release/build-release.sh` or ask Zyvor for a build. The package and bundle paths below describe what that build produces.
+> **Availability:** [v0.5.0](https://github.com/zyvorai/zyvor-machina/releases/tag/v0.5.0) (2026-12-10) is the first release with the server packages: `.deb` and `.rpm` for amd64 and arm64, the offline bundle (`machina-0.5.0-linux-<arch>.tar.gz`), `SHA256SUMS-<arch>` and an SBOM. The macOS app is a separate release (`macos-v0.5.0`). You can still build the same assets with `scripts/release/build-release.sh`.
 
-Every release ships `SHA256SUMS` and a CycloneDX SBOM (`machina-<version>.sbom.cdx.json`). Verify before installing:
+Every release ships a `SHA256SUMS-<arch>` file per architecture (with a Sigstore bundle, `SHA256SUMS-<arch>.sigstore.json`) and a CycloneDX SBOM (`machina-<version>-<arch>.sbom.cdx.json`). Verify before installing:
 
 ```bash
-sha256sum -c SHA256SUMS --ignore-missing
+sha256sum -c SHA256SUMS-amd64 --ignore-missing     # or SHA256SUMS-arm64
 ```
 
 ## What gets installed

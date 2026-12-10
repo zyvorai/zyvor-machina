@@ -67,7 +67,7 @@ git clone https://github.com/zyvorai/zyvor-machina.git machina && cd machina
 `/usr/local` and `/etc/machina`; `./machinactl deploy --no-web` skips the web UI. Details:
 [build-from-source prerequisites](docs/QUICKSTART.md#build-from-source-single-host).
 
-**What you can download today:** the only published GitHub release is the macOS app (`macos-v0.5.0`). There are no Linux `.deb`/`.rpm`/bundle downloads yet; the server is built from source (above) or packaged with `scripts/release/build-release.sh`. The package path (controller, agent, generated `admin`) is in [docs/INSTALL.md](docs/INSTALL.md).
+**Downloads.** The server release, [Machina 0.5.0](https://github.com/zyvorai/zyvor-machina/releases/tag/v0.5.0), has Linux packages for amd64 and arm64 (`machina`, `machina-controller` and `machina-agent` as `.deb` and `.rpm`), an offline bundle (`machina-0.5.0-linux-<arch>.tar.gz`), `SHA256SUMS-<arch>` with a Sigstore signature, and a CycloneDX SBOM. The Mac app is a separate release (`macos-v0.5.0`). You can also build from source (above) or package it yourself with `scripts/release/build-release.sh`. The package path (controller, agent, generated `admin`) is in [docs/INSTALL.md](docs/INSTALL.md).
 
 **Signing in.** The web console accepts Linux accounts through PAM only (create one with `sudo useradd -m alice && sudo passwd alice`). The `admin` password that package installs generate (`sudo machinactl show-login`) works only against the controller API on `:5093`, not the console. Details, the roles file and the dev flags: [INSTALL.md, Signing in](docs/INSTALL.md#signing-in-console-and-controller-api). Controller state is embedded SQLite; for PostgreSQL see [Database](#database-sqlite-or-postgresql).
 
@@ -81,7 +81,7 @@ From your laptop to a remote host (sources are rsync'd and built on the server; 
 
 ### Requirements
 
-- 64-bit Linux (x86_64 or aarch64) with VT-x/AMD-V, so `/dev/kvm` exists, and libvirt. The release workflow builds amd64 and arm64 packages, but none is published on GitHub yet (see the Quickstart above).
+- 64-bit Linux (x86_64 or aarch64) with VT-x/AMD-V, so `/dev/kvm` exists, and libvirt. Packages are published for both (see Downloads above).
 - Ubuntu, Debian, Fedora, RHEL/Alma/Rocky, openSUSE or Arch (`./machinactl deps` handles the Debian and Fedora/RHEL families only; elsewhere install the packages yourself).
 - Native eBPF: kernel with BTF and cgroup v2; 6.6+ for TCX attach, BPF-LSM (`lsm=...,bpf`) for VMM guard enforcement, 6.12+ for the sched_ext scheduler. `GET /api/v1/bpf/status` shows what your kernel supports.
 - Ports: `5092` (daemon, web UI), `5093` (controller), `50051`/`50052` (agent). [Full port list →](docs/handbook/README.md#ports)
@@ -424,9 +424,9 @@ print([i["InstanceId"] for r in ec2.describe_instances()["Reservations"] for i i
 
 ## Releases
 
-The server's latest versioned entry in [CHANGELOG.md](CHANGELOG.md) is **v0.4.1** (2026-11-12); changes since then are under *Unreleased* there. The Rust crates are all `0.1.0`, and the only tagged release on GitHub is the Mac app (`macos-v0.5.0`).
+The server's latest release is **[v0.5.0](https://github.com/zyvorai/zyvor-machina/releases/tag/v0.5.0)** (2026-12-10); see [CHANGELOG.md](CHANGELOG.md). The Rust crates are all `0.1.0` (the release version comes from the git tag). The Mac app is its own release (`macos-v0.5.0`).
 
-**Unreleased on `main` (2026-12).** `./machinactl deploy` now builds the web UI too (`--no-web` opts out). A daemon-only
+**v0.5.0 (2026-12-10).** Bad YAML sent to the network-policy validator can no longer hang and kill the controller, `%00` in a URL is a `400`, and the schedules, alerts, `machinactl`, HA, compliance and keyboard/contrast fixes from the final test sweep are in. Earlier in this release, `./machinactl deploy` builds the web UI too (`--no-web` opts out). A daemon-only
 install shows one "Single-host mode" notice instead of failing platform requests. The audit log filters by date range and
 outcome, the VM list filters by state and also searches guest IPs and tags, API errors are more precise (deleting an unknown
 VM is `404`; a missing host tool is `501`), and responses carry browser security headers.
