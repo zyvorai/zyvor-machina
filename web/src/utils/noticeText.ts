@@ -12,12 +12,14 @@ const TITLES: Record<string, string> = {
   'netpol.evidence': 'Network policy evidence saved',
 }
 
+const ACRONYMS = new Set(['vm', 'vms', 'ha', 'drs', 'ip', 'dns', 'iso', 'gpu', 'api', 'ssh', 'tls', 'cpu', 'bmc', 'soc', 'sso', 'rbac'])
+
 /** A notification kind as words: `host.offline` reads "Host offline". */
 export function noticeTitle(kind: string): string {
   const known = TITLES[kind]
   if (known) return known
-  const words = kind.replace(/[._-]+/g, ' ').trim()
-  return words ? words[0].toUpperCase() + words.slice(1) : 'Notification'
+  const parts = kind.split(/[._-]+/).filter(Boolean).map((w, i) => (ACRONYMS.has(w.toLowerCase()) ? w.toUpperCase() : i === 0 ? w[0].toUpperCase() + w.slice(1) : w))
+  return parts.length ? parts.join(' ') : 'Notification'
 }
 
 /** The best one-line description a payload offers. */
