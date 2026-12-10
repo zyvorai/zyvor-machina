@@ -8,7 +8,7 @@ Three ways in. Pick by what you have.
 | `.deb`/`.rpm` files you built yourself | **Packages** — `apt`/`dnf` handle dependencies and upgrades |
 | the source tree | `./machinactl deploy` (builds from source; prerequisites and what it installs: [Quickstart](QUICKSTART.md#build-from-source-single-host)) |
 
-> **Availability:** [v0.5.0](https://github.com/zyvorai/zyvor-machina/releases/tag/v0.5.0) (2026-12-10) ships the offline bundle for each architecture, `machina-0.5.0-linux-<arch>.tar.gz` (binaries, web UI, systemd units and `install.sh`), plus `SHA256SUMS-<arch>` and an SBOM. There are no `.deb` or `.rpm` files in the release; the package sections below apply if you build them yourself with `scripts/release/build-release.sh` (without `--bundle-only`). The macOS app is a separate release (`macos-v0.5.0`).
+> **Availability:** [v0.5.1](https://github.com/zyvorai/zyvor-machina/releases/tag/v0.5.1) (2026-12-10) ships the offline bundle for each architecture, `machina-0.5.1-linux-<arch>.tar.gz` (binaries, web UI, systemd units and `install.sh`), plus `SHA256SUMS-<arch>` and an SBOM. There are no `.deb` or `.rpm` files in the release; the package sections below apply if you build them yourself with `scripts/release/build-release.sh` (without `--bundle-only`). The macOS app is a separate release (`macos-v0.5.0`).
 
 Every release ships a `SHA256SUMS-<arch>` file per architecture (with a Sigstore bundle, `SHA256SUMS-<arch>.sigstore.json`) and a CycloneDX SBOM (`machina-<version>-<arch>.sbom.cdx.json`). Verify before installing:
 

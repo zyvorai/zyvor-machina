@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+## v0.5.1 — 2026-12-10
+
+A patch release on v0.5.0: a much faster web console and consistent API errors.
+
+- **Faster web console.** The daemon now serves the UI precompressed (brotli or gzip, 5.6 MiB down to 1.3 MiB) and caches the
+  content-hashed files under `/assets/` for a year; `index.html` is still revalidated so upgrades are picked up. On a slow
+  link a first page load went from about 8 s to about 1 s, and the next page from about 8 s to half a second.
+- **Consistent API errors.** A malformed id in a URL (`/vms/not-a-uuid`), a body that is not valid JSON or a wrong content
+  type used to answer with plain text. The controller now answers with the same `{error, error_code, remediation}` JSON as
+  every other failure (`invalid_request`, `unsupported_media_type`, `payload_too_large`).
+- **VM page.** A link whose id is not a UUID (`/platform/vms/new`) says so, instead of showing a raw parser message with a
+  Retry button that could not help.
+
 ## v0.5.0 — 2026-12-10
 
 The first server release since v0.4.1: four weeks of safety, permission and clarity work, plus a final test-host sweep
