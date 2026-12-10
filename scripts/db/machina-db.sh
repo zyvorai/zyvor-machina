@@ -63,7 +63,7 @@ have() { command -v "$1" >/dev/null 2>&1; }
 
 # ---- the platform env file -------------------------------------------------------------------------------------------------------
 get_env() { # KEY -> value ('' if unset)
-  [[ -f "$ENV_FILE" ]] || return 0
+  [[ -r "$ENV_FILE" ]] || return 0   # unreadable (not root) reads as unset, not a sed error
   sed -n "s/^$1=//p" "$ENV_FILE" | tail -1
 }
 

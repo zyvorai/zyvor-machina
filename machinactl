@@ -752,8 +752,9 @@ cmd_health() {
     if virsh uri &>/dev/null; then
         ok "libvirt connected: $(virsh uri 2>/dev/null)"
         local running total
-        running=$(virsh list --state-running --name 2>/dev/null | grep -c . || echo "0")
-        total=$(virsh list --all --name 2>/dev/null | grep -c . || echo "0")
+        # grep -c prints 0 itself when nothing matches (and exits 1), so no `|| echo 0`: that printed "0" twice.
+        running=$(virsh list --state-running --name 2>/dev/null | grep -c . || true)
+        total=$(virsh list --all --name 2>/dev/null | grep -c . || true)
         ok "VMs: $running running, $total total"
     else
         err "libvirt not accessible"; ((errors++)) || true
@@ -1087,8 +1088,11 @@ cmd_doctor() {
     done
 
     # Rust (only needed to build from source; a package install has no use for it)
-    if command -v cargo &>/dev/null; then
-        ok "Rust $(rustc --version | awk '{print $2}')"
+    # A rustup shim is on PATH even with no toolchain configured, so ask rustc itself for its version.
+    local rust_version
+    rust_version="$(rustc --version 2>/dev/null | awk '{print $2}')" || rust_version=""
+    if [[ -n "$rust_version" ]]; then
+        ok "Rust $rust_version"
     elif command -v machina-daemon &>/dev/null; then
         info "Rust toolchain not installed (not needed: Machina is installed from packages)"
     else
@@ -1473,14 +1477,30 @@ cmd_tls() {
 }
 
 # ── integrations status ────────────────────────────────────────────────
+# GET a daemon API path with MACHINA_API_TOKEN when set. Prints the body (pretty when it is JSON) and fails
+# with a hint on 401/403 instead of printing the error JSON and exiting 0.
+api_get() {
+    local path="$1" auth=() out code body
+    [[ -n "${MACHINA_API_TOKEN:-}" ]] && auth=(-H "Authorization: Bearer ${MACHINA_API_TOKEN}")
+    out="$(curl -sk "${auth[@]}" -w $'\n%{http_code}' "$API_URL/api/$API_VERSION/$path")" || { err "cannot reach $API_URL"; return 1; }
+    code="${out##*$'\n'}"; body="${out%$'\n'*}"
+    case "$code" in
+        401|403)
+            err "Authentication required (HTTP $code). Set MACHINA_API_TOKEN to an API key (Admin > API keys)."
+            return 1 ;;
+        2*) ;;
+        *) err "HTTP $code from $path"; echo "$body" >&2; return 1 ;;
+    esac
+    echo "$body" | jq '.' 2>/dev/null || echo "$body"
+}
+
 cmd_integrations() {
     step "Integration status"
     if ! curl -sfk "$API_URL/api/$API_VERSION/health" &>/dev/null; then
         err "machina-daemon is not running at $API_URL"
         exit 1
     fi
-    curl -sk "$API_URL/api/$API_VERSION/integrations/status" | jq '.' 2>/dev/null || \
-        curl -sk "$API_URL/api/$API_VERSION/integrations/status"
+    api_get "integrations/status" || exit 1
 }
 
 # ── audit verify ───────────────────────────────────────────────────────
@@ -1489,8 +1509,7 @@ cmd_audit_verify() {
     local max_lines="${1:-50000}"
     if curl -sfk "$API_URL/api/$API_VERSION/health" &>/dev/null; then
         info "Using API $API_URL/api/$API_VERSION/audit/verify"
-        curl -sk "$API_URL/api/$API_VERSION/audit/verify?max_lines=$max_lines" | jq '.' 2>/dev/null || \
-            curl -sk "$API_URL/api/$API_VERSION/audit/verify?max_lines=$max_lines"
+        api_get "audit/verify?max_lines=$max_lines" || exit 1
         return
     fi
     local log="/var/lib/machina/audit.log"
@@ -1563,14 +1582,14 @@ cmd_sprite() {
 
     case "$subcmd" in
         list)
-            curl -sk "${auth_header[@]}" "$API_URL/api/$API_VERSION/sprites" | jq '.' 2>/dev/null || echo "(no response)"
+            api_get "sprites" || exit 1
             ;;
         get)
             local id="${1:?Usage: machinactl sprite get <id>}"
-            curl -sk "${auth_header[@]}" "$API_URL/api/$API_VERSION/sprites/$id" | jq '.' 2>/dev/null || echo "(no response)"
+            api_get "sprites/$id" || exit 1
             ;;
         golden-images)
-            curl -sk "${auth_header[@]}" "$API_URL/api/$API_VERSION/sprites/golden-images" | jq '.' 2>/dev/null || echo "(no response)"
+            api_get "sprites/golden-images" || exit 1
             ;;
         create)
             local golden_image="" vcpus=1 memory_mb=512 ttl_seconds=300 backend="libvirt" network_egress=false
