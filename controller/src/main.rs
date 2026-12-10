@@ -219,6 +219,9 @@ async fn main() -> anyhow::Result<()> {
     machina_controller::engine::soc::worker::spawn(state.clone());
 
     let app = api::router(state.clone())
+        .layer(axum::middleware::from_fn(
+            machina_controller::api::error::json_extractor_rejections,
+        ))
         .layer(TraceLayer::new_for_http())
         .layer(CorsLayer::permissive())
         // Prevent MIME-sniffing on API responses.
@@ -231,7 +234,9 @@ async fn main() -> anyhow::Result<()> {
         let tls_addr: SocketAddr = tls_addr.parse()?;
         let (st, public_url) = (state.clone(), config.public_base_url.clone());
         tokio::spawn(async move {
-            if let Err(e) = machina_controller::enrollment_tls::serve(st, tls_addr, public_url).await {
+            if let Err(e) =
+                machina_controller::enrollment_tls::serve(st, tls_addr, public_url).await
+            {
                 tracing::error!("join listener stopped: {e:#}");
             }
         });

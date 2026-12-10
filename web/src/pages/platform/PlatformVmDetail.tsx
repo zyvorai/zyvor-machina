@@ -170,6 +170,8 @@ import { useForceRebootConfirm, useForceStopConfirm } from '../../hooks/useForce
 import { useConfirmAction } from '../../hooks/useConfirmAction'
 import { vmDisplayState } from '../../utils/vmDisplayState'
 
+const VM_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
 export default function PlatformVmDetail() {
   const [ask, confirmDialog] = useConfirmAction()
   const location = useLocation()
@@ -339,6 +341,11 @@ export default function PlatformVmDetail() {
 
   const load = useCallback(async () => {
     if (!id) return
+    // A hand-typed or stale link (`/platform/vms/new`) is not a UUID; the controller would answer 400, so say so directly.
+    if (!VM_ID_RE.test(id)) {
+      setError(`"${id}" is not a valid virtual machine id.`)
+      return
+    }
     // Last-response-wins: rapid navigation between VMs can leave stale awaits in
     // flight; only the newest load may commit state so VM A can't overwrite VM B.
     const seq = ++loadSeq.current
@@ -1063,7 +1070,7 @@ export default function PlatformVmDetail() {
         )
       ) : undefined}
       error={error}
-      onErrorRetry={() => void load()}
+      onErrorRetry={id && VM_ID_RE.test(id) ? () => void load() : undefined}
       contentLoading={!vm && !error}
     >
       {vm && (
