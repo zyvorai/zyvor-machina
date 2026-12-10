@@ -70,7 +70,7 @@ async fn tick(state: &AppState) -> anyhow::Result<()> {
     Ok(())
 }
 
-/// Select the managed VMs a schedule targets (whole fleet, a project, or a project+tag),
+/// Select the managed VMs a schedule targets (whole fleet, a project, a tag, or a project+tag),
 /// mirroring fleet_snapshot_scheduler's filtering.
 async fn select_vms(
     pool: &DbPool,
@@ -93,6 +93,14 @@ async fn select_vms(
             .bind(project)
             .fetch_all(pool)
             .await?
+    } else if !tag_filter.is_empty() {
+        // A tag with no project selects that tag across every project, never the whole fleet.
+        crate::db::query_as(&format!(
+            "{base} AND EXISTS (SELECT 1 FROM json_each(COALESCE(tags,'[]')) WHERE value = ?)"
+        ))
+        .bind(tag_filter)
+        .fetch_all(pool)
+        .await?
     } else {
         crate::db::query_as(base).fetch_all(pool).await?
     };
