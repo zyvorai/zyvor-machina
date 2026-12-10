@@ -2356,8 +2356,8 @@ export const emergencyUnlockNetworkSegment = (id: string) =>
 export const getAirGapBundle = (id: string) =>
   platformFetch<AirGapBundle>(`/api/v1/enterprise/air-gap/bundles/${id}`)
 
-export const markAllNotificationsDelivered = async (limit = 200) => {
-  const rows = await listNotifications(true)
+export const markAllNotificationsDelivered = async (limit = NOTIFICATION_PAGE) => {
+  const rows = await listNotifications(true, NOTIFICATION_PAGE)
   const batch = (rows ?? []).slice(0, limit)
   await Promise.all(batch.map((r) => markNotificationDelivered(r.id)))
   return batch.length
@@ -2772,8 +2772,10 @@ export const getCpuCompatMatrix = () => platformFetch<CpuCompatRule[]>('/api/v1/
 export const patchCpuCompatMatrix = (rules: CpuCompatRule[]) =>
   platformFetch<CpuCompatRule[]>('/api/v1/cpu-compat', { method: 'PATCH', body: JSON.stringify({ rules }) })
 
-export const listNotifications = (undelivered?: boolean) =>
-  platformFetch<NotificationRow[]>(`/api/v1/notifications${undelivered ? '?undelivered=true' : ''}`)
+/** The server returns 100 rows unless asked for more (at most 500). */
+export const NOTIFICATION_PAGE = 500
+export const listNotifications = (undelivered?: boolean, limit = 100) =>
+  platformFetch<NotificationRow[]>(`/api/v1/notifications?limit=${limit}${undelivered ? '&undelivered=true' : ''}`)
 export const markNotificationDelivered = (id: string) =>
   platformFetch<{ delivered: boolean }>(`/api/v1/notifications/${id}/deliver`, { method: 'POST' })
 

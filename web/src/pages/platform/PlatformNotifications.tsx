@@ -9,7 +9,7 @@ import { Bell } from 'lucide-react'
 import PlatformEmptyState from '../../components/platform/PlatformEmptyState'
 import PlatformPageChrome, { PlatformBackLink, PlatformRefreshButton } from '../../components/platform/PlatformPageChrome'
 import { statusBadgeClasses, statusSurfaceClasses, statusToneClass } from '../../utils/semanticColors'
-import { createVmBackup, listNotifications, markNotificationDelivered, markAllNotificationsDelivered, type NotificationRow } from '../../api/platform'
+import { createVmBackup, listNotifications, markNotificationDelivered, markAllNotificationsDelivered, NOTIFICATION_PAGE, type NotificationRow } from '../../api/platform'
 import { aiRunbook } from '../../api/ai'
 import ExplainButton from '../../components/ai/ExplainButton'
 import { useToastContext } from '../../contexts/ToastContext'
@@ -52,7 +52,7 @@ export default function PlatformNotifications() {
 
   const load = useCallback(async () => {
     setError(null)
-    try { setRows(await listNotifications(undeliveredOnly)) } catch (e: unknown) { setError(formatUserError(e)) } finally { setLoading(false) }
+    try { setRows(await listNotifications(undeliveredOnly, NOTIFICATION_PAGE)) } catch (e: unknown) { setError(formatUserError(e)) } finally { setLoading(false) }
   }, [undeliveredOnly])
 
   useEffect(() => { void load() }, [load])
@@ -75,7 +75,7 @@ export default function PlatformNotifications() {
           {unread > 0 && (
             <>
               <span className={`px-3 py-1 rounded-full text-sm border ${statusBadgeClasses('warn')}`}>
-                {unread} unread
+                {unread}{rows.length >= NOTIFICATION_PAGE ? '+' : ''} unread
               </span>
               <button
                 type="button"

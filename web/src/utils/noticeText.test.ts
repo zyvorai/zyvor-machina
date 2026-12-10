@@ -8,6 +8,9 @@ describe('notice text', () => {
   it('names known and unknown kinds in words', () => {
     expect(noticeTitle('alert.task_failed')).toBe('A task failed')
     expect(noticeTitle('host.offline')).toBe('Host offline')
+    expect(noticeTitle('vm.delete')).toBe('VM delete')
+    expect(noticeTitle('ha.failover_started')).toBe('HA failover started')
+    expect(noticeTitle('')).toBe('Notification')
   })
 
   it('describes a failed task by operation and error', () => {
