@@ -29,7 +29,7 @@ import { safePostLoginPath } from './api/authRedirect'
 import { useKeyboardShortcut, isInputFocused } from './hooks/useKeyboardShortcut'
 import { useRecordRecentPage } from './hooks/useRecordRecentPage'
 import { usePlatformInfo } from './contexts/PlatformInfoContext'
-import { routeLabels } from './utils/routes'
+import { routeLabelFor } from './utils/routes'
 
 const Dashboard = lazyWithRetry(() => import('./pages/Dashboard'))
 const VMList = lazyWithRetry(() => import('./pages/VMList'))
@@ -332,7 +332,7 @@ function AuthenticatedShellRoutes() {
   const [helpTab, setHelpTab] = useState<HelpTab>('shortcuts')
 
   useEffect(() => {
-    const label = routeLabels[location.pathname] ?? routeLabels[location.pathname.replace(/\/[^/]+$/, '/:id')]
+    const label = routeLabelFor(location.pathname)
     document.title = label ? `${label} — Machina` : 'Machina'
   }, [location.pathname])
 

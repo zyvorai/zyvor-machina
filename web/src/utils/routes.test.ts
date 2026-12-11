@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
 import { describe, expect, it } from 'vitest'
-import { navGroupItems, navGroups, routeLabels } from './routes'
+import { navGroupItems, navGroups, routeLabelFor, routeLabels } from './routes'
 
 const items = navGroups.flatMap((g) => navGroupItems(g))
 
@@ -35,3 +35,19 @@ describe('navGroups', () => {
     }
   })
 })
+
+describe('routeLabelFor', () => {
+  it('finds exact, trailing-id and mid-path-id routes', () => {
+    expect(routeLabelFor('/vms')).toBe('Virtual Machines')
+    expect(routeLabelFor('/fleet-cloud/volumes/vol-1')).toBe('Volume')
+    expect(routeLabelFor('/vms/web-1/console')).toBe('Console')
+    expect(routeLabelFor('/vms/web-1/rdp')).toBe('Remote Desktop')
+    expect(routeLabelFor('/fleet-cloud/instances/i-1/interfaces')).toBe('Instance Interfaces')
+    expect(routeLabelFor('/fleet-cloud/heat/a/b')).toBe('Heat Stack')
+    expect(routeLabelFor('/ssh/host-1')).toBe('SSH')
+  })
+  it('returns undefined for an unknown path', () => {
+    expect(routeLabelFor('/nope/at/all')).toBeUndefined()
+  })
+})
+

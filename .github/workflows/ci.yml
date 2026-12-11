@@ -154,7 +154,8 @@ jobs:
   # Browser tests against the built UI with a mocked API. Advisory until they have a record of passing on
   # CI runners; remove continue-on-error to make them a gate.
   web-e2e:
-    runs-on: ubuntu-latest
+    # Pinned: ubuntu-latest moved to 26.04, whose package names `playwright install --with-deps` does not know (missing fonts).
+    runs-on: ubuntu-24.04
     continue-on-error: true
     timeout-minutes: 45
     strategy:

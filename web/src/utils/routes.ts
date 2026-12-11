@@ -407,6 +407,12 @@ export const routeLabels: Record<string, string> = {
   '/fleet-cloud/server-groups/:id': 'Server Group',
   '/fleet-cloud/identity/projects/:id': 'Project',
   '/vms/:id': 'Virtual Machine',
+  '/vms/:id/console': 'Console',
+  '/vms/:id/consolehub': 'Console',
+  '/vms/:id/rdp': 'Remote Desktop',
+  '/fleet-cloud/instances/:id/console': 'Instance Console',
+  '/fleet-cloud/instances/:id/interfaces': 'Instance Interfaces',
+  '/fleet-cloud/heat/:id/:id': 'Heat Stack',
   '/jobs/:id': 'Job',
   '/storage/:id': 'Storage Pool',
   '/ssh': 'SSH',
@@ -531,3 +537,21 @@ export const routeLabels: Record<string, string> = {
   '/platform/zeus/security/firewall/:id': 'Firewall',
 }
 
+/**
+ * The label for a concrete path: the exact entry, else the entry with some segments written as `:id`
+ * (`/vms/web-1/console` finds `/vms/:id/console`; `/fleet-cloud/heat/a/b` finds `/fleet-cloud/heat/:id/:id`).
+ */
+export function routeLabelFor(pathname: string): string | undefined {
+  if (routeLabels[pathname]) return routeLabels[pathname]
+  const parts = pathname.split('/')
+  // Segments after the first can be ids; try one replaced, then two, later segments first.
+  const idx = parts.map((_, i) => i).filter((i) => i > 0)
+  const tries: number[][] = []
+  for (let a = idx.length - 1; a >= 0; a--) tries.push([idx[a]])
+  for (let a = idx.length - 1; a >= 0; a--) for (let b = a - 1; b >= 0; b--) tries.push([idx[a], idx[b]])
+  for (const set of tries) {
+    const cand = parts.map((seg, i) => (set.includes(i) ? ':id' : seg)).join('/')
+    if (routeLabels[cand]) return routeLabels[cand]
+  }
+  return undefined
+}
