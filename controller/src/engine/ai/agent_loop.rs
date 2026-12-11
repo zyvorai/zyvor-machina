@@ -578,7 +578,31 @@ pub(crate) fn parse_openai(v: &Value) -> Option<Turn> {
     }
 }
 
-async fn chat_turn(resolved: &ResolvedProvider, msgs: &[Msg]) -> anyhow::Result<Turn> {
+/// One model turn, timed and recorded in `ai_usage` (success or failure).
+async fn chat_turn(
+    pool: &DbPool,
+    resolved: &ResolvedProvider,
+    msgs: &[Msg],
+) -> anyhow::Result<Turn> {
+    let started = std::time::Instant::now();
+    let out = chat_turn_raw(resolved, msgs).await;
+    let ms = started.elapsed().as_millis() as i64;
+    match out {
+        Ok((turn, usage)) => {
+            super::usage::record(pool, resolved, "agent", usage, ms, None).await;
+            Ok(turn)
+        }
+        Err(e) => {
+            super::usage::record(pool, resolved, "agent", None, ms, Some(&e.to_string())).await;
+            Err(e)
+        }
+    }
+}
+
+async fn chat_turn_raw(
+    resolved: &ResolvedProvider,
+    msgs: &[Msg],
+) -> anyhow::Result<(Turn, Option<super::usage::Usage>)> {
     let specs = tool_specs();
     let client = reqwest::Client::builder()
         .timeout(std::time::Duration::from_secs(60))
@@ -615,8 +639,10 @@ async fn chat_turn(resolved: &ResolvedProvider, msgs: &[Msg]) -> anyhow::Result<
                 anyhow::bail!("the AI provider returned an error ({})", resp.status());
             }
             let v: Value = resp.json().await?;
-            parse_anthropic(&v)
-                .ok_or_else(|| anyhow::anyhow!("unexpected response from the AI provider"))
+            let usage = super::usage::parse_usage("anthropic", &v);
+            let turn = parse_anthropic(&v)
+                .ok_or_else(|| anyhow::anyhow!("unexpected response from the AI provider"))?;
+            Ok((turn, usage))
         }
         _ => {
             let model = resolved.model_id.clone();
@@ -644,8 +670,10 @@ async fn chat_turn(resolved: &ResolvedProvider, msgs: &[Msg]) -> anyhow::Result<
                 anyhow::bail!("the AI provider returned an error ({})", resp.status());
             }
             let v: Value = resp.json().await?;
-            parse_openai(&v)
-                .ok_or_else(|| anyhow::anyhow!("unexpected response from the AI provider"))
+            let usage = super::usage::parse_usage(&resolved.kind, &v);
+            let turn = parse_openai(&v)
+                .ok_or_else(|| anyhow::anyhow!("unexpected response from the AI provider"))?;
+            Ok((turn, usage))
         }
     }
 }
@@ -709,7 +737,7 @@ pub async fn run_streaming(
     let mut proposed: Vec<String> = Vec::new();
 
     for _ in 0..MAX_STEPS {
-        match chat_turn(&resolved, &msgs).await? {
+        match chat_turn(&state.pool, &resolved, &msgs).await? {
             Turn::Text(answer) => {
                 return Ok(AgentRun {
                     answer,

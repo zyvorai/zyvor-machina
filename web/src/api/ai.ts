@@ -817,6 +817,32 @@ export const testAiProvider = (id: string) =>
 export const listAiProviderModels = (id: string) =>
   platformFetch<AiModelRow[]>(`/api/v1/ai/providers/${encodeURIComponent(id)}/models`)
 
+export interface AiUsageTotals {
+  calls: number
+  failures: number
+  prompt_tokens: number
+  completion_tokens: number
+  avg_latency_ms: number
+  cost_usd: number
+}
+export interface AiUsageRow extends AiUsageTotals {
+  provider_kind: string
+  model_id: string
+  purpose: string
+}
+export interface AiUsageSummary {
+  hours: number
+  totals: AiUsageTotals
+  breakdown: AiUsageRow[]
+}
+export const getAiUsage = (hours: number) =>
+  platformFetch<AiUsageSummary>(`/api/v1/ai/usage?hours=${encodeURIComponent(String(hours))}`)
+export const setAiModelPrice = (providerId: string, model: string, inputPerMtok: number, outputPerMtok: number) =>
+  platformFetch<{ ok: boolean }>(
+    `/api/v1/ai/providers/${encodeURIComponent(providerId)}/models/${encodeURIComponent(model)}/price`,
+    { method: 'PUT', body: JSON.stringify({ input_per_mtok: inputPerMtok, output_per_mtok: outputPerMtok }) },
+  )
+
 export interface RoutingRuleRow {
   task_class: string
   provider_id: string | null

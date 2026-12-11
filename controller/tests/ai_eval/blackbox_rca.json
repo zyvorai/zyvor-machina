@@ -1,0 +1,241 @@
+{
+ "about": "Black Box root-cause eval set: each case is a frozen incident plus VM-intel and expected top hypothesis (or none). known_gap cases document a current weakness and must fail; fix the engine, then delete the flag.",
+ "cases": [
+  {
+   "name": "block latency p99 187 ms",
+   "expect": "storage_stall",
+   "min_confidence": 0.5,
+   "intel": {
+    "block": {
+     "count": 100,
+     "p99_ns": 187000000
+    }
+   }
+  },
+  {
+   "name": "vCPU run-queue p99 80 ms",
+   "expect": "scheduler_starvation",
+   "min_confidence": 0.5,
+   "intel": {
+    "runq": {
+     "count": 100,
+     "p99_ns": 80000000
+    }
+   }
+  },
+  {
+   "name": "reclaim p99 120 ms",
+   "expect": "memory_pressure",
+   "min_confidence": 0.5,
+   "intel": {
+    "reclaim": {
+     "count": 50,
+     "p99_ns": 120000000
+    }
+   }
+  },
+  {
+   "name": "repeated egress drops",
+   "expect": "network_path",
+   "events": [
+    {
+     "ts": "2026-10-07T00:00:08Z",
+     "topic": "flow",
+     "kind": "flow",
+     "severity": "high",
+     "summary": "DROPPED egress to database:5432"
+    },
+    {
+     "ts": "2026-10-07T00:00:09Z",
+     "topic": "flow",
+     "kind": "flow",
+     "severity": "high",
+     "summary": "DROPPED egress to database:5432"
+    },
+    {
+     "ts": "2026-10-07T00:00:10Z",
+     "topic": "dns",
+     "kind": "query",
+     "severity": "high",
+     "summary": "DNS SERVFAIL for db.internal"
+    }
+   ]
+  },
+  {
+   "name": "VMM guard W+X denial",
+   "expect": "security_containment",
+   "events": [
+    {
+     "ts": "2026-10-07T00:00:09Z",
+     "topic": "guard",
+     "kind": "mprotect",
+     "severity": "critical",
+     "summary": "W+X mapping denied"
+    }
+   ]
+  },
+  {
+   "name": "guest OOM kill",
+   "expect": "memory_pressure",
+   "events": [
+    {
+     "ts": "2026-10-07T00:00:07Z",
+     "topic": "process",
+     "kind": "oom_kill",
+     "severity": "high",
+     "summary": "guest OOM killer: memory cgroup out of memory"
+    },
+    {
+     "ts": "2026-10-07T00:00:09Z",
+     "topic": "process",
+     "kind": "oom_kill",
+     "severity": "critical",
+     "summary": "guest OOM killer: memory cgroup out of memory"
+    }
+   ]
+  },
+  {
+   "name": "scx latency violations with moderate run queue",
+   "expect": "scheduler_starvation",
+   "intel": {
+    "runq": {
+     "count": 80,
+     "p99_ns": 30000000
+    }
+   },
+   "scx": {
+    "supported": true,
+    "running": true,
+    "vms": [
+     {
+      "name": "db",
+      "vcpus": 4,
+      "enqueues": 1000,
+      "dispatches": 1000,
+      "avg_queue_delay_us": 900.0,
+      "max_queue_delay_us": 25000.0,
+      "runtime_ms": 5000,
+      "latency_violations": 12
+     }
+    ]
+   }
+  },
+  {
+   "name": "storage outweighs a single low-severity net event",
+   "expect": "storage_stall",
+   "intel": {
+    "block": {
+     "count": 100,
+     "p99_ns": 187000000
+    }
+   },
+   "events": [
+    {
+     "ts": "2026-10-07T00:00:09Z",
+     "topic": "net",
+     "kind": "connect",
+     "severity": "low",
+     "summary": "connect retried"
+    }
+   ]
+  },
+  {
+   "name": "critical guard event outweighs one flow drop",
+   "expect": "security_containment",
+   "events": [
+    {
+     "ts": "2026-10-07T00:00:09Z",
+     "topic": "guard",
+     "kind": "exec",
+     "severity": "critical",
+     "summary": "unexpected exec denied"
+    },
+    {
+     "ts": "2026-10-07T00:00:09Z",
+     "topic": "flow",
+     "kind": "flow",
+     "severity": "high",
+     "summary": "DROPPED egress to 10.0.0.9"
+    }
+   ]
+  },
+  {
+   "name": "heavy run queue beats mild block latency",
+   "expect": "scheduler_starvation",
+   "intel": {
+    "runq": {
+     "count": 100,
+     "p99_ns": 80000000
+    },
+    "block": {
+     "count": 100,
+     "p99_ns": 6000000
+    }
+   }
+  },
+  {
+   "name": "empty capture is not a diagnosis",
+   "expect": "none"
+  },
+  {
+   "name": "one routine process exit",
+   "expect": "none",
+   "events": [
+    {
+     "ts": "2026-10-07T00:00:09Z",
+     "topic": "process",
+     "kind": "exit",
+     "severity": "low",
+     "summary": "worker exited 0"
+    }
+   ]
+  },
+  {
+   "name": "hypervisor kvm_exit counter is not application churn",
+   "expect": "none",
+   "events": [
+    {
+     "ts": "2026-10-07T00:00:09Z",
+     "topic": "kvm",
+     "kind": "kvm_exit",
+     "severity": "low",
+     "summary": "exit reason HLT"
+    }
+   ]
+  },
+  {
+   "name": "two informational disk messages are not a storage stall",
+   "expect": "none",
+   "known_gap": "substring matching: any event mentioning 'disk' adds storage points regardless of severity; two info events reach the 10-point floor",
+   "events": [
+    {
+     "ts": "2026-10-07T00:00:08Z",
+     "topic": "audit",
+     "kind": "info",
+     "severity": "info",
+     "summary": "disk image checksum verified"
+    },
+    {
+     "ts": "2026-10-07T00:00:09Z",
+     "topic": "audit",
+     "kind": "info",
+     "severity": "info",
+     "summary": "disk image attached"
+    }
+   ]
+  },
+  {
+   "name": "a security alert that mentions memory stays security",
+   "expect": "security_containment",
+   "events": [
+    {
+     "ts": "2026-10-07T00:00:09Z",
+     "topic": "alert",
+     "kind": "anomaly",
+     "severity": "critical",
+     "summary": "suspicious process dumped memory and port_scan to 10.0.0.0/24"
+    }
+   ]
+  }
+ ]
+}

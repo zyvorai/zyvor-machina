@@ -5,6 +5,7 @@ use crate::db::DbPool;
 
 use super::providers::ResolvedProvider;
 use super::routing::{RoutingRequest, TaskClass};
+use super::usage::{parse_usage, Usage};
 
 #[derive(Debug, Clone)]
 pub struct CompletionRequest {
@@ -28,7 +29,21 @@ pub async fn complete(pool: &DbPool, req: CompletionRequest) -> anyhow::Result<O
     let Some(resolved) = super::routing::resolve(pool, &routing).await? else {
         return Ok(None);
     };
-    complete_resolved(&resolved, &req.system, &req.user).await
+    let started = std::time::Instant::now();
+    let out = complete_resolved_with_usage(&resolved, &req.system, &req.user).await;
+    let ms = started.elapsed().as_millis() as i64;
+    let purpose = format!("llm:{}", req.task_class.as_db_key());
+    match out {
+        Ok((text, usage)) => {
+            let err = text.is_none().then_some("the provider gave no answer");
+            super::usage::record(pool, &resolved, &purpose, usage, ms, err).await;
+            Ok(text)
+        }
+        Err(e) => {
+            super::usage::record(pool, &resolved, &purpose, None, ms, Some(&e.to_string())).await;
+            Err(e)
+        }
+    }
 }
 
 /// Backward-compatible helper for existing call sites.
@@ -65,16 +80,28 @@ async fn complete_resolved(
     system: &str,
     user: &str,
 ) -> anyhow::Result<Option<String>> {
+    Ok(complete_resolved_with_usage(resolved, system, user)
+        .await?
+        .0)
+}
+
+type Reply = (Option<String>, Option<Usage>);
+
+async fn complete_resolved_with_usage(
+    resolved: &ResolvedProvider,
+    system: &str,
+    user: &str,
+) -> anyhow::Result<Reply> {
     if resolved.api_key.is_empty() && !uses_local_endpoint(&resolved.kind) {
-        return Ok(None);
+        return Ok((None, None));
     }
     if let Some(why) = unusable_kind(resolved) {
         tracing::warn!(provider = %resolved.kind, "refusing LLM request: {why}");
-        return Ok(None);
+        return Ok((None, None));
     }
     if let Err(e) = validate_base_url(&resolved.base_url) {
         tracing::warn!(provider = %resolved.kind, "refusing LLM request: {e}");
-        return Ok(None);
+        return Ok((None, None));
     }
     match resolved.kind.as_str() {
         "anthropic" => anthropic_complete(resolved, system, user).await,
@@ -191,7 +218,7 @@ async fn openai_compatible_complete(
     resolved: &ResolvedProvider,
     system: &str,
     user: &str,
-) -> anyhow::Result<Option<String>> {
+) -> anyhow::Result<Reply> {
     let model = resolved.model_id.clone();
     let body = serde_json::json!({
         "model": model,
@@ -219,7 +246,7 @@ async fn openai_compatible_complete(
             resolved.kind,
             resp.text().await.unwrap_or_default()
         );
-        return Ok(None);
+        return Ok((None, None));
     }
     let v: serde_json::Value = resp.json().await?;
     let text = v["choices"][0]["message"]["content"]
@@ -228,14 +255,15 @@ async fn openai_compatible_complete(
     if text.is_none() {
         tracing::warn!(provider = %resolved.kind, "unexpected LLM response shape (no choices[0].message.content): {}", v);
     }
-    Ok(text)
+    let usage = parse_usage(resolved.kind.as_str(), &v);
+    Ok((text, usage))
 }
 
 async fn anthropic_complete(
     resolved: &ResolvedProvider,
     system: &str,
     user: &str,
-) -> anyhow::Result<Option<String>> {
+) -> anyhow::Result<Reply> {
     let url = if resolved.base_url.trim().is_empty() {
         "https://api.anthropic.com/v1/messages".to_string()
     } else {
@@ -262,7 +290,7 @@ async fn anthropic_complete(
         .await?;
     if !resp.status().is_success() {
         tracing::warn!("anthropic error: {}", resp.text().await.unwrap_or_default());
-        return Ok(None);
+        return Ok((None, None));
     }
     let v: serde_json::Value = resp.json().await?;
     let text = v["content"][0]["text"].as_str().map(String::from);
@@ -273,14 +301,15 @@ async fn anthropic_complete(
             v
         );
     }
-    Ok(text)
+    let usage = parse_usage("anthropic", &v);
+    Ok((text, usage))
 }
 
 async fn google_complete(
     resolved: &ResolvedProvider,
     system: &str,
     user: &str,
-) -> anyhow::Result<Option<String>> {
+) -> anyhow::Result<Reply> {
     let model = resolved.model_id.clone();
     let url = if resolved.base_url.trim().is_empty() {
         format!(
@@ -308,7 +337,7 @@ async fn google_complete(
         .await?;
     if !resp.status().is_success() {
         tracing::warn!("google error: {}", resp.text().await.unwrap_or_default());
-        return Ok(None);
+        return Ok((None, None));
     }
     let v: serde_json::Value = resp.json().await?;
     let text = v["candidates"][0]["content"]["parts"][0]["text"]
@@ -321,7 +350,8 @@ async fn google_complete(
             v
         );
     }
-    Ok(text)
+    let usage = parse_usage("google", &v);
+    Ok((text, usage))
 }
 
 #[cfg(test)]

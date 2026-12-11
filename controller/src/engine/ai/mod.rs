@@ -9,6 +9,7 @@ pub mod action_audit;
 pub mod change_review;
 pub mod digest;
 pub mod digest_schedule;
+pub mod embeddings;
 pub mod postmortem;
 pub mod wave_advisor;
 pub mod actions;
@@ -481,6 +482,7 @@ pub mod sre_predict;
 pub mod sre_remediate;
 pub mod terminal;
 pub mod troubleshoot;
+pub mod usage;
 pub mod worker;
 pub mod zyra_summary;
 

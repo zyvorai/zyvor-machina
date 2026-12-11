@@ -3,6 +3,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import ConfirmDialog from '../../components/ConfirmDialog'
+import AiUsagePanel from '../../components/ai/AiUsagePanel'
 import { Bot } from 'lucide-react'
 import { MacGlassPanel } from '../../components/platform/mac/PlatformMacUi'
 import PlatformPageChrome, { PlatformRefreshButton } from '../../components/platform/PlatformPageChrome'
@@ -269,6 +270,7 @@ export default function PlatformAiProviders({ embedded }: { embedded?: boolean }
           )}
         </div>
       </MacGlassPanel>
+      <AiUsagePanel />
     <ConfirmDialog
       open={deleteProviderId !== null}
       title="Delete AI Provider"

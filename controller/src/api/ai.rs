@@ -959,6 +959,67 @@ pub async fn knowledge_search(
         .map(Json)
 }
 
+/// Which embedding model powers meaning-based knowledge search (empty = keyword only) and how much is indexed.
+pub async fn retrieval_settings(
+    State(state): State<AppState>,
+    Extension(actor): Extension<AuthUser>,
+) -> Result<Json<serde_json::Value>, ApiError> {
+    require_operator(&actor)?;
+    let model = ai::embeddings::embedding_model(&state.pool)
+        .await
+        .map_err(|e| ApiError::internal(e.to_string()))?;
+    let indexed: i64 =
+        crate::db::query_scalar("SELECT COUNT(*) FROM ai_embeddings WHERE source_kind = 'event'")
+            .fetch_one(&state.pool)
+            .await?;
+    Ok(Json(
+        serde_json::json!({"embedding_model": model, "indexed_events": indexed}),
+    ))
+}
+
+#[derive(Debug, Deserialize)]
+pub struct RetrievalBody {
+    pub embedding_model: String,
+}
+
+/// Choose the embedding model (admin). The default provider must serve an OpenAI-style `/v1/embeddings` endpoint.
+/// An empty value turns meaning-based search off. Existing vectors from another model are ignored until reindexed.
+pub async fn set_retrieval_settings(
+    State(state): State<AppState>,
+    Extension(actor): Extension<AuthUser>,
+    Json(body): Json<RetrievalBody>,
+) -> Result<Json<serde_json::Value>, ApiError> {
+    require_admin(&actor)?;
+    let model = body.embedding_model.trim();
+    if model.len() > 200 || model.chars().any(|c| c.is_control()) {
+        return Err(ApiError::bad_request(
+            "embedding_model must be a model name of at most 200 characters",
+        ));
+    }
+    ai::embeddings::set_embedding_model(&state.pool, model, &actor.username)
+        .await
+        .map_err(|e| ApiError::internal(e.to_string()))?;
+    Ok(Json(serde_json::json!({"embedding_model": model})))
+}
+
+#[derive(Debug, Deserialize)]
+pub struct ReindexQuery {
+    pub limit: Option<usize>,
+}
+
+/// Embed recent event-log messages that have no vector yet (admin; at most `limit`, default 64, per call).
+pub async fn reindex_knowledge(
+    State(state): State<AppState>,
+    Extension(actor): Extension<AuthUser>,
+    Query(q): Query<ReindexQuery>,
+) -> Result<Json<ai::embeddings::ReindexReport>, ApiError> {
+    require_admin(&actor)?;
+    ai::embeddings::reindex(&state.pool, q.limit.unwrap_or(64))
+        .await
+        .map_err(|e| ApiError::bad_request(e.to_string()))
+        .map(Json)
+}
+
 pub async fn service_graph(
     State(state): State<AppState>,
     Extension(actor): Extension<AuthUser>,
@@ -1518,7 +1579,9 @@ pub async fn run_zyra_agent_stream(
             Ok(run) => serde_json::json!({"type": "done", "run": run}),
             Err(e) => serde_json::json!({"type": "error", "message": e.to_string()}),
         };
-        let _ = tx.send(Ok(Event::default().data(payload.to_string()))).await;
+        let _ = tx
+            .send(Ok(Event::default().data(payload.to_string())))
+            .await;
     });
     Ok(Sse::new(ReceiverStream::new(rx))
         .keep_alive(KeepAlive::new().interval(Duration::from_secs(15))))
@@ -1864,6 +1927,57 @@ pub async fn incident_room(
         .map(Json)
 }
 
+/// Token, latency and cost totals for the AI calls of the last `hours` (default 24), by provider, model and purpose.
+/// Counts only: prompts and answers are not stored.
+pub async fn ai_usage(
+    State(state): State<AppState>,
+    Extension(actor): Extension<AuthUser>,
+    Query(q): Query<DigestQuery>,
+) -> Result<Json<ai::usage::Summary>, ApiError> {
+    require_operator(&actor)?;
+    ai::usage::summary(&state.pool, q.hours.unwrap_or(24))
+        .await
+        .map_err(|e| ApiError::internal(e.to_string()))
+        .map(Json)
+}
+
+#[derive(Debug, serde::Deserialize)]
+pub struct ModelPriceBody {
+    pub input_per_mtok: f64,
+    pub output_per_mtok: f64,
+}
+
+/// Set what a model costs per million tokens (USD) so usage can be priced. 0 means free or unknown.
+pub async fn set_model_price(
+    State(state): State<AppState>,
+    Extension(actor): Extension<AuthUser>,
+    axum::extract::Path((id, model)): axum::extract::Path<(Uuid, String)>,
+    Json(body): Json<ModelPriceBody>,
+) -> Result<Json<serde_json::Value>, ApiError> {
+    require_admin(&actor)?;
+    let ok = |x: f64| x.is_finite() && (0.0..=100_000.0).contains(&x);
+    if !ok(body.input_per_mtok) || !ok(body.output_per_mtok) {
+        return Err(ApiError::bad_request(
+            "prices must be between 0 and 100000 USD per million tokens",
+        ));
+    }
+    let done = crate::db::query(
+        "UPDATE ai_models SET input_cost_per_mtok = ?, output_cost_per_mtok = ? WHERE provider_id = ? AND model_id = ?",
+    )
+    .bind(body.input_per_mtok)
+    .bind(body.output_per_mtok)
+    .bind(id)
+    .bind(&model)
+    .execute(&state.pool)
+    .await?;
+    if done.rows_affected() == 0 {
+        return Err(ApiError::not_found(
+            "that model is not registered for this provider",
+        ));
+    }
+    Ok(Json(serde_json::json!({"ok": true})))
+}
+
 #[derive(Debug, serde::Deserialize)]
 pub struct DigestQuery {
     pub hours: Option<i64>,
@@ -2031,9 +2145,15 @@ pub async fn zyra_trust_set(
     Json(body): Json<TrustBody>,
 ) -> Result<Json<Vec<ai::trust::TrustClass>>, ApiError> {
     crate::auth::require_admin(&actor)?;
-    ai::trust::set_rule(&state.pool, &actor.username, &action_type, &body.level, body.max_per_run)
-        .await
-        .map_err(|e| ApiError::bad_request(e.to_string()))?;
+    ai::trust::set_rule(
+        &state.pool,
+        &actor.username,
+        &action_type,
+        &body.level,
+        body.max_per_run,
+    )
+    .await
+    .map_err(|e| ApiError::bad_request(e.to_string()))?;
     crate::tasks::enqueue::write_audit(
         &state,
         &actor.username,

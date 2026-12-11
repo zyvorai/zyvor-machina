@@ -43,6 +43,7 @@ eBPF datapath (`machina-bpfd`) and a React web UI. The public site with the same
 | Daemon peer fleet (no controller) | [daemon-peer-fleet.md](daemon-peer-fleet.md) |
 | Migration planning: predictive oracle, adaptive engine | [migration/predictive-oracle.md](migration/predictive-oracle.md), [adaptive-engine](migration/adaptive-engine.md) |
 | VM performance autopilot | [ai/performance-autopilot.md](ai/performance-autopilot.md) |
+| AI usage, evaluation and retrieval | [ai/usage-eval-retrieval.md](ai/usage-eval-retrieval.md) |
 | Black Box recorder, root cause, noisy neighbours | [ebpf/README.md](ebpf/README.md) |
 | Live migration actuator | [migration/live-actuator.md](migration/live-actuator.md) |
 | Certification matrix | [platform-cert-matrix.md](platform-cert-matrix.md) |
