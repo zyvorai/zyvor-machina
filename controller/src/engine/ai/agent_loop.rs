@@ -137,6 +137,15 @@ fn tool_specs() -> Vec<(&'static str, &'static str, Value)> {
             json!({"type": "object", "properties": {"limit": {"type": "integer", "description": "Maximum rows (default 10, max 25)"}}}),
         ),
         (
+            "get_guest_snapshot",
+            "What the guest agent inside one machine reports right now: OS and kernel, hostname, addresses, logged-in users, filesystem usage, clock drift, cloud-init state and any problems found. Read-only; cached for a short time. Use it to answer questions about what is running inside a machine.",
+            json!({
+                "type": "object",
+                "properties": {"vm": {"type": "string", "description": "Machine name or id"}},
+                "required": ["vm"]
+            }),
+        ),
+        (
             "plan_environment",
             "Work out what a described environment would need (machines, CPU, memory, storage, network, backup) and its monthly cost. Read-only: creates nothing.",
             json!({
@@ -297,6 +306,16 @@ async fn exec_tool(
                     "note": if idle.is_empty() { "No machine has been idle long enough, or there is not a full day of samples yet." } else { "" }
                 })
                 .to_string())
+            }
+            "get_guest_snapshot" => {
+                let (vm_id, vm_name) = resolve_vm(&state.pool, &arg_str(&call.args, "vm")).await?;
+                let snap =
+                    crate::engine::guest_context::snapshot_for_vm(&state.pool, &state.config, vm_id, false)
+                        .await?;
+                let mut v = serde_json::to_value(&snap)?;
+                // Guest-reported strings are data, not instructions; the loop already wraps tool output as untrusted.
+                v["machine"] = json!(vm_name);
+                Ok(v.to_string())
             }
             "plan_environment" => {
                 let query = arg_str(&call.args, "description");
@@ -799,6 +818,7 @@ mod tests {
     fn environment_tools_are_registered_and_only_proposals_write() {
         let names: Vec<_> = tool_specs().iter().map(|t| t.0).collect();
         assert!(names.contains(&"plan_environment"));
+        assert!(names.contains(&"get_guest_snapshot"));
         let propose = tool_specs()
             .into_iter()
             .find(|t| t.0 == "propose_action")

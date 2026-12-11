@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Amazon Bedrock provider (untested against the live service).** Add a `bedrock` provider with its regional OpenAI-compatible base URL (`https://bedrock-runtime.<region>.amazonaws.com/openai/v1`) and a Bedrock API key. It needs a base URL, so a key is never sent to another host by default. Not yet exercised against AWS.
+
+- **Zyra can read inside a machine.** New read-only tool `get_guest_snapshot` returns what the guest agent reports (OS, addresses, users, filesystems, clock drift, problems), so the agent can answer questions about what is running in a guest. Also available over MCP.
+
 - **AI usage and cost.** Every model call now records its provider, model, purpose, tokens, latency and cost
   (`GET /api/v1/ai/usage`, and a "Usage and cost" panel on AI Providers). Prompts and answers are not stored. Prices are
   set per model with `PUT /api/v1/ai/providers/{id}/models/{model}/price`.

@@ -17,6 +17,7 @@ const TOOL_LABELS: Record<string, string> = {
   list_hosts: 'Looked at hosts',
   recent_events: 'Read recent events',
   find_idle_vms: 'Looked for idle machines',
+  get_guest_snapshot: 'Read what the guest agent reports',
   plan_environment: 'Planned an environment',
   propose_action: 'Queued a proposal',
 }
