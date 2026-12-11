@@ -208,7 +208,7 @@ test('VM migration history shows real hostnames and dates, not "undefined → un
   // created_at), and the query only selected source_host_id/dest_host_id (UUIDs), not resolved
   // hostnames — every row rendered literally as "undefined → undefined · Invalid Date".
   await mockPlatformApi(page, { tier: 'power' })
-  await page.goto('/platform/vms/v1?tab=events')
+  await page.goto('/platform/vms/00000000-0000-4000-8000-0000000000a1?tab=events')
   await expect(page.getByRole('heading', { name: 'Migration history' })).toBeVisible({ timeout: 15_000 })
   await expect(page.getByText('host-1 → host-2')).toBeVisible({ timeout: 10_000 })
   await expect(page.getByText(/undefined/)).toHaveCount(0)

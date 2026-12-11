@@ -61,7 +61,7 @@ test('Policy page downloads policy YAML', async ({ page }) => {
 
 test('Stopped VM overview shows AI troubleshoot panel', async ({ page }) => {
   await mockPlatformApi(page, { tier: 'power', stoppedVm: true })
-  await page.goto('/platform/vms/v1')
+  await page.goto('/platform/vms/00000000-0000-4000-8000-0000000000a1')
   await expect(page.getByRole('heading', { name: 'vm-1' }).first()).toBeVisible({ timeout: 15_000 })
   await expect(page.getByRole('heading', { name: 'AI troubleshoot' })).toBeVisible({ timeout: 15_000 })
   await page.getByRole('button', { name: 'Run troubleshoot' }).click()

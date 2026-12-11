@@ -66,6 +66,6 @@ test('Gallery lens shows Open Cinema tiles', async ({ page }) => {
   await expect(page.getByTestId('machine-finder-gallery')).toBeVisible({ timeout: 15_000 })
   await expect(page.getByRole('link', { name: /Open Cinema/i }).first()).toBeVisible()
   await page.getByRole('link', { name: /Open Cinema/i }).first().click()
-  await expect(page).toHaveURL(/\/platform\/vms\/v1\/consolehub/)
+  await expect(page).toHaveURL(/\/platform\/vms\/00000000-0000-4000-8000-0000000000a1\/consolehub/)
   await expect(page.getByTestId('cinema-shell')).toBeVisible({ timeout: 15_000 })
 })

@@ -20,7 +20,7 @@ test('missing VM folder shows prune control', { retries: 1 }, async ({ page }) =
 
 test('vm network tab shows service catalog and active exposure', async ({ page }) => {
   await mockPlatformApi(page, { tier: 'power' })
-  await page.goto('/platform/vms/v1?tab=network')
+  await page.goto('/platform/vms/00000000-0000-4000-8000-0000000000a1?tab=network')
   await expect(page.getByRole('heading', { name: 'Hypervisor NAT (port forwards)' })).toBeVisible({ timeout: 15_000 })
   await expect(page.getByTestId('vm-port-forward-panel')).toBeVisible()
   await expect(page.getByText('Known services')).toBeVisible()
@@ -33,7 +33,7 @@ test('vm network tab shows service catalog and active exposure', async ({ page }
 
 test('expose SSH service creates NAT rule', async ({ page }) => {
   await mockPlatformApi(page, { tier: 'power' })
-  await page.goto('/platform/vms/v1?tab=network')
+  await page.goto('/platform/vms/00000000-0000-4000-8000-0000000000a1?tab=network')
   await expect(page.getByTestId('vm-port-forward-panel')).toBeVisible({ timeout: 15_000 })
   const createReq = page.waitForRequest(
     (req) => req.url().includes('/port-forwards') && req.method() === 'POST',
@@ -45,7 +45,7 @@ test('expose SSH service creates NAT rule', async ({ page }) => {
 
 test('custom named service can be exposed', async ({ page }) => {
   await mockPlatformApi(page, { tier: 'power' })
-  await page.goto('/platform/vms/v1?tab=network')
+  await page.goto('/platform/vms/00000000-0000-4000-8000-0000000000a1?tab=network')
   await expect(page.getByTestId('vm-port-forward-panel')).toBeVisible({ timeout: 15_000 })
   await page.getByTestId('custom-service-name').fill('Jenkins')
   await page.getByTestId('custom-service-guest-port').fill('8080')
@@ -66,7 +66,7 @@ test('custom named service can be exposed', async ({ page }) => {
 
 test('overview daily access exposes scanned guest port', async ({ page }) => {
   await mockPlatformApi(page, { tier: 'power' })
-  await page.goto('/platform/vms/v1')
+  await page.goto('/platform/vms/00000000-0000-4000-8000-0000000000a1')
   await expect(page.getByTestId('vm-daily-access')).toBeVisible({ timeout: 15_000 })
   await expect(page.getByTestId('vm-laptop-access-checklist')).toBeVisible()
   const exposeBtn = page.getByTestId('expose-guest-port-80')
@@ -81,7 +81,7 @@ test('overview daily access exposes scanned guest port', async ({ page }) => {
 
 test('VM detail header uses action bar with power overflow', async ({ page }) => {
   await mockPlatformApi(page, { tier: 'power' })
-  await page.goto('/platform/vms/v1')
+  await page.goto('/platform/vms/00000000-0000-4000-8000-0000000000a1')
   await expect(page.getByTestId('vm-detail-action-bar')).toBeVisible({ timeout: 15_000 })
   await expect(page.getByTestId('vm-detail-action-bar').getByRole('link', { name: /Open Cinema/i })).toBeVisible()
   await expect(page.getByTestId('vm-detail-action-bar').getByRole('button', { name: 'SSH' })).toBeVisible()
@@ -90,7 +90,7 @@ test('VM detail header uses action bar with power overflow', async ({ page }) =>
 
 test('Access tab shows expanded connect hub and NAT panel', async ({ page }) => {
   await mockPlatformApi(page, { tier: 'power' })
-  await page.goto('/platform/vms/v1?tab=access')
+  await page.goto('/platform/vms/00000000-0000-4000-8000-0000000000a1?tab=access')
   await expect(page.getByTestId('vm-daily-access')).toBeVisible({ timeout: 15_000 })
   await expect(page.getByTestId('vm-port-forward-panel')).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Guest security & ports' })).toBeVisible()
@@ -98,7 +98,7 @@ test('Access tab shows expanded connect hub and NAT panel', async ({ page }) => 
 
 test('overview attention stack surfaces laptop NAT path', async ({ page }) => {
   await mockPlatformApi(page, { tier: 'power' })
-  await page.goto('/platform/vms/v1')
+  await page.goto('/platform/vms/00000000-0000-4000-8000-0000000000a1')
   await expect(page.getByTestId('vm-attention-stack')).toBeVisible({ timeout: 15_000 })
   await expect(page.getByTestId('vm-attention-stack').getByText('Laptop access', { exact: true })).toBeVisible()
 })
@@ -116,7 +116,7 @@ test('host linux tab shows GPU inventory', async ({ page }) => {
 
 test('doctor tab deep-links GuestKit migrate plan on guest health', async ({ page }) => {
   await mockPlatformApi(page, { tier: 'power' })
-  await page.goto('/platform/vms/v1?tab=doctor')
+  await page.goto('/platform/vms/00000000-0000-4000-8000-0000000000a1?tab=doctor')
   await expect(page.getByRole('button', { name: 'Run migrate plan' })).toBeVisible({ timeout: 15_000 })
   await page.getByRole('button', { name: 'Run migrate plan' }).click()
   await expect(page).toHaveURL(/tab=guestHealth/)
@@ -126,7 +126,7 @@ test('doctor tab deep-links GuestKit migrate plan on guest health', async ({ pag
 
 test('port forward open link uses hypervisor host and remove clears rule', async ({ page }) => {
   await mockPlatformApi(page, { tier: 'power' })
-  await page.goto('/platform/vms/v1?tab=network')
+  await page.goto('/platform/vms/00000000-0000-4000-8000-0000000000a1?tab=network')
   await expect(page.getByTestId('vm-port-forward-panel')).toBeVisible({ timeout: 15_000 })
   const openLink = page.getByTestId('vm-port-forward-panel').getByRole('link', { name: /^open$/i })
   await expect(openLink).toHaveAttribute('href', /127\.0\.0\.1:9080/)

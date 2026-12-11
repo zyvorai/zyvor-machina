@@ -60,13 +60,13 @@ test.describe('Platform guest UX', () => {
           matched_count: 1,
           scanned_count: 1,
           llm_powered: false,
-          vms: [{ vm_id: 'v1', vm_name: 'vm-1', os_pretty_name: 'Ubuntu', guest_ip: '10.0.0.5', install_state: 'running', user_count: 1, flags: [] }],
+          vms: [{ vm_id: '00000000-0000-4000-8000-0000000000a1', vm_name: 'vm-1', os_pretty_name: 'Ubuntu', guest_ip: '10.0.0.5', install_state: 'running', user_count: 1, flags: [] }],
         }),
       })
     })
     await page.goto('/platform/vms')
     await page.getByRole('button', { name: 'Analyze' }).click()
-    await page.locator('a[href="/platform/vms/v1?tab=guestHealth"]').click()
+    await page.locator('a[href="/platform/vms/00000000-0000-4000-8000-0000000000a1?tab=guestHealth"]').click()
     await expect(page).toHaveURL(/\/platform\/vms\/v1\?tab=guestHealth/)
   })
 })

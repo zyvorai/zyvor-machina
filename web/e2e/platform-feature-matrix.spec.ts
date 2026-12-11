@@ -84,7 +84,7 @@ test('F06 — SSH connect dialog shows NAT banner and expose action', async ({ p
 })
 
 test('F07 — NAT expose SSH preset creates port-forward rule', async ({ page }) => {
-  await page.goto('/platform/vms/v1?tab=network')
+  await page.goto('/platform/vms/00000000-0000-4000-8000-0000000000a1?tab=network')
   await expect(page.getByTestId('vm-port-forward-panel')).toBeVisible({ timeout: 15_000 })
   const createReq = page.waitForRequest(
     (req) => req.url().includes('/port-forwards') && req.method() === 'POST',
@@ -118,11 +118,11 @@ test('F10 — Doctor tab deep-links GuestKit migrate plan', async ({ page }) => 
 
 test('F11 — Cinema ConsoleHub shell, ops shelf, and serial recovery', async ({ page }) => {
   test.setTimeout(60_000)
-  await page.goto('/platform/vms/v1/consolehub?mode=studio')
+  await page.goto('/platform/vms/00000000-0000-4000-8000-0000000000a1/consolehub?mode=studio')
   await expect(page.getByTestId('studio-layout')).toBeVisible({ timeout: 15_000 })
   await page.getByRole('button', { name: 'Serial' }).first().click()
   await expect(page.getByTestId('console-login-recovery')).toBeVisible({ timeout: 15_000 })
-  await page.goto('/platform/vms/v1/consolehub?mode=cinema')
+  await page.goto('/platform/vms/00000000-0000-4000-8000-0000000000a1/consolehub?mode=cinema')
   await expect(page.getByTestId('cinema-shell')).toBeVisible({ timeout: 15_000 })
   await page.getByTestId('ops-shelf-handle').click()
   await expect(page.getByTestId('ops-shelf')).toBeVisible({ timeout: 15_000 })

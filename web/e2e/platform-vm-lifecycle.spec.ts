@@ -6,7 +6,7 @@ import { mockPlatformApi } from './platformMock'
 
 test('vm detail shows daily access strip with connect copy ports export', async ({ page }) => {
   await mockPlatformApi(page, { tier: 'power' })
-  await page.goto('/platform/vms/v1')
+  await page.goto('/platform/vms/00000000-0000-4000-8000-0000000000a1')
   await expect(page.getByRole('heading', { name: 'vm-1' }).first()).toBeVisible({ timeout: 15_000 })
   // VmConnectHub renders "Connect" as a plain eyebrow <p>, not a heading, on the overview tab.
   await expect(page.getByTestId('vm-daily-access').getByText('Connect', { exact: true })).toBeVisible()
@@ -20,7 +20,7 @@ test('vm detail shows daily access strip with connect copy ports export', async 
 
 test('vm detail shows lifecycle power actions and SSH when guest IP present', async ({ page }) => {
   await mockPlatformApi(page, { tier: 'power' })
-  await page.goto('/platform/vms/v1')
+  await page.goto('/platform/vms/00000000-0000-4000-8000-0000000000a1')
   await expect(page.getByRole('heading', { name: 'vm-1' }).first()).toBeVisible({ timeout: 15_000 })
   // Shutdown is the primary power button (always visible for running VMs)
   await expect(page.getByRole('button', { name: 'Shutdown' })).toBeVisible()
@@ -79,7 +79,7 @@ test('machine finder delete from command center does not crash', async ({ page }
     }
     await route.fallback()
   })
-  await page.route('**/platform/controller/api/v1/vms/v1', async (route) => {
+  await page.route('**/platform/controller/api/v1/vms/00000000-0000-4000-8000-0000000000a1', async (route) => {
     if (vmGone && route.request().method() === 'GET') {
       return route.fulfill({
         status: 404,
@@ -89,7 +89,7 @@ test('machine finder delete from command center does not crash', async ({ page }
     }
     await route.fallback()
   })
-  await page.route('**/platform/controller/api/v1/vms/v1/delete', async (route) => {
+  await page.route('**/platform/controller/api/v1/vms/00000000-0000-4000-8000-0000000000a1/delete', async (route) => {
     vmGone = true
     return route.fulfill({
       json: { task_id: 'task-delete-mock', status: 'pending', operation: 'vm.delete' },
@@ -109,7 +109,7 @@ test('machine finder delete from command center does not crash', async ({ page }
   await expect(page.getByRole('heading', { name: 'Command Center' })).toBeVisible({ timeout: 15_000 })
 
   const deleteReq = page.waitForResponse(
-    (r) => r.url().includes('/vms/v1/delete') && r.request().method() === 'POST',
+    (r) => r.url().includes('/vms/00000000-0000-4000-8000-0000000000a1/delete') && r.request().method() === 'POST',
   )
   await page.getByTestId('machine-finder-command-center').getByRole('button', { name: 'Delete' }).click()
   // ConfirmDialog (React modal) replaces browser confirm — click the dialog's confirm button
@@ -127,7 +127,7 @@ test('delete vm returns to list without page crash', async ({ page }) => {
 
   let vmGone = false
   await mockPlatformApi(page, { tier: 'power' })
-  await page.route('**/platform/controller/api/v1/vms/v1', async (route) => {
+  await page.route('**/platform/controller/api/v1/vms/00000000-0000-4000-8000-0000000000a1', async (route) => {
     if (vmGone && route.request().method() === 'GET') {
       return route.fulfill({
         status: 404,
@@ -137,18 +137,18 @@ test('delete vm returns to list without page crash', async ({ page }) => {
     }
     await route.fallback()
   })
-  await page.route('**/platform/controller/api/v1/vms/v1/delete', async (route) => {
+  await page.route('**/platform/controller/api/v1/vms/00000000-0000-4000-8000-0000000000a1/delete', async (route) => {
     vmGone = true
     return route.fulfill({
       json: { task_id: 'task-delete-mock', status: 'pending', operation: 'vm.delete' },
     })
   })
 
-  await page.goto('/platform/vms/v1')
+  await page.goto('/platform/vms/00000000-0000-4000-8000-0000000000a1')
   await expect(page.getByRole('heading', { name: 'vm-1' }).first()).toBeVisible({ timeout: 15_000 })
 
   const deleteReq = page.waitForResponse(
-    (r) => r.url().includes('/vms/v1/delete') && r.request().method() === 'POST',
+    (r) => r.url().includes('/vms/00000000-0000-4000-8000-0000000000a1/delete') && r.request().method() === 'POST',
   )
   // Delete VM is in the "Power & more" dropdown
   await page.getByRole('button', { name: 'Power & more' }).click()

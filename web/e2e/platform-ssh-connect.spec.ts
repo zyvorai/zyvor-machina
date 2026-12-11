@@ -10,7 +10,7 @@ test.describe('Platform SSH connect dialog', () => {
   })
 
   test('VM detail SSH shows NAT banner and expose action', async ({ page }) => {
-    await page.goto('/platform/vms/v1')
+    await page.goto('/platform/vms/00000000-0000-4000-8000-0000000000a1')
     await expect(page.getByTestId('vm-daily-access')).toBeVisible({ timeout: 15_000 })
     await page.getByTestId('vm-detail-action-bar').getByRole('button', { name: 'SSH' }).click()
     await expect(page.getByTestId('vm-ssh-connect-dialog')).toBeVisible()

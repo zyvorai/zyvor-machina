@@ -52,14 +52,14 @@ test.describe('platform pages document scroll', () => {
 
   test('/platform/vms/:id scrolls on VM detail', async ({ page }) => {
     await mockPlatformApi(page, { tier: 'power' })
-    await page.goto('/platform/vms/v1')
+    await page.goto('/platform/vms/00000000-0000-4000-8000-0000000000a1')
     await expect(page.getByRole('heading', { name: /vm-1/i }).first()).toBeVisible({ timeout: 20_000 })
     await expectPageScrolls(page, { viewportHeight: SHORT_VIEWPORT })
   })
 
   test('/platform/vms/:id keeps detail tabs sticky while scrolling', async ({ page }) => {
     await mockPlatformApi(page, { tier: 'power' })
-    await page.goto('/platform/vms/v1')
+    await page.goto('/platform/vms/00000000-0000-4000-8000-0000000000a1')
     await expect(page.getByRole('tab', { name: 'Overview' })).toBeVisible({ timeout: 20_000 })
     await page.setViewportSize({ width: 1280, height: 400 })
     const before = await page.getByRole('tab', { name: 'Overview' }).boundingBox()
@@ -73,7 +73,7 @@ test.describe('platform pages document scroll', () => {
 
   test('/platform/vms/:id tab change keeps tabs reachable', async ({ page }) => {
     await mockPlatformApi(page, { tier: 'power' })
-    await page.goto('/platform/vms/v1')
+    await page.goto('/platform/vms/00000000-0000-4000-8000-0000000000a1')
     await expect(page.getByRole('tab', { name: 'Overview' })).toBeVisible({ timeout: 20_000 })
     await page.setViewportSize({ width: 1280, height: 400 })
     await page.evaluate(() => window.scrollTo(0, 800))
@@ -84,7 +84,7 @@ test.describe('platform pages document scroll', () => {
 
   test('popout VM detail scrolls in popout shell', async ({ page }) => {
     await mockPlatformApi(page, { tier: 'power' })
-    await page.goto('/platform/vms/v1?popout=1')
+    await page.goto('/platform/vms/00000000-0000-4000-8000-0000000000a1?popout=1')
     await expect(page.getByRole('heading', { name: /vm-1/i }).first()).toBeVisible({ timeout: 20_000 })
     await expectPageScrolls(page, { viewportHeight: SHORT_VIEWPORT })
   })

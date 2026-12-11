@@ -73,7 +73,7 @@ export async function mockAuthenticatedApi(page: Page) {
     if (url.match(/\/platform\/controller\/api\/v1\/vms\/[^/]+\/consolehub\/plan/)) {
       return route.fulfill({
         json: {
-          vm_id: 'v1',
+          vm_id: '00000000-0000-4000-8000-0000000000a1',
           vm_name: 'vm-1',
           recommended: 'serial',
           guest_ip: '192.168.122.10',
@@ -90,7 +90,7 @@ export async function mockAuthenticatedApi(page: Page) {
     if (url.match(/\/platform\/controller\/api\/v1\/vms(\?|$)/)) {
       return route.fulfill({
         json: [{
-          id: 'v1',
+          id: '00000000-0000-4000-8000-0000000000a1',
           name: 'vm-1',
           guest_ip: '192.168.122.10',
           host_id: 'h1',

@@ -11,7 +11,7 @@ export const FEATURE_IDS = [
 
 export type FeatureId = (typeof FEATURE_IDS)[number]
 
-export const MOCK_VM_ID = 'v1'
+export const MOCK_VM_ID = '00000000-0000-4000-8000-0000000000a1'
 
 export async function setupMockPlatform(page: Page) {
   await mockPlatformApi(page, { tier: 'power' })

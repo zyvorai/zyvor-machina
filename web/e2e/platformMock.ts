@@ -195,7 +195,7 @@ const fleetActivity = {
   pressure_hosts: 0,
   top_vms: [
     {
-      vm_id: 'v1',
+      vm_id: '00000000-0000-4000-8000-0000000000a1',
       vm_name: 'vm-1',
       host_id: 'h1',
       observed_state: 'running',
@@ -246,7 +246,7 @@ const fleetGpu = {
   ],
   vms: [
     {
-      vm_id: 'v1',
+      vm_id: '00000000-0000-4000-8000-0000000000a1',
       vm_name: 'vm-1',
       host_id: 'h1',
       hostname: 'host-1',
@@ -519,7 +519,7 @@ const mockConsoleHubSessions = [
 ]
 
 const sampleVm = {
-  id: 'v1',
+  id: '00000000-0000-4000-8000-0000000000a1',
   name: 'vm-1',
   host_id: 'h1',
   observed_state: 'running',
@@ -612,7 +612,7 @@ const k8sEnvironmentFixture = {
 }
 
 const placementRecommendation = {
-  vm_id: 'v1',
+  vm_id: '00000000-0000-4000-8000-0000000000a1',
   vm_name: 'vm-1',
   from_host_id: 'h1',
   from_host_name: 'host-1',
@@ -988,9 +988,9 @@ export async function mockPlatformApi(page: Page, opts?: {
       return route.fulfill({
         json: [
           // v1 has no guest_ip so Virtual Machines's batch guest-ip lookup (below, keyed off
-          // vmFixture.id === 'v1') actually fires and the fallback hint is genuinely exercised,
+          // vmFixture.id === '00000000-0000-4000-8000-0000000000a1') actually fires and the fallback hint is genuinely exercised,
           // instead of the primary guest_ip masking it every time.
-          { id: 'v1', name: 'web-01', observed_state: 'running', host_id: 'h1', guest_ip: null, inventory_source: 'libvirt' },
+          { id: '00000000-0000-4000-8000-0000000000a1', name: 'web-01', observed_state: 'running', host_id: 'h1', guest_ip: null, inventory_source: 'libvirt' },
           { id: 'v2', name: 'db-01', observed_state: 'stopped', host_id: 'h1', guest_ip: '192.168.122.11', inventory_source: 'libvirt' },
         ],
       })
@@ -1467,12 +1467,12 @@ export async function mockPlatformApi(page: Page, opts?: {
         json: {
           nodes: [
             { kind: 'host', id: 'h1', name: 'host-1', state: 'online', health_score: 88 },
-            { kind: 'vm', id: 'v1', name: 'ubuntu-desktop', state: 'running', health_score: 90 },
+            { kind: 'vm', id: '00000000-0000-4000-8000-0000000000a1', name: 'ubuntu-desktop', state: 'running', health_score: 90 },
             { kind: 'vm', id: 'v2', name: 'db-01', state: 'running', health_score: 85 },
           ],
           edges: [
-            { from: 'h1', to: 'v1', label: 'runs' },
-            { from: 'v1', to: 'network-br-default', label: 'connected_to' },
+            { from: 'h1', to: '00000000-0000-4000-8000-0000000000a1', label: 'runs' },
+            { from: '00000000-0000-4000-8000-0000000000a1', to: 'network-br-default', label: 'connected_to' },
           ],
           node_count: 3,
           edge_count: 2,
@@ -1485,9 +1485,9 @@ export async function mockPlatformApi(page: Page, opts?: {
           timestamp: new Date().toISOString(),
           nodes: [
             { kind: 'host', id: 'h1', name: 'host-1', state: 'online', health_score: 88 },
-            { kind: 'vm', id: 'v1', name: 'ubuntu-desktop', state: 'running', health_score: 90 },
+            { kind: 'vm', id: '00000000-0000-4000-8000-0000000000a1', name: 'ubuntu-desktop', state: 'running', health_score: 90 },
           ],
-          edges: [{ from: 'h1', to: 'v1', label: 'runs' }],
+          edges: [{ from: 'h1', to: '00000000-0000-4000-8000-0000000000a1', label: 'runs' }],
           diff_summary: '-1 vm db-01 vs now',
           current_node_count: 3,
           node_delta: -1,
@@ -1500,7 +1500,7 @@ export async function mockPlatformApi(page: Page, opts?: {
       return route.fulfill({
         json: {
           kind: 'vm',
-          id: 'v1',
+          id: '00000000-0000-4000-8000-0000000000a1',
           name: 'ubuntu-desktop',
           purpose: 'Primary desktop VM on default bridge.',
           risks: ['No recent backup snapshot'],
@@ -1531,7 +1531,7 @@ export async function mockPlatformApi(page: Page, opts?: {
     if (url.includes('/ai/troubleshoot')) {
       return route.fulfill({
         json: {
-          vm_id: 'v1', vm_name: 'ubuntu-desktop', symptom: 'slow', severity: 'medium',
+          vm_id: '00000000-0000-4000-8000-0000000000a1', vm_name: 'ubuntu-desktop', symptom: 'slow', severity: 'medium',
           checks: [
             { domain: 'cpu', status: 'ok', detail: 'CPU 45%' },
             { domain: 'memory', status: 'warn', detail: '78% used' },
@@ -1547,7 +1547,7 @@ export async function mockPlatformApi(page: Page, opts?: {
     if (url.includes('/ai/rightsizing/report')) {
       return route.fulfill({
         json: {
-          recommendations: [{ vm_id: 'v1', vm_name: 'idle-vm', action: 'power_off', detail: 'Stopped 30d', savings_usd: 15, risk: 'medium', current_memory_mib: 0, suggested_memory_mib: 0 }],
+          recommendations: [{ vm_id: '00000000-0000-4000-8000-0000000000a1', vm_name: 'idle-vm', action: 'power_off', detail: 'Stopped 30d', savings_usd: 15, risk: 'medium', current_memory_mib: 0, suggested_memory_mib: 0 }],
           idle_vm_count: 1, oversized_vm_count: 2, estimated_monthly_savings_usd: 45,
         },
       })
@@ -1833,7 +1833,7 @@ export async function mockPlatformApi(page: Page, opts?: {
           mission_stack_network_usd: 10,
           public_port_alerts: [],
           targets: [],
-          vm_idle_ranking: [{ vm_id: 'v1', vm_name: 'vm-1', rank: 1, waste_usd: 45, idle_ports: 2 }],
+          vm_idle_ranking: [{ vm_id: '00000000-0000-4000-8000-0000000000a1', vm_name: 'vm-1', rank: 1, waste_usd: 45, idle_ports: 2 }],
         },
       })
     }
@@ -1935,7 +1935,7 @@ export async function mockPlatformApi(page: Page, opts?: {
     }
     if (url.includes('/ai/fleet/rebalance/execute') && route.request().method() === 'POST') {
       const body = route.request().postDataJSON() as { dry_run?: boolean } | null
-      const moves = [{ vm_id: 'v1', vm_name: 'vm-1', from_host: 'host-1', to_host: 'host-2', reason: 'relieve hotspot' }]
+      const moves = [{ vm_id: '00000000-0000-4000-8000-0000000000a1', vm_name: 'vm-1', from_host: 'host-1', to_host: 'host-2', reason: 'relieve hotspot' }]
       if (body?.dry_run === false) {
         return route.fulfill({
           json: {
@@ -1954,7 +1954,7 @@ export async function mockPlatformApi(page: Page, opts?: {
       return route.fulfill({
         json: {
           summary: '1 move suggested',
-          moves: [{ vm_id: 'v1', vm_name: 'vm-1', from_host: 'host-1', to_host: 'host-2', reason: 'relieve hotspot' }],
+          moves: [{ vm_id: '00000000-0000-4000-8000-0000000000a1', vm_name: 'vm-1', from_host: 'host-1', to_host: 'host-2', reason: 'relieve hotspot' }],
           estimated_savings_pct: 12,
         },
       })
@@ -2983,7 +2983,7 @@ export async function mockPlatformApi(page: Page, opts?: {
       })
     }
     if (url.match(/\/vms\/[^/]+\/ha(\?|$)/)) {
-      return route.fulfill({ json: { vm_id: 'v1', enabled: false, restart_policy: 'restart' } })
+      return route.fulfill({ json: { vm_id: '00000000-0000-4000-8000-0000000000a1', enabled: false, restart_policy: 'restart' } })
     }
     if (url.match(/\/vms\/[^/]+\/spec/)) {
       return route.fulfill({
@@ -2996,7 +2996,7 @@ export async function mockPlatformApi(page: Page, opts?: {
     if (url.match(/\/zeus-firewall\/vms\/[^/]+\/guest-ports/)) {
       return route.fulfill({
         json: {
-          vm_id: 'v1',
+          vm_id: '00000000-0000-4000-8000-0000000000a1',
           vm_name: 'vm-1',
           agent_reachable: true,
           summary: '2 listening port(s)',
@@ -3017,7 +3017,7 @@ export async function mockPlatformApi(page: Page, opts?: {
       const sshRule = portForwardRules.find((r) => r.vm_port === 22)
       return route.fulfill({
         json: {
-          vm_id: vmId ?? 'v1',
+          vm_id: vmId ?? '00000000-0000-4000-8000-0000000000a1',
           vm_name: isKubevirt ? 'kv-vm-1' : isSpice ? 'spice-vm-1' : 'vm-1',
           recommended: isKubevirt ? 'novnc' : isSpice ? 'webrtc_spice' : 'novnc',
           native: isKubevirt
@@ -3064,19 +3064,19 @@ export async function mockPlatformApi(page: Page, opts?: {
         || token === 'mock-collab-spectator' && sessionId === '00000000-0000-4000-8000-0000000000aa'
       return route.fulfill({
         json: valid
-          ? { valid: true, vm_id: 'v1', actor: 'admin', protocol: 'novnc', read_only: true }
+          ? { valid: true, vm_id: '00000000-0000-4000-8000-0000000000a1', actor: 'admin', protocol: 'novnc', read_only: true }
           : { valid: false, vm_id: '', actor: '', protocol: '', read_only: true },
       })
     }
     if (url.includes('/consolehub/break-glass') && route.request().method() === 'POST') {
-      const breakVmId = url.match(/\/vms\/([^/]+)\/consolehub\/break-glass/)?.[1] ?? 'v1'
+      const breakVmId = url.match(/\/vms\/([^/]+)\/consolehub\/break-glass/)?.[1] ?? '00000000-0000-4000-8000-0000000000a1'
       return route.fulfill({
         json: {
           session_id: '00000000-0000-4000-8000-000000000099',
           vm_id: breakVmId,
           protocol: 'novnc',
           backend: 'native',
-          embed_path: '/platform/vms/v1/consolehub',
+          embed_path: '/platform/vms/00000000-0000-4000-8000-0000000000a1/consolehub',
           audit_id: 'audit-1',
           expires_at: new Date(Date.now() + 3_600_000).toISOString(),
           recording_enabled: true,
@@ -3085,7 +3085,7 @@ export async function mockPlatformApi(page: Page, opts?: {
       })
     }
     if (url.includes('/consolehub/collaborate') && route.request().method() === 'POST') {
-      const collabVmId = url.match(/\/vms\/([^/]+)\/consolehub\/collaborate/)?.[1] ?? 'v1'
+      const collabVmId = url.match(/\/vms\/([^/]+)\/consolehub\/collaborate/)?.[1] ?? '00000000-0000-4000-8000-0000000000a1'
       const sessionId = '00000000-0000-4000-8000-0000000000aa'
       const token = 'mock-collab-spectator'
       return route.fulfill({
@@ -3119,7 +3119,7 @@ export async function mockPlatformApi(page: Page, opts?: {
       return route.fulfill({
         json: {
           session_id: '00000000-0000-4000-8000-000000000099',
-          vm_id: 'v1',
+          vm_id: '00000000-0000-4000-8000-0000000000a1',
           protocol: 'native_ssh',
           backend: 'native',
           embed_path: '/platform/vms/00000000-0000-4000-8000-000000000099/consolehub?native=1',
@@ -3131,7 +3131,7 @@ export async function mockPlatformApi(page: Page, opts?: {
     }
     if (url.match(/\/vms\/[^/]+\/console(?!hub)/)) {
       return route.fulfill({
-        json: { vm_id: 'v1', vm_name: 'vm-1', console_type: 'vnc', ws_path: '/ws/v1/platform/vnc/v1?token=mock-ws-token' },
+        json: { vm_id: '00000000-0000-4000-8000-0000000000a1', vm_name: 'vm-1', console_type: 'vnc', ws_path: '/ws/v1/platform/vnc/v1?token=mock-ws-token' },
       })
     }
     if (url.match(/\/vms\/guest-health-fail\/guest\/health/)) {
@@ -3161,7 +3161,7 @@ export async function mockPlatformApi(page: Page, opts?: {
     if (url.match(/\/vms\/[^/]+\/guest\/health/)) {
       return route.fulfill({
         json: {
-          vm_id: 'v1',
+          vm_id: '00000000-0000-4000-8000-0000000000a1',
           vm_name: 'vm-1',
           agent_reachable: true,
           healthy: true,
@@ -3189,7 +3189,7 @@ export async function mockPlatformApi(page: Page, opts?: {
     if (url.match(/\/vms\/[^/]+\/guest\/ai-insights/) && route.request().method() === 'POST') {
       return route.fulfill({
         json: {
-          vm_id: 'v1',
+          vm_id: '00000000-0000-4000-8000-0000000000a1',
           vm_name: 'vm-1',
           summary: 'Ubuntu 24.04 with QGA active — time drift minor.',
           insights: [{ title: 'Guest agent active', severity: 'info', detail: 'guest-ping OK' }],
@@ -3224,7 +3224,7 @@ export async function mockPlatformApi(page: Page, opts?: {
           matched_count: 1,
           scanned_count: 1,
           llm_powered: false,
-          vms: [{ vm_id: 'v1', vm_name: 'vm-1', os_pretty_name: 'Ubuntu 24.04', guest_ip: '192.168.122.50', install_state: 'running', user_count: 1, flags: [] }],
+          vms: [{ vm_id: '00000000-0000-4000-8000-0000000000a1', vm_name: 'vm-1', os_pretty_name: 'Ubuntu 24.04', guest_ip: '192.168.122.50', install_state: 'running', user_count: 1, flags: [] }],
         },
       })
     }
@@ -3233,7 +3233,7 @@ export async function mockPlatformApi(page: Page, opts?: {
         json: {
           executive_summary: 'Fleet migration readiness: average 85%. Enable QGA on all guests before cutover.',
           vm_count: 1,
-          rows: [{ vm_id: 'v1', vm_name: 'vm-1', readiness_percent: 85, install_state: 'running', os_pretty_name: 'Ubuntu 24.04', guest_ip: '192.168.122.50', qga_gaps: [], remediation: [] }],
+          rows: [{ vm_id: '00000000-0000-4000-8000-0000000000a1', vm_name: 'vm-1', readiness_percent: 85, install_state: 'running', os_pretty_name: 'Ubuntu 24.04', guest_ip: '192.168.122.50', qga_gaps: [], remediation: [] }],
           prioritized_remediation: ['Verify virtio drivers post-migration'],
           llm_powered: false,
         },
@@ -3269,7 +3269,7 @@ export async function mockPlatformApi(page: Page, opts?: {
     if (url.match(/\/vms\/[^/]+\/health-check/) && route.request().method() === 'POST') {
       return route.fulfill({
         json: {
-          vm_id: 'v1',
+          vm_id: '00000000-0000-4000-8000-0000000000a1',
           vm_name: 'vm-1',
           score: 'ok',
           healthy: true,
@@ -3298,7 +3298,7 @@ export async function mockPlatformApi(page: Page, opts?: {
     if (url.match(/\/vms\/[^/]+\/schedules/) && route.request().method() !== 'DELETE') {
       if (route.request().method() === 'POST') {
         return route.fulfill({
-          json: { id: 'sched-mock-1', vm_id: 'v1', action: 'snapshot', interval_minutes: 1440, retention: 5, label: '', enabled: true, next_run_at: '2026-06-27 00:00:00', last_run_at: null, created_at: '2026-06-26 00:00:00' },
+          json: { id: 'sched-mock-1', vm_id: '00000000-0000-4000-8000-0000000000a1', action: 'snapshot', interval_minutes: 1440, retention: 5, label: '', enabled: true, next_run_at: '2026-06-27 00:00:00', last_run_at: null, created_at: '2026-06-26 00:00:00' },
         })
       }
       return route.fulfill({ json: [] })
@@ -3319,7 +3319,7 @@ export async function mockPlatformApi(page: Page, opts?: {
       return route.fulfill({ json: [] })
     }
     if (url.match(/\/vms\/[^/]+\/metrics/)) {
-      const vmId = url.match(/\/vms\/([^/]+)\/metrics/)?.[1] ?? 'v1'
+      const vmId = url.match(/\/vms\/([^/]+)\/metrics/)?.[1] ?? '00000000-0000-4000-8000-0000000000a1'
       return route.fulfill({
         json: {
           vm_id: vmId,
@@ -3333,7 +3333,7 @@ export async function mockPlatformApi(page: Page, opts?: {
     if (url.match(/\/vms\/[^/]+\/migrations/)) {
       return route.fulfill({
         json: [{
-          id: 'mig-1', vm_id: 'v1', source_host_id: 'h1', dest_host_id: 'h2',
+          id: 'mig-1', vm_id: '00000000-0000-4000-8000-0000000000a1', source_host_id: 'h1', dest_host_id: 'h2',
           source_host: 'host-1', dest_host: 'host-2', live: true, status: 'completed',
           progress: 100, message: null, created_at: new Date(Date.now() - 3_600_000).toISOString(),
         }],
@@ -3528,12 +3528,12 @@ export async function mockPlatformApi(page: Page, opts?: {
       return route.fulfill({ json: [] })
     }
     if (url.match(/\/vms\/[^/]+\/restore-points(\?|$)/)) {
-      return route.fulfill({ json: { vm_id: 'v1', every_minutes: null, keep: 5, points: [], forks: [], fork_of: null } })
+      return route.fulfill({ json: { vm_id: '00000000-0000-4000-8000-0000000000a1', every_minutes: null, keep: 5, points: [], forks: [], fork_of: null } })
     }
     if (url.match(/\/vms\/[^/]+\/sleep-policy(\?|$)/)) {
       return route.fulfill({
         json: {
-          vm_id: 'v1', desired_state: 'running', observed_state: 'running', sleep_after_minutes: null, project: null,
+          vm_id: '00000000-0000-4000-8000-0000000000a1', desired_state: 'running', observed_state: 'running', sleep_after_minutes: null, project: null,
           project_default: null, effective_minutes: 0, last_active_at: null, idle_minutes: null, slept_at: null,
           wakeable: false, events: [],
         },

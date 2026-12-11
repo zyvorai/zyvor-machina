@@ -6,7 +6,7 @@ import { mockPlatformApi } from './platformMock'
 
 test('guest health shows live observability refresh', async ({ page }) => {
   await mockPlatformApi(page, { tier: 'power' })
-  await page.goto('/platform/vms/v1?tab=guestHealth')
+  await page.goto('/platform/vms/00000000-0000-4000-8000-0000000000a1?tab=guestHealth')
   await expect(page.getByText('Live guest observability')).toBeVisible({ timeout: 15_000 })
   await page.getByRole('button', { name: 'Refresh guest observability' }).click()
   await expect(page.getByText('Cloud-init', { exact: true })).toBeVisible({ timeout: 10_000 })
@@ -15,7 +15,7 @@ test('guest health shows live observability refresh', async ({ page }) => {
 
 test('snapshots quiesce shows fs-freeze polling banner', async ({ page }) => {
   await mockPlatformApi(page, { tier: 'power' })
-  await page.goto('/platform/vms/v1?tab=snapshots')
+  await page.goto('/platform/vms/00000000-0000-4000-8000-0000000000a1?tab=snapshots')
   await page.getByLabel('Guest quiesce').check()
   await expect(page.getByText('Guest filesystems not frozen')).toBeVisible({ timeout: 10_000 })
 })

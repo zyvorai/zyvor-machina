@@ -47,7 +47,7 @@ test('platform help menu opens platform guide dialog', async ({ page }) => {
 
 test('platform VM detail links to ConsoleHub', async ({ page }) => {
   await mockPlatformApi(page, { tier: 'power' })
-  await page.goto('/platform/vms/v1')
+  await page.goto('/platform/vms/00000000-0000-4000-8000-0000000000a1')
   // "Open Cinema" is the action bar link that routes to /consolehub
   await expect(page.getByRole('link', { name: 'Open Cinema' }).first()).toBeVisible({ timeout: 15_000 })
   await page.getByRole('link', { name: 'Open Cinema' }).first().click()
