@@ -515,12 +515,18 @@ fn plan_from_agent(
 fn ssh_connect_target(
     guest_ip: &str,
     guest_access: &GuestAccessHints,
-    _hypervisor_address: &Option<String>,
+    hypervisor_address: &Option<String>,
 ) -> (Option<String>, Option<u16>) {
     if guest_access.guest_ip_private {
         if let Some(port) = guest_access.ssh_nat_host_port {
-            let host = Some("127.0.0.1".into());
-            return (host, Some(port));
+            // The forward is a DNAT on the hypervisor: it matches that host's own address, never
+            // 127.0.0.1 (a loopback source is a martian once DNATed to the guest).
+            let host = hypervisor_address
+                .as_deref()
+                .map(str::trim)
+                .filter(|h| !h.is_empty())
+                .unwrap_or("127.0.0.1");
+            return (Some(host.to_string()), Some(port));
         }
     }
     if guest_ip.trim().is_empty() {
