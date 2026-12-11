@@ -164,7 +164,9 @@ fn is_hashed_asset(path: &str) -> bool {
     }
     let stem = name.split('.').next().unwrap_or("");
     let hash = stem.rsplit('-').next().unwrap_or("");
-    stem.contains('-') && hash.len() >= 8 && hash.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+    stem.contains('-')
+        && hash.len() >= 8
+        && hash.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
 }
 
 /// Hashed assets are cached for a year; everything else (index.html, theme-boot.js, the SPA fallback) is revalidated so an
@@ -188,6 +190,15 @@ async fn static_cache_control(
     };
     resp.headers_mut()
         .insert(header::CACHE_CONTROL, HeaderValue::from_static(value));
+    // The same URL is served as identity, gzip or brotli depending on the request, so a shared cache must key on it.
+    let varies = resp.headers().get_all(header::VARY).iter().any(|v| {
+        v.to_str()
+            .is_ok_and(|v| v.to_ascii_lowercase().contains("accept-encoding"))
+    });
+    if !varies {
+        resp.headers_mut()
+            .append(header::VARY, HeaderValue::from_static("accept-encoding"));
+    }
     resp
 }
 
@@ -407,10 +418,25 @@ mod tests {
 
     #[test]
     fn only_content_hashed_assets_are_immutable() {
-        for p in ["/assets/index-BjK4hDE7.js", "/assets/vm-BRHi4g5F.js", "/assets/index-DEgF4ejb.css", "/assets/a-b-c_D1e2F3g4.js"] {
+        for p in [
+            "/assets/index-BjK4hDE7.js",
+            "/assets/vm-BRHi4g5F.js",
+            "/assets/index-DEgF4ejb.css",
+            "/assets/a-b-c_D1e2F3g4.js",
+        ] {
             assert!(is_hashed_asset(p), "{p}");
         }
-        for p in ["/", "/index.html", "/theme-boot.js", "/assets/", "/assets/x.js", "/assets/index-short.js", "/assets/sub/index-BjK4hDE7.js", "/novnc/app-BjK4hDE7.js", "/api/v1/assets/index-BjK4hDE7.js"] {
+        for p in [
+            "/",
+            "/index.html",
+            "/theme-boot.js",
+            "/assets/",
+            "/assets/x.js",
+            "/assets/index-short.js",
+            "/assets/sub/index-BjK4hDE7.js",
+            "/novnc/app-BjK4hDE7.js",
+            "/api/v1/assets/index-BjK4hDE7.js",
+        ] {
             assert!(!is_hashed_asset(p), "{p}");
         }
     }
@@ -509,7 +535,41 @@ mod tests {
         assert_eq!((h.0.as_str(), body.as_str()), ("", "plain js"));
         // the SPA shell and a missing asset are never pinned in a cache
         assert_eq!(get("/", "br").await.0 .1, "no-cache, must-revalidate");
-        assert_eq!(get("/assets/gone-AbCd1234.js", "br").await.0 .1, "no-cache, must-revalidate");
+        assert_eq!(
+            get("/assets/gone-AbCd1234.js", "br").await.0 .1,
+            "no-cache, must-revalidate"
+        );
+        // every response says it depends on Accept-Encoding, exactly once
+        for (p, enc) in [
+            ("/assets/app-AbCd1234.js", "br"),
+            ("/assets/app-AbCd1234.js", "identity"),
+            ("/", "gzip"),
+        ] {
+            let resp = app
+                .clone()
+                .oneshot(
+                    Request::builder()
+                        .uri(p)
+                        .header("accept-encoding", enc)
+                        .body(Body::empty())
+                        .unwrap(),
+                )
+                .await
+                .unwrap();
+            let vary: Vec<_> = resp
+                .headers()
+                .get_all("vary")
+                .iter()
+                .map(|v| v.to_str().unwrap().to_ascii_lowercase())
+                .collect();
+            assert_eq!(
+                vary.iter()
+                    .filter(|v| v.contains("accept-encoding"))
+                    .count(),
+                1,
+                "{p} {enc}: {vary:?}"
+            );
+        }
         std::fs::remove_dir_all(&dir).ok();
     }
 

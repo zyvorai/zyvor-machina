@@ -1104,7 +1104,7 @@ export default function CreateVMPage() {
             <DraftNumberInput
               id="vcpus"
               min={1}
-              max={64}
+              max={256}
               value={vcpus}
               onValue={setVcpus}
               className="input-field"
