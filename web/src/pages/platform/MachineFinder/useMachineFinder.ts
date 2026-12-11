@@ -140,6 +140,7 @@ export function useMachineFinder() {
     libvirt: vms.filter((v) => (v.inventory_source ?? 'libvirt') === 'libvirt').length,
     kubevirt: vms.filter((v) => v.inventory_source === 'kubevirt').length,
     vmware: vms.filter((v) => v.inventory_source === 'vmware' || v.inventory_source === 'vsphere').length,
+    fluxvm: vms.filter((v) => v.inventory_source === 'fluxvm').length,
     discovered: vms.filter((v) => v.managed === false).length,
   }), [vms])
 

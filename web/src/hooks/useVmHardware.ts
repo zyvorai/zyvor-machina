@@ -144,13 +144,16 @@ export function useVmHardware({
     setLoading(true)
     setError(null)
     try {
+      // A FluxVM VM has no libvirt domain XML, topology, pending config or hardware
+      // report (they would each answer 500), so only its details and guest health are read.
+      const fluxvm = inventorySource === 'fluxvm'
       const [d, xmlRes, topo, pend, health, hwReport] = await Promise.all([
         getVmLibvirtDetails(vmId),
-        getVmDomainXml(vmId).catch(() => ({ xml: '' })),
-        queryVmLibvirt<CpuMemoryTopology>(vmId, 'cpu.memory.topology').catch(() => null),
-        getVmPendingConfig(vmId).catch(() => null),
+        fluxvm ? Promise.resolve({ xml: '' }) : getVmDomainXml(vmId).catch(() => ({ xml: '' })),
+        fluxvm ? Promise.resolve(null) : queryVmLibvirt<CpuMemoryTopology>(vmId, 'cpu.memory.topology').catch(() => null),
+        fluxvm ? Promise.resolve(null) : getVmPendingConfig(vmId).catch(() => null),
         getVmGuestHealth(vmId).catch(() => null),
-        getVmHardwareSummary(vmId).catch(() => null),
+        fluxvm ? Promise.resolve(null) : getVmHardwareSummary(vmId).catch(() => null),
       ])
       if (reqId.current !== myReq) return // superseded by a newer vmId / unmount
       const snapshot: HardwareSnapshot = {
@@ -168,7 +171,7 @@ export function useVmHardware({
     } finally {
       if (reqId.current === myReq) setLoading(false)
     }
-  }, [vmId, libvirt])
+  }, [vmId, libvirt, inventorySource])
 
   const checkCompat = useCallback(async () => {
     if (!vmId || !libvirt) return

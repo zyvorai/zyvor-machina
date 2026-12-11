@@ -28,5 +28,12 @@ export const SOURCE_LABELS: Record<string, string> = {
   vmware: 'VMware',
   vsphere: 'VMware',
   proxmox: 'Proxmox',
+  fluxvm: 'FluxVM',
   discovered: 'Discovered',
+}
+
+/** Display name for an inventory source ("fluxvm" -> "FluxVM"; unknown sources are capitalised). */
+export function sourceLabel(source?: string | null): string {
+  const key = (source ?? 'libvirt').toLowerCase()
+  return SOURCE_LABELS[key] ?? key.charAt(0).toUpperCase() + key.slice(1)
 }

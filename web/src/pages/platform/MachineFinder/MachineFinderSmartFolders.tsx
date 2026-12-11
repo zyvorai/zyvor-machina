@@ -104,6 +104,9 @@ export default function MachineFinderSmartFolders({ state }: Props) {
           <FilterChip active={source === 'libvirt'} label="Libvirt" count={sourceCounts.libvirt} onClick={() => setSource('libvirt')} />
           <FilterChip active={source === 'kubevirt'} label="KubeVirt" count={sourceCounts.kubevirt} onClick={() => setSource('kubevirt')} />
           <FilterChip active={source === 'vmware'} label="VMware" count={sourceCounts.vmware} onClick={() => setSource('vmware')} />
+          {sourceCounts.fluxvm > 0 || source === 'fluxvm' ? (
+            <FilterChip active={source === 'fluxvm'} label="FluxVM" count={sourceCounts.fluxvm} onClick={() => setSource('fluxvm')} />
+          ) : null}
           <FilterChip active={!source && folder === 'discovered'} label="Discovered" count={sourceCounts.discovered} onClick={() => setFilter({ folder: 'discovered' })} />
         </div>
       </div>
