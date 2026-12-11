@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Fix: "Create volume" on the host page ignored the size.** The panel sent `size_gib` but the agent reads `capacity_gb`, so every volume came out at 1 GiB whatever was typed (2 GiB asked, 1.00 GiB created). The size now goes under `capacity_gb`.
+
 - **Fix: the host page showed libvirt's version as a raw integer.** libvirt reports `12.0.0` as `12000000`; the host detail page and the host drawer printed it as is. Both now show `12.0.0` (a value that is already readable is left alone).
 
 - **Fix: the "N failed tasks" badge grew on every deploy, and VM name fields accepted names the server refuses.** A periodic `host.inventory` poll interrupted by a controller restart was recorded as a failed task and counted in the top bar; the startup reaper now acknowledges that one idempotent poll (other operations still count). The quick-create dialog sanitized names with a rule that allowed `.` (the controller rejects it) and never showed the resulting name; it now applies the server's rule and shows "Will be created as …". The Advanced install and ISO wizards accepted names such as `Bad Name!` or 70 characters; they now show the reason and block Next.

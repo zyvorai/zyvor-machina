@@ -1,6 +1,7 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
+import { volumeCreatePayload } from '../../utils/hostVolume'
 import { useCallback, useEffect, useState } from 'react'
 import { Loader2 } from 'lucide-react'
 import { MacGlassPanel } from './mac/PlatformMacUi'
@@ -158,11 +159,7 @@ export default function HostLibvirtOpsPanel({ hostId, online = true }: Props) {
                 className="btn-secondary text-xs"
                 disabled={busy || !selectedPool || !volumeName.trim() || !volumeSizeOk}
                 onClick={() =>
-                  void run('Volume created', 'storage.volume.create', {
-                    pool: selectedPool,
-                    name: volumeName.trim(),
-                    size_gib: Number(volumeSizeGiB),
-                  })
+                  void run('Volume created', 'storage.volume.create', volumeCreatePayload(selectedPool, volumeName, volumeSizeGiB))
                 }
               >
                 Create volume
