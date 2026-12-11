@@ -1961,20 +1961,37 @@ pub async fn set_model_price(
             "prices must be between 0 and 100000 USD per million tokens",
         ));
     }
-    let done = crate::db::query(
-        "UPDATE ai_models SET input_cost_per_mtok = ?, output_cost_per_mtok = ? WHERE provider_id = ? AND model_id = ?",
-    )
-    .bind(body.input_per_mtok)
-    .bind(body.output_per_mtok)
-    .bind(id)
-    .bind(&model)
-    .execute(&state.pool)
-    .await?;
-    if done.rows_affected() == 0 {
-        return Err(ApiError::not_found(
-            "that model is not registered for this provider",
+    let model = model.trim();
+    if model.is_empty() || model.len() > 200 || model.chars().any(|c| c.is_control()) {
+        return Err(ApiError::bad_request(
+            "model must be a model name of at most 200 characters",
         ));
     }
+    let provider: Option<Uuid> =
+        crate::db::query_scalar("SELECT id FROM ai_providers WHERE id = ?")
+            .bind(id)
+            .fetch_optional(&state.pool)
+            .await?;
+    if provider.is_none() {
+        return Err(ApiError::not_found("provider not found"));
+    }
+    // A model that has only ever been used through the provider's default name has no row yet. Register it
+    // so it can be priced; an existing row keeps its name and context window.
+    crate::db::query(
+        "INSERT INTO ai_models (id, provider_id, model_id, display_name, input_cost_per_mtok, output_cost_per_mtok)
+         VALUES (?, ?, ?, ?, ?, ?)
+         ON CONFLICT (provider_id, model_id) DO UPDATE SET
+            input_cost_per_mtok = excluded.input_cost_per_mtok,
+            output_cost_per_mtok = excluded.output_cost_per_mtok",
+    )
+    .bind(Uuid::new_v4())
+    .bind(id)
+    .bind(model)
+    .bind(model)
+    .bind(body.input_per_mtok)
+    .bind(body.output_per_mtok)
+    .execute(&state.pool)
+    .await?;
     Ok(Json(serde_json::json!({"ok": true})))
 }
 

@@ -13,7 +13,8 @@ cannot fail the feature that made the call.
   The window is 1 to 8760 hours.
 - Platform → AI Providers shows the same numbers under **Usage and cost**.
 - Cost needs a price: `PUT /api/v1/ai/providers/{id}/models/{model}/price` with
-  `{"input_per_mtok": 3.0, "output_per_mtok": 15.0}` (admin, USD per million tokens, 0 to 100000). A model with no price
+  `{"input_per_mtok": 3.0, "output_per_mtok": 15.0}` (admin, USD per million tokens, 0 to 100000). The model is registered if it has not been seen before, so
+  a model that appears in usage can always be priced. A model with no price
   costs 0, which is right for a local model and shows as a dash in the UI. The price in force when a call is made is
   stored on its row, so changing a price does not rewrite history.
 - Tokens come from the provider's own `usage` field (Anthropic, Google and OpenAI-style servers). A server that reports
