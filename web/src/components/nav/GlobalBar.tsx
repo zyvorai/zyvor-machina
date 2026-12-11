@@ -25,7 +25,7 @@ import {
 import { dispatchOpenMissionControl } from '../platform/mac/MissionControlContext'
 import { CLOSE_PLATFORM_MENUS_EVENT, dispatchOpenSpotlight, OPEN_SPOTLIGHT_EVENT } from '../../utils/platformJarvisShell'
 import { dispatchOpenHelp } from '../../utils/openHelp'
-import { operationsHubHref } from '../../utils/platformHubLinks'
+import { failedTasksHref } from '../../utils/platformHubLinks'
 import { openQuickCreateVm } from '../../hooks/usePlatformVmCreate'
 
 const FLYOUT_CLOSE_DELAY_MS = 650
@@ -170,7 +170,7 @@ export default function GlobalBar({ onBurger, needsAttention = 0 }: { onBurger: 
               </span>
             ) : null}
             {desktop && desktop.failed_tasks_24h > 0 ? (
-              <Link to={operationsHubHref(tier)} className="gnb-tasks" title="Tasks that failed in the last 24 hours">
+              <Link to={failedTasksHref()} className="gnb-tasks" title="Tasks that failed in the last 24 hours">
                 <i />{desktop.failed_tasks_24h} failed task{desktop.failed_tasks_24h === 1 ? '' : 's'}
               </Link>
             ) : null}

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Fix: the "N failed tasks" badge opened the Alerts page, which shows no failed tasks.** On the default tier the top-bar badge linked to Alerts, so a user could neither see the failures it counted nor acknowledge them (the Tasks page has the "Needs attention" panel with Acknowledge). It now opens Tasks on every tier.
+- **Fix: FluxVM runtime panel polish.** Starting a hibernated machine from a snapshot is refused by FluxVM; the panel now says to discard the saved state first instead of printing the raw error with a machine id. Kill is shown in red.
+
 - **Feat: FluxVM runtime controls on the VM detail page.** New **Manage → Runtime** and **Resource limits** sections for FluxVM machines: freeze and thaw (cgroup v2 freezer, works when the control socket does not answer), hibernate and discard saved state (QEMU), kill, start from a snapshot, and CPU quota / memory / I/O weight / process / CPU-pinning limits. Routes are `/api/v1/vms/{name}/fluxvm/{kill,hibernate,hibernation,freeze,thaw,frozen,resources,start-from-snapshot}`. Memory limits under 64 MiB are refused because FluxVM accepts them and the kernel then kills the VM.
 
 - **Fix: "Create volume" on the host page ignored the size.** The panel sent `size_gib` but the agent reads `capacity_gb`, so every volume came out at 1 GiB whatever was typed (2 GiB asked, 1.00 GiB created). The size now goes under `capacity_gb`.
