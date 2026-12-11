@@ -66,7 +66,7 @@ export default function CommandDock({
             <button
               key={z}
               type="button"
-              className={`${btn} ${vp.zoom === z && vp.mode === 'zoom' ? 'border-emerald-500/50 bg-emerald-100' : ''}`}
+              className={`${btn} ${vp.zoom === z && vp.mode === 'zoom' ? 'border-[#0071e3]/60 bg-[#0071e3]/15' : ''}`}
               onClick={() => vp.setZoom(z)}
             >
               {z}%

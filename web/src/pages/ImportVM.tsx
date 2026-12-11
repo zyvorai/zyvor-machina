@@ -237,7 +237,7 @@ export default function ImportVMPage() {
 
           <div className="flex justify-end gap-3 pt-4 border-t border-[var(--apple-hairline)]">
             <button onClick={() => setStep('import')} className="px-4 py-2 bg-[var(--surface-hover)] hover:bg-[var(--surface-hover)] rounded text-sm transition">Back</button>
-            <button onClick={handleCreate} disabled={submitting} className="px-6 py-2 bg-green-600 hover:bg-green-700 disabled:opacity-50 rounded text-sm transition">
+            <button onClick={handleCreate} disabled={submitting} className="px-6 py-2 bg-[#0071e3] hover:bg-[#0077ed] disabled:opacity-50 rounded text-sm transition">
               {submitting ? 'Creating...' : 'Create VM'}
             </button>
           </div>

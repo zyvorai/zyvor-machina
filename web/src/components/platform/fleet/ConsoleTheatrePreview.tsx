@@ -134,7 +134,7 @@ export default function ConsoleTheatrePreview({
             <p className="text-lg font-semibold tracking-tight text-white">{vmName}</p>
             <p className="text-sm text-white/60">{tone === 'warn' ? 'Paused — resume to see the screen' : tone === 'error' ? 'This machine reported an error' : 'Powered off'}</p>
             {onStart ? (
-              <button type="button" className={`${overlayBtn} bg-emerald-500 text-white hover:bg-emerald-400 mt-2`} onClick={onStart}>
+              <button type="button" className={`${overlayBtn} bg-[#0071e3] text-white hover:bg-[#0077ed] mt-2`} onClick={onStart}>
                 <Play className="w-3.5 h-3.5" /> {tone === 'warn' ? 'Resume' : 'Start machine'}
               </button>
             ) : null}

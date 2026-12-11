@@ -170,7 +170,7 @@ export default function StoragePoolDetail() {
             <Link to="/storage" className="p-2 hover:bg-[var(--surface-hover)] rounded-lg transition" aria-label="Back to Storage"><ArrowLeft className="w-5 h-5" /></Link>
             <span className={poolStateBadgeClasses(pool.state)}>{pool.state}</span>
             {pool.state !== 'running' && (
-              <button onClick={() => poolAction(startPool, 'Start pool')} className="px-3 py-1.5 bg-green-600 hover:bg-green-700 rounded-lg text-sm transition flex items-center gap-1"><Play className="w-4 h-4" /> Start</button>
+              <button onClick={() => poolAction(startPool, 'Start pool')} className="px-3 py-1.5 bg-[#0071e3] hover:bg-[#0077ed] rounded-lg text-sm transition flex items-center gap-1"><Play className="w-4 h-4" /> Start</button>
             )}
             {pool.state === 'running' && (
               <>
@@ -331,7 +331,7 @@ export default function StoragePoolDetail() {
             </div>
             <div className="flex justify-end gap-3 px-5 pb-5">
               <button onClick={() => setCloneTarget(null)} className="btn-secondary text-sm font-medium transition">Cancel</button>
-              <button onClick={handleClone} className="px-4 py-2 bg-green-600 hover:bg-green-500 rounded-lg text-sm text-white font-medium transition">Clone</button>
+              <button onClick={handleClone} className="px-4 py-2 bg-[#0071e3] hover:bg-[#0077ed] rounded-lg text-sm text-white font-medium transition">Clone</button>
             </div>
           </div>
         </ModalBackdrop>

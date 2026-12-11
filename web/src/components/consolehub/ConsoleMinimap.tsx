@@ -71,13 +71,13 @@ export default function ConsoleMinimap() {
           idx === 0 ? null : (
             <div
               key={mon.id}
-              className="absolute top-0 bottom-0 w-px bg-emerald-400/40 pointer-events-none"
+              className="absolute top-0 bottom-0 w-px bg-[#2997ff]/40 pointer-events-none"
               style={{ left: mon.x * scale }}
             />
           ),
         )}
         <div
-          className="absolute border-2 border-emerald-400/90 bg-emerald-500/10 rounded-sm pointer-events-none"
+          className="absolute border-2 border-[#2997ff]/90 bg-[#0071e3]/10 rounded-sm pointer-events-none"
           style={{ left: viewX, top: viewY, width: viewW, height: viewH }}
         />
       </div>

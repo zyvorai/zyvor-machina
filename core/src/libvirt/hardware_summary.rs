@@ -315,15 +315,16 @@ pub fn get_hardware_summary(
         cpu_badges.push("restart_required".into());
     }
 
-    let mem_gib = topology
+    let mem_mib = topology
         .as_ref()
-        .map(|t| t.current_memory_kib / 1024 / 1024)
-        .unwrap_or(details.memory_mb / 1024);
+        .map(|t| t.current_memory_kib / 1024)
+        .unwrap_or(details.memory_mb);
+    let mem_size = format_memory_mib(mem_mib);
     let balloon = parse_balloon(&config_xml);
     let memory_value = if balloon {
-        format!("{mem_gib} GiB · balloon enabled")
+        format!("{mem_size} · balloon enabled")
     } else {
-        format!("{mem_gib} GiB")
+        mem_size
     };
     let mut mem_badges = Vec::new();
     if balloon {
@@ -712,8 +713,30 @@ pub fn check_hardware_compat(
     })
 }
 
+/// Memory size for display: whole GiB when it divides evenly, one decimal for a
+/// fractional GiB, and MiB below 1 GiB (integer division used to show a 128 MiB
+/// VM as "0 GiB" and a 1.5 GiB VM as "1 GiB").
+fn format_memory_mib(mib: u64) -> String {
+    if mib < 1024 {
+        format!("{mib} MiB")
+    } else if mib % 1024 == 0 {
+        format!("{} GiB", mib / 1024)
+    } else {
+        format!("{:.1} GiB", mib as f64 / 1024.0)
+    }
+}
+
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn memory_is_shown_in_the_unit_that_fits() {
+        assert_eq!(format_memory_mib(128), "128 MiB");
+        assert_eq!(format_memory_mib(1023), "1023 MiB");
+        assert_eq!(format_memory_mib(1024), "1 GiB");
+        assert_eq!(format_memory_mib(1536), "1.5 GiB");
+        assert_eq!(format_memory_mib(8192), "8 GiB");
+    }
+
     use super::*;
 
     #[test]
