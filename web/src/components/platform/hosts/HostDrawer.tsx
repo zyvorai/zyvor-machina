@@ -1,6 +1,7 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
+import { formatLibvirtVersion } from '../../../utils/libvirtVersion'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { CheckCircle2, X, XCircle } from 'lucide-react'
@@ -83,7 +84,7 @@ export default function HostDrawer({ host, busy, run, onClose, now }: Props) {
         <Row label="Agent">{host.agent_grpc_addr || '—'}</Row>
         {host.transport ? <Row label="Transport">{host.transport === 'mtls' ? 'mutual TLS' : host.transport}</Row> : null}
         {(detail?.agent_version || host.agent_version) ? <Row label="Agent version">{detail?.agent_version || host.agent_version}</Row> : null}
-        {detail?.libvirt_version ? <Row label="libvirt / QEMU">{detail.libvirt_version} / {detail.qemu_version || '—'}</Row> : null}
+        {detail?.libvirt_version ? <Row label="libvirt / QEMU">{formatLibvirtVersion(detail.libvirt_version)} / {detail.qemu_version || '—'}</Row> : null}
         {detail?.cpu_model ? <Row label="CPU">{detail.cpu_model}</Row> : null}
         <Row label="VMs">{host.vm_count}</Row>
       </dl>

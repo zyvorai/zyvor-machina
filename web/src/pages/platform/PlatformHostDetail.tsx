@@ -1,6 +1,7 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
+import { formatLibvirtVersion } from '../../utils/libvirtVersion'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import ConfirmDialog from '../../components/ConfirmDialog'
 import { Link, useNavigate, useParams, useLocation, useSearchParams } from 'react-router'
@@ -434,7 +435,7 @@ export default function PlatformHostDetailPage() {
                 <MacSettingsGroup title="Hardware">
                   <div className="p-3 grid gap-2 text-sm md:grid-cols-2">
                     <div>CPU: {host.cpu_model || '—'}</div>
-                    <div>Libvirt: {host.libvirt_version || '—'}</div>
+                    <div>Libvirt: {formatLibvirtVersion(host.libvirt_version) || '—'}</div>
                     <div>QEMU: {host.qemu_version || '—'}</div>
                     <div className="md:col-span-2 font-mono text-xs text-[var(--text-muted)]">{host.libvirt_uri}</div>
                   </div>
