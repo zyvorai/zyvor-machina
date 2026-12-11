@@ -14,6 +14,7 @@ import { statusPillClasses } from '../../../utils/semanticColors'
 import { openCenterPopout } from '../../../utils/platformCenterPopout'
 import { cinemaHubPath, cinemaPopoutPath } from '../../../utils/consoleExperienceMode'
 import type { MachineFinderOverlay } from './machineFinderTypes'
+import { sourceLabel } from './machineFinderTypes'
 import { vmDisplayState } from '../../../utils/vmDisplayState'
 
 type Props = {
@@ -229,7 +230,7 @@ export default function LivingMachineCard({
         {(overlay === 'default' || overlay === 'migration') && (
           <div className="flex justify-between gap-2">
             <dt>Source</dt>
-            <dd className="capitalize truncate">{vm.inventory_source ?? 'libvirt'}</dd>
+            <dd className="truncate">{sourceLabel(vm.inventory_source)}</dd>
           </div>
         )}
         {overlay === 'default' && cpuPct != null && (

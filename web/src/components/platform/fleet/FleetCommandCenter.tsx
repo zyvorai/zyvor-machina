@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
 import { useEffect, useState } from 'react'
+import { sourceLabel } from '../../../pages/platform/MachineFinder/machineFinderTypes'
 import { Link } from 'react-router'
 import {
   Camera,
@@ -135,7 +136,7 @@ export default function FleetCommandCenter({
     { key: 'vcpu', label: 'vCPU', value: selectedVm.vcpus != null ? `${selectedVm.vcpus} cores` : '—', accent: '#0a84ff', spark: running ? metricSeries.map((m) => m.cpu_percent) : null, hint: latest && running ? `${Math.round(latest.cpu_percent)}% used` : null },
     { key: 'mem', label: 'Memory', value: formatVmMemoryGiB(selectedVm.memory_mib), accent: '#bf5af2', spark: running ? metricSeries.map((m) => m.memory_used_mib) : null, hint: memPct != null && running ? `${memPct}% used` : null },
     { key: 'ip', label: 'Guest IP', value: selectedVm.guest_ip ? <span className="font-mono">{selectedVm.guest_ip}</span> : '—', accent: '#30d158', spark: null, hint: null },
-    { key: 'src', label: 'Source', value: <span className="capitalize">{selectedVm.inventory_source ?? 'libvirt'}</span>, accent: '#ff9f0a', spark: null, hint: null },
+    { key: 'src', label: 'Source', value: <span>{sourceLabel(selectedVm.inventory_source)}</span>, accent: '#ff9f0a', spark: null, hint: null },
   ]
 
   const stats = (

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
 import { Link } from 'react-router'
+import { sourceLabel } from './machineFinderTypes'
 import { Copy, Monitor, Server, Terminal } from 'lucide-react'
 import { TahoeListEmpty, TahoeTableWrap } from '../../../components/platform/tahoe/TahoeListKit'
 import VmStatusBadge from '../../../components/VmStatusBadge'
@@ -91,7 +92,7 @@ export default function MachineFinderTableLens({ state }: Props) {
                   <Link to={`/platform/vms/${v.id}`} className={`hover:underline ${hubLinkClasses()}`} onClick={(e) => e.stopPropagation()}>{v.name}</Link>
                   <MachineFinderParityBadges vm={v} batchVmIds={runningLibvirtIds} />
                 </td>
-                <td className="p-3 text-xs text-[var(--text-muted)] capitalize">{v.inventory_source ?? 'libvirt'}</td>
+                <td className="p-3 text-xs text-[var(--text-muted)] ">{sourceLabel(v.inventory_source)}</td>
                 <td className="p-3"><VmStatusBadge state={vmDisplayState(v.observed_state, v.lifecycle_phase)} /></td>
                 <td className="p-3 text-[var(--text-muted)]">
                   {v.inventory_source === 'kubevirt'

@@ -1669,11 +1669,28 @@ impl HostAgent for AgentService {
                     message: String::new(),
                 }))
             }
-            Ok(Err(e)) => Ok(Response::new(GetVmDetailsResponse {
-                ok: false,
-                details_json: String::new(),
-                message: e.to_string(),
-            })),
+            Ok(Err(e)) => {
+                // Not a libvirt domain: it may be a FluxVM VM (libvirt wins on a name
+                // clash, so this is only tried after libvirt says it does not exist).
+                if matches!(e, machina_core::LibvirtError::NotFound(_)) {
+                    if let Some(c) = crate::fluxvm::client() {
+                        if let Ok(rec) = c.get(&req.vm_name).await {
+                            let details_json =
+                                serde_json::to_string(&rec.to_vm_details()).unwrap_or_default();
+                            return Ok(Response::new(GetVmDetailsResponse {
+                                ok: true,
+                                details_json,
+                                message: String::new(),
+                            }));
+                        }
+                    }
+                }
+                Ok(Response::new(GetVmDetailsResponse {
+                    ok: false,
+                    details_json: String::new(),
+                    message: e.to_string(),
+                }))
+            }
             Err(e) => Err(Status::internal(e.to_string())),
         }
     }
