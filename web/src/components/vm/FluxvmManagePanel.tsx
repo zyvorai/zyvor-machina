@@ -12,6 +12,7 @@ import { deleteBackup, fetchBackups, restoreBackup, triggerBackup, type BackupIn
 import { formatUserError } from '../../utils/apiError'
 import { useToastContext } from '../../contexts/ToastContext'
 import { useConfirmAction } from '../../hooks/useConfirmAction'
+import DraftNumberInput from '../DraftNumberInput'
 
 /** What each FluxVM engine supports from Machina. */
 export function fluxvmCaps(engine?: string | null) {
@@ -145,7 +146,7 @@ export default function FluxvmManagePanel({ name, engine, state, vcpus, memoryMb
           <div className="flex items-end gap-3 flex-wrap">
             <div>
               <label htmlFor="fx-balloon" className="block text-xs text-[var(--text-muted)] mb-1">Target MiB</label>
-              <input id="fx-balloon" type="number" min={0} step={64} value={balloonMb} onChange={(e) => setBalloonMb(Number(e.target.value) || 0)} className="input-field w-32 text-sm" />
+              <DraftNumberInput id="fx-balloon" min={0} step={64} value={balloonMb} onValue={setBalloonMb} allowZero className="input-field w-32 text-sm" />
             </div>
             <button type="button" className="btn-secondary text-sm disabled:opacity-50" disabled={!running || busy !== null}
               onClick={() => run('balloon', () => setMemoryBalloon(name, balloonMb, conn), `Balloon → ${balloonMb} MiB`)}>Set balloon</button>
@@ -205,13 +206,13 @@ export default function FluxvmManagePanel({ name, engine, state, vcpus, memoryMb
           <div className="flex items-end gap-3 flex-wrap">
             <div>
               <label htmlFor="fx-vcpus" className="block text-xs text-[var(--text-muted)] mb-1">vCPUs (now {vcpus})</label>
-              <input id="fx-vcpus" type="number" min={vcpus} value={wantVcpus} onChange={(e) => setWantVcpus(Number(e.target.value) || vcpus)} className="input-field w-28 text-sm" />
+              <DraftNumberInput id="fx-vcpus" min={vcpus} value={wantVcpus} onValue={setWantVcpus} className="input-field w-28 text-sm" />
             </div>
             <button type="button" className="btn-secondary text-sm disabled:opacity-50" disabled={!running || busy !== null || wantVcpus <= vcpus}
               onClick={() => run('vcpus', () => setVcpus(name, wantVcpus, conn), `vCPUs → ${wantVcpus}`)}>Add vCPUs</button>
             <div>
               <label htmlFor="fx-mem" className="block text-xs text-[var(--text-muted)] mb-1">Memory MiB (now {memoryMb})</label>
-              <input id="fx-mem" type="number" min={memoryMb} step={128} value={wantMem} onChange={(e) => setWantMem(Number(e.target.value) || memoryMb)} className="input-field w-32 text-sm" />
+              <DraftNumberInput id="fx-mem" min={memoryMb} step={128} value={wantMem} onValue={setWantMem} className="input-field w-32 text-sm" />
             </div>
             <button type="button" className="btn-secondary text-sm disabled:opacity-50" disabled={!running || busy !== null || wantMem <= memoryMb}
               onClick={() => run('mem', () => setMemory(name, wantMem, conn), `Memory → ${wantMem} MiB`)}>Add memory</button>
