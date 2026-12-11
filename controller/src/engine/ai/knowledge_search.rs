@@ -146,15 +146,11 @@ pub async fn search(pool: &DbPool, query: &str) -> anyhow::Result<KnowledgeSearc
         });
     }
 
-    if q.to_lowercase().contains("payment") || q.to_lowercase().contains("billing") {
-        hits.push(KnowledgeHit {
-            kind: "insight".into(),
-            id: "billing-slow".into(),
-            title: "Billing latency correlation".into(),
-            snippet: "Check VM metrics, failed tasks, and network path to billing DB.".into(),
-            score: 0.7,
-            navigate: Some("/platform/reports".into()),
-        });
+    // Meaning-based matches from the indexed event log (empty unless an embedding model is set). A provider error
+    // must not break search: the keyword hits above are still good.
+    match super::embeddings::semantic_hits(pool, q, 8).await {
+        Ok(more) => hits.extend(more),
+        Err(e) => tracing::debug!("semantic search skipped: {e}"),
     }
 
     hits.sort_by(|a, b| {

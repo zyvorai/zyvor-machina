@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- **AI usage and cost.** Every model call now records its provider, model, purpose, tokens, latency and cost
+  (`GET /api/v1/ai/usage`, and a "Usage and cost" panel on AI Providers). Prompts and answers are not stored. Prices are
+  set per model with `PUT /api/v1/ai/providers/{id}/models/{model}/price`.
+- **Semantic search over the event log.** Set an embedding model (`PUT /api/v1/ai/knowledge/retrieval`) and reindex to
+  make knowledge search find log entries by meaning. Off by default; keyword search is unchanged.
+- **Removed a canned "billing latency" insight** that knowledge search returned for any query containing "payment" or
+  "billing", whatever the data said.
+- **AI evaluation set.** `cargo test -p machina-controller --test ai_eval` scores the Black Box root-cause engine against
+  fixed scenarios, with known weaknesses recorded as expected failures.
+
 ## v0.5.1 — 2026-12-10
 
 A patch release on v0.5.0: a much faster web console and consistent API errors.

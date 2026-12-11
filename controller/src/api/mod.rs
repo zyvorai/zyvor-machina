@@ -582,6 +582,11 @@ pub fn router(state: AppState) -> Router {
             post(ai::security_attack_path),
         )
         .route("/api/v1/ai/knowledge/search", post(ai::knowledge_search))
+        .route(
+            "/api/v1/ai/knowledge/retrieval",
+            get(ai::retrieval_settings).put(ai::set_retrieval_settings),
+        )
+        .route("/api/v1/ai/knowledge/reindex", post(ai::reindex_knowledge))
         .route("/api/v1/ai/services/graph", get(ai::service_graph))
         .route(
             "/api/v1/ai/memory/incidents",
@@ -625,6 +630,11 @@ pub fn router(state: AppState) -> Router {
             "/api/v1/ai/providers/{id}/models",
             get(ai::list_ai_provider_models),
         )
+        .route(
+            "/api/v1/ai/providers/{id}/models/{model}/price",
+            put(ai::set_model_price),
+        )
+        .route("/api/v1/ai/usage", get(ai::ai_usage))
         .route("/api/v1/ai/providers/{id}/test", post(ai::test_ai_provider))
         .route("/api/v1/ai/routing/rules", get(ai::list_routing_rules))
         .route(
