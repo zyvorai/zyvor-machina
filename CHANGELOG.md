@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Fix: the FluxVM Kill button was blue.** The ghost-button style forces its colour, so the red from #356 never applied; Kill now uses the app's destructive button style.
 - **Fix: the "N failed tasks" badge opened the Alerts page, which shows no failed tasks.** On the default tier the top-bar badge linked to Alerts, so a user could neither see the failures it counted nor acknowledge them (the Tasks page has the "Needs attention" panel with Acknowledge). It now opens Tasks on every tier.
 - **Fix: FluxVM runtime panel polish.** Starting a hibernated machine from a snapshot is refused by FluxVM; the panel now says to discard the saved state first instead of printing the raw error with a machine id. Kill is shown in red.
 

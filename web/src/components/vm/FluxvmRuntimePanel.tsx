@@ -119,7 +119,7 @@ export default function FluxvmRuntimePanel({ name, qemu, state, snapTags, onChan
                 run: () => run('discard', () => discardFluxvmHibernation(name), 'Saved state discarded'),
               })}>Discard saved state</button>
           )}
-          <button type="button" className="btn-ghost text-sm disabled:opacity-50" style={running ? { color: '#d70015' } : undefined} disabled={busy !== null || !running}
+          <button type="button" className="btn-destructive text-sm disabled:opacity-50" disabled={busy !== null || !running}
             onClick={() => ask({
               title: `Kill ${name}?`,
               message: 'The machine is ended at once, with no shutdown. Unsaved data in the guest is lost and its disk may need a repair.',
