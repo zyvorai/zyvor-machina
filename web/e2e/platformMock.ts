@@ -538,7 +538,7 @@ const sampleVm = {
 
 const kubevirtVmFixture = {
   ...sampleVm,
-  id: 'kv1',
+  id: '00000000-0000-4000-8000-0000000000a2',
   name: 'kv-vm-1',
   host_id: 'h1',
   inventory_source: 'kubevirt',
@@ -547,7 +547,7 @@ const kubevirtVmFixture = {
 
 const spiceVmFixture = {
   ...sampleVm,
-  id: 'sp1',
+  id: '00000000-0000-4000-8000-0000000000a3',
   name: 'spice-vm-1',
 }
 
@@ -3012,8 +3012,8 @@ export async function mockPlatformApi(page: Page, opts?: {
     }
     if (url.match(/\/vms\/[^/]+\/consolehub\/plan/)) {
       const vmId = url.match(/\/vms\/([^/]+)\/consolehub\/plan/)?.[1]
-      const isKubevirt = vmId === 'kv1'
-      const isSpice = vmId === 'sp1'
+      const isKubevirt = vmId === '00000000-0000-4000-8000-0000000000a2'
+      const isSpice = vmId === '00000000-0000-4000-8000-0000000000a3'
       const sshRule = portForwardRules.find((r) => r.vm_port === 22)
       return route.fulfill({
         json: {
@@ -3021,9 +3021,9 @@ export async function mockPlatformApi(page: Page, opts?: {
           vm_name: isKubevirt ? 'kv-vm-1' : isSpice ? 'spice-vm-1' : 'vm-1',
           recommended: isKubevirt ? 'novnc' : isSpice ? 'webrtc_spice' : 'novnc',
           native: isKubevirt
-            ? { console_type: 'vnc', ws_path: '/ws/v1/platform/vnc/kv1?token=mock-ws-token', serial_ws_path: '/ws/v1/platform/serial/kv1?token=mock-ws-token', available: true }
+            ? { console_type: 'vnc', ws_path: '/ws/v1/platform/vnc/00000000-0000-4000-8000-0000000000a2?token=mock-ws-token', serial_ws_path: '/ws/v1/platform/serial/00000000-0000-4000-8000-0000000000a2?token=mock-ws-token', available: true }
             : isSpice
-              ? { console_type: 'spice', ws_path: '/ws/v1/platform/spice/sp1?token=mock-ws-token', serial_ws_path: null, available: true }
+              ? { console_type: 'spice', ws_path: '/ws/v1/platform/spice/00000000-0000-4000-8000-0000000000a3?token=mock-ws-token', serial_ws_path: null, available: true }
               : { console_type: 'vnc', ws_path: '/ws/v1/platform/vnc/v1?token=mock-ws-token', serial_ws_path: '/ws/v1/platform/serial/v1?token=mock-ws-token', available: true },
           guest_ip: isKubevirt ? null : '192.168.122.10',
           ssh_user: 'ubuntu',
@@ -3134,7 +3134,7 @@ export async function mockPlatformApi(page: Page, opts?: {
         json: { vm_id: '00000000-0000-4000-8000-0000000000a1', vm_name: 'vm-1', console_type: 'vnc', ws_path: '/ws/v1/platform/vnc/v1?token=mock-ws-token' },
       })
     }
-    if (url.match(/\/vms\/guest-health-fail\/guest\/health/)) {
+    if (url.match(/\/vms\/00000000-0000-4000-8000-0000000000a4\/guest\/health/)) {
       return route.fulfill({ status: 500, json: { error: 'guest health unavailable' } })
     }
     if (url.match(/\/vms\/[^/]+\/guest\/observability/)) {
@@ -3519,8 +3519,8 @@ export async function mockPlatformApi(page: Page, opts?: {
     }
     if (url.match(/\/vms\/[^/]+(\?|$)/) || url.match(/\/vms\/[^/]+$/)) {
       const vmId = url.match(/\/vms\/([^/?]+)/)?.[1]
-      if (vmId === 'kv1') return route.fulfill({ json: kubevirtVmFixture })
-      if (vmId === 'sp1') return route.fulfill({ json: spiceVmFixture })
+      if (vmId === '00000000-0000-4000-8000-0000000000a2') return route.fulfill({ json: kubevirtVmFixture })
+      if (vmId === '00000000-0000-4000-8000-0000000000a3') return route.fulfill({ json: spiceVmFixture })
       return route.fulfill({ json: vmFixture })
     }
     // The instance page's panels; the VM-list catch-all below would answer them with VMs.

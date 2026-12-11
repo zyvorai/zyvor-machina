@@ -10,7 +10,7 @@ test.describe('Platform guest UX', () => {
   })
 
   test('guest health tab shows error banner on API failure', async ({ page }) => {
-    await page.goto('/platform/vms/guest-health-fail?tab=guestHealth')
+    await page.goto('/platform/vms/00000000-0000-4000-8000-0000000000a4?tab=guestHealth')
     await expect(page.getByText('Could not load guest health')).toBeVisible({ timeout: 15_000 })
     await expect(page.getByRole('button', { name: 'Retry' })).toBeVisible()
   })
@@ -67,6 +67,6 @@ test.describe('Platform guest UX', () => {
     await page.goto('/platform/vms')
     await page.getByRole('button', { name: 'Analyze' }).click()
     await page.locator('a[href="/platform/vms/00000000-0000-4000-8000-0000000000a1?tab=guestHealth"]').click()
-    await expect(page).toHaveURL(/\/platform\/vms\/v1\?tab=guestHealth/)
+    await expect(page).toHaveURL(/\/platform\/vms\/00000000-0000-4000-8000-0000000000a1\?tab=guestHealth/)
   })
 })

@@ -4,7 +4,7 @@
 import { test, expect } from '@playwright/test'
 import { mockPlatformApi } from './platformMock'
 
-const VM = 'vm-1'
+const VM = '00000000-0000-4000-8000-0000000000a1'
 const DOCTOR = JSON.stringify({ bootability: { score: 62, blockers: [{ title: 'Missing fstab device', message: '/dev/vdb1 is not present' }] } })
 
 test.describe('Boot Doctor', () => {
@@ -49,7 +49,7 @@ test.describe('Boot Doctor', () => {
       bodies.push(r.request().postData() ?? '')
       return r.fulfill({ json: { vm: 'vm-1', disk: '/d', action: 'drift', dry_run: true, backup: false, output: 'Drift score: 12% (below threshold)', exit_ok: true } })
     })
-    await page.goto('/platform/vms/vm-1')
+    await page.goto('/platform/vms/00000000-0000-4000-8000-0000000000a1')
     const card = page.getByTestId('guest-drift')
     // The mock fleet lists db-01 as stopped, so it is offered as the baseline.
     await expect(card).toBeVisible({ timeout: 15_000 })
@@ -94,7 +94,7 @@ test.describe('Backup verification', () => {
       : r.continue())
     const verifies: string[] = []
     await page.route('**/backups/*/verify', (r) => { verifies.push(r.request().url()); return r.fulfill({ json: { ok: true, message: '1 image(s) intact' } }) })
-    await page.goto('/platform/vms/vm-1?tab=backup')
+    await page.goto('/platform/vms/00000000-0000-4000-8000-0000000000a1?tab=backup')
     const chips = page.getByTestId('backup-health')
     await expect(chips).toHaveCount(3, { timeout: 15_000 })
     await expect(chips.nth(0)).toContainText('Verified')
