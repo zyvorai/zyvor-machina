@@ -305,12 +305,25 @@ pub async fn ensure_bootstrap(
                 operation,
                 payload,
             };
+            let benign = restart_interruption_is_benign(&msg.operation);
             crate::tasks::worker::finalize_terminal_task_failure(
                 pool,
                 &msg,
                 "controller restarted while task was running",
             )
             .await;
+            if benign {
+                // A periodic poll cut off by a restart is not a failure anyone should be paged for:
+                // the next tick runs it again. Acknowledge it so the top bar's "N failed tasks"
+                // does not grow by one on every deploy.
+                if let Err(e) = query("UPDATE tasks SET acknowledged_at = CURRENT_TIMESTAMP WHERE id = ?")
+                    .bind(task_id)
+                    .execute(pool)
+                    .await
+                {
+                    tracing::warn!(%task_id, "could not acknowledge reaped poll task: {e:#}");
+                }
+            }
         }
     }
 
@@ -508,5 +521,24 @@ mod local_host_name_tests {
         assert_eq!(c, 1);
         let addr: String = query_scalar("SELECT address FROM hosts").fetch_one(&pool).await.unwrap();
         assert_eq!(addr, "10.1.2.3");
+    }
+}
+
+/// Operations that are idempotent periodic polls: when a controller restart interrupts one, the
+/// next scheduled run repeats it, so the interruption is not an operator-visible failure.
+fn restart_interruption_is_benign(operation: &str) -> bool {
+    matches!(operation, "host.inventory")
+}
+
+#[cfg(test)]
+mod restart_reap_tests {
+    use super::restart_interruption_is_benign;
+
+    #[test]
+    fn only_idempotent_polls_are_benign_on_restart() {
+        assert!(restart_interruption_is_benign("host.inventory"));
+        assert!(!restart_interruption_is_benign("vm.migrate"));
+        assert!(!restart_interruption_is_benign("vm.delete"));
+        assert!(!restart_interruption_is_benign("host.drain"));
     }
 }

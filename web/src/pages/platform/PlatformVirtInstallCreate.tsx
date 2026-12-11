@@ -1,6 +1,7 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
+import { vmNameError } from '../../utils/vmName'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { Globe, Network } from 'lucide-react'
@@ -142,7 +143,7 @@ export default function PlatformVirtInstallCreate() {
         || (storageMode === 'existing' && existingDisk.trim().length > 0)
         || (storageMode === 'volume' && diskPool.trim().length > 0 && diskVol.trim().length > 0)
         || (storageMode === 'backing' && backingStore.trim().length > 0)
-      return vmName.trim().length > 0 && sizeStepValid(sizeState) && diskOk
+      return vmNameError(vmName) === '' && sizeStepValid(sizeState) && diskOk
     }
     return true
   }
@@ -374,7 +375,8 @@ export default function PlatformVirtInstallCreate() {
         {step === 1 && (
           <div className="space-y-4">
             <MacGlassPanel title="VM name">
-              <input aria-label="VM name" className="input w-full text-sm" value={vmName} onChange={(e) => setVmName(e.target.value)} />
+              <input aria-label="VM name" aria-invalid={vmNameError(vmName) !== ''} className="input w-full text-sm" value={vmName} onChange={(e) => setVmName(e.target.value)} />
+              {vmNameError(vmName) ? <p className="mt-1 text-xs text-[#d70015]" role="alert">{vmNameError(vmName)}</p> : null}
             </MacGlassPanel>
             <MacGlassPanel title="Root disk source">
               <div className="grid gap-2 sm:grid-cols-2 mb-3">
