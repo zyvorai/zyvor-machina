@@ -1705,6 +1705,19 @@ impl HostAgent for AgentService {
         let action = req.action.clone();
         let payload: serde_json::Value =
             serde_json::from_str(&req.payload_json).unwrap_or(serde_json::json!({}));
+        if action == "fluxvm.metrics" {
+            let c = crate::fluxvm::require()?;
+            let m = c.raw_metrics(&vm_name).await.map_err(crate::fluxvm::status)?;
+            let result = serde_json::json!({
+                "cpu_percent": m.cpu_usage_percent,
+                "memory_used_mib": m.memory_usage_bytes / (1024 * 1024),
+            });
+            return Ok(Response::new(VmLibvirtQueryResponse {
+                ok: true,
+                result_json: result.to_string(),
+                message: String::new(),
+            }));
+        }
         match tokio::task::spawn_blocking(move || {
             let ctx = libvirt
                 .lock()
@@ -1866,22 +1879,39 @@ impl HostAgent for AgentService {
                 agent_version: summary.agent_version,
                 diagnostics_json: summary.diagnostics_json,
             })),
-            Ok(Err(e)) => Ok(Response::new(GetGuestHealthResponse {
+            Ok(Err(e)) => {
+                // A FluxVM VM is not a libvirt domain: say so plainly instead of showing
+                // libvirt's "Domain not found" as the VM's first guest issue.
+                let mut state = String::new();
+                let mut issues = vec![e.to_string()];
+                if matches!(e, machina_core::LibvirtError::NotFound(_)) {
+                    if let Some(c) = crate::fluxvm::client() {
+                        if let Ok(rec) = c.get(&req.vm_name).await {
+                            state = machina_core::fluxvm::map_status(&rec.status);
+                            issues = vec![
+                                "Managed by FluxVM: the libvirt guest-agent checks do not apply to this machine"
+                                    .to_string(),
+                            ];
+                        }
+                    }
+                }
+                Ok(Response::new(GetGuestHealthResponse {
                 ok: false,
-                state: String::new(),
+                state,
                 agent_reachable: false,
                 healthy: false,
                 os_pretty_name: String::new(),
                 guest_ip: String::new(),
                 guest_hostname: String::new(),
-                issues: vec![e.to_string()],
+                issues,
                 install_state: "unknown".into(),
                 channel_attached: false,
                 channel_connected: false,
                 agent_ping: false,
                 agent_version: String::new(),
                 diagnostics_json: String::new(),
-            })),
+                }))
+            }
             Err(e) => Err(Status::internal(e.to_string())),
         }
     }

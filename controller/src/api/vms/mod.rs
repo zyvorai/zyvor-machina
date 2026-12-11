@@ -2031,8 +2031,38 @@ pub async fn get_vm_metrics(
     .bind(id)
     .fetch_optional(&state.pool)
     .await?;
-    row.map(Json)
-        .ok_or_else(|| ApiError::not_found("vm metrics not found"))
+    if let Some(row) = row {
+        return Ok(Json(row));
+    }
+    // A FluxVM VM is not in the libvirt metrics sampler: ask its host's agent (FluxVM stats) instead.
+    let fv: Option<(String, Option<Uuid>, String)> = crate::db::query_as(
+        "SELECT name, host_id, COALESCE(inventory_source, 'libvirt') FROM vms WHERE id = ?",
+    )
+    .bind(id)
+    .fetch_optional(&state.pool)
+    .await?;
+    if let Some((name, Some(host_id), src)) = fv {
+        if src == "fluxvm" {
+            let (_, addr) = crate::engine::host_os::resolve_agent_addr(&state.pool, &state.config, host_id)
+                .await
+                .map_err(|e| ApiError::internal(e.to_string()))?;
+            let mut client = crate::agent_client::connect(&addr)
+                .await
+                .map_err(|e| ApiError::internal(e.to_string()))?;
+            let v = crate::agent_client::vm_libvirt_query(&mut client, &name, "fluxvm.metrics", &serde_json::json!({}))
+                .await
+                .map_err(|e| ApiError::internal(e.to_string()))?;
+            return Ok(Json(VmMetricsRow {
+                vm_id: id,
+                cpu_percent: v["cpu_percent"].as_f64().unwrap_or(0.0) as f32,
+                memory_used_mib: v["memory_used_mib"].as_i64().unwrap_or(0),
+                disk_read_iops: 0,
+                disk_write_iops: 0,
+                updated_at: chrono::Utc::now(),
+            }));
+        }
+    }
+    Err(ApiError::not_found("vm metrics not found"))
 }
 
 pub async fn adopt_vm(

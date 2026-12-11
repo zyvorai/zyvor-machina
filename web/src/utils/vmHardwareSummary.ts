@@ -104,13 +104,13 @@ export function buildVmHardwareSummary(input: {
   const cpuMode = cpuInfo.mode
   const cpuLabel = cpuInfo.model ? `${vcpus} vCPU · ${cpuMode} · ${cpuInfo.model}` : `${vcpus} vCPU · ${cpuMode}`
 
-  const memGiB = topology
-    ? Math.round(topology.current_memory_kib / 1024 / 1024)
+  const memMiB = topology
+    ? topology.current_memory_kib / 1024
     : details
-      ? Math.round(details.memory_mb / 1024)
+      ? details.memory_mb
       : 0
   const balloon = parseBalloonFromXml(xml)
-  const memoryLabel = `${memGiB} GiB${balloon ? ' · balloon enabled' : ''}`
+  const memoryLabel = `${formatMemoryMib(memMiB)}${balloon ? ' · balloon enabled' : ''}`
 
   const fwLabel = fwInfo.secureBoot ? `${fwInfo.firmware} · Secure Boot enabled` : fwInfo.firmware
 
@@ -159,4 +159,11 @@ export function buildVmHardwareSummary(input: {
     rdpHostPort: rdpRule?.host_port ?? null,
     isWindows,
   }
+}
+
+/** Memory for display: MiB below 1 GiB (128 MiB used to read "0 GiB"), whole GiB when it divides evenly, else one decimal. */
+export function formatMemoryMib(mib: number): string {
+  if (mib < 1024) return `${Math.round(mib)} MiB`
+  const gib = mib / 1024
+  return Number.isInteger(gib) ? `${gib} GiB` : `${gib.toFixed(1)} GiB`
 }

@@ -669,7 +669,7 @@ export default function PlatformVmDetail() {
   }, [id, vm?.inventory_source])
 
   const loadPendingConfig = useCallback(async () => {
-    if (!id || !vm || vm.inventory_source === 'kubevirt') return
+    if (!id || !vm || vm.inventory_source === 'kubevirt' || vm.inventory_source === 'fluxvm') return
     if (vm?.observed_state !== 'running' && vm?.observed_state !== 'paused') {
       setPendingConfig(null)
       return
@@ -685,7 +685,7 @@ export default function PlatformVmDetail() {
   }, [id, vm?.inventory_source, vm?.observed_state])
 
   const loadDomainXml = useCallback(async () => {
-    if (!id || !vm || vm.inventory_source === 'kubevirt') return
+    if (!id || !vm || vm.inventory_source === 'kubevirt' || vm.inventory_source === 'fluxvm') return
     try {
       const { xml } = await getVmDomainXml(id)
       setDomainXml(xml)
