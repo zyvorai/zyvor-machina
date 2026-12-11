@@ -1,6 +1,7 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
+import { toVmName } from '../../utils/vmName'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Loader2 } from 'lucide-react'
 import { GlassModal } from '../glass/GlassModal'
@@ -103,7 +104,8 @@ export default function QuickCreateVmDialog({
   }, [open, needsReadiness, matched?.name, matched?.version]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const network = networks[0]?.name ?? 'default'
-  const finalName = (name.trim() || suggested).toLowerCase().replace(/[^a-z0-9-_.]+/g, '-')
+  const finalName = toVmName(name) || suggested
+  const renamed = name.trim() !== '' && finalName !== name.trim()
   const blocked = needsReadiness && readiness != null && !readiness.ready
 
   const create = async () => {
@@ -183,7 +185,10 @@ export default function QuickCreateVmDialog({
         <div>
           <label htmlFor="quick-vm-name" className="mb-2 block text-xs font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">Name</label>
           <input id="quick-vm-name" className="input w-full text-sm" value={name} placeholder={suggested} onChange={(e) => setName(e.target.value)} autoComplete="off" />
-          <p className="mt-1 text-xs text-[var(--text-muted)]">Leave empty to use <code>{suggested}</code>. Network: {network}.</p>
+          <p className="mt-1 text-xs text-[var(--text-muted)]">
+            {renamed ? <>Will be created as <code>{finalName}</code> (letters, digits, <code>-</code> and <code>_</code> only). </> : <>Leave empty to use <code>{suggested}</code>. </>}
+            Network: {network}.
+          </p>
         </div>
 
         {needsReadiness && matched ? (

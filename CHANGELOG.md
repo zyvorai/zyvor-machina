@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Fix: the "N failed tasks" badge grew on every deploy, and VM name fields accepted names the server refuses.** A periodic `host.inventory` poll interrupted by a controller restart was recorded as a failed task and counted in the top bar; the startup reaper now acknowledges that one idempotent poll (other operations still count). The quick-create dialog sanitized names with a rule that allowed `.` (the controller rejects it) and never showed the resulting name; it now applies the server's rule and shows "Will be created as …". The Advanced install and ISO wizards accepted names such as `Bad Name!` or 70 characters; they now show the reason and block Next.
+
 - **Fix: the in-browser SSH console could not reach a NATed guest.** It dialled `127.0.0.1:<forward port>` from the hypervisor, but a port-forward was only a `PREROUTING` DNAT rule, which never sees connections started on the host itself, so the console ended with "Connection refused" (only a laptop on another machine worked). Creating a forward now also installs an `OUTPUT` DNAT for the host's own addresses (removed with the forward), and the console dials the hypervisor's address instead of loopback. Forwards created before this need recreating. The Machine Finder table's source column reads "KubeVirt" (the e2e spec expected the lowercase id).
 - **Fix: console buttons were near-black on the dark Console Hub stage.** The Serial toolbar (Clear / Reconnect / Fullscreen) and the access banner's "Copy SSH command" / "Network tab" used light-theme text colours on the hub's always-dark stage, so they could not be read. The stage now carries its own dark palette (`.console-stage-dark`).
 

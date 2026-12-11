@@ -1,6 +1,7 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
+import { vmNameError } from '../../utils/vmName'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { Disc, Upload } from 'lucide-react'
@@ -94,7 +95,7 @@ export default function PlatformIsoCreate() {
 
   const canNext = () => {
     if (step === 0) return Boolean(isoPath.trim())
-    if (step === 1) return vmName.trim().length > 0 && sizeStepValid(sizeState)
+    if (step === 1) return vmNameError(vmName) === '' && sizeStepValid(sizeState)
     return true
   }
 
@@ -187,7 +188,8 @@ export default function PlatformIsoCreate() {
             <div className="space-y-4">
               <label className="block text-sm">
                 <span className="text-[var(--text-secondary)]">VM name</span>
-                <input className="input w-full mt-1" value={vmName} onChange={(e) => setVmName(e.target.value)} />
+                <input className="input w-full mt-1" aria-invalid={vmNameError(vmName) !== ''} value={vmName} onChange={(e) => setVmName(e.target.value)} />
+                {vmNameError(vmName) ? <span className="mt-1 block text-xs text-[#d70015]" role="alert">{vmNameError(vmName)}</span> : null}
               </label>
               <VmWizardSizeStep state={sizeState} onChange={(patch) => setSizeState((s) => ({ ...s, ...patch }))} />
             </div>
