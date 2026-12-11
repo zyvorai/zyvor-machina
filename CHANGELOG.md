@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Fix: more FluxVM VM detail gaps.** The Hardware tab showed "0 GiB" for a 256 MiB VM, the Access tab showed libvirt's "Domain not found" as a guest issue, and the page asked for libvirt-only data (`pending-config`, `domain-xml`) that answered 500. Memory now reads in MiB below 1 GiB, the page skips those requests for FluxVM VMs, and guest health says the VM is managed by FluxVM. The Performance tab now has data: `/vms/{id}/metrics` asks the host's agent for FluxVM's CPU % and memory when the controller has no sampled row.
+
 - **Fix: the VM detail page treated a FluxVM VM as a libvirt one.** Hardware showed 0 vCPU / 0 GiB, Disks said "No disks reported from libvirt", and a raw "Domain not found" error appeared on the Access tab. The agent's `GetVmDetails` now falls back to FluxVM when libvirt has no such domain (libvirt still wins on a name clash), and the page no longer requests libvirt-only data (domain XML, topology, pending config, hardware report) for a FluxVM VM. The Machine Finder gets a "FluxVM" source chip and source names read "FluxVM" instead of "Fluxvm". Still libvirt-flavoured for FluxVM VMs: the guest-agent prompts, and the Performance tab has no metrics.
 
 - **Fix: console buttons and selected states are Apple blue.** The Console Hub's active tab, the command palette selection, the zoom control, the minimap, the "recommended" protocol button, the console "Start" button and the guest-IP text were hard-coded green; they now use `#0071e3` (`#2997ff` on dark surfaces). "Open Cinema" is a primary button, and three solid green action buttons (Storage Pool, Import VM) are blue. Status colours (connected dot, amber, red, Remove) are unchanged.

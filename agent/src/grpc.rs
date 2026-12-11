@@ -1705,6 +1705,19 @@ impl HostAgent for AgentService {
         let action = req.action.clone();
         let payload: serde_json::Value =
             serde_json::from_str(&req.payload_json).unwrap_or(serde_json::json!({}));
+        if action == "fluxvm.metrics" {
+            let c = crate::fluxvm::require()?;
+            let m = c.raw_metrics(&vm_name).await.map_err(crate::fluxvm::status)?;
+            let result = serde_json::json!({
+                "cpu_percent": m.cpu_usage_percent,
+                "memory_used_mib": m.memory_usage_bytes / (1024 * 1024),
+            });
+            return Ok(Response::new(VmLibvirtQueryResponse {
+                ok: true,
+                result_json: result.to_string(),
+                message: String::new(),
+            }));
+        }
         match tokio::task::spawn_blocking(move || {
             let ctx = libvirt
                 .lock()

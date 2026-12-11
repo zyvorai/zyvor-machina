@@ -218,6 +218,12 @@ impl FluxvmClient {
             .map(|_| ())
     }
 
+    /// FluxVM's own sample (lifetime-average CPU %, memory bytes), before it is mapped onto `VmMetrics`.
+    pub async fn raw_metrics(&self, name: &str) -> Result<FluxMetrics, LibvirtError> {
+        let rec = self.resolve(name).await?;
+        self.call(Method::GET, &format!("/v1/vms/{}/stats", rec.id), None).await
+    }
+
     pub async fn metrics(&self, name: &str) -> Result<VmMetrics, LibvirtError> {
         let rec = self.resolve(name).await?;
         let m: FluxMetrics = self
