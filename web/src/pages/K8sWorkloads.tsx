@@ -55,6 +55,7 @@ import { formatUserError } from '../utils/apiError'
 import { statusBadgeClasses, statusPillClasses, statusToneClass } from '../utils/semanticColors'
 import { useExpandable } from '../hooks/useExpandable'
 import { ExpandableToggle } from '../components/ui/ExpandableToggle'
+import DraftNumberInput from '../components/DraftNumberInput'
 
 export default function K8sWorkloadsPage() {
   const toast = useToastContext()
@@ -485,12 +486,11 @@ spec:
                     <td className="px-4 py-3 text-[var(--text-secondary)]">{d.metadata.namespace || 'default'}</td>
                     <td className="px-4 py-3 text-[var(--text-secondary)]">{d.status?.readyReplicas ?? 0}/{d.status?.replicas ?? replicaCurrent}</td>
                     <td className="px-4 py-3">
-                      <input
-                        type="number"
+                      <DraftNumberInput
                         aria-label="Replica count"
                         min={0}
                         value={scale}
-                        onChange={(e) => setScaleValue((prev) => ({ ...prev, [key]: Number(e.target.value) }))}
+                        allowZero onValue={(n) => setScaleValue((prev) => ({ ...prev, [key]: n }))}
                         className="w-20 bg-[var(--apple-surface)] border border-[var(--apple-hairline)] rounded px-2 py-1"
                       />
                     </td>

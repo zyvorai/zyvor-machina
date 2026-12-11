@@ -8,6 +8,7 @@ import { MacGlassPanel } from '../platform/mac/PlatformMacUi'
 import { getBpfQuicLb, setBpfQuicLb, type BpfQuicLbMode } from '../../api/bpf'
 import { statusPillClasses } from '../../utils/semanticColors'
 import { Empty, Field, Metrics, headRowCls, rowCls, thCls, useBpfAction, useBpfLoad } from './shared'
+import DraftNumberInput from '../DraftNumberInput'
 
 export default function QuicLbTab() {
   const action = useBpfAction()
@@ -64,13 +65,13 @@ export default function QuicLbTab() {
               <input id="qlb-vip" className="input text-sm w-36 font-mono" value={vip} onChange={(e) => setVip(e.target.value)} />
             </Field>
             <Field label="Port" htmlFor="qlb-port">
-              <input id="qlb-port" type="number" min={1} max={65535} className="input text-sm w-24" value={port} onChange={(e) => setPort(Number(e.target.value))} />
+              <DraftNumberInput id="qlb-port" min={1} max={65535} className="input text-sm w-24" value={port} allowZero onValue={setPort} />
             </Field>
             <Field label="Backends" htmlFor="qlb-be">
               <input id="qlb-be" className="input text-sm w-56 font-mono" placeholder="10.0.0.11, 10.0.0.12" value={backends} onChange={(e) => setBackends(e.target.value)} />
             </Field>
             <Field label="CID length" htmlFor="qlb-cid">
-              <input id="qlb-cid" type="number" min={3} max={20} className="input text-sm w-20" value={cidLen} onChange={(e) => setCidLen(Number(e.target.value))} />
+              <DraftNumberInput id="qlb-cid" min={3} max={20} className="input text-sm w-20" value={cidLen} allowZero onValue={setCidLen} />
             </Field>
             <Field label="Delivery" htmlFor="qlb-mode">
               <select id="qlb-mode" className="input text-sm" value={mode} onChange={(e) => setMode(e.target.value as BpfQuicLbMode)}>

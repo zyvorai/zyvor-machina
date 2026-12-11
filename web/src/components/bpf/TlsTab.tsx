@@ -18,6 +18,7 @@ import {
 } from '../../api/bpf'
 import { formatUserError } from '../../utils/apiError'
 import { Empty, Field, Metrics, headRowCls, rowCls, splitList, thCls, useBpfAction, useBpfLoad } from './shared'
+import DraftNumberInput from '../DraftNumberInput'
 
 export default function TlsTab() {
   const action = useBpfAction()
@@ -68,7 +69,7 @@ export default function TlsTab() {
             <div className="flex flex-wrap items-end gap-4">
               <MacToggle label="ClientHello fingerprints (JA3 / JA4)" checked={c.fingerprints} onChange={(fingerprints) => setC({ ...c, fingerprints })} />
               <Field label="Samples / s" htmlFor="tls-fp-rate">
-                <input id="tls-fp-rate" type="number" min={1} className="input text-sm w-24" value={c.fingerprint_rate} onChange={(e) => setC({ ...c, fingerprint_rate: Math.max(1, Number(e.target.value) || 1) })} />
+                <DraftNumberInput id="tls-fp-rate" min={1} className="input text-sm w-24" value={c.fingerprint_rate} onValue={(n) => setC({ ...c, fingerprint_rate: Math.max(1, n || 1) })} />
               </Field>
             </div>
             <div className="flex flex-wrap items-end gap-4">

@@ -53,6 +53,7 @@ import { useToastContext } from '../../contexts/ToastContext'
 import { formatUserError } from '../../utils/apiError'
 import {statusBadgeClasses, hubLinkClasses} from '../../utils/semanticColors'
 import ModalBackdrop from '../../components/ModalBackdrop'
+import DraftNumberInput from '../../components/DraftNumberInput'
 
 type TabId = 'disks' | 'pools' | 'tiers' | 'sla'
 
@@ -602,7 +603,7 @@ export default function PlatformStorage() {
           </label>
           <label className="block text-sm">
             <span className="text-[var(--text-muted)]">Capacity (GiB)</span>
-            <input type="number" min={1} className="input mt-1 w-full" value={volumeCapacityGb} onChange={(e) => setVolumeCapacityGb(Number(e.target.value))} />
+            <DraftNumberInput min={1} className="input mt-1 w-full" value={volumeCapacityGb} allowZero onValue={setVolumeCapacityGb} />
           </label>
           <label className="block text-sm">
             <span className="text-[var(--text-muted)]">Format</span>
@@ -621,15 +622,15 @@ export default function PlatformStorage() {
         <div className="space-y-4">
           <label className="block text-sm">
             <span className="text-[var(--text-muted)]">RPO (hours)</span>
-            <input type="number" min={1} max={168} className="input mt-1 w-full" value={slaRpo} onChange={(e) => setSlaRpo(Number(e.target.value))} />
+            <DraftNumberInput min={1} max={168} className="input mt-1 w-full" value={slaRpo} allowZero onValue={setSlaRpo} />
           </label>
           <label className="block text-sm">
             <span className="text-[var(--text-muted)]">RTO (hours)</span>
-            <input type="number" min={1} max={72} className="input mt-1 w-full" value={slaRto} onChange={(e) => setSlaRto(Number(e.target.value))} />
+            <DraftNumberInput min={1} max={72} className="input mt-1 w-full" value={slaRto} allowZero onValue={setSlaRto} />
           </label>
           <label className="block text-sm">
             <span className="text-[var(--text-muted)]">Retention (days)</span>
-            <input type="number" min={1} max={365} className="input mt-1 w-full" value={slaRetention} onChange={(e) => setSlaRetention(Number(e.target.value))} />
+            <DraftNumberInput min={1} max={365} className="input mt-1 w-full" value={slaRetention} allowZero onValue={setSlaRetention} />
           </label>
           <button type="button" className="btn-primary text-sm w-full" disabled={slaSaving} onClick={() => void saveSla()}>
             {slaSaving ? 'Saving…' : 'Save SLA'}

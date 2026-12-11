@@ -9,6 +9,7 @@ import { MacGlassPanel, MacSegmentedControl, MacToggle } from '../platform/mac/P
 import { getBpfShield, setBpfShield, type BpfShieldConfig } from '../../api/bpf'
 import { statusPillClasses } from '../../utils/semanticColors'
 import { Empty, Field, Metrics, fmtBytes, splitList, useBpfAction, useBpfLoad } from './shared'
+import DraftNumberInput from '../DraftNumberInput'
 
 const RATES = [
   ['syn_pps', 'SYN pps'],
@@ -73,14 +74,14 @@ export default function ShieldTab() {
               <input id="sh-iface" className="input text-sm font-mono w-40" placeholder="eth0" value={c.iface} onChange={(e) => setC({ ...c, iface: e.target.value.trim() })} />
             </Field>
             <Field label="Burst (s)" htmlFor="sh-burst">
-              <input id="sh-burst" type="number" min={1} max={60} className="input text-sm w-20" value={c.burst_secs} onChange={(e) => setC({ ...c, burst_secs: Number(e.target.value) || 1 })} />
+              <DraftNumberInput id="sh-burst" min={1} max={60} className="input text-sm w-20" value={c.burst_secs} onValue={(n) => setC({ ...c, burst_secs: n || 1 })} />
             </Field>
             <MacToggle label="Protect every destination" checked={c.protect_all} onChange={(protect_all) => setC({ ...c, protect_all })} />
           </div>
           <div className="flex flex-wrap gap-3">
             {RATES.map(([k, label]) => (
               <Field key={k} label={`${label} / source (0 = unlimited)`} htmlFor={`sh-${k}`}>
-                <input id={`sh-${k}`} type="number" min={0} className="input text-sm w-28" value={c[k]} onChange={(e) => setC({ ...c, [k]: Math.max(0, Number(e.target.value) || 0) })} />
+                <DraftNumberInput id={`sh-${k}`} min={0} className="input text-sm w-28" value={c[k]} allowZero onValue={(n) => setC({ ...c, [k]: Math.max(0, n || 0) })} />
               </Field>
             ))}
           </div>

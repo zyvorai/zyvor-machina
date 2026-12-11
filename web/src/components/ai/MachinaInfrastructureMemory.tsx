@@ -15,6 +15,7 @@ import {
 import { useToastContext } from '../../contexts/ToastContext'
 import { formatUserError } from '../../utils/apiError'
 import { hubLinkClasses, statusToneClass } from '../../utils/semanticColors'
+import DraftNumberInput from '../DraftNumberInput'
 
 export default function MachinaInfrastructureMemory() {
   const toast = useToastContext()
@@ -120,13 +121,12 @@ export default function MachinaInfrastructureMemory() {
         <div className="flex flex-wrap items-end gap-3 mb-3">
           <label className="text-xs text-[var(--text-muted)]">
             Hours before
-            <input
-              type="number"
+            <DraftNumberInput
               min={1}
               max={48}
               className="input mt-1 block w-20 text-sm"
               value={hoursBefore}
-              onChange={(e) => setHoursBefore(Number(e.target.value))}
+              allowZero onValue={setHoursBefore}
             />
           </label>
           <button type="button" className="btn-primary text-xs flex items-center gap-1" disabled={busy} onClick={() => void loadChanges()}>

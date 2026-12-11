@@ -36,6 +36,7 @@ import {
 import IdentitySsoPanel from '../components/IdentitySsoPanel'
 import { getMetricsTraces, type HttpTraceSpan } from '../api/metrics'
 import { useConfirmAction } from '../hooks/useConfirmAction'
+import DraftNumberInput from '../components/DraftNumberInput'
 const SETTINGS_TABS = ['roles', 'tokens', 'alerts', 'webhooks', 'schedules', 'notifications', 'snapshots'] as const
 type Tab = (typeof SETTINGS_TABS)[number]
 
@@ -327,21 +328,18 @@ export default function SettingsPage() {
           <div className="grid sm:grid-cols-2 gap-3">
             <div>
               <label className="text-xs text-[var(--text-muted)]">OTLP interval (seconds)</label>
-              <input
+              <DraftNumberInput
                 aria-label="OTLP interval in seconds"
-                type="number"
                 min={30}
                 className="input-field w-full mt-1"
                 value={obsSettings.otlp.interval_secs}
-                onChange={(e) =>
-                  setObsSettings({
+                onValue={(n) => setObsSettings({
                     ...obsSettings,
                     otlp: {
                       ...obsSettings.otlp,
-                      interval_secs: Math.max(30, Number(e.target.value) || 30),
+                      interval_secs: Math.max(30, n || 30),
                     },
-                  })
-                }
+                  })}
               />
             </div>
             <div>

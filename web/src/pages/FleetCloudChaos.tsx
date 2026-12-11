@@ -11,6 +11,7 @@ import FleetCloudFooter from '../components/FleetCloudFooter'
 import ConfirmDialog from '../components/ConfirmDialog'
 import { useToastContext } from '../contexts/ToastContext'
 import { formatUserError } from '../utils/apiError'
+import DraftNumberInput from '../components/DraftNumberInput'
 
 const primary = 'btn btn-primary min-h-11'
 const secondary = 'btn btn-secondary min-h-11'
@@ -52,7 +53,7 @@ function Num({ label, value, onChange, min = 0, max }: { label: string; value: n
   return (
     <label className="text-sm">
       {label}
-      <input className={input} type="number" min={min} max={max} value={value} aria-label={label} onChange={(e) => onChange(Number(e.target.value))} />
+      <DraftNumberInput className={input} min={min} max={max} value={value} aria-label={label} allowZero onValue={(n) => onChange(n)} />
     </label>
   )
 }

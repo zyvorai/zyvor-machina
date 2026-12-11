@@ -4,6 +4,7 @@
 import { useState } from 'react'
 import { createVMWithProgress, type CreateVmRequest } from '../../api/vm'
 import { formatUserError } from '../../utils/apiError'
+import DraftNumberInput from '../DraftNumberInput'
 
 export const FLUXVM_HYPERVISORS = ['auto', 'qemu', 'cloud-hypervisor', 'firecracker', 'flux-vm'] as const
 
@@ -174,15 +175,15 @@ export default function FluxvmCreatePanel({ initialName = '', defaultHypervisor,
         </div>
         <div>
           <label htmlFor="fluxvm-vcpus" className="block text-sm text-[var(--text-muted)] mb-1">vCPUs</label>
-          <input id="fluxvm-vcpus" type="number" min={1} max={255} value={vcpus} onChange={(e) => setVcpus(Math.max(1, Number(e.target.value) || 1))} className="input-field w-full text-sm" />
+          <DraftNumberInput id="fluxvm-vcpus" min={1} max={255} value={vcpus} onValue={(n) => setVcpus(Math.max(1, n || 1))} className="input-field w-full text-sm" />
         </div>
         <div>
           <label htmlFor="fluxvm-memory" className="block text-sm text-[var(--text-muted)] mb-1">Memory (MiB)</label>
-          <input id="fluxvm-memory" type="number" min={128} step={128} value={memoryMb} onChange={(e) => setMemoryMb(Math.max(128, Number(e.target.value) || 128))} className="input-field w-full text-sm" />
+          <DraftNumberInput id="fluxvm-memory" min={128} step={128} value={memoryMb} onValue={(n) => setMemoryMb(Math.max(128, n || 128))} className="input-field w-full text-sm" />
         </div>
         <div>
           <label htmlFor="fluxvm-disk" className="block text-sm text-[var(--text-muted)] mb-1">Disk (GiB, 0 = image size)</label>
-          <input id="fluxvm-disk" type="number" min={0} value={diskGb} onChange={(e) => setDiskGb(Math.max(0, Number(e.target.value) || 0))} className="input-field w-full text-sm" />
+          <DraftNumberInput id="fluxvm-disk" min={0} value={diskGb} allowZero onValue={(n) => setDiskGb(Math.max(0, n || 0))} className="input-field w-full text-sm" />
         </div>
         <div>
           <label htmlFor="fluxvm-hypervisor" className="block text-sm text-[var(--text-muted)] mb-1">Hypervisor</label>
