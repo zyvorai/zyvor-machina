@@ -2,13 +2,17 @@
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
 import { describe, expect, it } from 'vitest'
-import { activityHubHref, hubHrefForTier, operationsHubHref, tasksHubHref } from './platformHubLinks'
+import { activityHubHref, failedTasksHref, hubHrefForTier, operationsHubHref, tasksHubHref } from './platformHubLinks'
 
 describe('platformHubLinks', () => {
   it('routes Normal tier to notification center', () => {
     expect(operationsHubHref('normal')).toBe('/platform/notifications')
     expect(tasksHubHref('normal')).toBe('/platform/notifications')
     expect(activityHubHref('normal')).toBe('/platform/notifications')
+  })
+
+  it('sends the failed-task badge to the Tasks page on every tier', () => {
+    expect(failedTasksHref()).toBe('/platform/tasks')
   })
 
   it('routes Power and Advanced tiers to hub pages', () => {

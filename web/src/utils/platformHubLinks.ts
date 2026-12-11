@@ -10,6 +10,15 @@ export function operationsHubHref(tier: PlatformDesktopTier): string {
   return tierAtLeast(tier, 'power') ? '/platform/operations' : '/platform/notifications'
 }
 
+/**
+ * Where the top bar's "N failed tasks" badge goes: the Tasks page, on every tier. Its "Needs attention"
+ * panel lists the failures and acknowledges them; the Alerts page (the Normal-tier operations hub) shows
+ * neither, so a Normal-tier user could not see or clear what the badge counts.
+ */
+export function failedTasksHref(): string {
+  return '/platform/tasks'
+}
+
 /** Task list entry — full tasks on Power+, alerts fallback on Normal. */
 export function tasksHubHref(tier: PlatformDesktopTier): string {
   return tierAtLeast(tier, 'power') ? '/platform/tasks' : '/platform/notifications'
