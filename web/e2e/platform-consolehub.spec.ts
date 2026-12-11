@@ -11,7 +11,7 @@ test.describe('Platform ConsoleHub', () => {
   })
 
   test('opens Cinema mode by default from VM detail', async ({ page }) => {
-    await page.goto('/platform/vms/v1')
+    await page.goto('/platform/vms/00000000-0000-4000-8000-0000000000a1')
     await expect(page.locator('h1').filter({ hasText: 'vm-1' })).toBeVisible({ timeout: 15_000 })
     await page.getByRole('link', { name: /Open Cinema/i }).first().click()
     await expect(page).toHaveURL(/\/platform\/vms\/v1\/consolehub/)
@@ -20,25 +20,25 @@ test.describe('Platform ConsoleHub', () => {
   })
 
   test('legacy /console redirects to consolehub', async ({ page }) => {
-    await page.goto('/platform/vms/v1/console')
+    await page.goto('/platform/vms/00000000-0000-4000-8000-0000000000a1/console')
     await expect(page).toHaveURL(/\/platform\/vms\/v1\/consolehub/)
   })
 
   test('Cinema shows access note pill instead of checklist', async ({ page }) => {
-    await page.goto('/platform/vms/v1/consolehub')
+    await page.goto('/platform/vms/00000000-0000-4000-8000-0000000000a1/consolehub')
     await expect(page.getByTestId('cinema-shell')).toBeVisible({ timeout: 15_000 })
     await expect(page.getByTestId('access-note-pill')).toBeVisible()
     await expect(page.getByTestId('vm-laptop-access-checklist')).toHaveCount(0)
   })
 
   test('Cinema control strip and Ops Shelf handle', async ({ page }) => {
-    await page.goto('/platform/vms/v1/consolehub')
+    await page.goto('/platform/vms/00000000-0000-4000-8000-0000000000a1/consolehub')
     await expect(page.getByTestId('cinema-control-strip')).toBeVisible({ timeout: 15_000 })
     await expect(page.getByTestId('ops-shelf-handle')).toBeVisible()
   })
 
   test('Studio mode shows lens bar and serial recovery', async ({ page }) => {
-    await page.goto('/platform/vms/v1/consolehub?mode=studio')
+    await page.goto('/platform/vms/00000000-0000-4000-8000-0000000000a1/consolehub?mode=studio')
     await expect(page.getByTestId('studio-layout')).toBeVisible({ timeout: 15_000 })
     await page.getByRole('button', { name: 'Serial' }).first().click()
     await expect(page.getByTestId('console-login-recovery')).toBeVisible()
@@ -51,14 +51,14 @@ test.describe('Platform ConsoleHub', () => {
   })
 
   test('Studio shell lens shows guest access banners', async ({ page }) => {
-    await page.goto('/platform/vms/v1/consolehub?mode=studio')
+    await page.goto('/platform/vms/00000000-0000-4000-8000-0000000000a1/consolehub?mode=studio')
     await page.getByRole('button', { name: 'Shell' }).first().click()
     await expect(page.getByTestId('guest-access-banner')).toBeVisible({ timeout: 15_000 })
     await expect(page.getByTestId('shell-access-banner')).toBeVisible()
   })
 
   test('Ops Shelf opens from cinema handle', async ({ page }) => {
-    await page.goto('/platform/vms/v1/consolehub')
+    await page.goto('/platform/vms/00000000-0000-4000-8000-0000000000a1/consolehub')
     await expect(page.getByTestId('cinema-shell')).toBeVisible({ timeout: 15_000 })
     await page.getByTestId('ops-shelf-handle').click()
     const panel = page.getByTestId('ops-shelf')
@@ -86,7 +86,7 @@ test.describe('Platform ConsoleHub', () => {
   })
 
   test('Cinema control strip hides after idle', async ({ page }) => {
-    await page.goto('/platform/vms/v1/consolehub')
+    await page.goto('/platform/vms/00000000-0000-4000-8000-0000000000a1/consolehub')
     await expect(page.getByTestId('cinema-control-strip')).toBeVisible({ timeout: 15_000 })
     await expect(page.getByTestId('cinema-control-strip')).toHaveAttribute('data-idle', 'false')
     await page.waitForTimeout(4000)
@@ -97,27 +97,27 @@ test.describe('Platform ConsoleHub', () => {
     await page.addInitScript(() => {
       localStorage.setItem('machina-console-mode:v1', 'studio')
     })
-    await page.goto('/platform/vms/v1/consolehub')
+    await page.goto('/platform/vms/00000000-0000-4000-8000-0000000000a1/consolehub')
     await expect(page).toHaveURL(/mode=studio/, { timeout: 15_000 })
     await expect(page.getByTestId('studio-layout')).toBeVisible({ timeout: 15_000 })
   })
 
   test('Cinema shows recording watermark when policy enabled', async ({ page }) => {
-    await page.goto('/platform/vms/v1/consolehub')
+    await page.goto('/platform/vms/00000000-0000-4000-8000-0000000000a1/consolehub')
     await expect(page.getByTestId('cinema-shell')).toBeVisible({ timeout: 15_000 })
     await expect(page.getByTestId('cinema-recording-badge')).toBeVisible()
     await expect(page.getByTestId('console-watermark')).toBeVisible()
   })
 
   test('spectator link enables read-only Cinema badges', async ({ page }) => {
-    await page.goto('/platform/vms/v1/consolehub?spectator=mock-spectator&session=00000000-0000-4000-8000-000000000002')
+    await page.goto('/platform/vms/00000000-0000-4000-8000-0000000000a1/consolehub?spectator=mock-spectator&session=00000000-0000-4000-8000-000000000002')
     await expect(page.getByTestId('cinema-shell')).toBeVisible({ timeout: 15_000 })
     await expect(page.getByTestId('cinema-readonly-badge')).toBeVisible({ timeout: 15_000 })
     await expect(page.getByTestId('console-watermark')).toContainText('Read-only', { timeout: 15_000 })
   })
 
   test('Ops Shelf break-glass starts recorded session', async ({ page }) => {
-    await page.goto('/platform/vms/v1/consolehub')
+    await page.goto('/platform/vms/00000000-0000-4000-8000-0000000000a1/consolehub')
     await expect(page.getByTestId('cinema-shell')).toBeVisible({ timeout: 15_000 })
     await page.getByTestId('ops-shelf-handle').click()
     const panel = page.getByTestId('ops-shelf')
@@ -129,7 +129,7 @@ test.describe('Platform ConsoleHub', () => {
 
   test('Share view copies collaborative spectator link', async ({ page, context }) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write'])
-    await page.goto('/platform/vms/v1/consolehub')
+    await page.goto('/platform/vms/00000000-0000-4000-8000-0000000000a1/consolehub')
     await expect(page.getByTestId('cinema-shell')).toBeVisible({ timeout: 15_000 })
     await page.mouse.move(640, 480)
     await page.getByTestId('cinema-more').click()
@@ -140,7 +140,7 @@ test.describe('Platform ConsoleHub', () => {
   })
 
   test('Ops Shelf session history shows replay for recorded sessions', async ({ page }) => {
-    await page.goto('/platform/vms/v1/consolehub')
+    await page.goto('/platform/vms/00000000-0000-4000-8000-0000000000a1/consolehub')
     await expect(page.getByTestId('cinema-shell')).toBeVisible({ timeout: 15_000 })
     await page.getByTestId('ops-shelf-handle').click()
     await expect(page.getByTestId('consolehub-replay-00000000')).toBeVisible()
@@ -148,7 +148,7 @@ test.describe('Platform ConsoleHub', () => {
 
   test('Cinema clipboard panel opens from control strip', async ({ page, context }) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write'])
-    await page.goto('/platform/vms/v1/consolehub')
+    await page.goto('/platform/vms/00000000-0000-4000-8000-0000000000a1/consolehub')
     await expect(page.getByTestId('cinema-control-strip')).toBeVisible({ timeout: 15_000 })
     // Move mouse and wait for idle timeout to reset before checking state
     await page.mouse.move(640, 480)
@@ -160,7 +160,7 @@ test.describe('Platform ConsoleHub', () => {
   })
 
   test('Ops Shelf file transfer panel builds scp guidance', async ({ page }) => {
-    await page.goto('/platform/vms/v1/consolehub')
+    await page.goto('/platform/vms/00000000-0000-4000-8000-0000000000a1/consolehub')
     await expect(page.getByTestId('cinema-shell')).toBeVisible({ timeout: 15_000 })
     await page.getByTestId('ops-shelf-handle').click()
     await expect(page.getByTestId('ops-shelf-file-transfer')).toBeVisible()
@@ -176,7 +176,7 @@ test.describe('Platform ConsoleHub', () => {
   })
 
   test('Cinema multi-monitor chips appear for ultra-wide guest', async ({ page }) => {
-    await page.goto('/platform/vms/v1/consolehub')
+    await page.goto('/platform/vms/00000000-0000-4000-8000-0000000000a1/consolehub')
     await expect(page.getByTestId('cinema-control-strip')).toBeVisible({ timeout: 15_000 })
     await page.evaluate(() => {
       window.dispatchEvent(
@@ -192,7 +192,7 @@ test.describe('Platform ConsoleHub', () => {
 
   test('Cinema Hardware button opens libvirt hardware drawer', async ({ page }) => {
     const summaryReady = page.waitForResponse((r) => r.url().includes('/hardware-summary') && r.ok())
-    await page.goto('/platform/vms/v1/consolehub')
+    await page.goto('/platform/vms/00000000-0000-4000-8000-0000000000a1/consolehub')
     await summaryReady
     await expect(page.getByTestId('cinema-control-strip')).toBeVisible({ timeout: 15_000 })
     await page.mouse.move(640, 480)
@@ -209,7 +209,7 @@ test.describe('Platform ConsoleHub', () => {
 
   test('Hardware drawer runs compatibility check', async ({ page }) => {
     const summaryReady = page.waitForResponse((r) => r.url().includes('/hardware-summary') && r.ok())
-    await page.goto('/platform/vms/v1/consolehub')
+    await page.goto('/platform/vms/00000000-0000-4000-8000-0000000000a1/consolehub')
     await summaryReady
     await expect(page.getByTestId('cinema-control-strip')).toBeVisible({ timeout: 15_000 })
     await page.mouse.move(640, 480)
@@ -231,7 +231,7 @@ test.describe('Platform ConsoleHub', () => {
   test('Hardware drawer opens attach device browser', async ({ page }) => {
     const summaryReady = page.waitForResponse((r) => r.url().includes('/hardware-summary') && r.ok())
     const domainReady = page.waitForResponse((r) => r.url().includes('/domain-xml') && r.ok())
-    await page.goto('/platform/vms/v1/consolehub')
+    await page.goto('/platform/vms/00000000-0000-4000-8000-0000000000a1/consolehub')
     await summaryReady
     await domainReady
     await expect(page.getByTestId('cinema-control-strip')).toBeVisible({ timeout: 15_000 })
@@ -280,7 +280,7 @@ test.describe('Platform ConsoleHub', () => {
   })
 
   test('VM detail Hardware tab and action bar button', async ({ page }) => {
-    await page.goto('/platform/vms/v1')
+    await page.goto('/platform/vms/00000000-0000-4000-8000-0000000000a1')
     await expect(page.getByTestId('vm-detail-hardware')).toBeVisible({ timeout: 20_000 })
     await page.getByRole('tab', { name: 'Hardware' }).click()
     await expect(page.getByTestId('vm-hardware-tab')).toBeVisible({ timeout: 15_000 })

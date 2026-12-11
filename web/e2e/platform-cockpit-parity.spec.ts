@@ -12,7 +12,7 @@ test.describe('Cockpit parity surfaces (mock)', () => {
   })
 
   test('VM overview compute panel opens CPU topology modal', async ({ page }) => {
-    await page.goto('/platform/vms/v1')
+    await page.goto('/platform/vms/00000000-0000-4000-8000-0000000000a1')
     await expect(page.getByRole('heading', { name: 'vm-1' }).first()).toBeVisible({ timeout: 15_000 })
     await expect(page.getByRole('heading', { name: 'Compute' })).toBeVisible()
     await expect(page.getByText('1×2×1')).toBeVisible({ timeout: 10_000 })
@@ -22,7 +22,7 @@ test.describe('Cockpit parity surfaces (mock)', () => {
   })
 
   test('VM overview shows hypervisor resources panel', async ({ page }) => {
-    await page.goto('/platform/vms/v1')
+    await page.goto('/platform/vms/00000000-0000-4000-8000-0000000000a1')
     await expect(page.getByRole('heading', { name: 'vm-1' }).first()).toBeVisible({ timeout: 15_000 })
     await expect(page.getByRole('heading', { name: 'Live usage' })).toBeVisible()
     await expect(page.getByRole('heading', { name: 'Compute' })).toBeVisible()
@@ -48,7 +48,7 @@ test.describe('Cockpit parity surfaces (mock)', () => {
   })
 
   test('Snapshots panel loads with precheck API', async ({ page }) => {
-    await page.goto('/platform/vms/v1')
+    await page.goto('/platform/vms/00000000-0000-4000-8000-0000000000a1')
     // Scoped to the detail-page tab strip: GlobalBar now also has its own "More" nav-group button.
     await page.locator('#platform-detail-tabs').getByRole('button', { name: 'More' }).click()
     await page.getByRole('menuitem', { name: 'Snapshots', exact: true }).click()
@@ -56,7 +56,7 @@ test.describe('Cockpit parity surfaces (mock)', () => {
   })
 
   test('VM overview shows live CPU and memory usage bars', async ({ page }) => {
-    await page.goto('/platform/vms/v1')
+    await page.goto('/platform/vms/00000000-0000-4000-8000-0000000000a1')
     await expect(page.getByTestId('vm-usage-bars')).toBeVisible({ timeout: 15_000 })
     await expect(page.getByTestId('vm-usage-cpu')).toBeVisible()
     await expect(page.getByTestId('vm-usage-memory')).toBeVisible()
@@ -104,7 +104,7 @@ test.describe('Cockpit parity surfaces (mock)', () => {
   })
 
   test('VM settings shows storage live-migration fields', async ({ page }) => {
-    await page.goto('/platform/vms/v1')
+    await page.goto('/platform/vms/00000000-0000-4000-8000-0000000000a1')
     await page.locator('#platform-detail-tabs').getByRole('button', { name: 'More' }).click()
     await page.getByRole('menuitem', { name: 'Settings', exact: true }).click()
     await expect(page.getByTestId('vm-migrate-panel')).toBeVisible({ timeout: 15_000 })
