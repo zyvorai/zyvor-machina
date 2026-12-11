@@ -181,6 +181,9 @@ pub(super) fn uses_local_endpoint(kind: &str) -> bool {
 pub(super) fn unusable_kind(resolved: &ResolvedProvider) -> Option<&'static str> {
     match resolved.kind.as_str() {
         "azure_openai" => Some("azure_openai was removed (local-first); use ollama, vllm or openai_compatible"),
+        "bedrock" if resolved.base_url.trim().is_empty() => Some(
+            "bedrock needs its regional endpoint as the base URL, e.g. https://bedrock-runtime.us-east-1.amazonaws.com/openai/v1, with a Bedrock API key",
+        ),
         "meta" | "qwen" if resolved.base_url.trim().is_empty() => {
             Some("this provider kind has no built-in endpoint; set a base URL (or use openai_compatible)")
         }
@@ -377,5 +380,38 @@ mod local_first_tests {
         assert!(unusable_kind(&p("meta", "http://127.0.0.1:8000")).is_none());
         assert!(unusable_kind(&p("ollama", "")).is_none());
         assert!(unusable_kind(&p("openai", "")).is_none());
+    }
+}
+
+#[cfg(test)]
+mod bedrock_tests {
+    use super::*;
+
+    fn bedrock(base_url: &str) -> ResolvedProvider {
+        ResolvedProvider {
+            provider_id: uuid::Uuid::nil(),
+            kind: "bedrock".into(),
+            base_url: base_url.into(),
+            org_id: String::new(),
+            deployment_name: String::new(),
+            api_key: "k".into(),
+            model_id: "openai.gpt-oss-120b-1:0".into(),
+        }
+    }
+
+    #[test]
+    fn bedrock_without_a_base_url_is_refused_so_its_key_never_goes_to_openai() {
+        assert!(unusable_kind(&bedrock("")).is_some());
+        assert!(unusable_kind(&bedrock("  ")).is_some());
+    }
+
+    #[test]
+    fn bedrock_uses_its_regional_openai_endpoint() {
+        let r = bedrock("https://bedrock-runtime.us-east-1.amazonaws.com/openai/v1");
+        assert!(unusable_kind(&r).is_none());
+        assert_eq!(
+            openai_base(&r),
+            "https://bedrock-runtime.us-east-1.amazonaws.com/openai/v1/chat/completions"
+        );
     }
 }

@@ -26,7 +26,7 @@ import { formatUserError } from '../../utils/apiError'
 // Local engines first: Machina is local-first and works without any hosted key.
 const PROVIDER_KINDS = [
   'ollama', 'vllm', 'openai_compatible',
-  'openai', 'anthropic', 'google', 'xai', 'deepseek', 'mistral',
+  'openai', 'anthropic', 'google', 'xai', 'deepseek', 'mistral', 'bedrock',
 ]
 
 const TASK_CLASS_LABELS: Record<string, string> = {

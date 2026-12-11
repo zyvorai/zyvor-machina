@@ -54,7 +54,7 @@ Older controllers lack them; the UI hides the section rather than erroring.
 Zyra approvals → **Ask Zyra to take care of something**. `POST /api/v1/ai/agent/run {prompt}` runs a bounded
 tool-calling loop (max 6 steps) over your configured provider (Anthropic, or OpenAI-compatible incl. Ollama).
 
-- **Read tools:** `list_vms`, `list_hosts`, `recent_events`, `find_idle_vms` (idle ≥ 24 h: CPU average < 5%, never > 25%, with monthly cost), `plan_environment` (machines, sizing, storage, monthly cost for a described environment).
+- **Read tools:** `list_vms`, `list_hosts`, `recent_events`, `find_idle_vms` (idle ≥ 24 h: CPU average < 5%, never > 25%, with monthly cost), `plan_environment` (machines, sizing, storage, monthly cost for a described environment), `get_guest_snapshot` (what the guest agent inside one machine reports: OS, addresses, users, filesystems, clock drift, cloud-init, problems; read-only, cached briefly).
 - **Write tool:** `propose_action` (`start_vm`, `stop_vm`, `enable_ha`, `create_backup`, `install_guest_tools`, `create_environment`). It only
   **queues** an item in the approval queue with risk "Review required" (so autopilot never auto-runs it) and source
   `zyra-agent`. Nothing changes until a person approves it, and execution is audited like any other action.
