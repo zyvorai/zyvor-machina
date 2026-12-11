@@ -14,14 +14,14 @@ test.describe('Platform ConsoleHub', () => {
     await page.goto('/platform/vms/00000000-0000-4000-8000-0000000000a1')
     await expect(page.locator('h1').filter({ hasText: 'vm-1' })).toBeVisible({ timeout: 15_000 })
     await page.getByRole('link', { name: /Open Cinema/i }).first().click()
-    await expect(page).toHaveURL(/\/platform\/vms\/v1\/consolehub/)
+    await expect(page).toHaveURL(/\/platform\/vms\/00000000-0000-4000-8000-0000000000a1\/consolehub/)
     await expect(page.getByTestId('cinema-shell')).toBeVisible({ timeout: 15_000 })
     await expect(page.getByText('Machina Cinema')).toBeVisible()
   })
 
   test('legacy /console redirects to consolehub', async ({ page }) => {
     await page.goto('/platform/vms/00000000-0000-4000-8000-0000000000a1/console')
-    await expect(page).toHaveURL(/\/platform\/vms\/v1\/consolehub/)
+    await expect(page).toHaveURL(/\/platform\/vms\/00000000-0000-4000-8000-0000000000a1\/consolehub/)
   })
 
   test('Cinema shows access note pill instead of checklist', async ({ page }) => {
@@ -70,14 +70,14 @@ test.describe('Platform ConsoleHub', () => {
   })
 
   test('KubeVirt VM serial in studio uses native console', async ({ page }) => {
-    await page.goto('/platform/vms/kv1/consolehub?mode=studio')
+    await page.goto('/platform/vms/00000000-0000-4000-8000-0000000000a2/consolehub?mode=studio')
     await expect(page.getByText('kv-vm-1').first()).toBeVisible({ timeout: 15_000 })
     await page.getByRole('button', { name: 'Serial' }).first().click()
     await expect(page.getByTestId('kubevirt-serial-console')).toBeVisible({ timeout: 15_000 })
   })
 
   test('SPICE VM shows WebRTC in cinema protocol chips', async ({ page }) => {
-    await page.goto('/platform/vms/sp1/consolehub')
+    await page.goto('/platform/vms/00000000-0000-4000-8000-0000000000a3/consolehub')
     await expect(page.getByTestId('cinema-shell')).toBeVisible({ timeout: 15_000 })
     await page.getByRole('button', { name: 'webrtc spice', exact: true }).click()
     await expect(page.getByTestId('webrtc-spice-console')).toBeVisible({ timeout: 15_000 })
@@ -167,7 +167,7 @@ test.describe('Platform ConsoleHub', () => {
   })
 
   test('SPICE Cinema enables browser audio on iframe', async ({ page }) => {
-    await page.goto('/platform/vms/sp1/consolehub')
+    await page.goto('/platform/vms/00000000-0000-4000-8000-0000000000a3/consolehub')
     await expect(page.getByTestId('cinema-shell')).toBeVisible({ timeout: 15_000 })
     await page.getByRole('button', { name: 'webrtc spice', exact: true }).click()
     await expect(page.getByTestId('webrtc-spice-console')).toBeVisible({ timeout: 15_000 })
@@ -254,7 +254,7 @@ test.describe('Platform ConsoleHub', () => {
   })
 
   test('KubeVirt VM detail shows read-only Hardware tab', async ({ page }) => {
-    await page.goto('/platform/vms/kv1')
+    await page.goto('/platform/vms/00000000-0000-4000-8000-0000000000a2')
     // Two "Open Cinema" links coexist by design here: the kubevirt header action and
     // VmConsoleHeroPreview's own CTA (rendered on the overview tab for every VM).
     await expect(page.getByRole('link', { name: /Open Cinema/i }).first()).toBeVisible({ timeout: 15_000 })
@@ -269,7 +269,7 @@ test.describe('Platform ConsoleHub', () => {
   })
 
   test('KubeVirt Cinema Hardware button opens read-only drawer', async ({ page }) => {
-    await page.goto('/platform/vms/kv1/consolehub?mode=cinema')
+    await page.goto('/platform/vms/00000000-0000-4000-8000-0000000000a2/consolehub?mode=cinema')
     await expect(page.getByTestId('cinema-control-strip')).toBeVisible({ timeout: 15_000 })
     await page.mouse.move(640, 480)
     await page.getByTestId('cinema-hardware').click()
