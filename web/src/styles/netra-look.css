@@ -1204,3 +1204,27 @@ html[data-theme='tahoe-light'] :is([class~='text-red-700'], [class*='text-red-70
 body:has(h1:not([data-route-heading])) h1[data-route-heading] {
   display: none;
 }
+
+/* The Console Hub stage is always dark (#0a0a0c) whatever the page theme. Controls inside it
+   (serial toolbar, access banner, secondary buttons) use the page's light-theme tokens, which came out
+   near-black on near-black. Scope the dark palette to the stage so they stay readable. */
+.console-stage-dark {
+  --text-primary: #f5f5f7;
+  --text-secondary: #d2d2d7;
+  --text-muted: #a1a1a6;
+  --apple-fill-tertiary: rgba(255, 255, 255, 0.08);
+  --apple-hairline: rgba(255, 255, 255, 0.16);
+  --surface-hover: rgba(255, 255, 255, 0.12);
+  color: #f5f5f7;
+}
+.console-stage-dark .btn-secondary {
+  color: #f5f5f7;
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.24);
+}
+.console-stage-dark .btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+.console-stage-dark [data-testid="guest-access-banner"] {
+  color: #fde7b0;
+}
