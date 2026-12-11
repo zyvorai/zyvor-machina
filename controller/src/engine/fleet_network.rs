@@ -67,10 +67,9 @@ pub async fn overview(pool: &DbPool) -> anyhow::Result<FleetNetworkOverview> {
 
     Ok(FleetNetworkOverview {
         summary: format!(
-            "{} · {} network(s) · {} segment(s) · {} IPAM pool(s) · {} host(s) online",
+            "{} · {} network(s) · {} IPAM pool(s) · {} host(s) online",
             segments.summary,
             network_count,
-            seg_items.len(),
             ipam_pool_count,
             hosts_online
         ),

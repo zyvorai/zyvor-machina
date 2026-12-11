@@ -1,8 +1,8 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
-use serde::Serialize;
 use crate::db::DbPool;
+use serde::Serialize;
 
 #[derive(Debug, Clone, Serialize)]
 pub struct DiagnoseHypothesis {
@@ -57,28 +57,22 @@ pub async fn diagnose(pool: &DbPool, query: &str) -> anyhow::Result<KnowledgeDia
 
     let mut hypotheses = Vec::new();
 
-    if ql.contains("slow")
+    // A hypothesis is only offered when the data supports it. Words like "slow" or "billing" in a question are
+    // not evidence of anything: with no VM above 85% CPU this says nothing and the search fallback answers instead.
+    if (ql.contains("slow")
         || ql.contains("latency")
         || ql.contains("billing")
-        || ql.contains("payment")
+        || ql.contains("payment"))
+        && high_cpu_vms > 0
     {
         hypotheses.push(DiagnoseHypothesis {
-            title: "Database or API saturation".into(),
-            confidence: 0.78,
+            title: "Hotspot VMs consuming CPU".into(),
+            confidence: 0.65,
             evidence: format!(
-                "{related_vm_count} matching VM(s); {failed_task_count} recent failed tasks"
+                "{high_cpu_vms} VM(s) above 85% CPU; {related_vm_count} VM(s) match the query"
             ),
-            action: "Check VM metrics, storage pool free space, and network path to DB tier."
-                .into(),
+            action: "Open Zyra SRE on the top consumers; consider rebalancing.".into(),
         });
-        if high_cpu_vms > 0 {
-            hypotheses.push(DiagnoseHypothesis {
-                title: "Hotspot VMs consuming CPU".into(),
-                confidence: 0.65,
-                evidence: format!("{high_cpu_vms} VM(s) above 85% CPU"),
-                action: "Open Zyra SRE on top consumers; consider rebalance.".into(),
-            });
-        }
     }
 
     if ql.contains("down") || ql.contains("unreachable") || ql.contains("offline") {
@@ -112,4 +106,27 @@ pub async fn diagnose(pool: &DbPool, query: &str) -> anyhow::Result<KnowledgeDia
         related_vm_count,
         failed_task_count,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[tokio::test]
+    async fn a_latency_word_alone_is_not_a_diagnosis() {
+        let pool = crate::db::testing::pool().await;
+        for q in ["payments are slow", "billing latency"] {
+            let d = diagnose(&pool, q).await.unwrap();
+            assert!(
+                d.hypotheses
+                    .iter()
+                    .all(|h| h.title != "Database or API saturation"),
+                "{q}: {:?}",
+                d.hypotheses.iter().map(|h| &h.title).collect::<Vec<_>>()
+            );
+            assert_eq!(d.hypotheses.len(), 1, "{q}");
+            assert_eq!(d.hypotheses[0].title, "Infrastructure search correlation");
+            assert!(d.hypotheses[0].confidence < 0.6);
+        }
+    }
 }
