@@ -4,13 +4,16 @@
 //! FluxVM backend glue: client from `[fluxvm]`, fail-soft listing for the merged
 //! VM list, and `GET /api/v1/fluxvm/status` for the UI.
 
-use axum::routing::get;
+use axum::extract::{Extension, Path};
+use axum::routing::{delete, get, post};
 use axum::{Json, Router};
 use machina_core::fluxvm::FluxvmClient;
 use machina_core::{LibvirtError, LibvirtManager, MachinaConfig, VmInfo};
 use serde_json::{json, Value};
 
-use crate::error::AppError;
+use crate::auth::{require_write, RequestActor};
+use crate::error::{ok_json, AppError};
+use crate::vm_events;
 
 pub(crate) type Upstream =
     tokio_tungstenite::WebSocketStream<tokio_tungstenite::MaybeTlsStream<tokio::net::TcpStream>>;
@@ -198,6 +201,111 @@ async fn fluxvm_status() -> Json<Value> {
     Json(out)
 }
 
+/// `POST /vms/{name}/fluxvm/kill` — kill the VMM at once, no guest shutdown.
+async fn fluxvm_kill(
+    Extension(actor): Extension<RequestActor>,
+    Path(name): Path<String>,
+) -> Result<Json<Value>, AppError> {
+    require_write(&actor, "vms:write")?;
+    client()?.kill(&name).await?;
+    vm_events::emit_vm_stopped(&name);
+    Ok(ok_json("killed", &name))
+}
+
+/// `POST /vms/{name}/fluxvm/hibernate` — save RAM and device state, stop; `start` resumes.
+async fn fluxvm_hibernate(
+    Extension(actor): Extension<RequestActor>,
+    Path(name): Path<String>,
+) -> Result<Json<Value>, AppError> {
+    require_write(&actor, "vms:write")?;
+    client()?.hibernate(&name).await?;
+    vm_events::emit_vm_stopped(&name);
+    Ok(ok_json("hibernated", &name))
+}
+
+/// `DELETE /vms/{name}/fluxvm/hibernation` — drop the saved state; the next start boots from disk.
+async fn fluxvm_discard_hibernation(
+    Extension(actor): Extension<RequestActor>,
+    Path(name): Path<String>,
+) -> Result<Json<Value>, AppError> {
+    require_write(&actor, "vms:write")?;
+    client()?.discard_hibernation(&name).await?;
+    Ok(ok_json("hibernation_discarded", &name))
+}
+
+/// `POST /vms/{name}/fluxvm/freeze` — cgroup v2 freezer: a kernel-level stop that works
+/// when the VMM's control socket is unresponsive (unlike `pause`).
+async fn fluxvm_freeze(
+    Extension(actor): Extension<RequestActor>,
+    Path(name): Path<String>,
+) -> Result<Json<Value>, AppError> {
+    require_write(&actor, "vms:write")?;
+    client()?.freeze(&name).await?;
+    Ok(ok_json("frozen", &name))
+}
+
+async fn fluxvm_thaw(
+    Extension(actor): Extension<RequestActor>,
+    Path(name): Path<String>,
+) -> Result<Json<Value>, AppError> {
+    require_write(&actor, "vms:write")?;
+    client()?.thaw(&name).await?;
+    Ok(ok_json("thawed", &name))
+}
+
+async fn fluxvm_frozen(Path(name): Path<String>) -> Result<Json<Value>, AppError> {
+    Ok(Json(client()?.frozen(&name).await?))
+}
+
+/// `POST /vms/{name}/fluxvm/resources` — cgroup v2 limits; only the fields sent change.
+async fn fluxvm_resources(
+    Extension(actor): Extension<RequestActor>,
+    Path(name): Path<String>,
+    Json(patch): Json<machina_core::fluxvm::ResourcePatch>,
+) -> Result<Json<Value>, AppError> {
+    require_write(&actor, "vms:write")?;
+    Ok(Json(client()?.set_resources(&name, &patch).await?))
+}
+
+#[derive(serde::Deserialize)]
+struct StartFromSnapshotBody {
+    tag: String,
+}
+
+/// `POST /vms/{name}/fluxvm/start-from-snapshot` `{tag}` — resume from a snapshot with
+/// saved memory, or boot cold from a disk-only one.
+async fn fluxvm_start_from_snapshot(
+    Extension(actor): Extension<RequestActor>,
+    Path(name): Path<String>,
+    Json(body): Json<StartFromSnapshotBody>,
+) -> Result<Json<Value>, AppError> {
+    require_write(&actor, "vms:write")?;
+    let tag = body.tag.trim();
+    if tag.is_empty() {
+        return Err(AppError::from(LibvirtError::Invalid(
+            "snapshot tag is required".into(),
+        )));
+    }
+    client()?.start_from_snapshot(&name, tag).await?;
+    vm_events::emit_vm_started(&name);
+    Ok(ok_json("started", &name))
+}
+
 pub fn fluxvm_routes() -> Router<LibvirtManager> {
-    Router::new().route("/fluxvm/status", get(fluxvm_status))
+    Router::new()
+        .route("/fluxvm/status", get(fluxvm_status))
+        .route("/vms/{name}/fluxvm/kill", post(fluxvm_kill))
+        .route("/vms/{name}/fluxvm/hibernate", post(fluxvm_hibernate))
+        .route(
+            "/vms/{name}/fluxvm/hibernation",
+            delete(fluxvm_discard_hibernation),
+        )
+        .route("/vms/{name}/fluxvm/freeze", post(fluxvm_freeze))
+        .route("/vms/{name}/fluxvm/thaw", post(fluxvm_thaw))
+        .route("/vms/{name}/fluxvm/frozen", get(fluxvm_frozen))
+        .route("/vms/{name}/fluxvm/resources", post(fluxvm_resources))
+        .route(
+            "/vms/{name}/fluxvm/start-from-snapshot",
+            post(fluxvm_start_from_snapshot),
+        )
 }

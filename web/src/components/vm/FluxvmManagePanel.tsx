@@ -13,6 +13,7 @@ import { formatUserError } from '../../utils/apiError'
 import { useToastContext } from '../../contexts/ToastContext'
 import { useConfirmAction } from '../../hooks/useConfirmAction'
 import DraftNumberInput from '../DraftNumberInput'
+import FluxvmRuntimePanel from './FluxvmRuntimePanel'
 
 /** What each FluxVM engine supports from Machina. */
 export function fluxvmCaps(engine?: string | null) {
@@ -120,6 +121,8 @@ export default function FluxvmManagePanel({ name, engine, state, vcpus, memoryMb
 
   return (
     <div className="space-y-4" data-testid="fluxvm-manage-panel">
+      <FluxvmRuntimePanel name={name} qemu={engine?.toLowerCase() === 'qemu'} state={state} snapTags={snaps.map((s) => s.name)} onChanged={onChanged} />
+
       <div className={section}>
         <h3 className={heading}>Clone / rename</h3>
         <p className={hint}>Clone needs the VM stopped. Rename updates the FluxVM name (same UUID).</p>

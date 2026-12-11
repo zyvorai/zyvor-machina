@@ -9,7 +9,9 @@ pub mod migrate;
 pub mod types;
 
 pub use client::FluxvmClient;
-pub use types::{map_status, FluxMetrics, FluxRecord, BACKEND_NAME, FLUXVM_HYPERVISORS};
+pub use types::{
+    map_status, FluxMetrics, FluxRecord, ResourcePatch, BACKEND_NAME, FLUXVM_HYPERVISORS,
+};
 
 /// True for `backend=fluxvm` (case-insensitive); empty / `libvirt` → false.
 pub fn is_fluxvm(backend: Option<&str>) -> bool {

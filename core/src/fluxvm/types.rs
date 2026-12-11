@@ -407,8 +407,228 @@ impl FluxRecord {
     }
 }
 
+/// Body of `POST /v1/vms/{id}/resources` (cgroup v2 limits). Only the fields that are
+/// set are sent, and FluxVM leaves every other control as it is: an omitted field is
+/// "unchanged", never "reset".
+#[derive(Debug, Clone, Default, Deserialize, Serialize, PartialEq)]
+#[serde(default)]
+pub struct ResourcePatch {
+    /// CPU quota as a percentage of one core (150 = 1.5 cores).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cpu_quota_percent: Option<u64>,
+    /// Memory limit in bytes.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub memory_max_bytes: Option<u64>,
+    /// I/O weight, 1-10000 (cgroup default 100).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub io_weight: Option<u32>,
+    /// Maximum number of PIDs in the VM's cgroup.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub pids_max: Option<u64>,
+    /// Host cores to pin the VM to, in `cpuset.cpus` syntax: `0-3`, `0,2,4`, `0-1,4-5`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cpuset_cpus: Option<String>,
+}
+
+impl ResourcePatch {
+    /// The body `fluxvm-api` expects: same fields, but `cpuset_cpus` as a list of CPU ids
+    /// (it answers 422 to the `"0-3"` text the CLI takes).
+    pub fn to_wire(&self) -> Value {
+        let mut v = serde_json::to_value(self).unwrap_or(Value::Null);
+        if let (Some(obj), Some(list)) = (
+            v.as_object_mut(),
+            self.cpuset_cpus.as_deref().and_then(cpuset_list),
+        ) {
+            obj.insert("cpuset_cpus".into(), Value::from(list));
+        }
+        v
+    }
+
+    /// Reject an empty patch and values FluxVM would refuse, with a message that says
+    /// what to change, before anything is sent.
+    pub fn validate(&self) -> Result<(), String> {
+        if self.cpu_quota_percent.is_none()
+            && self.memory_max_bytes.is_none()
+            && self.io_weight.is_none()
+            && self.pids_max.is_none()
+            && self.cpuset_cpus.is_none()
+        {
+            return Err("set at least one limit".into());
+        }
+        if self.cpu_quota_percent == Some(0) {
+            return Err("cpu_quota_percent must be at least 1".into());
+        }
+        if let Some(m) = self.memory_max_bytes {
+            // FluxVM accepts any value, and a limit below what the guest uses makes the
+            // kernel kill the VM (a 1-byte limit stopped a running VM in testing).
+            if m < MIN_MEMORY_LIMIT_BYTES {
+                return Err("memory_max_bytes must be at least 64 MiB".into());
+            }
+        }
+        if self.pids_max == Some(0) {
+            return Err("pids_max must be at least 1".into());
+        }
+        if let Some(w) = self.io_weight {
+            if !(1..=10_000).contains(&w) {
+                return Err("io_weight must be between 1 and 10000".into());
+            }
+        }
+        if let Some(c) = &self.cpuset_cpus {
+            if !valid_cpuset(c) {
+                return Err("cpuset_cpus must look like 0-3, 0,2,4 or 0-1,4-5".into());
+            }
+        }
+        Ok(())
+    }
+}
+
+/// Smallest memory limit Machina will send (see `ResourcePatch::validate`).
+pub const MIN_MEMORY_LIMIT_BYTES: u64 = 64 * 1024 * 1024;
+
+/// Highest host CPU id accepted in a pinning list (keeps a typo like `0-4000000000` from
+/// expanding into a huge list).
+const MAX_CPU_ID: u32 = 4095;
+
+/// Expand `cpuset.cpus` list syntax (`0-3`, `0,2,4`, `0-1,4-5`) into sorted, unique CPU ids.
+/// `None` when the text is not valid list syntax.
+pub fn cpuset_list(s: &str) -> Option<Vec<u32>> {
+    if s.is_empty() {
+        return None;
+    }
+    let mut out = Vec::new();
+    for part in s.split(',') {
+        let (a, b) = match part.split_once('-') {
+            None => {
+                let n = parse_cpu_id(part)?;
+                (n, n)
+            }
+            Some((a, b)) => (parse_cpu_id(a)?, parse_cpu_id(b)?),
+        };
+        if a > b {
+            return None;
+        }
+        out.extend(a..=b);
+    }
+    out.sort_unstable();
+    out.dedup();
+    Some(out)
+}
+
+fn parse_cpu_id(s: &str) -> Option<u32> {
+    if s.is_empty() || !s.bytes().all(|b| b.is_ascii_digit()) {
+        return None;
+    }
+    s.parse::<u32>().ok().filter(|n| *n <= MAX_CPU_ID)
+}
+
+fn valid_cpuset(s: &str) -> bool {
+    cpuset_list(s).is_some()
+}
+
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn resource_patch_rejects_empty_and_bad_values() {
+        assert!(ResourcePatch::default().validate().is_err());
+        let ok = ResourcePatch {
+            cpu_quota_percent: Some(150),
+            ..Default::default()
+        };
+        assert!(ok.validate().is_ok());
+        for bad in [
+            ResourcePatch {
+                cpu_quota_percent: Some(0),
+                ..Default::default()
+            },
+            ResourcePatch {
+                memory_max_bytes: Some(0),
+                ..Default::default()
+            },
+            ResourcePatch {
+                memory_max_bytes: Some(1),
+                ..Default::default()
+            },
+            ResourcePatch {
+                memory_max_bytes: Some(MIN_MEMORY_LIMIT_BYTES - 1),
+                ..Default::default()
+            },
+            ResourcePatch {
+                pids_max: Some(0),
+                ..Default::default()
+            },
+            ResourcePatch {
+                io_weight: Some(0),
+                ..Default::default()
+            },
+            ResourcePatch {
+                io_weight: Some(10_001),
+                ..Default::default()
+            },
+        ] {
+            assert!(bad.validate().is_err(), "{bad:?}");
+        }
+        assert!(ResourcePatch {
+            io_weight: Some(10_000),
+            ..Default::default()
+        }
+        .validate()
+        .is_ok());
+        assert!(ResourcePatch {
+            memory_max_bytes: Some(MIN_MEMORY_LIMIT_BYTES),
+            ..Default::default()
+        }
+        .validate()
+        .is_ok());
+    }
+
+    #[test]
+    fn cpuset_syntax_matches_the_kernel_list_format() {
+        for good in ["0", "0-3", "0,2,4", "0-1,4-5"] {
+            assert!(valid_cpuset(good), "{good}");
+        }
+        for bad in [
+            "",
+            "-1",
+            "3-1",
+            "a",
+            "0,",
+            ",0",
+            "0-",
+            "0 1",
+            "1-2-3",
+            "4096",
+            "0-4000000000",
+        ] {
+            assert!(!valid_cpuset(bad), "{bad}");
+        }
+    }
+
+    #[test]
+    fn resource_patch_sends_only_the_fields_that_are_set() {
+        let v = ResourcePatch {
+            pids_max: Some(200),
+            ..Default::default()
+        }
+        .to_wire();
+        assert_eq!(v, serde_json::json!({ "pids_max": 200 }));
+    }
+
+    #[test]
+    fn cpuset_goes_to_fluxvm_as_a_list_of_ids() {
+        assert_eq!(cpuset_list("0-1,4-5"), Some(vec![0, 1, 4, 5]));
+        assert_eq!(cpuset_list("2,0,2"), Some(vec![0, 2]));
+        let v = ResourcePatch {
+            cpuset_cpus: Some("0-3".into()),
+            cpu_quota_percent: Some(100),
+            ..Default::default()
+        }
+        .to_wire();
+        assert_eq!(
+            v,
+            serde_json::json!({ "cpu_quota_percent": 100, "cpuset_cpus": [0, 1, 2, 3] })
+        );
+    }
+
     use super::*;
     use serde_json::json;
 
