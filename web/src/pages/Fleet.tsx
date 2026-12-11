@@ -3,6 +3,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router'
+import DraftNumberInput from '../components/DraftNumberInput'
 import { RefreshCw, Play, Square, Power, BarChart3 } from 'lucide-react'
 import PageLayout from '../components/PageLayout'
 import EmptyState from '../components/EmptyState'
@@ -313,22 +314,20 @@ export default function FleetPage() {
         <div className="flex flex-wrap gap-3 items-end text-sm">
           <label>
             <span className="text-xs text-[var(--text-muted)]">vCPUs</span>
-            <input
-              type="number"
+            <DraftNumberInput
               min={1}
               className="input-field block mt-1 w-20"
               value={placementVcpus}
-              onChange={(e) => setPlacementVcpus(Number(e.target.value) || 1)}
+              onValue={setPlacementVcpus}
             />
           </label>
           <label>
             <span className="text-xs text-[var(--text-muted)]">Memory (MiB)</span>
-            <input
-              type="number"
+            <DraftNumberInput
               min={256}
               className="input-field block mt-1 w-28"
               value={placementMemMb}
-              onChange={(e) => setPlacementMemMb(Number(e.target.value) || 256)}
+              onValue={setPlacementMemMb}
             />
           </label>
           <button

@@ -29,4 +29,23 @@ describe('DraftNumberInput', () => {
     fireEvent.blur(input)
     expect(input.value).toBe('4096')
   })
+
+  it('only passes zero on when allowZero is set', () => {
+    function Zero({ allow }: { allow?: boolean }) {
+      const [n, setN] = useState(64)
+      return (
+        <>
+          <DraftNumberInput aria-label="z" value={n} onValue={setN} allowZero={allow} />
+          <output data-testid="zout">{n}</output>
+        </>
+      )
+    }
+    const { unmount } = render(<Zero />)
+    fireEvent.change(screen.getByLabelText('z'), { target: { value: '0' } })
+    expect(screen.getByTestId('zout').textContent).toBe('64')
+    unmount()
+    render(<Zero allow />)
+    fireEvent.change(screen.getByLabelText('z'), { target: { value: '0' } })
+    expect(screen.getByTestId('zout').textContent).toBe('0')
+  })
 })
