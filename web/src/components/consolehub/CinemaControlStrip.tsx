@@ -226,7 +226,7 @@ export default function CinemaControlStrip({
           title={readOnly ? 'Read-only session' : powerQuickLabel}
           data-testid={offline ? 'cinema-power-start' : 'cinema-power-reboot'}
         >
-          <PowerQuickIcon className="w-3.5 h-3.5 text-emerald-600" />
+          <PowerQuickIcon className="w-3.5 h-3.5 text-[#0071e3]" />
         </button>
 
         {/* Ctrl+Alt+Del */}
@@ -312,7 +312,7 @@ export default function CinemaControlStrip({
                 <button
                   key={p}
                   type="button"
-                  className={`${menuItem} ${p === activeProtocol ? 'text-emerald-800 font-semibold' : ''}`}
+                  className={`${menuItem} ${p === activeProtocol ? 'text-[#0071e3] font-semibold' : ''}`}
                   onClick={() => {
                     onProtocolChange?.(p)
                     setDisplayOpen(false)
@@ -351,7 +351,7 @@ export default function CinemaControlStrip({
 
         {/* Hardware (libvirt + KubeVirt) */}
         {onOpenHardware ? (
-          <button type="button" className={`${btn} text-emerald-800`} onClick={onOpenHardware} title="Hardware" data-testid="cinema-hardware">
+          <button type="button" className={`${btn} text-[#0071e3]`} onClick={onOpenHardware} title="Hardware" data-testid="cinema-hardware">
             <Cpu className="w-3.5 h-3.5" /> <span className="max-sm:sr-only">Hardware</span>
           </button>
         ) : null}

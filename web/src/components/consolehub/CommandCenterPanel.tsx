@@ -126,7 +126,7 @@ export default function CommandCenterPanel({
               onClick={() => onTabChange(t)}
               className={
                 t === activeTab
-                  ? 'px-2 py-1 rounded text-xs whitespace-nowrap bg-emerald-900/40 text-emerald-100'
+                  ? 'px-2 py-1 rounded text-xs whitespace-nowrap bg-[#0071e3] text-white'
                   : 'px-2 py-1 rounded text-xs whitespace-nowrap text-[var(--text-muted)] hover:text-[var(--text-secondary)]'
               }
             >
@@ -148,7 +148,7 @@ export default function CommandCenterPanel({
                 </div>
                 <div className="rounded-lg bg-slate-900/60 p-2 border border-slate-800 col-span-2">
                   <p className="text-[var(--text-muted)]">Network</p>
-                  <p className="font-mono text-emerald-600/90">{guestIp ?? 'No IP'}</p>
+                  <p className="font-mono text-[#0071e3]">{guestIp ?? 'No IP'}</p>
                 </div>
               </div>
               {guestAccess?.guest_ip_private && ip ? (

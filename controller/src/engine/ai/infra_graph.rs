@@ -896,7 +896,22 @@ pub async fn explain_object(
             if tags.as_deref().unwrap_or("").is_empty() {
                 risks.push("Missing ownership/tags".into());
             }
-            let score = if state == "running" { 82 } else { 45 };
+            // The VM Doctor's own score, so this panel agrees with the Doctor tab. A
+            // fixed 82/45 by power state used to be shown here, which contradicted it.
+            let vm_id = match uuid::Uuid::parse_str(id) {
+                Ok(u) => Some(u),
+                Err(_) => crate::db::query_scalar::<_, uuid::Uuid>("SELECT id FROM vms WHERE name = ?")
+                    .bind(id)
+                    .fetch_optional(pool)
+                    .await?,
+            };
+            let score = match vm_id {
+                Some(vm_id) => crate::engine::vm_health::run_vm_health_check(pool, vm_id)
+                    .await
+                    .ok()
+                    .map(|r| i32::from(r.score_numeric)),
+                None => None,
+            };
             Ok(ObjectExplain {
                 kind: "vm".into(),
                 id: id.into(),
@@ -905,8 +920,8 @@ pub async fn explain_object(
                 owner: project,
                 resources: vec![format!("{vcpu} vCPU"), format!("{mem} MiB RAM")],
                 risks,
-                health_score: Some(score),
-                health_label: Some(if score >= 80 { "Healthy" } else { "Attention" }.into()),
+                health_score: score,
+                health_label: score.map(|s| if s >= 80 { "Healthy" } else { "Attention" }.into()),
                 related: vec!["Open VM Doctor for full checks".into()],
             })
         }

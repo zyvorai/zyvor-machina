@@ -135,7 +135,7 @@ export default function CinemaShell({
             and was ~1.2:1 here). */}
         <span className="font-semibold text-white truncate">{vmName}</span>
         {vmState ? <span className={`px-2 py-0.5 rounded-full capitalize ${statusBadgeClasses(tone)}`}>{vmState}</span> : null}
-        {guestIp ? <span className="font-mono text-emerald-300/90 hidden sm:inline">{guestIp}</span> : null}
+        {guestIp ? <span className="font-mono text-[#2997ff] hidden sm:inline">{guestIp}</span> : null}
         {nodeName ? <span className="text-[var(--text-muted)] hidden md:inline">Node {nodeName}</span> : null}
         {recordingActive ? (
           <span className="px-2 py-0.5 rounded-full bg-red-950/80 border border-red-500/40 text-red-200 text-[10px] uppercase tracking-wide" data-testid="cinema-recording-badge">
@@ -180,7 +180,7 @@ export default function CinemaShell({
                 onClick={() => onProtocolChange(p)}
                 className={
                   p === activeProtocol
-                    ? 'px-2 py-0.5 rounded-full text-[10px] bg-emerald-900/50 text-emerald-100 border border-[var(--apple-hairline)]'
+                    ? 'px-2 py-0.5 rounded-full text-[10px] bg-[#0071e3] text-white border border-[#0071e3]'
                     : 'px-2 py-0.5 rounded-full text-[10px] text-[var(--text-muted)] bg-black/50 border border-white/10'
                 }
               >

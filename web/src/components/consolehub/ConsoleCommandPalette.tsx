@@ -98,7 +98,7 @@ export default function ConsoleCommandPalette({ open, onClose, actions }: Props)
               <li key={a.id}>
                 <button
                   type="button"
-                  className={`w-full text-left px-3 py-2 text-sm ${i === index ? 'bg-emerald-900/30 text-emerald-100' : 'text-[var(--text-primary)] hover:bg-white/5'}`}
+                  className={`w-full text-left px-3 py-2 text-sm ${i === index ? 'bg-[#0071e3] text-white' : 'text-[var(--text-primary)] hover:bg-white/5'}`}
                   onMouseEnter={() => setIndex(i)}
                   onClick={() => run(a)}
                 >

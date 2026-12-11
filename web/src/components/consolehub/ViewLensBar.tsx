@@ -83,7 +83,7 @@ export default function ViewLensBar({
               onClick={() => onChange(id)}
               className={
                 isActive
-                  ? 'px-3 py-1.5 rounded-lg text-xs bg-emerald-900/40 border border-emerald-500/40 text-emerald-100 inline-flex items-center gap-1.5'
+                  ? 'px-3 py-1.5 rounded-lg text-xs bg-[#0071e3] border border-[#0071e3] text-white inline-flex items-center gap-1.5'
                   : 'px-3 py-1.5 rounded-lg text-xs bg-slate-800/50 border border-slate-700/50 text-[var(--text-secondary)] hover:bg-slate-700/50 inline-flex items-center gap-1.5'
               }
             >

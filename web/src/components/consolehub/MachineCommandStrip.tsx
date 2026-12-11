@@ -50,7 +50,7 @@ export default function MachineCommandStrip({
         <span className="font-semibold text-[var(--text-primary)] truncate">{vmName}</span>
         {vmState ? <span className={`text-xs px-2 py-0.5 rounded-full ${statusBadgeClasses(tone)}`}>{vmState}</span> : null}
       </div>
-      {guestIp ? <span className="font-mono text-emerald-600/90 text-xs">{guestIp}</span> : null}
+      {guestIp ? <span className="font-mono text-[#0071e3] text-xs">{guestIp}</span> : null}
       {osHint && osHint !== 'unknown' ? <span className="text-xs text-[var(--text-muted)]">{osHint}</span> : null}
       {nodeName ? <span className="text-xs text-[var(--text-muted)]">Node {nodeName}</span> : null}
       {uptime ? <span className="text-xs text-[var(--text-muted)]">{uptime}</span> : null}
@@ -62,7 +62,7 @@ export default function MachineCommandStrip({
       <div className="flex-1" />
       <div className="flex items-center gap-2 max-w-full overflow-x-auto [scrollbar-width:none] [&>*]:shrink-0">
         {!theatre && onEnterTheatre ? (
-          <button type="button" className="btn-secondary text-xs py-1 px-2" onClick={onEnterTheatre}>
+          <button type="button" className="btn-primary text-xs py-1 px-2" onClick={onEnterTheatre}>
             Open Cinema
           </button>
         ) : null}

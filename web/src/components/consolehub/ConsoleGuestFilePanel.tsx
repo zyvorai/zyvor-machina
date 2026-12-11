@@ -70,11 +70,11 @@ export default function ConsoleGuestFilePanel({
       className="rounded-lg border border-[var(--apple-hairline)] bg-[var(--apple-surface)] p-3 space-y-2"
       data-testid="ops-shelf-file-transfer"
     >
-      <p className="text-xs font-medium text-emerald-800 flex items-center gap-1.5">
+      <p className="text-xs font-medium text-[#0071e3] flex items-center gap-1.5">
         <FileUp className="w-3.5 h-3.5" /> Send file to guest
       </p>
-      <p className="text-[11px] text-emerald-700/70">
-        Stage a file on your laptop, then run the generated <code className="text-emerald-800/90">scp</code> command into{' '}
+      <p className="text-[11px] text-[#0071e3]">
+        Stage a file on your laptop, then run the generated <code className="text-[#0071e3]">scp</code> command into{' '}
         {vmName}.
       </p>
       <input
@@ -97,7 +97,7 @@ export default function ConsoleGuestFilePanel({
         >
           Choose file
         </button>
-        {fileName ? <span className="text-[11px] text-emerald-700/80 truncate max-w-[12rem]">{fileName}</span> : null}
+        {fileName ? <span className="text-[11px] text-[#0071e3] truncate max-w-[12rem]">{fileName}</span> : null}
       </div>
       {fileName ? (
         <input
@@ -112,8 +112,8 @@ export default function ConsoleGuestFilePanel({
       ) : null}
       {scp ? (
         <>
-          <p className="text-[10px] text-emerald-700/60">{scp.summary}</p>
-          <p className="text-[10px] font-mono text-emerald-800/90 break-all">{scp.command}</p>
+          <p className="text-[10px] text-[#0071e3]">{scp.summary}</p>
+          <p className="text-[10px] font-mono text-[#0071e3] break-all">{scp.command}</p>
           <button type="button" className="btn-secondary text-xs w-full" onClick={() => void copyCommand()}>
             Copy SCP command
           </button>

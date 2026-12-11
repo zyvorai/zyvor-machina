@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Fix: console buttons and selected states are Apple blue.** The Console Hub's active tab, the command palette selection, the zoom control, the minimap, the "recommended" protocol button, the console "Start" button and the guest-IP text were hard-coded green; they now use `#0071e3` (`#2997ff` on dark surfaces). "Open Cinema" is a primary button, and three solid green action buttons (Storage Pool, Import VM) are blue. Status colours (connected dot, amber, red, Remove) are unchanged.
+
+- **Fix: the Hardware tab showed "0 GiB" for a small VM.** Memory is now shown in MiB below 1 GiB and with a decimal for a fractional GiB (a 128 MiB VM read "0 GiB", a 1.5 GiB VM "1 GiB").
+
+- **Fix: "Explain" showed a made-up health score.** `GET /api/v1/ai/graph/object/vm/{id}` returned a fixed 82 for any running VM (45 otherwise), which contradicted the Doctor score on the same page. It now returns the VM Doctor's score, or none if it cannot be computed.
+
 - **Fix: a model could not be priced until it was registered.** `PUT /api/v1/ai/providers/{id}/models/{model}/price` returned 404 for a model that had only been used through the provider's default name, so its cost always showed as zero. It now registers the model and sets the price.
 
 - **Amazon Bedrock provider (untested against the live service).** Add a `bedrock` provider with its regional OpenAI-compatible base URL (`https://bedrock-runtime.<region>.amazonaws.com/openai/v1`) and a Bedrock API key. It needs a base URL, so a key is never sent to another host by default. Not yet exercised against AWS.

@@ -121,7 +121,7 @@ export default function VmConsoleHeroPreview({
       <div className="flex flex-wrap items-center justify-between gap-2 pb-2">
         <p className="text-sm text-[var(--text-secondary)]">{lede}</p>
         {running ? (
-          <Link to={consoleHref} className="btn-secondary text-sm inline-flex items-center gap-1.5">
+          <Link to={consoleHref} className="btn-primary text-sm inline-flex items-center gap-1.5">
             <Maximize2 className="w-4 h-4" /> Open Cinema
           </Link>
         ) : null}
