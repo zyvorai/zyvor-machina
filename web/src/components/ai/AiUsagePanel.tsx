@@ -39,7 +39,7 @@ export default function AiUsagePanel() {
     <MacGlassPanel title="Usage and cost" subtitle="Model calls made by Zyra and the AI features. Counts only; prompts and answers are not stored.">
       <div className="flex items-center gap-2 mb-3">
         <label htmlFor="ai-usage-window" className="text-xs text-[var(--text-muted)]">Window</label>
-        <select id="ai-usage-window" className="input text-xs w-32" value={hours} onChange={(e) => setHours(Number(e.target.value))}>
+        <select id="ai-usage-window" className="input text-xs" style={{ width: '9rem' }} value={hours} onChange={(e) => setHours(Number(e.target.value))}>
           {WINDOWS.map((w) => <option key={w.hours} value={w.hours}>{w.label}</option>)}
         </select>
       </div>
@@ -75,7 +75,7 @@ export default function AiUsagePanel() {
               </table>
             </div>
           )}
-          <p className="text-xs text-[var(--text-muted)] mt-2">Cost is shown only for models with a price set (PUT /api/v1/ai/providers/&#123;id&#125;/models/&#123;model&#125;/price); local models are free.</p>
+          <p className="text-xs text-[var(--text-muted)] mt-2">Cost is shown only for models that have a price set by an administrator; local models are free.</p>
         </>
       )}
     </MacGlassPanel>

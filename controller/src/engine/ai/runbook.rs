@@ -1,8 +1,8 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
-use serde::Serialize;
 use crate::db::DbPool;
+use serde::Serialize;
 
 #[derive(Debug, Serialize)]
 pub struct Runbook {
@@ -111,7 +111,7 @@ fn template(
             ],
             &["df -h /var/lib/libvirt/images", "virsh domblklist VM"],
         ),
-        _ => (
+        "vm_unreachable" => (
             "VM unreachable",
             &[
                 "Check VM power state",
@@ -122,5 +122,34 @@ fn template(
             ],
             &["virsh domstate VM", "virsh domifaddr VM"],
         ),
+        _ => (
+            "General troubleshooting",
+            &[
+                "Find the affected machine or service in the inventory",
+                "Check its state, recent tasks and events",
+                "Look at CPU, memory and storage for the machine and its host",
+                "Check the network path and any recent changes or migrations",
+                "Escalate with what you found if the cause is still unclear",
+            ],
+            &[],
+        ),
+    }
+}
+
+#[cfg(test)]
+mod template_tests {
+    use super::template;
+
+    #[test]
+    fn an_unrecognised_incident_does_not_get_the_vm_unreachable_runbook() {
+        for incident in ["generic", "high_latency", "payments"] {
+            assert_eq!(
+                template(incident).0,
+                "General troubleshooting",
+                "{incident}"
+            );
+        }
+        assert_eq!(template("vm_unreachable").0, "VM unreachable");
+        assert_eq!(template("backup_failed").0, "Backup failure");
     }
 }
