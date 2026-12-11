@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react'
+import DraftNumberInput from '../components/DraftNumberInput'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { startPackerGoldenBuildJob, streamJobLogs } from '../api/jobs'
 import { createVMWithProgress, CreateVmRequest, getTemplates, VmTemplate, vmDetailRoute } from '../api/vm'
@@ -499,6 +500,20 @@ export default function CreateVMPage() {
     const name = vmName.trim()
     if (!name) {
       toast.warning('Name is required')
+      return
+    }
+    if (!/^[A-Za-z0-9_][A-Za-z0-9_.-]{0,63}$/.test(name)) {
+      toast.warning(
+        'Name may use letters, digits, dash, underscore and dot (max 64), and cannot start with a dash or dot.',
+      )
+      return
+    }
+    if (!Number.isFinite(memoryMb) || memoryMb < 64) {
+      toast.warning('Memory must be at least 64 MiB')
+      return
+    }
+    if (!Number.isFinite(vcpus) || vcpus < 1 || vcpus > 256) {
+      toast.warning('CPUs must be between 1 and 256')
       return
     }
 
@@ -1086,13 +1101,12 @@ export default function CreateVMPage() {
             <label htmlFor="vcpus" className="block text-sm text-[var(--text-muted)] mb-1">
               CPUs
             </label>
-            <input
+            <DraftNumberInput
               id="vcpus"
-              type="number"
               min={1}
               max={64}
               value={vcpus}
-              onChange={(e) => setVcpus(Number(e.target.value) || 1)}
+              onValue={setVcpus}
               className="input-field"
             />
           </div>
@@ -1100,13 +1114,12 @@ export default function CreateVMPage() {
             <label htmlFor="mem" className="block text-sm text-[var(--text-muted)] mb-1">
               Memory (MiB)
             </label>
-            <input
+            <DraftNumberInput
               id="mem"
-              type="number"
               min={256}
               step={256}
               value={memoryMb}
-              onChange={(e) => setMemoryMb(Number(e.target.value) || 1024)}
+              onValue={setMemoryMb}
               className="input-field"
             />
           </div>
@@ -1242,12 +1255,11 @@ export default function CreateVMPage() {
             <label htmlFor="disk-gb" className="block text-sm text-[var(--text-muted)] mb-1">
               Disk size (GiB)
             </label>
-            <input
+            <DraftNumberInput
               id="disk-gb"
-              type="number"
               min={5}
               value={diskGb}
-              onChange={(e) => setDiskGb(Number(e.target.value) || 10)}
+              onValue={setDiskGb}
               className="input-field max-w-xs"
             />
           </div>
@@ -1665,12 +1677,11 @@ export default function CreateVMPage() {
                   <label htmlFor="golden-gb" className="block text-sm text-[var(--text-muted)] mb-1">
                     Overlay disk size (GiB)
                   </label>
-                  <input
+                  <DraftNumberInput
                     id="golden-gb"
-                    type="number"
                     min={5}
                     value={goldenOverlayGb}
-                    onChange={(e) => setGoldenOverlayGb(Number(e.target.value) || 20)}
+                    onValue={setGoldenOverlayGb}
                     className="input-field max-w-xs"
                   />
                 </div>
@@ -1700,12 +1711,11 @@ export default function CreateVMPage() {
                     <label htmlFor="g-vcpus" className="block text-sm text-[var(--text-muted)] mb-1">
                       vCPUs
                     </label>
-                    <input
+                    <DraftNumberInput
                       id="g-vcpus"
-                      type="number"
                       min={1}
                       value={vcpus}
-                      onChange={(e) => setVcpus(Number(e.target.value) || 1)}
+                      onValue={setVcpus}
                       className="input-field"
                     />
                   </div>
@@ -1713,13 +1723,12 @@ export default function CreateVMPage() {
                     <label htmlFor="g-mem" className="block text-sm text-[var(--text-muted)] mb-1">
                       Memory (MiB)
                     </label>
-                    <input
+                    <DraftNumberInput
                       id="g-mem"
-                      type="number"
                       min={256}
                       step={256}
                       value={memoryMb}
-                      onChange={(e) => setMemoryMb(Number(e.target.value) || 1024)}
+                      onValue={setMemoryMb}
                       className="input-field"
                     />
                   </div>
