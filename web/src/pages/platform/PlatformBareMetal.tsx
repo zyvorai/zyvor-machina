@@ -15,6 +15,7 @@ import ConfirmDialog from '../../components/ConfirmDialog'
 import { useToastContext } from '../../contexts/ToastContext'
 import { formatUserError } from '../../utils/apiError'
 import { statusBadgeClasses } from '../../utils/semanticColors'
+import DraftNumberInput from '../../components/DraftNumberInput'
 import {
   listBaremetalServers,
   registerBaremetalServer,
@@ -450,14 +451,11 @@ export default function PlatformBareMetal() {
                   subtitle={`${p.image}${p.zone ? ` · zone ${p.zone}` : ''}${p.min_cpu_cores ? ` · ≥${p.min_cpu_cores} cores` : ''}${p.auto_deploy ? ` · keeps ${p.desired_count} deployed` : ''}`}
                   trailing={
                     <div className="flex items-center gap-1">
-                      <input
-                        type="number"
+                      <DraftNumberInput
                         min={1}
                         max={100}
                         value={provisionCount[p.name] ?? 1}
-                        onChange={(e) =>
-                          setProvisionCount((c) => ({ ...c, [p.name]: Math.max(1, Number(e.target.value) || 1) }))
-                        }
+                        onValue={(n) => setProvisionCount((c) => ({ ...c, [p.name]: Math.max(1, n || 1) }))}
                         aria-label={`Machines to provision for ${p.name}`}
                         className="w-16 rounded border border-border/50 bg-background/60 px-2 py-1 text-xs"
                       />

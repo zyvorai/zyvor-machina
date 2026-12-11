@@ -12,6 +12,7 @@ import GroupAutoscale from '../components/cloud/GroupAutoscale'
 import { listLoadBalancers, type NativeLoadBalancer } from '../api/nativeLoadBalancers'
 import { useToastContext } from '../contexts/ToastContext'
 import { formatUserError } from '../utils/apiError'
+import DraftNumberInput from '../components/DraftNumberInput'
 
 type Host = { id: string; hostname: string; state: string }
 
@@ -271,7 +272,7 @@ export default function FleetCloudVpc() {
                 {subnets.filter((s) => s.status === 'ready').map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
               </select>
             </Labeled>
-            <Labeled text="Instances"><input aria-label="Desired instances" type="number" min={0} max={10} className={field} value={desired} onChange={(e) => setDesired(Number(e.target.value))} /></Labeled>
+            <Labeled text="Instances"><DraftNumberInput aria-label="Desired instances" min={0} max={10} className={field} value={desired} allowZero onValue={setDesired} /></Labeled>
             <button className={primary} disabled={busy || !templateId || !subnetId}>Create group</button>
           </form>
           {!loading && project && groups.length === 0 && <p className="text-[var(--text-secondary)]">No instance groups yet.</p>}

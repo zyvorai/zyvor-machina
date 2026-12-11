@@ -61,6 +61,7 @@ import { useToastContext } from '../../contexts/ToastContext'
 import { formatUserError } from '../../utils/apiError'
 import { hubLinkClasses, statusPillClasses, statusToneClass } from '../../utils/semanticColors'
 import { useConfirmAction } from '../../hooks/useConfirmAction'
+import DraftNumberInput from '../../components/DraftNumberInput'
 
 const TABS = [
   'Overview', 'Flows', 'L7', 'Accounting', 'Live', 'DNS & processes', 'Captures', 'QoS & telemetry',
@@ -287,14 +288,13 @@ export default function PlatformNativeBpf() {
           >
             <div className="flex flex-wrap items-center gap-2">
               <label className="text-xs text-[var(--text-muted)]" htmlFor="bpf-lease">Lease (minutes)</label>
-              <input
+              <DraftNumberInput
                 id="bpf-lease"
-                type="number"
                 min={1}
                 max={1440}
                 className="input text-sm w-24"
                 value={leaseMins}
-                onChange={(e) => setLeaseMins(Math.max(1, Math.min(1440, Number(e.target.value) || 1)))}
+                onValue={(n) => setLeaseMins(Math.max(1, Math.min(1440, n || 1)))}
               />
               <button type="button" className="btn-secondary text-sm" onClick={() => run(setBpfMode('enforce', leaseMins * 60), `Enforcing for ${leaseMins} min`)}>
                 {enforcing ? 'Renew lease' : 'Enforce'}
@@ -672,14 +672,13 @@ export default function PlatformNativeBpf() {
               ))}
             </select>
             <label className="text-xs text-[var(--text-muted)]" htmlFor="cap-secs">Seconds</label>
-            <input
+            <DraftNumberInput
               id="cap-secs"
-              type="number"
               min={1}
               max={600}
               className="input text-sm w-20"
               value={capSecs}
-              onChange={(e) => setCapSecs(Math.max(1, Math.min(600, Number(e.target.value) || 1)))}
+              onValue={(n) => setCapSecs(Math.max(1, Math.min(600, n || 1)))}
             />
             <button
               type="button"

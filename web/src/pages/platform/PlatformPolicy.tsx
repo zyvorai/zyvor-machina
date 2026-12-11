@@ -10,6 +10,7 @@ import { listPolicyRules, listProjectQuotas, upsertProjectQuota, type PolicyRule
 import { getAiPolicyExport } from '../../api/ai'
 import { useToastContext } from '../../contexts/ToastContext'
 import { formatUserError } from '../../utils/apiError'
+import DraftNumberInput from '../../components/DraftNumberInput'
 
 export default function PlatformPolicy({ embedded }: { embedded?: boolean } = {}) {
   const toast = useToastContext()
@@ -129,19 +130,19 @@ export default function PlatformPolicy({ embedded }: { embedded?: boolean } = {}
           </label>
           <label className="block text-xs text-[var(--text-muted)]">
             Max VMs
-            <input type="number" className="input text-sm mt-1 w-full" value={maxVms} onChange={(e) => setMaxVms(Number(e.target.value))} />
+            <DraftNumberInput className="input text-sm mt-1 w-full" value={maxVms} allowZero onValue={setMaxVms} />
           </label>
           <label className="block text-xs text-[var(--text-muted)]">
             Max vCPU
-            <input type="number" className="input text-sm mt-1 w-full" value={maxVcpu} onChange={(e) => setMaxVcpu(Number(e.target.value))} />
+            <DraftNumberInput className="input text-sm mt-1 w-full" value={maxVcpu} allowZero onValue={setMaxVcpu} />
           </label>
           <label className="block text-xs text-[var(--text-muted)]">
             Max memory (MiB)
-            <input type="number" className="input text-sm mt-1 w-full" value={maxMemoryMib} onChange={(e) => setMaxMemoryMib(Number(e.target.value))} />
+            <DraftNumberInput className="input text-sm mt-1 w-full" value={maxMemoryMib} allowZero onValue={setMaxMemoryMib} />
           </label>
           <label className="block text-xs text-[var(--text-muted)]">
             Max storage (GiB)
-            <input type="number" className="input text-sm mt-1 w-full" value={maxStorageGib} onChange={(e) => setMaxStorageGib(Number(e.target.value))} />
+            <DraftNumberInput className="input text-sm mt-1 w-full" value={maxStorageGib} allowZero onValue={setMaxStorageGib} />
           </label>
           <div className="flex items-end">
             <button type="button" className="btn-primary text-sm w-full" onClick={() => void saveQuota()}>Save quota</button>

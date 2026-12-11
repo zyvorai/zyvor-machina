@@ -10,6 +10,7 @@ import { MacGlassPanel, MacToggle } from '../platform/mac/PlatformMacUi'
 import { getBpfNodeIso, setBpfNodeIso, type BpfNodeIsoConfig } from '../../api/bpf'
 import { statusPillClasses, statusToneClass } from '../../utils/semanticColors'
 import { Empty, Field, Metrics, splitList, splitPorts, useBpfAction, useBpfLoad } from './shared'
+import DraftNumberInput from '../DraftNumberInput'
 
 const MIN_LEASE = 10
 const MAX_LEASE = 900
@@ -84,14 +85,13 @@ export default function NodeIsoTab() {
               <input id="ni-iface" className="input text-sm font-mono w-40" placeholder="eth0" value={c.iface} onChange={(e) => setC({ ...c, iface: e.target.value.trim() })} />
             </Field>
             <Field label={`Lease (s, ${MIN_LEASE}–${MAX_LEASE})`} htmlFor="ni-lease">
-              <input
+              <DraftNumberInput
                 id="ni-lease"
-                type="number"
                 min={MIN_LEASE}
                 max={MAX_LEASE}
                 className="input text-sm w-24"
                 value={lease}
-                onChange={(e) => setLease(Math.max(MIN_LEASE, Math.min(MAX_LEASE, Number(e.target.value) || MIN_LEASE)))}
+                allowZero onValue={(n) => setLease(Math.max(MIN_LEASE, Math.min(MAX_LEASE, n || MIN_LEASE)))}
               />
             </Field>
             <MacToggle label="Dry run" checked={c.dry_run} onChange={(dry_run) => setC({ ...c, dry_run })} />

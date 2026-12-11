@@ -48,4 +48,26 @@ describe('DraftNumberInput', () => {
     fireEvent.change(screen.getByLabelText('z'), { target: { value: '0' } })
     expect(screen.getByTestId('zout').textContent).toBe('0')
   })
+
+  it('does not rewrite the draft while typing when the parent clamps', () => {
+    function Clamped() {
+      const [n, setN] = useState(600)
+      return (
+        <>
+          <DraftNumberInput aria-label="c" value={n} onValue={(v) => setN(Math.max(10, v))} />
+          <output data-testid="cout">{n}</output>
+        </>
+      )
+    }
+    render(<Clamped />)
+    const input = screen.getByLabelText('c') as HTMLInputElement
+    fireEvent.focus(input)
+    fireEvent.change(input, { target: { value: '3' } })
+    expect(input.value).toBe('3')
+    expect(screen.getByTestId('cout').textContent).toBe('10')
+    fireEvent.change(input, { target: { value: '300' } })
+    expect(input.value).toBe('300')
+    fireEvent.blur(input)
+    expect(input.value).toBe('300')
+  })
 })

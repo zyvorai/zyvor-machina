@@ -28,6 +28,7 @@ import {
 import { useToastContext } from '../../contexts/ToastContext'
 import { formatUserError } from '../../utils/apiError'
 import { hubLinkClasses, statusToneClass } from '../../utils/semanticColors'
+import DraftNumberInput from '../../components/DraftNumberInput'
 
 export default function PlatformZyraSettings({ embedded }: { embedded?: boolean } = {}) {
   const toast = useToastContext()
@@ -145,13 +146,12 @@ export default function PlatformZyraSettings({ embedded }: { embedded?: boolean 
           </label>
           <label className="block text-xs text-[var(--text-muted)]">
             Retention (days)
-            <input
-              type="number"
+            <DraftNumberInput
               min={1}
               max={365}
               className="input mt-1 block w-24 text-sm"
               value={memory.retention_days}
-              onChange={(e) => setMemory({ ...memory, retention_days: Number(e.target.value) })}
+              allowZero onValue={(n) => setMemory({ ...memory, retention_days: n })}
             />
           </label>
         </div>

@@ -36,6 +36,7 @@ import { useToastContext } from '../../contexts/ToastContext'
 import { formatUserError } from '../../utils/apiError'
 import {hostStateTone, httpStatusTone, migrationReadinessTone, riskTone, statusBadgeClasses, statusPillClasses, statusToneClass, taskStatusTone, webhookDeliveryTone, hubLinkClasses} from '../../utils/semanticColors'
 import { dispatchOpenHelp } from '../../utils/openHelp'
+import DraftNumberInput from '../../components/DraftNumberInput'
 
 function BrowserSessionInfo() {
   const [session, setSession] = useState<AuthSession | null>(null)
@@ -507,14 +508,13 @@ export default function PlatformSettingsHub() {
             )}
             <label className="block text-sm text-[var(--text-muted)] mb-2">
               Risky profile change approval SLA (hours)
-              <input
-                type="number"
+              <DraftNumberInput
                 min={1}
                 max={720}
                 className="input mt-1 block w-32"
                 value={approvalSlaHours}
                 disabled={saving}
-                onChange={(e) => setApprovalSlaHours(Number(e.target.value))}
+                allowZero onValue={setApprovalSlaHours}
               />
             </label>
             <button type="button" className="btn-secondary text-xs" disabled={saving} onClick={() => void saveApprovalSla()}>

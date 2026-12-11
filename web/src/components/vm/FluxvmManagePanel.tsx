@@ -165,7 +165,7 @@ export default function FluxvmManagePanel({ name, engine, state, vcpus, memoryMb
             </div>
             <div>
               <label htmlFor="fx-disk-size" className="block text-xs text-[var(--text-muted)] mb-1">Size GiB</label>
-              <input id="fx-disk-size" type="number" min={1} value={diskSizeGb} onChange={(e) => setDiskSizeGb(Math.max(1, Number(e.target.value) || 1))} className="input-field w-24 text-sm" />
+              <DraftNumberInput id="fx-disk-size" min={1} value={diskSizeGb} onValue={(n) => setDiskSizeGb(Math.max(1, n || 1))} className="input-field w-24 text-sm" />
             </div>
             <div className="min-w-[12rem] flex-1">
               <label htmlFor="fx-disk-path" className="block text-xs text-[var(--text-muted)] mb-1">Or host path</label>

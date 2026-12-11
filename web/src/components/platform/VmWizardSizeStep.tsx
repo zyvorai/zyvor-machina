@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
 import { SIZE_PRESETS } from './vmWizardCatalog'
+import DraftNumberInput from '../DraftNumberInput'
 
 export type VmWizardSizeState = {
   size: string
@@ -50,35 +51,32 @@ export default function VmWizardSizeStep({ state, onChange }: Props) {
         <div className="grid gap-3 sm:grid-cols-3 rounded-xl border border-[var(--apple-hairline)] bg-[var(--apple-surface)] p-4">
           <label className="block text-sm">
             <span className="text-[var(--text-muted)]">vCPUs</span>
-            <input
-              type="number"
+            <DraftNumberInput
               min={1}
               max={128}
               className="input w-full mt-1"
               value={customCores}
-              onChange={(e) => onChange({ customCores: Number(e.target.value) || 1 })}
+              onValue={(n) => onChange({ customCores: n || 1 })}
             />
           </label>
           <label className="block text-sm">
             <span className="text-[var(--text-muted)]">Memory (GiB)</span>
-            <input
-              type="number"
+            <DraftNumberInput
               min={1}
               max={512}
               className="input w-full mt-1"
               value={customMemoryGiB}
-              onChange={(e) => onChange({ customMemoryGiB: Number(e.target.value) || 1 })}
+              onValue={(n) => onChange({ customMemoryGiB: n || 1 })}
             />
           </label>
           <label className="block text-sm">
             <span className="text-[var(--text-muted)]">Disk (GiB)</span>
-            <input
-              type="number"
+            <DraftNumberInput
               min={10}
               max={8192}
               className="input w-full mt-1"
               value={customDiskGiB}
-              onChange={(e) => onChange({ customDiskGiB: Number(e.target.value) || 10 })}
+              onValue={(n) => onChange({ customDiskGiB: n || 10 })}
             />
           </label>
         </div>

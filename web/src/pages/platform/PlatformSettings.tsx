@@ -61,6 +61,7 @@ import { statusToneClass } from '../../utils/semanticColors'
 import { getAiSettings, patchAiSettings, type AiSettings } from '../../api/ai'
 import { useAi } from '../../contexts/AiContext'
 import AdIntegrationPanel from '../../components/AdIntegrationPanel'
+import DraftNumberInput from '../../components/DraftNumberInput'
 
 export default function PlatformSettings({ embedded }: { embedded?: boolean }) {
   const toast = useToastContext()
@@ -202,8 +203,8 @@ export default function PlatformSettings({ embedded }: { embedded?: boolean }) {
       <SettingsBlock embedded={embedded} title="Inventory sync" subtitle="Leader-only periodic host inventory sync. Set 0 to disable.">
         <label className="text-sm block text-[var(--text-primary)]">
           Interval (seconds)
-          <input type="number" min={0} max={86400} className="input mt-1 block w-40" value={syncInterval}
-            onChange={(e) => setSyncInterval(Number(e.target.value))} />
+          <DraftNumberInput min={0} max={86400} className="input mt-1 block w-40" value={syncInterval}
+            allowZero onValue={setSyncInterval} />
         </label>
         <button type="button" className="btn-secondary text-sm" onClick={async () => {
           try {
@@ -275,25 +276,23 @@ export default function PlatformSettings({ embedded }: { embedded?: boolean }) {
         </label>
         <label className="text-sm block text-[var(--text-primary)]">
           Autopilot max actions per batch
-          <input
-            type="number"
+          <DraftNumberInput
             min={1}
             max={10}
             className="input mt-1 block w-40"
             value={ai.autopilot_max_actions ?? 5}
-            onChange={(e) => setAi({ ...ai, autopilot_max_actions: Number(e.target.value) })}
+            allowZero onValue={(n) => setAi({ ...ai, autopilot_max_actions: n })}
           />
         </label>
         {ai.mode === 'autopilot' && (
           <label className="text-sm block text-[var(--text-primary)]">
             Scheduled Autopilot interval (seconds)
-            <input
-              type="number"
+            <DraftNumberInput
               min={0}
               max={86400}
               className="input mt-1 block w-40"
               value={ai.autopilot_interval_secs}
-              onChange={(e) => setAi({ ...ai, autopilot_interval_secs: Number(e.target.value) })}
+              allowZero onValue={(n) => setAi({ ...ai, autopilot_interval_secs: n })}
             />
             <span className="text-xs text-[var(--text-muted)]">0 = manual only. Leader runs safe batch on interval.</span>
             {ai.autopilot_last_run && (

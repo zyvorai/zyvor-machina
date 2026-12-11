@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react'
 import * as cloud from '../../api/cloud'
 import type { NativeLoadBalancer } from '../../api/nativeLoadBalancers'
 import { formatUserError } from '../../utils/apiError'
+import DraftNumberInput from '../DraftNumberInput'
 
 const field = 'form-selector p-2 min-h-11 w-full sm:w-28 text-[var(--text-primary)]'
 const wide = 'form-selector p-2 min-h-11 w-full sm:w-auto text-[var(--text-primary)]'
@@ -74,12 +75,12 @@ export default function GroupAutoscale({ group, policy, loadBalancers, busy, onS
         aria-label={`Autoscale settings for ${group.name}`}
         onSubmit={(e) => { e.preventDefault(); void onSave(draft) }}
       >
-        <label className="flex flex-col gap-1 text-xs">Min<input aria-label="Minimum instances" type="number" min={0} className={field} value={draft.min} onChange={(e) => set({ min: Number(e.target.value) })} /></label>
-        <label className="flex flex-col gap-1 text-xs">Max<input aria-label="Maximum instances" type="number" min={1} className={field} value={draft.max} onChange={(e) => set({ max: Number(e.target.value) })} /></label>
+        <label className="flex flex-col gap-1 text-xs">Min<DraftNumberInput aria-label="Minimum instances" min={0} className={field} value={draft.min} allowZero onValue={(n) => set({ min: n })} /></label>
+        <label className="flex flex-col gap-1 text-xs">Max<DraftNumberInput aria-label="Maximum instances" min={1} className={field} value={draft.max} allowZero onValue={(n) => set({ max: n })} /></label>
         <label className="flex flex-col gap-1 text-xs">Target CPU %
           <input aria-label="Target CPU percent" type="number" min={1} max={100} placeholder="Manual" className={field} value={draft.target_cpu ?? ''} onChange={(e) => set(e.target.value === '' ? { target_cpu: null, predictive: false } : { target_cpu: Number(e.target.value) })} />
         </label>
-        <label className="flex flex-col gap-1 text-xs">Cooldown (s)<input aria-label="Cooldown seconds" type="number" min={0} className={field} value={draft.cooldown_secs} onChange={(e) => set({ cooldown_secs: Number(e.target.value) })} /></label>
+        <label className="flex flex-col gap-1 text-xs">Cooldown (s)<DraftNumberInput aria-label="Cooldown seconds" min={0} className={field} value={draft.cooldown_secs} allowZero onValue={(n) => set({ cooldown_secs: n })} /></label>
         <label className="flex min-h-11 items-center gap-2 text-sm">
           <input type="checkbox" aria-label="Predictive scaling" disabled={draft.target_cpu == null} checked={!!draft.predictive} onChange={(e) => set({ predictive: e.target.checked })} />
           Scale ahead of the usual daily and weekly rush
@@ -98,7 +99,7 @@ export default function GroupAutoscale({ group, policy, loadBalancers, busy, onS
         </label>
         {lb && (
           <>
-            <label className="flex flex-col gap-1 text-xs">Member port<input aria-label="Member port" type="number" min={1} max={65535} className={field} value={lb.port} onChange={(e) => set({ load_balancer: { ...lb, port: Number(e.target.value) } })} /></label>
+            <label className="flex flex-col gap-1 text-xs">Member port<DraftNumberInput aria-label="Member port" min={1} max={65535} className={field} value={lb.port} allowZero onValue={(n) => set({ load_balancer: { ...lb, port: n } })} /></label>
             <label className="flex flex-col gap-1 text-xs">Drain (s)<input aria-label="Drain seconds" type="number" min={0} max={900} placeholder="30" className={field} value={draft.drain_secs ?? ''} onChange={(e) => set({ drain_secs: e.target.value === '' ? null : Number(e.target.value) })} /></label>
           </>
         )}

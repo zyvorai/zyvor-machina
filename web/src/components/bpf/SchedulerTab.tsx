@@ -9,6 +9,7 @@ import { MacGlassPanel } from '../platform/mac/PlatformMacUi'
 import { getBpfScx, setBpfScx } from '../../api/bpf'
 import { statusPillClasses } from '../../utils/semanticColors'
 import { Empty, Field, Metrics, headRowCls, rowCls, thCls, useBpfAction, useBpfLoad } from './shared'
+import DraftNumberInput from '../DraftNumberInput'
 
 export default function SchedulerTab() {
   const action = useBpfAction()
@@ -56,10 +57,10 @@ export default function SchedulerTab() {
                 <input id="scx-vms" className="input text-sm w-64" placeholder="vm-a, vm-b" value={vms} onChange={(e) => setVms(e.target.value)} />
               </Field>
               <Field label="Lease (s)" htmlFor="scx-lease">
-                <input id="scx-lease" type="number" min={1} max={3600} className="input text-sm w-24" value={lease} onChange={(e) => setLease(Number(e.target.value))} />
+                <DraftNumberInput id="scx-lease" min={1} max={3600} className="input text-sm w-24" value={lease} allowZero onValue={setLease} />
               </Field>
               <Field label="Latency target (µs)" htmlFor="scx-target">
-                <input id="scx-target" type="number" min={0} className="input text-sm w-28" value={target} onChange={(e) => setTarget(Number(e.target.value))} />
+                <DraftNumberInput id="scx-target" min={0} className="input text-sm w-28" value={target} allowZero onValue={setTarget} />
               </Field>
               <button
                 type="button"

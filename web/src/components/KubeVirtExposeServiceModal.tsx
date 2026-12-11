@@ -6,6 +6,7 @@ import { Copy, Network, Plus, Trash2, X } from 'lucide-react'
 import type { K8sService } from '../api/k8s'
 import { statusSurfaceClasses, statusToneClass } from '../utils/semanticColors'
 import { useFocusTrap } from '../hooks/useFocusTrap'
+import DraftNumberInput from './DraftNumberInput'
 
 type KubeVirtExposeVmContext = {
   name: string
@@ -378,24 +379,22 @@ export default function KubeVirtExposeServiceModal({ vm, services, onClose, onCo
                         />
                       </td>
                       <td className="px-2 py-2">
-                        <input
+                        <DraftNumberInput
                           aria-label="Service port"
-                          type="number"
                           min={1}
                           max={65535}
                           value={r.servicePort}
-                          onChange={(e) => updateRow(r.id, { servicePort: Number(e.target.value) })}
+                          allowZero onValue={(n) => updateRow(r.id, { servicePort: n })}
                           className="w-24 bg-[var(--apple-surface)] border border-[var(--apple-hairline)] rounded px-2 py-1 text-xs font-mono"
                         />
                       </td>
                       <td className="px-2 py-2">
-                        <input
+                        <DraftNumberInput
                           aria-label="Target port"
-                          type="number"
                           min={1}
                           max={65535}
                           value={r.targetPort}
-                          onChange={(e) => updateRow(r.id, { targetPort: Number(e.target.value) })}
+                          allowZero onValue={(n) => updateRow(r.id, { targetPort: n })}
                           className="w-24 bg-[var(--apple-surface)] border border-[var(--apple-hairline)] rounded px-2 py-1 text-xs font-mono"
                         />
                       </td>

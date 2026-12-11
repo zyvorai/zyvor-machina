@@ -9,6 +9,7 @@ import { MacGlassPanel, MacToggle } from '../platform/mac/PlatformMacUi'
 import { getBpfGuard, getBpfGuardEvents, setBpfGuard } from '../../api/bpf'
 import { statusPillClasses } from '../../utils/semanticColors'
 import { Empty, Field, Metrics, headRowCls, rowCls, thCls, useBpfAction, useBpfLoad } from './shared'
+import DraftNumberInput from '../DraftNumberInput'
 
 export default function VmmGuardTab() {
   const action = useBpfAction()
@@ -60,14 +61,13 @@ export default function VmmGuardTab() {
           </div>
           <div className="flex flex-wrap items-end gap-2">
             <Field label="Lease (s)" htmlFor="guard-lease">
-              <input
+              <DraftNumberInput
                 id="guard-lease"
-                type="number"
                 min={1}
                 max={3600}
                 className="input text-sm w-28"
                 value={lease}
-                onChange={(e) => setLease(Number(e.target.value))}
+                allowZero onValue={setLease}
               />
             </Field>
             {st.enforcing ? (
