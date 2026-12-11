@@ -227,7 +227,6 @@
   {
    "name": "a security alert that mentions memory stays security",
    "expect": "security_containment",
-   "known_gap": "an event is scored by every keyword it contains, so one alert can also lift memory/network/application",
    "events": [
     {
      "ts": "2026-10-07T00:00:09Z",
