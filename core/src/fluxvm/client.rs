@@ -12,7 +12,7 @@ use serde_json::{json, Value};
 
 use super::types::{
     FluxCdrom, FluxCreate, FluxList, FluxMetrics, FluxReceiver, FluxRecord, FluxSnapshot,
-    FLUXVM_HYPERVISORS, MIGRATING_FROM_LABEL,
+    ResourcePatch, FLUXVM_HYPERVISORS, MIGRATING_FROM_LABEL,
 };
 use crate::{CreateVmRequest, FluxvmConfig, LibvirtError, VmMetrics};
 
@@ -218,10 +218,83 @@ impl FluxvmClient {
             .map(|_| ())
     }
 
+    /// Kill the VMM at once, with no guest shutdown (`stop` is the clean path).
+    pub async fn kill(&self, name: &str) -> Result<(), LibvirtError> {
+        self.action(name, "kill").await
+    }
+
+    /// QEMU: save RAM, CPU and device state to FluxVM's hibernation directory and stop;
+    /// the next `start` resumes from it.
+    pub async fn hibernate(&self, name: &str) -> Result<FluxRecord, LibvirtError> {
+        let id = self.resolve(name).await?.id;
+        self.call(Method::POST, &format!("/v1/vms/{id}/hibernate"), None)
+            .await
+    }
+
+    /// Drop a hibernated VM's saved state; the next `start` boots from disk.
+    pub async fn discard_hibernation(&self, name: &str) -> Result<FluxRecord, LibvirtError> {
+        let id = self.resolve(name).await?.id;
+        self.call(Method::DELETE, &format!("/v1/vms/{id}/hibernation"), None)
+            .await
+    }
+
+    /// Freeze every process in the VM's cgroup (cgroup v2 freezer). Works when the VMM's
+    /// own control socket does not answer, unlike `pause`.
+    pub async fn freeze(&self, name: &str) -> Result<Value, LibvirtError> {
+        let id = self.resolve(name).await?.id;
+        self.call(Method::POST, &format!("/v1/vms/{id}/freeze"), None)
+            .await
+    }
+
+    pub async fn thaw(&self, name: &str) -> Result<Value, LibvirtError> {
+        let id = self.resolve(name).await?.id;
+        self.call(Method::POST, &format!("/v1/vms/{id}/thaw"), None)
+            .await
+    }
+
+    pub async fn frozen(&self, name: &str) -> Result<Value, LibvirtError> {
+        let id = self.resolve(name).await?.id;
+        self.call(Method::GET, &format!("/v1/vms/{id}/frozen"), None)
+            .await
+    }
+
+    /// Apply cgroup v2 limits to a running VM; only the fields set in `patch` change.
+    pub async fn set_resources(
+        &self,
+        name: &str,
+        patch: &ResourcePatch,
+    ) -> Result<Value, LibvirtError> {
+        patch.validate().map_err(LibvirtError::Invalid)?;
+        let id = self.resolve(name).await?.id;
+        self.call(
+            Method::POST,
+            &format!("/v1/vms/{id}/resources"),
+            Some(patch.to_wire()),
+        )
+        .await
+    }
+
+    /// Start (or restore) from a snapshot tag. A tag with saved memory resumes; a
+    /// disk-only tag boots cold.
+    pub async fn start_from_snapshot(
+        &self,
+        name: &str,
+        tag: &str,
+    ) -> Result<FluxRecord, LibvirtError> {
+        let id = self.resolve(name).await?.id;
+        self.call(
+            Method::POST,
+            &format!("/v1/vms/{id}/start-from-snapshot"),
+            Some(json!({ "tag": tag })),
+        )
+        .await
+    }
+
     /// FluxVM's own sample (lifetime-average CPU %, memory bytes), before it is mapped onto `VmMetrics`.
     pub async fn raw_metrics(&self, name: &str) -> Result<FluxMetrics, LibvirtError> {
         let rec = self.resolve(name).await?;
-        self.call(Method::GET, &format!("/v1/vms/{}/stats", rec.id), None).await
+        self.call(Method::GET, &format!("/v1/vms/{}/stats", rec.id), None)
+            .await
     }
 
     pub async fn metrics(&self, name: &str) -> Result<VmMetrics, LibvirtError> {

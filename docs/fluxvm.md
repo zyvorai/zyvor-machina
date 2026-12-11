@@ -204,6 +204,16 @@ All VM routes take `?backend=fluxvm` (a name that isn't a libvirt domain falls b
   removes it. Each NIC is a tap on that host bridge. When the primary NIC is in the VM's own network namespace,
   FluxVM passes the bridge taps to QEMU as open file descriptors, at hot-add and on every restart. A VM with extra
   NICs can't migrate; after removing the last one, restart it first (it still has the PCIe layout it booted with).
+- **Runtime controls** — all `vms:write`, FluxVM VMs only, under `/api/v1/vms/{name}/fluxvm/`:
+  `POST kill` (ends the VMM at once; `stop` is the clean path), `POST freeze` / `POST thaw` / `GET frozen`
+  (`{"frozen": bool}`; the cgroup v2 freezer stops every process of the VM even when its control socket does not
+  answer, unlike `pause`), `POST hibernate` and `DELETE hibernation` (QEMU: save memory and device state and stop;
+  a normal start resumes, discarding the state makes the next start a cold boot), `POST start-from-snapshot {tag}`
+  (stopped VM only; a tag with saved memory resumes, a disk-only one boots cold; FluxVM answers 409 on a running VM)
+  and `POST resources {cpu_quota_percent, memory_max_bytes, io_weight, pids_max, cpuset_cpus}` (cgroup v2 limits on a
+  running VM; only the fields sent change). `cpuset_cpus` is the kernel list text (`0-3`, `0,2,4`) here and is sent
+  to FluxVM as a list of ids. Machina refuses a memory limit under 64 MiB (a 1-byte limit stopped a running VM in
+  testing), `io_weight` outside 1-10000 and an empty body. UI: **Manage → Runtime** and **Resource limits**.
 - **Install media** — `POST …/cdrom/eject/{drive}` removes an ISO, live on a running VM; the empty drive stays.
   `…/cdrom/insert` is refused (400: FluxVM attaches ISOs only at create). UI: **Manage → Install media**. See
   [Install an OS from an ISO](#install-an-os-from-an-iso).

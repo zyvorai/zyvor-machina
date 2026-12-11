@@ -1,7 +1,8 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
-import { apiPost, apiPostVoid, apiDelete, readJsonArray, readJsonObject, apiGetText } from './client'
+import type { ResourcePatch } from '../utils/fluxvmResources'
+import { apiGet, apiPost, apiPostVoid, apiDelete, readJsonArray, readJsonObject, apiGetText } from './client'
 import type { VmCgroupStats } from './extras'
 import { streamResponseError } from './streamResponseError'
 import { formatUserError } from '../utils/apiError'
@@ -1037,3 +1038,14 @@ export const listClassicConsoleHubSessions = (name: string, connection?: string 
     started_at: string
     ended_at?: string | null
   }>(appendVmConnection(`${API}/vms/${encodeURIComponent(name)}/consolehub/sessions`, connection))
+
+/** FluxVM runtime verbs (`/vms/{name}/fluxvm/*`): always FluxVM, so no connection query. */
+const fx = (name: string, tail: string) => `${API}/vms/${encodeURIComponent(name)}/fluxvm/${tail}`
+export const killFluxvmVm = (name: string) => apiPostVoid(fx(name, 'kill'))
+export const hibernateFluxvmVm = (name: string) => apiPostVoid(fx(name, 'hibernate'))
+export const discardFluxvmHibernation = (name: string) => apiDelete(fx(name, 'hibernation'))
+export const freezeFluxvmVm = (name: string) => apiPostVoid(fx(name, 'freeze'))
+export const thawFluxvmVm = (name: string) => apiPostVoid(fx(name, 'thaw'))
+export const getFluxvmFrozen = (name: string) => apiGet<{ frozen?: boolean }>(fx(name, 'frozen'))
+export const setFluxvmResources = (name: string, patch: ResourcePatch) => apiPost<unknown>(fx(name, 'resources'), patch)
+export const startFluxvmFromSnapshot = (name: string, tag: string) => apiPostVoid(fx(name, 'start-from-snapshot'), { tag })
