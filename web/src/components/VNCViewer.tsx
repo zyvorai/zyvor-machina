@@ -10,7 +10,7 @@ import { useConsoleViewportOptional } from './consolehub/ConsoleViewportContext'
 import type { ViewportMode } from './consolehub/ConsoleViewportContext'
 import { inferConsoleMonitors, monitorScrollTarget } from '../utils/consoleMonitors'
 import { useConsoleClipboardOptional } from './consolehub/ConsoleClipboardContext'
-import { vmScopeParam } from '../api/vm'
+import { isFluxvmConnection, vmScopeParam } from '../api/vm'
 
 function wsConnQs(libvirtConnection?: string | null): string {
   const param = vmScopeParam(libvirtConnection)
@@ -210,6 +210,10 @@ export default function VNCViewer({
   const vp = useConsoleViewportOptional()
   const scrollRef = useRef<HTMLDivElement>(null)
   const [fullscreen, setFullscreen] = useState(false)
+  // A password-protected VNC display asks for credentials: show a prompt instead of a blank screen.
+  const [needPassword, setNeedPassword] = useState(false)
+  const [authError, setAuthError] = useState('')
+  const [vncPassword, setVncPassword] = useState('')
   const [status, setStatus] = useState<'loading' | 'connecting' | 'connected' | 'disconnected'>('loading')
   // The blank-display tip is only useful right after connecting; fade it so it never sits over console text.
   const [showBlankHint, setShowBlankHint] = useState(true)
@@ -227,7 +231,7 @@ export default function VNCViewer({
   )
   const scaleWrapperRef = useRef<HTMLDivElement>(null)
   const containerRef = useRef<HTMLDivElement>(null)
-  const rfbRef = useRef<{ disconnect: () => void; sendCtrlAltDel?: () => void; sendKey?: (keysym: number, code: string, down?: boolean) => void; clipboardPasteFrom?: (text: string) => void; showDotCursor: boolean; clipViewport?: boolean; scaleViewport?: boolean; addEventListener?: (type: string, fn: (e: Event) => void) => void; removeEventListener?: (type: string, fn: (e: Event) => void) => void } | null>(null)
+  const rfbRef = useRef<{ disconnect: () => void; sendCtrlAltDel?: () => void; sendCredentials?: (c: { password?: string; username?: string }) => void; sendKey?: (keysym: number, code: string, down?: boolean) => void; clipboardPasteFrom?: (text: string) => void; showDotCursor: boolean; clipViewport?: boolean; scaleViewport?: boolean; addEventListener?: (type: string, fn: (e: Event) => void) => void; removeEventListener?: (type: string, fn: (e: Event) => void) => void } | null>(null)
   const clip = useConsoleClipboardOptional()
   const clipRef = useRef(clip)
   clipRef.current = clip
@@ -387,7 +391,12 @@ export default function VNCViewer({
           refreshRfbViewport(rfb, scaledFitRef.current, scrollRef.current, cockpitMode)
         })
         rfb.addEventListener('credentialsrequired', () => {
-          rfb.sendCredentials({ password: '' })
+          setNeedPassword(true)
+        })
+        rfb.addEventListener('securityfailure', (e: Event) => {
+          const reason = (e as CustomEvent<{ reason?: string }>).detail?.reason
+          setAuthError(reason ? `Authentication failed: ${reason}` : 'Authentication failed: wrong VNC password')
+          setNeedPassword(true)
         })
 
         rfbRef.current = rfb
@@ -585,16 +594,25 @@ export default function VNCViewer({
     }
   }, [cockpitMode, vp?.activeMonitor, vp?.monitors, vp?.scrollLeft, vp?.scrollTop, vp])
 
+  function submitVncPassword(e: React.FormEvent) {
+    e.preventDefault()
+    setAuthError('')
+    setNeedPassword(false)
+    rfbRef.current?.sendCredentials?.({ password: vncPassword })
+    setVncPassword('')
+  }
+
   function sendCtrlAltDel() {
     rfbRef.current?.sendCtrlAltDel?.()
   }
 
-  if (!wsUrlOverride && !kubeVirtNamespace && (port == null || port <= 0)) {
+  // A FluxVM VM has no libvirt VNC port: it connects through a ticketed WebSocket, so only libvirt needs one.
+  if (!wsUrlOverride && !kubeVirtNamespace && !isFluxvmConnection(libvirtConnection) && (port == null || port <= 0)) {
     return (
       <div className="flex flex-col items-center justify-center bg-black rounded-lg p-12 text-center" style={{ minHeight: '500px' }}>
-        <Monitor className="w-16 h-16 text-[var(--text-muted)] mb-4" />
-        <h3 className="text-lg font-semibold text-[var(--text-muted)] mb-2">VNC Not Available</h3>
-        <p className="text-sm text-[var(--text-muted)] max-w-md">
+        <Monitor className="w-16 h-16 text-[#a1a1a6] mb-4" />
+        <h3 className="text-lg font-semibold text-[#f5f5f7] mb-2">VNC Not Available</h3>
+        <p className="text-sm text-[#d2d2d7] max-w-md">
           VM '{vmName}' doesn't have a VNC port assigned. Make sure the VM is running and has VNC graphics configured.
         </p>
       </div>
@@ -749,6 +767,28 @@ export default function VNCViewer({
             }
           />
         </div>
+        {needPassword ? (
+          <form
+            onSubmit={submitVncPassword}
+            className="absolute inset-0 z-30 flex items-center justify-center bg-black/80"
+            data-testid="vnc-password-prompt"
+          >
+            <div className="w-full max-w-sm rounded-xl bg-[#1d1d1f] border border-white/15 p-5 space-y-3">
+              <h3 className="text-base font-semibold text-[#f5f5f7]">This display needs a VNC password</h3>
+              <p className="text-sm text-[#d2d2d7]">Enter the password set on the VM's graphics device.</p>
+              {authError ? <p className="text-sm text-[#ff6961]" role="alert">{authError}</p> : null}
+              <input
+                type="password"
+                autoFocus
+                value={vncPassword}
+                onChange={(ev) => setVncPassword(ev.target.value)}
+                aria-label="VNC password"
+                className="w-full rounded-lg bg-black border border-white/25 px-3 py-2 text-sm text-white"
+              />
+              <button type="submit" className="btn-primary w-full">Connect</button>
+            </div>
+          </form>
+        ) : null}
         {cockpitMode && status === 'connected' && showBlankHint ? (
           <p className="absolute bottom-16 left-1/2 -translate-x-1/2 z-20 max-w-md text-center text-xs text-[var(--text-muted)] bg-black/70 border border-white/10 rounded-lg px-3 py-2 pointer-events-none">
             Blank display? Cloud images often have no graphical login — use <strong className="text-[var(--text-primary)]">Shell</strong> (SSH) in the dock when available, or click the canvas and try <strong className="text-[var(--text-primary)]">Ctrl+Alt+Del</strong>. Serial appears only when the VM has a serial console.

@@ -94,19 +94,24 @@ export default function ViewLensBar({
         })}
       </div>
       {active === 'display' && displayProtocols.length > 0 && onProtocolChange ? (
-        <div className="flex gap-1 pl-1 overflow-x-auto sm:flex-wrap sm:overflow-visible [scrollbar-width:none] [&>*]:shrink-0">
+        <div
+          role="group"
+          aria-label="Display protocol"
+          className="flex gap-1.5 overflow-x-auto sm:flex-wrap sm:overflow-visible [scrollbar-width:none] [&>*]:shrink-0"
+        >
           {displayProtocols.map((p) => (
             <button
               key={p}
               type="button"
+              aria-pressed={p === activeProtocol}
               onClick={() => onProtocolChange(p)}
               className={
                 p === activeProtocol
-                  ? 'px-2 py-0.5 rounded text-[11px] bg-slate-700 text-[var(--text-primary)]'
-                  : 'px-2 py-0.5 rounded text-[11px] text-[var(--text-muted)] hover:text-[var(--text-secondary)]'
+                  ? 'px-3 py-1.5 rounded-lg text-[13px] font-medium bg-[#0071e3] border border-[#0071e3] text-white'
+                  : 'px-3 py-1.5 rounded-lg text-[13px] font-medium bg-[var(--apple-fill-tertiary)] border border-[var(--apple-hairline)] text-[var(--text-primary)] hover:bg-[var(--surface-hover)]'
               }
             >
-              {p.replace(/_/g, ' ')}
+              {protocolLabel(p)}
             </button>
           ))}
         </div>
@@ -125,4 +130,19 @@ export function lensToProtocol(lens: ConsoleLens, protocols: string[], recommend
   if (lens === 'serial') return 'serial'
   if (lens === 'display') return recommended
   return recommended
+}
+
+const PROTOCOL_LABELS: Record<string, string> = {
+  novnc: 'noVNC',
+  vnc: 'VNC',
+  spice: 'SPICE',
+  rdp: 'RDP',
+  serial: 'Serial',
+  native_ssh: 'Native SSH',
+  ssh: 'SSH',
+}
+
+/** Readable name for a console protocol id (`native_ssh` → "Native SSH"). */
+export function protocolLabel(p: string): string {
+  return PROTOCOL_LABELS[p] ?? p.replace(/_/g, ' ')
 }
