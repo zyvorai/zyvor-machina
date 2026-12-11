@@ -37,7 +37,7 @@ test('VM list shows KubeVirt source filter', async ({ page }) => {
   })
   await page.goto('/platform/vms?lens=table&source=kubevirt')
   await expect(page.getByRole('link', { name: 'guest-1' })).toBeVisible({ timeout: 15_000 })
-  await expect(page.locator('table').getByText('kubevirt', { exact: true })).toBeVisible()
+  await expect(page.locator('table').getByText('KubeVirt', { exact: true })).toBeVisible()
 })
 
 test('VM list shows missing state badge', async ({ page }) => {

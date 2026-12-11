@@ -1009,6 +1009,39 @@ pub fn create_port_forward(req: &CreatePortForwardRequest) -> Result<(), Libvirt
         "Failed to create DNAT rule",
     )?;
 
+    // PREROUTING only sees traffic that arrives from outside. A connection started on this host
+    // (the in-browser SSH console, `ssh <this host> -p <port>`) goes through OUTPUT and would be
+    // refused, so mirror the rule there for packets addressed to one of the host's own addresses.
+    run_cmd(
+        "iptables",
+        &[
+            "-t",
+            "nat",
+            "-A",
+            "OUTPUT",
+            "-m",
+            "addrtype",
+            "--dst-type",
+            "LOCAL",
+            "!",
+            "-d",
+            "127.0.0.0/8",
+            "-p",
+            &req.protocol,
+            "--dport",
+            &req.host_port.to_string(),
+            "-j",
+            "DNAT",
+            "--to-destination",
+            &format!("{}:{}", req.vm_ip, req.vm_port),
+            "-m",
+            "comment",
+            "--comment",
+            &comment,
+        ],
+        "Failed to create local DNAT rule",
+    )?;
+
     // FORWARD rule to allow the traffic
     run_cmd(
         "iptables",
@@ -1052,6 +1085,13 @@ pub fn delete_port_forward(
     let proto_needle = format!(" {proto} ");
     let dnat_target = format!("{vm_ip}:{vm_port}");
     delete_iptables_matching_lines(Some("nat"), "PREROUTING", |line| {
+        line.contains("machina:")
+            && line.contains(&proto_needle)
+            && extract_dpt(line) == Some(host_port)
+            && extract_dnat_target(line).is_some_and(|(ip, port)| ip == vm_ip && port == vm_port)
+    })?;
+
+    delete_iptables_matching_lines(Some("nat"), "OUTPUT", |line| {
         line.contains("machina:")
             && line.contains(&proto_needle)
             && extract_dpt(line) == Some(host_port)
