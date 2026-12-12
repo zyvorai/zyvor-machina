@@ -1,6 +1,14 @@
 # Changelog
 
-## Unreleased
+## v0.5.2 — 2026-12-12
+
+A patch release on v0.5.1: FluxVM machines are first-class on the VM detail page, and the web console and AI features got a round of fixes.
+
+- **FluxVM VM detail page.** Runtime controls (freeze, thaw, hibernate, kill, start from a snapshot), resource limits, correct hardware, disks and performance data, and a "FluxVM" source in Machine Finder.
+- **In-browser SSH reaches NATed guests.** Existing port forwards need recreating to pick up the new `OUTPUT` rule.
+- **Console.** Readable noVNC and Serial controls, FluxVM VNC works, and a password-protected VNC display asks for its password.
+- **AI.** Usage and cost tracking, event-log semantic search, a `get_guest_snapshot` agent tool and a Bedrock provider kind.
+- **Fixes.** Number fields can be cleared while typing, host volume size and libvirt version display, the failed-tasks badge, VM name validation, and more below.
 
 - **Fix: the FluxVM Kill button was blue.** The ghost-button style forces its colour, so the red from #356 never applied; Kill now uses the app's destructive button style.
 - **Fix: the "N failed tasks" badge opened the Alerts page, which shows no failed tasks.** On the default tier the top-bar badge linked to Alerts, so a user could neither see the failures it counted nor acknowledge them (the Tasks page has the "Needs attention" panel with Acknowledge). It now opens Tasks on every tier.

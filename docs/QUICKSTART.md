@@ -4,7 +4,7 @@ One path, copy-paste. Everything here uses commands that ship in the packages. D
 
 ## What you can download today
 
-The server release is [**Machina 0.5.1**](https://github.com/zyvorai/zyvor-machina/releases/tag/v0.5.1) (2026-12-10): one tarball per architecture (`machina-0.5.1-linux-amd64.tar.gz`, `-arm64`) holding the binaries, web UI, systemd units and `install.sh`, plus `SHA256SUMS-<arch>` and an SBOM. There are no `.deb`/`.rpm` files in the release. The Mac app is a separate release (`macos-v0.5.0`, a DMG: a native client for a daemon/controller you run elsewhere). To run the server you either
+The server release is [**Machina 0.5.2**](https://github.com/zyvorai/zyvor-machina/releases/tag/v0.5.2) (2026-12-12): one tarball per architecture (`machina-0.5.2-linux-amd64.tar.gz`, `-arm64`) holding the binaries, web UI, systemd units and `install.sh`, plus `SHA256SUMS-<arch>` and an SBOM. There are no `.deb`/`.rpm` files in the release. The Mac app is a separate release (`macos-v0.5.0`, a DMG: a native client for a daemon/controller you run elsewhere). To run the server you either
 
 - download the tarball from the release above, unpack it and run `sudo ./install.sh --all` (see [INSTALL.md](INSTALL.md#air-gapped--offline-bundle)); then follow section 1 onwards, skipping the `apt install` line; or
 - build from source on a Linux host ([below](#build-from-source-single-host)); or
