@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## v0.5.3 — 2026-12-16
+
+A patch release on v0.5.2: a one-command source install on clean hosts. Checked with `deploy` on Ubuntu 26.04 and AlmaLinux 9; Fedora, Debian and Ubuntu 24.04 are not yet checked.
+
 - **Source install on a clean host.** `./machinactl deploy` no longer needs manual preparation on Debian/Ubuntu and
   Fedora/RHEL-family hosts: `deps` installs `protoc`, a pinned Node 22 (when no Node 22.22+ is present), the pinned Rust
   toolchain for the building user (checksum-verified `rustup-init` instead of `curl | sh`) and the pinned `guestkit`
