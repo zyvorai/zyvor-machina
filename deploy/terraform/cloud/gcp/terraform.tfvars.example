@@ -1,0 +1,7 @@
+project        = "my-project"
+region         = "europe-west1"
+zone           = "europe-west1-b"
+ssh_cidrs      = ["203.0.113.4/32"]   # your IP, not 0.0.0.0/0 (refused)
+ui_cidrs       = ["203.0.113.4/32"]
+ssh_public_key = "ssh-ed25519 AAAA... you@example"
+agent_count    = 1
