@@ -9,7 +9,11 @@
 //! * [`analyze`] answers "if this domain went dark, could HA restart what ran in it on the
 //!   hosts that remain?" (the rack-loss readiness report behind `GET /api/v1/failure-domains`).
 //!
-//! Hosts with no `rack` label belong to no domain: nothing is spread or counted for them.
+//! A host on a public cloud with no `rack` label falls back to its availability zone (`cloud_zone`, reported by the agent) as
+//! its domain, keyed `<provider>/<zone>`: losing a zone is the cloud's rack loss. A `rack` label always wins, so an
+//! operator can override what the cloud reports.
+//!
+//! Hosts with neither a `rack` label nor a cloud zone belong to no domain: nothing is spread or counted for them.
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 
@@ -30,6 +34,20 @@ pub fn domain_key(site: &str, rack: &str) -> Option<String> {
     } else {
         format!("{site}/{rack}")
     })
+}
+
+/// The domain of a host: its `site/rack` if it has a rack label, else `<provider>/<zone>` when the agent reported a cloud
+/// zone, else none.
+pub fn host_domain_key(site: &str, rack: &str, cloud_provider: &str, cloud_zone: &str) -> Option<String> {
+    if let Some(d) = domain_key(site, rack) {
+        return Some(d);
+    }
+    let zone = cloud_zone.trim();
+    if zone.is_empty() {
+        return None;
+    }
+    let provider = cloud_provider.trim();
+    Some(if provider.is_empty() { zone.to_string() } else { format!("{provider}/{zone}") })
 }
 
 /// One host as the analysis sees it.
@@ -123,7 +141,7 @@ pub fn analyze(hosts: &[DomainHost]) -> FailureDomainsReport {
     let mut findings = Vec::new();
     if domains.len() < 2 {
         findings.push(
-            "Fewer than two failure domains: label hosts with a rack (and site) so a rack loss can be reasoned about."
+            "Fewer than two failure domains: label hosts with a rack (and site), or spread cloud nodes over more than one availability zone, so a rack or zone loss can be reasoned about."
                 .to_string(),
         );
     }
@@ -137,7 +155,7 @@ pub fn analyze(hosts: &[DomainHost]) -> FailureDomainsReport {
     }
     if unassigned > 0 && !domains.is_empty() {
         findings.push(format!(
-            "{unassigned} host(s) have no rack label and are not counted in any domain."
+            "{unassigned} host(s) have no rack label or cloud zone and are not counted in any domain."
         ));
     }
     let rack_loss_tolerant = domains.len() >= 2 && domains.iter().all(|d| d.survivable);
@@ -189,23 +207,25 @@ pub fn prefer_non_conflicting(
 
 /// host id -> domain key for every host that has a rack label.
 pub async fn host_domains(pool: &DbPool) -> anyhow::Result<HashMap<Uuid, String>> {
-    let rows: Vec<(Uuid, String, String)> = crate::db::query_as(
-        "SELECT id, COALESCE(site, '') AS site, COALESCE(rack, '') AS rack FROM hosts",
+    let rows: Vec<(Uuid, String, String, String, String)> = crate::db::query_as(
+        "SELECT id, COALESCE(site, '') AS site, COALESCE(rack, '') AS rack,
+                COALESCE(cloud_provider, '') AS cloud_provider, COALESCE(cloud_zone, '') AS cloud_zone FROM hosts",
     )
     .fetch_all(pool)
     .await?;
     Ok(rows
         .into_iter()
-        .filter_map(|(id, site, rack)| domain_key(&site, &rack).map(|d| (id, d)))
+        .filter_map(|(id, site, rack, prov, zone)| host_domain_key(&site, &rack, &prov, &zone).map(|d| (id, d)))
         .collect())
 }
 
-type HostRow = (Uuid, String, String, String, bool, bool, i64, i64, i64);
+type HostRow = (Uuid, String, String, String, String, String, bool, bool, i64, i64, i64);
 
 /// Load every host with its HA footprint and run [`analyze`].
 pub async fn load_report(pool: &DbPool) -> anyhow::Result<FailureDomainsReport> {
     let rows: Vec<HostRow> = crate::db::query_as(
-        "SELECT h.id, COALESCE(h.site, '') AS site, COALESCE(h.rack, '') AS rack, h.state,
+        "SELECT h.id, COALESCE(h.site, '') AS site, COALESCE(h.rack, '') AS rack,
+                COALESCE(h.cloud_provider, '') AS cloud_provider, COALESCE(h.cloud_zone, '') AS cloud_zone, h.state,
                 h.maintenance_mode, h.schedulable, h.memory_total_mib, h.memory_used_mib,
                 CAST(h.vm_count AS BIGINT) AS vm_count
          FROM hosts h",
@@ -227,12 +247,12 @@ pub async fn load_report(pool: &DbPool) -> anyhow::Result<FailureDomainsReport> 
     let hosts: Vec<DomainHost> = rows
         .into_iter()
         .map(
-            |(id, site, rack, state, maintenance, schedulable, total, used, vm_count)| {
+            |(id, site, rack, prov, zone, state, maintenance, schedulable, total, used, vm_count)| {
                 let online = state == "online";
                 let (ha_mem, ha_n) = ha.get(&id).copied().unwrap_or((0, 0));
                 DomainHost {
                     id,
-                    domain: domain_key(&site, &rack),
+                    domain: host_domain_key(&site, &rack, &prov, &zone),
                     online,
                     can_take_vms: online && !maintenance && schedulable,
                     memory_total_mib: total,
@@ -263,6 +283,59 @@ mod tests {
             ha_memory_mib: ha_mem,
             ha_vm_count: if ha_mem > 0 { 1 } else { 0 },
         }
+    }
+
+    #[test]
+    fn cloud_zone_is_the_domain_when_there_is_no_rack() {
+        assert_eq!(host_domain_key("", "", "aws", "us-east-1a").as_deref(), Some("aws/us-east-1a"));
+        assert_eq!(host_domain_key("", "", "", "z1").as_deref(), Some("z1"));
+        assert_eq!(host_domain_key("", "", "aws", "  "), None);
+        assert_eq!(host_domain_key("", "", "", ""), None);
+        // an operator's rack label overrides what the cloud says
+        assert_eq!(host_domain_key("dc1", "r2", "aws", "us-east-1a").as_deref(), Some("dc1/r2"));
+        // same zone name on two clouds stays two domains
+        assert_ne!(host_domain_key("", "", "aws", "a"), host_domain_key("", "", "gcp", "a"));
+    }
+
+    #[tokio::test]
+    async fn zones_widen_anti_affinity_and_count_as_domains_in_the_database() {
+        let db = crate::db::testing::pool().await;
+        let mk = |name: &'static str, rack: &'static str, prov: &'static str, zone: &'static str| {
+            let db = db.clone();
+            async move {
+                let id = Uuid::new_v4();
+                crate::db::query(
+                    "INSERT INTO hosts (id, hostname, state, rack, cloud_provider, cloud_zone) VALUES (?, ?, 'online', ?, ?, ?)",
+                )
+                .bind(id)
+                .bind(name)
+                .bind(rack)
+                .bind(prov)
+                .bind(zone)
+                .execute(&db)
+                .await
+                .unwrap();
+                id
+            }
+        };
+        let a1 = mk("a1", "", "aws", "us-east-1a").await;
+        let a2 = mk("a2", "", "aws", "us-east-1a").await;
+        let b1 = mk("b1", "", "aws", "us-east-1b").await;
+        let r1 = mk("r1", "rack9", "aws", "us-east-1a").await; // rack label wins over the zone
+        let plain = mk("plain", "", "", "").await;
+        let d = host_domains(&db).await.unwrap();
+        assert_eq!(d[&a1], d[&a2]);
+        assert_ne!(d[&a1], d[&b1]);
+        assert_eq!(d[&r1], "rack9");
+        assert!(!d.contains_key(&plain));
+        let mut anti: HashMap<Uuid, HashSet<String>> = HashMap::new();
+        anti.entry(a1).or_default().insert("anti-affinity:db".into());
+        let wide = widen_to_domains(&anti, &d);
+        assert!(wide[&a2].contains("anti-affinity:db"), "a peer anywhere in the zone counts");
+        assert!(!wide.contains_key(&b1));
+        let report = load_report(&db).await.unwrap();
+        assert_eq!(report.domains.len(), 3); // aws/us-east-1a, aws/us-east-1b, rack9
+        assert_eq!(report.unassigned_hosts, 1);
     }
 
     #[test]

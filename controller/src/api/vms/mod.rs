@@ -21,7 +21,7 @@ use uuid::Uuid;
 use crate::api::tasks::TaskResponse;
 use crate::api::ApiError;
 use crate::auth::{require_operator, AuthUser};
-use crate::engine::migrate_precheck::run_migrate_precheck;
+use crate::engine::migrate_precheck::run_migrate_precheck_with;
 use crate::engine::placement::pick_host_for_vm;
 use crate::engine::policy;
 use crate::engine::template::upsert_ha_policy;
@@ -1095,7 +1095,7 @@ pub async fn migrate_precheck(
     Json(body): Json<MigrateVmBody>,
 ) -> Result<Json<crate::engine::migrate_precheck::MigratePrecheckResult>, ApiError> {
     require_operator(&actor)?;
-    let result = run_migrate_precheck(&state.pool, id, body.dest_host_id, body.live)
+    let result = run_migrate_precheck_with(&state.pool, id, body.dest_host_id, body.live, body.copy_storage)
         .await
         .map_err(|e| ApiError::internal(e.to_string()))?;
     Ok(Json(result))
