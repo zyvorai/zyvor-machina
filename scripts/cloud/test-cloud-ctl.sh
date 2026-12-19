@@ -89,4 +89,18 @@ case "$out" in *"did not answer"*) ok "unreachable metadata warns" ;; *) bad "no
 # aws metadata that refuses the token is not retried as IMDSv1
 j="$(MACHINA_CLOUD_ROOT="$(mkroot aws 'fpu hypervisor vmx' 1 kvm kvm_intel)" MACHINA_CLOUD_IMDS_BASE="http://127.0.0.1:$PORT/nope" bash "$LIB" check --json)"
 eq "aws falls back to DMI facts" "$(echo "$j" | field 'd["info"]["instance_type"]')" "m8i.xlarge"
+
+# time sync, MTU and bridge advice (stage 3)
+r="$(mkroot gcp 'fpu hypervisor vmx' 1 kvm kvm_intel)"
+mkdir -p "$r/proc/net" "$r/sys/class/net/br0/bridge"
+printf 'Iface\tDestination\tGateway\tFlags\nbr0\t00000000\t0101A8C0\t0003\n' >"$r/proc/net/route"; echo 1460 >"$r/sys/class/net/br0/mtu"
+j="$(run "$r")"
+eq "gcp time hint" "$(echo "$j" | field '[c for c in d["checks"] if c["name"]=="time_sync"][0]["fix"]' | grep -c metadata.google.internal)" 1
+eq "mtu follows underlay" "$(echo "$j" | field '[c for c in d["checks"] if c["name"]=="network_mtu"][0]["detail"]')" "br0 MTU 1460: machina-wg will use 1380 (Google's default VPC MTU is 1460; the overlay shrinks to fit)"
+eq "bridge on a cloud warns" "$(echo "$j" | field '[c["status"] for c in d["checks"] if c["name"]=="network_bridge"][0]')" warn
+mkdir -p "$r/run/chrony"; : >"$r/run/chrony/chronyd.pid"
+eq "chrony running passes" "$(run "$r" | field '[c["status"] for c in d["checks"] if c["name"]=="time_sync"][0]')" pass
+r="$(mkroot other 'fpu vmx' 1 kvm kvm_intel)"; mkdir -p "$r/proc/net" "$r/sys/class/net/br0/bridge"
+printf 'Iface\tDestination\tGateway\tFlags\nbr0\t00000000\t0101A8C0\t0003\n' >"$r/proc/net/route"; echo 1500 >"$r/sys/class/net/br0/mtu"
+eq "no network advice off-cloud" "$(run "$r" | field 'sum(1 for c in d["checks"] if c["name"] in ("network_mtu","network_bridge"))')" 0
 exit $fail

@@ -355,6 +355,70 @@ pub fn kvm_remediation(p: Provider, info: &CloudInfo) -> String {
     }
 }
 
+/// Interface carrying the default route, from `/proc/net/route`.
+fn default_iface(root: &Path) -> Option<String> {
+    let t = std::fs::read_to_string(root.join("proc/net/route")).ok()?;
+    t.lines().skip(1).find_map(|l| {
+        let f: Vec<&str> = l.split_whitespace().collect();
+        (f.len() > 2 && f[1] == "00000000").then(|| f[0].to_string())
+    })
+}
+
+/// Tunnel MTU for `machina-wg` over an underlay of `mtu`: same rule as `bpf/machina-bpf/src/netpol/overlay.rs::tunnel_mtu`
+/// (minus WireGuard's 80 bytes of worst-case overhead, between 1280 and 1420).
+pub fn overlay_mtu_for(underlay: u32) -> u32 {
+    underlay.saturating_sub(80).clamp(1280, 1420)
+}
+
+/// What the provider documents for time (retrieved 2026-12-20): AWS Time Sync Service at 169.254.169.123, Google's
+/// internal NTP server `metadata.google.internal`, Azure host time through the PTP clock `/dev/ptp_hyperv`.
+pub fn time_hint(p: Provider) -> &'static str {
+    match p {
+        Provider::Aws => "AWS: point chrony at the Amazon Time Sync Service: `server 169.254.169.123 prefer iburst minpoll 4 maxpoll 4` in chrony.conf (https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/configure-ec2-ntp.html).",
+        Provider::Gcp => "GCP: Google recommends its internal NTP server metadata.google.internal as the only time source (https://docs.cloud.google.com/compute/docs/instances/configure-ntp).",
+        Provider::Azure => "Azure: use the host clock with chrony: `refclock PHC /dev/ptp_hyperv poll 3 dpoll -2 offset 0 stratum 2` and `makestep 1.0 -1` (https://learn.microsoft.com/en-us/azure/virtual-machines/linux/time-sync).",
+        _ => "Install and enable chrony (or systemd-timesyncd) so the clock is disciplined: VM migration, TLS and the join tokens depend on it.",
+    }
+}
+
+fn time_sync_check(root: &Path, provider: Provider) -> Check {
+    let synced = root.join("run/systemd/timesync/synchronized").exists();
+    let chrony = ["run/chrony/chronyd.pid", "run/chronyd.pid", "var/run/chrony/chronyd.pid"].iter().any(|p| root.join(p).exists());
+    let ntpd = root.join("run/ntpd.pid").exists();
+    if synced {
+        chk("time_sync", Status::Pass, "systemd-timesyncd reports the clock synchronized", "")
+    } else if chrony {
+        chk("time_sync", Status::Pass, "chronyd is running (sources: `chronyc sources`)", "")
+    } else if ntpd {
+        chk("time_sync", Status::Pass, "ntpd is running", "")
+    } else {
+        chk("time_sync", Status::Warn, "no running time-sync daemon found", time_hint(provider))
+    }
+}
+
+fn network_checks(root: &Path, provider: Provider) -> Vec<Check> {
+    let mut v = Vec::new();
+    let Some(dev) = default_iface(root) else { return v };
+    let mtu: Option<u32> = std::fs::read_to_string(root.join(format!("sys/class/net/{dev}/mtu"))).ok().and_then(|s| s.trim().parse().ok());
+    if let Some(m) = mtu {
+        let t = overlay_mtu_for(m);
+        let note = match provider {
+            Provider::Gcp if m <= 1460 => " (Google's default VPC MTU is 1460; the overlay shrinks to fit)",
+            _ => "",
+        };
+        v.push(chk("network_mtu", Status::Pass, format!("{dev} MTU {m}: machina-wg will use {t}{note}"), ""));
+    }
+    if provider != Provider::Other && root.join(format!("sys/class/net/{dev}/bridge")).exists() {
+        v.push(chk(
+            "network_bridge",
+            Status::Warn,
+            format!("the default route is on a bridge ({dev})"),
+            "Cloud networks forward only the instance's own MAC and IP, so guests bridged onto the VPC get no connectivity. Use libvirt's NAT or routed networks (docs/cloud/networking.md).",
+        ));
+    }
+    v
+}
+
 /// Run the readiness checks against the filesystem rooted at `root` (`/` in production).
 pub fn readiness(root: &Path, info: CloudInfo, disk_free_gib: Option<u64>) -> Report {
     let provider = info.provider;
@@ -435,6 +499,11 @@ pub fn readiness(root: &Path, info: CloudInfo, disk_free_gib: Option<u64>) -> Re
             "spot / preemptible capacity: the provider can reclaim this machine at short notice",
             "Do not run the controller or single-copy VMs here; keep HA policies and backups off-instance.",
         ));
+    }
+
+    checks.push(time_sync_check(root, provider));
+    if cloud {
+        checks.extend(network_checks(root, provider));
     }
 
     checks.push(match disk_free_gib {
@@ -722,6 +791,50 @@ mod tests {
         assert!(r.ok());
         assert_eq!(st(&r, "spot"), Status::Warn);
         assert_eq!(st(&r, "metadata"), Status::Warn);
+    }
+
+    fn write(d: &tempfile_lite::Dir, rel: &str, body: &str) {
+        let p = d.path().join(rel);
+        std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+        std::fs::write(p, body).unwrap();
+    }
+
+    #[test]
+    fn time_sync_is_found_or_the_provider_hint_is_shown() {
+        let d = tree("hypervisor vmx", true, &["kvm", "kvm_intel"], None);
+        let r = readiness(d.path(), info(Provider::Aws, "m8i.xlarge"), Some(100));
+        let c = r.checks.iter().find(|c| c.name == "time_sync").unwrap();
+        assert_eq!(c.status, Status::Warn);
+        assert!(c.fix.contains("169.254.169.123"));
+        for (p, needle) in [(Provider::Gcp, "metadata.google.internal"), (Provider::Azure, "/dev/ptp_hyperv")] {
+            let r = readiness(d.path(), info(p, "x"), Some(100));
+            assert!(r.checks.iter().find(|c| c.name == "time_sync").unwrap().fix.contains(needle));
+        }
+        write(&d, "run/chrony/chronyd.pid", "1\n");
+        assert_eq!(st(&readiness(d.path(), info(Provider::Aws, "x"), Some(100)), "time_sync"), Status::Pass);
+        let d2 = tree("hypervisor vmx", true, &["kvm", "kvm_intel"], None);
+        write(&d2, "run/systemd/timesync/synchronized", "");
+        assert_eq!(st(&readiness(d2.path(), info(Provider::Gcp, "x"), Some(100)), "time_sync"), Status::Pass);
+    }
+
+    #[test]
+    fn mtu_and_bridge_checks_use_the_default_route_interface() {
+        let d = tree("hypervisor vmx", true, &["kvm", "kvm_intel"], None);
+        write(&d, "proc/net/route", "Iface\tDestination\tGateway\tFlags\nbr0\t00000000\t0101A8C0\t0003\nbr0\t0001A8C0\t00000000\t0001\n");
+        write(&d, "sys/class/net/br0/mtu", "1460\n");
+        std::fs::create_dir_all(d.path().join("sys/class/net/br0/bridge")).unwrap();
+        let r = readiness(d.path(), info(Provider::Gcp, "n2-standard-4"), Some(100));
+        let m = r.checks.iter().find(|c| c.name == "network_mtu").unwrap();
+        assert!(m.detail.contains("1460") && m.detail.contains("1380"), "{}", m.detail);
+        assert_eq!(st(&r, "network_bridge"), Status::Warn);
+        // not a cloud: no network advice at all
+        let r = readiness(d.path(), info(Provider::Other, ""), Some(100));
+        assert!(r.checks.iter().all(|c| c.name != "network_mtu" && c.name != "network_bridge"));
+    }
+
+    #[test]
+    fn overlay_mtu_rule() {
+        assert_eq!((overlay_mtu_for(1500), overlay_mtu_for(1460), overlay_mtu_for(9001), overlay_mtu_for(1000)), (1420, 1380, 1420, 1280));
     }
 
     #[test]

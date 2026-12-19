@@ -15,6 +15,20 @@ struct HostLoad {
     memory_total_mib: i64,
     vm_count: i32,
     tags: crate::db::Json<Vec<String>>,
+    cloud_provider: String,
+    cloud_region: String,
+    cloud_zone: String,
+}
+
+/// Placement labels derived from where a cloud host runs: `cloud/provider=aws`, `cloud/region=us-east-1`,
+/// `cloud/zone=us-east-1b`. A VM that carries one of these as a tag is drawn to hosts with it (the same +25 per
+/// matching tag as any host tag), without the operator hand-tagging every cloud host. Empty facts yield no label.
+pub(crate) fn cloud_tags(provider: &str, region: &str, zone: &str) -> Vec<String> {
+    [("provider", provider), ("region", region), ("zone", zone)]
+        .into_iter()
+        .filter(|(_, v)| !v.trim().is_empty())
+        .map(|(k, v)| format!("cloud/{k}={}", v.trim()))
+        .collect()
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -46,11 +60,17 @@ pub async fn compute_recommendations(
 
     let hosts: Vec<HostLoad> = crate::db::query_as(
         "SELECT id, hostname, cpu_percent, memory_used_mib, memory_total_mib, vm_count,
-                COALESCE(tags, '[]') AS tags
+                COALESCE(tags, '[]') AS tags, COALESCE(cloud_provider, '') AS cloud_provider,
+                COALESCE(cloud_region, '') AS cloud_region, COALESCE(cloud_zone, '') AS cloud_zone
          FROM hosts WHERE state = 'online' AND maintenance_mode = FALSE AND schedulable = TRUE",
     )
     .fetch_all(pool)
     .await?;
+    let mut hosts = hosts;
+    for h in &mut hosts {
+        let extra = cloud_tags(&h.cloud_provider, &h.cloud_region, &h.cloud_zone);
+        h.tags.extend(extra);
+    }
 
     if hosts.len() < 2 {
         return Ok(Vec::new());
@@ -249,6 +269,9 @@ struct HostCandidate {
     memory_total_mib: i64,
     vm_count: i32,
     tags: crate::db::Json<Vec<String>>,
+    cloud_provider: String,
+    cloud_region: String,
+    cloud_zone: String,
 }
 
 pub async fn pick_host_for_vm(
@@ -264,12 +287,18 @@ pub async fn pick_host_for_vm(
 
     let hosts: Vec<HostCandidate> = crate::db::query_as(
         "SELECT id, cpu_percent, memory_used_mib, memory_total_mib, vm_count,
-                COALESCE(tags, '[]') AS tags
+                COALESCE(tags, '[]') AS tags, COALESCE(cloud_provider, '') AS cloud_provider,
+                COALESCE(cloud_region, '') AS cloud_region, COALESCE(cloud_zone, '') AS cloud_zone
          FROM hosts WHERE state = 'online' AND maintenance_mode = FALSE AND schedulable = TRUE",
     )
     .fetch_all(pool)
     .await?;
 
+    let mut hosts = hosts;
+    for h in &mut hosts {
+        let extra = cloud_tags(&h.cloud_provider, &h.cloud_region, &h.cloud_zone);
+        h.tags.extend(extra);
+    }
     if hosts.is_empty() {
         anyhow::bail!("no online hosts available");
     }
@@ -365,11 +394,16 @@ pub async fn simulate_placement(
             .unwrap_or_else(|_| "balanced".into());
     let mut hosts: Vec<HostCandidate> = crate::db::query_as(
         "SELECT id, cpu_percent, memory_used_mib, memory_total_mib, vm_count,
-                COALESCE(tags, '[]') AS tags
+                COALESCE(tags, '[]') AS tags, COALESCE(cloud_provider, '') AS cloud_provider,
+                COALESCE(cloud_region, '') AS cloud_region, COALESCE(cloud_zone, '') AS cloud_zone
          FROM hosts WHERE state = 'online' AND maintenance_mode = FALSE AND schedulable = TRUE",
     )
     .fetch_all(pool)
     .await?;
+    for h in &mut hosts {
+        let extra = cloud_tags(&h.cloud_provider, &h.cloud_region, &h.cloud_zone);
+        h.tags.extend(extra);
+    }
     let names: std::collections::HashMap<Uuid, String> =
         crate::db::query_as::<_, (Uuid, String)>("SELECT id, hostname FROM hosts")
             .fetch_all(pool)
@@ -520,5 +554,73 @@ mod tests {
         // No host has room for an 8 GiB VM -> placement must fail, not silently
         // overcommit the least-bad host.
         assert!(pick_host_for_vm(&state.pool, &[], 8192).await.is_err());
+    }
+
+    #[test]
+    fn cloud_tags_name_the_location_and_skip_empty_facts() {
+        assert_eq!(
+            cloud_tags("aws", "us-east-1", "us-east-1b"),
+            vec!["cloud/provider=aws", "cloud/region=us-east-1", "cloud/zone=us-east-1b"]
+        );
+        assert_eq!(cloud_tags("", "", " "), Vec::<String>::new());
+        assert_eq!(cloud_tags("gcp", "", ""), vec!["cloud/provider=gcp"]);
+    }
+
+    #[tokio::test]
+    async fn a_vm_tagged_with_a_zone_is_placed_in_that_zone() {
+        let (state, _rx) = crate::engine::test_support::test_state().await;
+        let a = crate::engine::test_support::seed_host(&state.pool, Uuid::from_u128(11)).await;
+        let b = crate::engine::test_support::seed_host(&state.pool, Uuid::from_u128(12)).await;
+        for (id, zone) in [(a, "us-east-1a"), (b, "us-east-1b")] {
+            crate::db::query(
+                "UPDATE hosts SET memory_total_mib = 8192, memory_used_mib = 1024, cloud_provider = 'aws',
+                 cloud_region = 'us-east-1', cloud_zone = ? WHERE id = ?",
+            )
+            .bind(zone)
+            .bind(id)
+            .execute(&state.pool)
+            .await
+            .unwrap();
+        }
+        let want_b = pick_host_for_vm(&state.pool, &tags(&["cloud/zone=us-east-1b"]), 512).await.unwrap();
+        assert_eq!(want_b, b);
+        let want_a = pick_host_for_vm(&state.pool, &tags(&["cloud/zone=us-east-1a"]), 512).await.unwrap();
+        assert_eq!(want_a, a);
+    }
+
+    // Anti-affinity across zones: a peer anywhere in a zone counts, because the zone is the failure domain.
+    #[tokio::test]
+    async fn anti_affinity_prefers_another_zone() {
+        let (state, _rx) = crate::engine::test_support::test_state().await;
+        let a1 = crate::engine::test_support::seed_host(&state.pool, Uuid::from_u128(21)).await;
+        let a2 = crate::engine::test_support::seed_host(&state.pool, Uuid::from_u128(22)).await;
+        let b1 = crate::engine::test_support::seed_host(&state.pool, Uuid::from_u128(23)).await;
+        for (id, zone) in [(a1, "za"), (a2, "za"), (b1, "zb")] {
+            crate::db::query(
+                "UPDATE hosts SET memory_total_mib = 8192, memory_used_mib = 0, cloud_provider = 'gcp', cloud_zone = ? WHERE id = ?",
+            )
+            .bind(zone)
+            .bind(id)
+            .execute(&state.pool)
+            .await
+            .unwrap();
+        }
+        // a peer of group "db" runs on a1; make zone zb clearly the worse host by load so only anti-affinity can pick it
+        crate::db::query("UPDATE hosts SET cpu_percent = 70, vm_count = 5 WHERE id = ?")
+            .bind(b1)
+            .execute(&state.pool)
+            .await
+            .unwrap();
+        let vm = Uuid::new_v4();
+        crate::db::query(
+            "INSERT INTO vms (id, name, host_id, desired_state, tags, memory_mib, vcpus) VALUES (?, 'peer', ?, 'running', '[\"anti-affinity:db\"]', 512, 1)",
+        )
+        .bind(vm)
+        .bind(a1)
+        .execute(&state.pool)
+        .await
+        .unwrap();
+        let picked = pick_host_for_vm(&state.pool, &tags(&["anti-affinity:db"]), 512).await.unwrap();
+        assert_eq!(picked, b1, "a2 shares a1's zone, so the other zone wins even though it is busier");
     }
 }

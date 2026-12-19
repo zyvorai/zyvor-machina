@@ -925,11 +925,12 @@ async fn vm_migrate(state: &AppState, msg: &TaskMessage) -> anyhow::Result<()> {
 
     vm_lifecycle::set_vm_phase(&state.pool, vm_id, vm_lifecycle::PHASE_MIGRATING).await?;
 
-    let pre = crate::engine::migrate_precheck::run_migrate_precheck(
+    let pre = crate::engine::migrate_precheck::run_migrate_precheck_with(
         &state.pool,
         vm_id,
         dest_host_id,
         live,
+        copy_storage,
     )
     .await?;
     if !pre.ok {

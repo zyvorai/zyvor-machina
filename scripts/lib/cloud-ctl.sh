@@ -114,6 +114,16 @@ cloud_kvm_hint() {
 CLOUD_RESULTS=()   # status|name|detail|fix
 _c() { CLOUD_RESULTS+=("$1|$2|$3|${4:-}"); }
 
+# Provider time-sync hint (documentation retrieved 2026-12-20; same text as core::cloud::time_hint).
+cloud_time_hint() {
+    case "$CLOUD_PROVIDER" in
+    aws) echo "AWS: point chrony at the Amazon Time Sync Service: server 169.254.169.123 prefer iburst minpoll 4 maxpoll 4 in chrony.conf (https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/configure-ec2-ntp.html)." ;;
+    gcp) echo "GCP: Google recommends its internal NTP server metadata.google.internal as the only time source (https://docs.cloud.google.com/compute/docs/instances/configure-ntp)." ;;
+    azure) echo "Azure: use the host clock with chrony: refclock PHC /dev/ptp_hyperv poll 3 dpoll -2 offset 0 stratum 2 and makestep 1.0 -1 (https://learn.microsoft.com/en-us/azure/virtual-machines/linux/time-sync)." ;;
+    *) echo "Install and enable chrony (or systemd-timesyncd) so the clock is disciplined: VM migration, TLS and the join tokens depend on it." ;;
+    esac
+}
+
 cloud_free_gib() {
     local p="$CLOUD_ROOT/var/lib/libvirt/images"
     while [ ! -e "$p" ] && [ "$p" != "/" ] && [ "$p" != "." ]; do p="$(dirname "$p")"; done
@@ -158,6 +168,22 @@ cloud_check() {
         else _c PASS nested_for_guests "kvm nested=$n: guests of this host cannot run hypervisors of their own"; fi
     fi
     [ "$CLOUD_SPOT" = true ] && _c WARN spot "spot / preemptible capacity: the provider can reclaim this machine at short notice" "Do not run the controller or single-copy VMs here; keep HA policies and backups off-instance."
+    if [ -e "$CLOUD_ROOT/run/systemd/timesync/synchronized" ]; then _c PASS time_sync "systemd-timesyncd reports the clock synchronized"
+    elif [ -e "$CLOUD_ROOT/run/chrony/chronyd.pid" ] || [ -e "$CLOUD_ROOT/run/chronyd.pid" ] || [ -e "$CLOUD_ROOT/var/run/chrony/chronyd.pid" ]; then _c PASS time_sync "chronyd is running (sources: chronyc sources)"
+    elif [ -e "$CLOUD_ROOT/run/ntpd.pid" ]; then _c PASS time_sync "ntpd is running"
+    else _c WARN time_sync "no running time-sync daemon found" "$(cloud_time_hint)"; fi
+    if [ "$CLOUD_PROVIDER" != other ]; then
+        local dev m t
+        dev="$(awk 'NR>1 && $2=="00000000" {print $1; exit}' "$CLOUD_ROOT/proc/net/route" 2>/dev/null)"
+        if [ -n "$dev" ]; then
+            m="$(cat "$CLOUD_ROOT/sys/class/net/$dev/mtu" 2>/dev/null)"
+            if [[ "$m" =~ ^[0-9]+$ ]]; then
+                t=$((m - 80)); [ "$t" -gt 1420 ] && t=1420; [ "$t" -lt 1280 ] && t=1280
+                _c PASS network_mtu "$dev MTU $m: machina-wg will use $t$([ "$CLOUD_PROVIDER" = gcp ] && [ "$m" -le 1460 ] && echo " (Google's default VPC MTU is 1460; the overlay shrinks to fit)")"
+            fi
+            [ -d "$CLOUD_ROOT/sys/class/net/$dev/bridge" ] && _c WARN network_bridge "the default route is on a bridge ($dev)" "Cloud networks forward only the instance's own MAC and IP, so guests bridged onto the VPC get no connectivity. Use libvirt's NAT or routed networks (docs/cloud/networking.md)."
+        fi
+    fi
     gib="$(cloud_free_gib)"
     if [ -z "$gib" ]; then _c WARN disk "could not read free space"
     elif [ "$gib" -ge 20 ]; then _c PASS disk "$gib GiB free for VM images"

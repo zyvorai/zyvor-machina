@@ -189,6 +189,16 @@ fn set_private_key(_ifname: &str, _key: &[u8; 32]) -> Result<()> {
     Err(anyhow!("WireGuard needs Linux"))
 }
 
+/// MTU of the interface that carries the default route (what WireGuard packets leave on), if it can be read.
+fn underlay_mtu() -> Option<u32> {
+    let route = run("ip", &["-o", "route", "get", "1.1.1.1"]).ok()?;
+    let dev = route.split_whitespace().skip_while(|w| *w != "dev").nth(1)?;
+    if dev.contains('/') || dev == IFACE {
+        return None;
+    }
+    std::fs::read_to_string(format!("/sys/class/net/{dev}/mtu")).ok()?.trim().parse().ok()
+}
+
 fn iface_exists() -> bool {
     std::path::Path::new(&format!("/sys/class/net/{IFACE}")).exists()
 }
@@ -283,7 +293,8 @@ impl OverlayRuntime {
             "wg",
             &["set", IFACE, "listen-port", &cfg.listen_port.to_string()],
         )?;
-        run("ip", &["link", "set", IFACE, "mtu", "1420", "up"])?;
+        let mtu = ov::tunnel_mtu(std::env::var("MACHINA_OVERLAY_MTU").ok().as_deref(), underlay_mtu()).to_string();
+        run("ip", &["link", "set", IFACE, "mtu", &mtu, "up"])?;
 
         let mut own: BTreeSet<String> = BTreeSet::new();
         for p in &cfg.prefixes {

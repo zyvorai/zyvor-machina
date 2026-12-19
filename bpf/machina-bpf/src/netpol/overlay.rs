@@ -23,6 +23,30 @@ pub const DEFAULT_PORT: u16 = 51871;
 pub const MAX_MAPPINGS: usize = 8192;
 pub const MAX_PEERS: usize = 1024;
 
+/// Tunnel MTU when the underlay is a plain 1500-byte network: 1500 minus WireGuard's 60 (IPv4) or 80 (IPv6) bytes of
+/// overhead, using the larger so it also holds on an IPv6 underlay.
+pub const DEFAULT_MTU: u32 = 1420;
+/// IPv6's minimum link MTU: a tunnel below this breaks IPv6 inside it.
+pub const MIN_MTU: u32 = 1280;
+pub const WG_OVERHEAD: u32 = 80;
+
+/// MTU for `machina-wg`. `MACHINA_OVERLAY_MTU` wins when it is a number in `MIN_MTU..=8920` (use it for a jumbo-frame
+/// underlay you control, for example inside one AWS VPC). Otherwise the tunnel is sized from the underlay's own MTU so an
+/// encapsulated packet fits: `underlay - 80`, never above 1420 (the right size for the 1500-byte internet path that
+/// cross-region traffic takes even where the local network is jumbo) and never below 1280. A cloud network with a smaller
+/// MTU, such as Google Cloud's default VPC of 1460, therefore gets 1380 instead of fragmenting or dropping packets.
+pub fn tunnel_mtu(env: Option<&str>, underlay: Option<u32>) -> u32 {
+    if let Some(v) = env.and_then(|e| e.trim().parse::<u32>().ok()) {
+        if (MIN_MTU..=8920).contains(&v) {
+            return v;
+        }
+    }
+    match underlay {
+        Some(m) => m.saturating_sub(WG_OVERHEAD).clamp(MIN_MTU, DEFAULT_MTU),
+        None => DEFAULT_MTU,
+    }
+}
+
 fn net4(base: &str) -> Option<(u32, u8)> {
     let (a, l) = base.split_once('/')?;
     let a: Ipv4Addr = a.parse().ok()?;
@@ -290,6 +314,25 @@ pub fn parse_routes(out: &str) -> Vec<String> {
 mod tests {
     use super::*;
     use crate::api::{VmOverlayMap, VmOverlayPeer};
+
+    #[test]
+    fn tunnel_mtu_follows_the_underlay() {
+        assert_eq!(tunnel_mtu(None, None), 1420);
+        assert_eq!(tunnel_mtu(None, Some(1500)), 1420); // plain Ethernet, Azure default
+        assert_eq!(tunnel_mtu(None, Some(1460)), 1380); // Google Cloud default VPC
+        assert_eq!(tunnel_mtu(None, Some(9001)), 1420); // AWS jumbo inside a VPC: stay safe for the 1500 path
+        assert_eq!(tunnel_mtu(None, Some(1300)), 1280); // never below the IPv6 minimum
+        assert_eq!(tunnel_mtu(None, Some(10)), 1280);
+    }
+
+    #[test]
+    fn tunnel_mtu_override_is_validated() {
+        assert_eq!(tunnel_mtu(Some("8920"), Some(1460)), 8920);
+        assert_eq!(tunnel_mtu(Some(" 1380 "), None), 1380);
+        for bad in ["", "abc", "1279", "8921", "-5"] {
+            assert_eq!(tunnel_mtu(Some(bad), Some(1460)), 1380, "{bad:?} must be ignored");
+        }
+    }
 
     fn cfg() -> VmOverlay {
         VmOverlay {
