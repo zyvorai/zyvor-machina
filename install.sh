@@ -1403,7 +1403,7 @@ install_files() {
 
     # Libraries sourced by machinactl (netpol, flow, vm, metal)
     mkdir -p /usr/local/share/machina/scripts/lib
-    for lib in netpol-ctl.sh metal-ctl.sh; do
+    for lib in netpol-ctl.sh metal-ctl.sh cloud-ctl.sh; do
         [ -f "scripts/lib/$lib" ] || continue
         install -Dm755 "scripts/lib/$lib" "/usr/local/share/machina/scripts/lib/$lib"
     done

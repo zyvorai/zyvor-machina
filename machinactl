@@ -35,6 +35,7 @@
 #   integrations    Show KubeVirt/k8s/automation integration status
 #   sprite          Manage disposable sandbox VMs (list/get/create/delete/golden-images)
 #   netpol          VM network policies (CiliumNetworkPolicy schema)
+#   cloud check     Cloud provider, instance facts and KVM readiness of this machine
 #   metal           Bare-metal provisioning (discover, commission, images, profiles, deploy, power)
 #   bootstrap       Set the public URL and join listener, publish the agent, wait until ready
 #   flow            Packet flows (observe / top / stats)
@@ -1286,6 +1287,20 @@ cmd_security_check() {
     fi
 }
 
+# ── cloud readiness ──────────────────────────────────────────────────────
+# Provider, instance facts and KVM readiness of this machine (scripts/lib/cloud-ctl.sh; the daemon serves the same at
+# GET /api/v1/host/cloud). Runs locally, needs no running Machina.
+cmd_cloud() {
+    local lib="$SCRIPT_DIR/scripts/lib/cloud-ctl.sh"
+    [[ -f "$lib" ]] || lib=/usr/local/share/machina/scripts/lib/cloud-ctl.sh
+    [[ -f "$lib" ]] || lib=/usr/share/machina/scripts/lib/cloud-ctl.sh
+    [[ -f "$lib" ]] || { err "cloud-ctl.sh not found (reinstall machina, or run ./machinactl from a source checkout)"; exit 1; }
+    # shellcheck source=scripts/lib/cloud-ctl.sh
+    source "$lib"
+    cloud_main "${@:-check}"
+    exit $?
+}
+
 # ── preflight ───────────────────────────────────────────────────────────
 # Can this machine run Machina? Same script the installer uses (scripts/preflight.sh, shipped as machina-preflight).
 cmd_preflight() {
@@ -2016,6 +2031,7 @@ cmd_help() {
     echo "  help              Show this help"
     echo ""
     echo "🛡️  VM network policy (CiliumNetworkPolicy schema; add --fleet for the controller):"
+    echo "  cloud check [--json]               Cloud provider, instance facts, nested-virtualization / KVM readiness"
     echo "  metal list|add|import|discover|commission|inventory|power|allocate|release|deploy|zones"
     echo "                                     Bare-metal provisioning: BMCs to joined hosts (metal help)"
     echo "  metal image list|catalog|add|rm    OS images (ubuntu-26.04, debian-12, rocky-9, ...), checksum-verified"
@@ -2122,6 +2138,7 @@ main() {
         integrations) cmd_integrations "$@" ;;
         sprite)     cmd_sprite "$@" ;;
         netpol|networkpolicy|cnp) np_run np_netpol_main "$@" ;;
+        cloud) cmd_cloud "$@" ;;
         metal|baremetal) np_run metal_main "$@" --fleet ;;
         flow|flows|hubble) np_run np_flow_main "$@" ;;
         vm)         cmd_vm "$@" ;;

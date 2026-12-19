@@ -49,6 +49,17 @@ PM=""
 for p in apt-get dnf zypper pacman; do command -v "$p" >/dev/null 2>&1 && { PM="$p"; break; }; done
 ARCH="$(uname -m)"
 
+# Cloud awareness (scripts/lib/cloud-ctl.sh, shipped next to the other machinactl libraries). Optional: without it the
+# messages stay generic.
+CLOUD_LIB=""
+for d in "$(dirname "$0")/lib" "$(dirname "$0")/../share/machina/scripts/lib" /usr/local/share/machina/scripts/lib /usr/share/machina/scripts/lib; do
+    [ -f "$d/cloud-ctl.sh" ] && { CLOUD_LIB="$d/cloud-ctl.sh"; break; }
+done
+kvm_fix_hint() {
+    if [ -n "$CLOUD_LIB" ] && [ "${CLOUD_PROVIDER:-other}" != other ]; then cloud_kvm_hint
+    else echo "Enable VT-x/AMD-V in the BIOS (or turn on nested virtualisation for this VM: on a cloud, choose a bare-metal or nested-virtualization instance, see docs/cloud), then load the module: sudo modprobe kvm_intel (or kvm_amd)."; fi
+}
+
 pkg_hint() {
     case "$PM" in
         apt-get) case "$ARCH" in aarch64) q=qemu-system-arm ;; *) q=qemu-system-x86 ;; esac
@@ -88,12 +99,28 @@ if [ -n "$glibc" ]; then
     fi
 fi
 
+# ── cloud (informational: which provider, where; the KVM checks below use it for their fix text) ──
+if [ -n "$CLOUD_LIB" ] && wants_virt; then
+    # shellcheck disable=SC1090
+    . "$CLOUD_LIB"
+    CLOUD_PROVIDER="$(cloud_provider)"
+    if [ "$CLOUD_PROVIDER" != other ]; then
+        cloud_metadata
+        if [ -n "$CLOUD_META_ERR" ]; then
+            warn "cloud" "$CLOUD_PROVIDER (metadata service did not answer)" "Region and zone will not be known to the controller. Fine if the metadata service is disabled on purpose."
+        else
+            pass "cloud" "$CLOUD_PROVIDER $CLOUD_INSTANCE_TYPE $CLOUD_ZONE"
+        fi
+        [ "$CLOUD_SPOT" = true ] && warn "cloud capacity" "spot / preemptible instance: the provider can reclaim it" "Keep the controller and single-copy VMs off spot capacity."
+    fi
+fi
+
 # ── virtualisation (agent / daemon) ─────────────────────────────────────
 if wants_virt; then
     if grep -qE '(vmx|svm)' /proc/cpuinfo 2>/dev/null || [ "$ARCH" = aarch64 ]; then
         pass "cpu virtualisation" "hardware virtualisation flags present"
     else
-        fail "cpu virtualisation" "no vmx/svm flag in /proc/cpuinfo" "Enable VT-x/AMD-V in the BIOS, or turn on nested virtualisation for this VM (cloud: choose a bare-metal or nested-virt instance)."
+        fail "cpu virtualisation" "no vmx/svm flag in /proc/cpuinfo" "$(kvm_fix_hint)"
     fi
     if [ -e /dev/kvm ]; then
         if [ -r /dev/kvm ] && [ -w /dev/kvm ] || [ "$(id -u)" = 0 ]; then
@@ -102,7 +129,7 @@ if wants_virt; then
             warn "/dev/kvm" "present but not accessible to $(id -un)" "Run as root, or add the user to the kvm group."
         fi
     else
-        fail "/dev/kvm" "missing" "Load the KVM module (sudo modprobe kvm_intel or kvm_amd) and check virtualisation is enabled."
+        fail "/dev/kvm" "missing" "$(kvm_fix_hint)"
     fi
 
     if command -v virsh >/dev/null 2>&1; then
