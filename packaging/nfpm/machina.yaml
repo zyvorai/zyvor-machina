@@ -23,6 +23,9 @@ contents:
   - src: ${STAGE}/bin/machina-preflight
     dst: /usr/bin/machina-preflight
     file_info: { mode: 0755 }
+  - src: ${STAGE}/lib/cloud-ctl.sh
+    dst: /usr/share/machina/scripts/lib/cloud-ctl.sh
+    file_info: { mode: 0755 }
   - src: ${STAGE}/web/
     dst: /usr/share/machina/web/
     type: tree
