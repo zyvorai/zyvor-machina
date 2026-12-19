@@ -1,0 +1,1 @@
+{"compute":{"azEnvironment":"AzurePublicCloud","evictionPolicy":"Deallocate","location":"westeurope","priority":"Spot","vmId":"02aab8a4-74ef-476e-8182-f6d2ba4166a6","vmSize":"Standard_D4s_v5","zone":"2","name":"machina-0"},"network":{"interface":[{"ipv4":{"ipAddress":[{"privateIpAddress":"10.1.0.4","publicIpAddress":"203.0.113.44"}]}}]}}
