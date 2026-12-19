@@ -38,7 +38,7 @@ mod health;
 mod health_check;
 mod host_cockpit;
 mod host_os;
-mod hosts;
+pub(crate) mod hosts;
 mod ec2;
 mod openstack;
 mod openstack_import;
