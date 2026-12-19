@@ -392,6 +392,13 @@ message GetHostInfoResponse {
   string cpu_model = 1;
   string libvirt_version = 2;
   string qemu_version = 3;
+  // Cloud facts from the DMI strings and the provider's metadata service (empty / "other" when not a cloud).
+  string cloud_provider = 4;
+  string cloud_region = 5;
+  string cloud_zone = 6;
+  string cloud_instance_type = 7;
+  string cloud_instance_id = 8;
+  bool cloud_spot = 9;
 }
 
 message PrecheckMigrateRequest {

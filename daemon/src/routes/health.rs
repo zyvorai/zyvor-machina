@@ -226,11 +226,18 @@ async fn openapi_spec() -> impl IntoResponse {
     ([(header::CONTENT_TYPE, "application/json")], OPENAPI_JSON)
 }
 
+/// Cloud provider, instance facts and KVM readiness of this host (see `machina_core::cloud`). Fresh on every call; the
+/// metadata service is only asked on a recognised cloud, with short timeouts.
+async fn host_cloud() -> Json<machina_core::cloud::Report> {
+    Json(machina_core::cloud::detect_and_check().await)
+}
+
 pub fn health_routes() -> Router<LibvirtManager> {
     Router::new()
         .route("/health", get(health_check))
         .route("/health/problems", get(host_problems))
         .route("/host/virtualization", get(host_virtualization))
+        .route("/host/cloud", get(host_cloud))
         .route("/host/libvirt-boot", get(host_libvirt_boot_status))
         .route("/libvirt/summary", get(libvirt_summary))
         .route("/openapi.json", get(openapi_spec))

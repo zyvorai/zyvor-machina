@@ -651,6 +651,9 @@ async fn host_inventory(state: &AppState, msg: &TaskMessage) -> anyhow::Result<(
     .bind(host_id)
     .execute(&state.pool)
     .await?;
+    if let Some(i) = info.as_ref() {
+        crate::api::hosts::store_cloud_info(&state.pool, host_id, i).await?;
+    }
 
     // cluster_id is nullable; select as Option so a NULL decodes to None (a
     // non-Option Uuid would raise a ColumnDecode error) — then .flatten() folds

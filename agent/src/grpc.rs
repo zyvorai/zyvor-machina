@@ -881,10 +881,18 @@ impl HostAgent for AgentService {
         .await
         .map_err(|e| Status::internal(e.to_string()))?
         .map_err(|e| Status::internal(e.to_string()))?;
+        let cloud = machina_core::cloud::cached_info().await;
+        let named = cloud.provider != machina_core::cloud::Provider::Other;
         Ok(Response::new(GetHostInfoResponse {
             cpu_model: cpu,
             libvirt_version: lv,
             qemu_version: qemu,
+            cloud_provider: if named { cloud.provider.as_str().to_string() } else { String::new() },
+            cloud_region: cloud.region,
+            cloud_zone: cloud.zone,
+            cloud_instance_type: cloud.instance_type,
+            cloud_instance_id: cloud.instance_id,
+            cloud_spot: cloud.spot,
         }))
     }
 

@@ -39,6 +39,13 @@ pub struct HostRow {
     /// How the controller reaches this host's agent: `mtls` (fleet-CA certificate, set at join),
     /// `token` (its own per-host bearer token over plain gRPC) or `plaintext` (shared/no token).
     pub transport: String,
+    /// Cloud facts the agent reported (empty when the host is not on a recognised public cloud).
+    pub cloud_provider: String,
+    pub cloud_region: String,
+    pub cloud_zone: String,
+    pub cloud_instance_type: String,
+    pub cloud_instance_id: String,
+    pub cloud_spot: bool,
 }
 
 #[derive(Debug, Serialize, sqlx::FromRow)]
@@ -73,6 +80,13 @@ pub struct HostDetailRow {
     pub site: String,
     pub rack: String,
     pub rack_u: Option<i32>,
+    /// Cloud facts the agent reported (empty when the host is not on a recognised public cloud).
+    pub cloud_provider: String,
+    pub cloud_region: String,
+    pub cloud_zone: String,
+    pub cloud_instance_type: String,
+    pub cloud_instance_id: String,
+    pub cloud_spot: bool,
 }
 
 const HOST_LIST_SQL: &str = "SELECT id, hostname, address, state, maintenance_mode,
@@ -84,7 +98,10 @@ const HOST_LIST_SQL: &str = "SELECT id, hostname, address, state, maintenance_mo
          COALESCE(agent_version, '') AS agent_version,
          CASE WHEN agent_tls = 1 THEN 'mtls'
               WHEN agent_token IS NOT NULL AND agent_token <> '' THEN 'token'
-              ELSE 'plaintext' END AS transport FROM hosts";
+              ELSE 'plaintext' END AS transport,
+         COALESCE(cloud_provider, '') AS cloud_provider, COALESCE(cloud_region, '') AS cloud_region,
+         COALESCE(cloud_zone, '') AS cloud_zone, COALESCE(cloud_instance_type, '') AS cloud_instance_type,
+         COALESCE(cloud_instance_id, '') AS cloud_instance_id, COALESCE(cloud_spot, FALSE) AS cloud_spot FROM hosts";
 
 const HOST_DETAIL_SQL: &str = "SELECT id, hostname, address, state, maintenance_mode,
          COALESCE(schedulable, TRUE) AS schedulable, agent_grpc_addr,
@@ -100,7 +117,10 @@ const HOST_DETAIL_SQL: &str = "SELECT id, hostname, address, state, maintenance_
          COALESCE(validation_report, '[]') AS validation_report,
          COALESCE(tags, '[]') AS tags,
          last_heartbeat_at,
-         COALESCE(site, '') AS site, COALESCE(rack, '') AS rack, rack_u FROM hosts";
+         COALESCE(site, '') AS site, COALESCE(rack, '') AS rack, rack_u,
+         COALESCE(cloud_provider, '') AS cloud_provider, COALESCE(cloud_region, '') AS cloud_region,
+         COALESCE(cloud_zone, '') AS cloud_zone, COALESCE(cloud_instance_type, '') AS cloud_instance_type,
+         COALESCE(cloud_instance_id, '') AS cloud_instance_id, COALESCE(cloud_spot, FALSE) AS cloud_spot FROM hosts";
 
 #[derive(Debug, Deserialize)]
 pub struct CreateHostRequest {
@@ -113,15 +133,58 @@ pub struct CreateHostRequest {
     pub libvirt_uri: Option<String>,
 }
 
+/// Store the cloud facts an agent reported. An agent that predates them (or a failed `GetHostInfo`, which the caller skips)
+/// leaves the stored values alone; an agent that answers with no provider means "not a cloud (any more)" and clears them, so
+/// a disk image moved off a cloud does not keep claiming a zone.
+pub async fn store_cloud_info(
+    pool: &crate::db::DbPool,
+    host_id: Uuid,
+    i: &machina_agent::pb::GetHostInfoResponse,
+) -> Result<(), sqlx::Error> {
+    crate::db::query(
+        "UPDATE hosts SET cloud_provider = ?, cloud_region = ?, cloud_zone = ?, cloud_instance_type = ?,
+         cloud_instance_id = ?, cloud_spot = ? WHERE id = ?",
+    )
+    .bind(&i.cloud_provider)
+    .bind(&i.cloud_region)
+    .bind(&i.cloud_zone)
+    .bind(&i.cloud_instance_type)
+    .bind(&i.cloud_instance_id)
+    .bind(i.cloud_spot)
+    .bind(host_id)
+    .execute(pool)
+    .await?;
+    Ok(())
+}
+
+/// Optional filters on the host list: exact match on the cloud facts an agent reported.
+#[derive(Debug, Default, Deserialize)]
+pub struct HostListQuery {
+    pub cloud_provider: Option<String>,
+    pub cloud_region: Option<String>,
+    pub cloud_zone: Option<String>,
+}
+
 pub async fn list_hosts(
     State(state): State<AppState>,
     Extension(actor): Extension<AuthUser>,
+    Query(q): Query<HostListQuery>,
 ) -> Result<Json<Vec<HostRow>>, ApiError> {
     require_operator(&actor)?;
-    let rows =
-        crate::db::query_as::<_, HostRow>(&format!("{HOST_LIST_SQL} ORDER BY hostname LIMIT 500"))
-            .fetch_all(&state.pool)
-            .await?;
+    // Empty or absent filters match everything; the values are bound, never interpolated.
+    let f = |v: &Option<String>| v.clone().unwrap_or_default();
+    let rows = crate::db::query_as::<_, HostRow>(&format!(
+        "{HOST_LIST_SQL} WHERE (? = '' OR cloud_provider = ?) AND (? = '' OR cloud_region = ?)
+         AND (? = '' OR cloud_zone = ?) ORDER BY hostname LIMIT 500"
+    ))
+    .bind(f(&q.cloud_provider))
+    .bind(f(&q.cloud_provider))
+    .bind(f(&q.cloud_region))
+    .bind(f(&q.cloud_region))
+    .bind(f(&q.cloud_zone))
+    .bind(f(&q.cloud_zone))
+    .fetch_all(&state.pool)
+    .await?;
     Ok(Json(rows.into_iter().map(apply_stale_host_state).collect()))
 }
 
@@ -1129,5 +1192,50 @@ mod transport_tests {
         assert_eq!(m.agent_version, "0.1.0");
         let json = serde_json::to_string(&m).unwrap();
         assert!(!json.contains("mat-y"), "the token never appears in the list");
+    }
+
+    fn info(provider: &str, region: &str, zone: &str, spot: bool) -> machina_agent::pb::GetHostInfoResponse {
+        machina_agent::pb::GetHostInfoResponse {
+            cloud_provider: provider.into(),
+            cloud_region: region.into(),
+            cloud_zone: zone.into(),
+            cloud_instance_type: "m8i.xlarge".into(),
+            cloud_instance_id: "i-1".into(),
+            cloud_spot: spot,
+            ..Default::default()
+        }
+    }
+
+    #[tokio::test]
+    async fn cloud_facts_are_stored_listed_and_filterable() {
+        let (state, _rx) = test_state().await;
+        let a = seed_host(&state.pool, Uuid::new_v4()).await;
+        let b = seed_host(&state.pool, Uuid::new_v4()).await;
+        let c = seed_host(&state.pool, Uuid::new_v4()).await;
+        store_cloud_info(&state.pool, a, &info("aws", "us-east-1", "us-east-1a", false)).await.unwrap();
+        store_cloud_info(&state.pool, b, &info("aws", "us-east-1", "us-east-1b", true)).await.unwrap();
+        // c stays a non-cloud host (defaults)
+        let row = fetch_host_row(&state, b).await.unwrap();
+        assert_eq!((row.cloud_provider.as_str(), row.cloud_zone.as_str(), row.cloud_spot), ("aws", "us-east-1b", true));
+        assert_eq!(fetch_host_detail_row(&state, a).await.unwrap().cloud_region, "us-east-1");
+        assert_eq!(fetch_host_row(&state, c).await.unwrap().cloud_provider, "");
+
+        let admin = crate::auth::AuthUser { username: "t".into(), role: "admin".into(), auth_source: None };
+        let list = |p: Option<&str>, z: Option<&str>| {
+            let state = state.clone();
+            let admin = admin.clone();
+            let q = HostListQuery { cloud_provider: p.map(Into::into), cloud_region: None, cloud_zone: z.map(Into::into) };
+            async move { list_hosts(State(state), Extension(admin), Query(q)).await.unwrap().0.len() }
+        };
+        assert_eq!(list(None, None).await, 3);
+        assert_eq!(list(Some("aws"), None).await, 2);
+        assert_eq!(list(Some("aws"), Some("us-east-1a")).await, 1);
+        assert_eq!(list(Some("gcp"), None).await, 0);
+        // the filter value is bound, not interpolated
+        assert_eq!(list(Some("aws' OR '1'='1"), None).await, 0);
+
+        // an agent that reports no provider clears the facts
+        store_cloud_info(&state.pool, a, &info("", "", "", false)).await.unwrap();
+        assert_eq!(fetch_host_row(&state, a).await.unwrap().cloud_zone, "");
     }
 }
