@@ -32,3 +32,14 @@ describe('hostCloud', () => {
     expect(cloudFilterOptions([{ cloud_provider: 'gcp', cloud_zone: 'b' }, { cloud_provider: 'aws', cloud_zone: 'a' }, {}])).toEqual({ providers: ['aws', 'gcp'], zones: ['a', 'b'] })
   })
 })
+
+describe('cloudFacts', () => {
+  it('lists the facts of a cloud host and nothing off-cloud', async () => {
+    const { cloudFacts } = await import('./hostCloud')
+    expect(cloudFacts({})).toEqual([])
+    const rows = cloudFacts({ cloud_provider: 'gcp', cloud_region: 'us-central1', cloud_zone: 'us-central1-a', cloud_spot: true })
+    expect(rows.map((r) => r.label)).toEqual(['Provider', 'Region', 'Zone (failure domain)', 'Capacity'])
+    expect(rows[0].value).toBe('GCP')
+    expect(rows[3].value).toContain('Spot')
+  })
+})

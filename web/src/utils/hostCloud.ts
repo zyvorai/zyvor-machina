@@ -43,3 +43,15 @@ export function cloudFilterOptions(hosts: Array<Partial<HostCloudFields>>): { pr
   }
   return { providers: [...providers].sort(), zones: [...zones].sort() }
 }
+
+/** Label/value rows for the host detail "Cloud" group. Empty off-cloud, so the group is not drawn. */
+export function cloudFacts(h: Partial<HostCloudFields> & { cloud_instance_id?: string }): Array<{ label: string; value: string }> {
+  if (!h.cloud_provider) return []
+  const rows: Array<{ label: string; value: string }> = [{ label: 'Provider', value: providerLabel(h.cloud_provider) }]
+  if (h.cloud_region) rows.push({ label: 'Region', value: h.cloud_region })
+  if (h.cloud_zone) rows.push({ label: 'Zone (failure domain)', value: h.cloud_zone })
+  if (h.cloud_instance_type) rows.push({ label: 'Instance type', value: h.cloud_instance_type })
+  if (h.cloud_instance_id) rows.push({ label: 'Instance id', value: h.cloud_instance_id })
+  rows.push({ label: 'Capacity', value: h.cloud_spot ? 'Spot (the provider can reclaim it)' : 'On demand' })
+  return rows
+}
