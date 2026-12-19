@@ -124,6 +124,8 @@ For a site with no internet route at all (mirrors for Kubernetes bootstrap and i
 sudo machina-preflight --role agent --controller https://<controller-host>:5093
 ```
 
+On a cloud instance (AWS, Google Cloud, Azure) the same preflight names the provider and, when KVM is missing, says how to enable nested virtualization or which kind of instance to use. `machinactl cloud check` prints just that part: see [cloud readiness](cloud/readiness.md).
+
 After installing, `sudo machinactl show-login` prints the URL, the user name and the generated `admin` password (also kept in `/etc/machina/INITIAL_ADMIN_PASSWORD`, root only). That password is for the controller API; the web console takes a Linux (PAM) account: [Signing in](#signing-in-console-and-controller-api).
 
 ## Adding a compute node to a fleet
