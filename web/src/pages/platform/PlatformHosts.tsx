@@ -29,6 +29,7 @@ import { TahoeTableWrap } from '../../components/platform/tahoe/TahoeListKit'
 import { useExpandable } from '../../hooks/useExpandable'
 import { ExpandableToggle } from '../../components/ui/ExpandableToggle'
 import { rowAction } from '../../utils/rowAction'
+import { NO_CLOUD_FILTER, cloudFilterOptions, matchesCloudFilter, providerLabel, type CloudFilter } from '../../utils/hostCloud'
 
 type Display = 'cloud' | 'cards' | 'list'
 const DISPLAY_KEY = 'machina.hosts.display'
@@ -53,6 +54,7 @@ export default function PlatformHosts() {
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [enrollWizardOpen, setEnrollWizardOpen] = useState(false)
   const [pref, setPref] = useState<Display | null>(storedDisplay)
+  const [cloudFilter, setCloudFilter] = useState<CloudFilter>(NO_CLOUD_FILTER)
 
   const load = useCallback(async () => {
     setError(null)
@@ -101,8 +103,10 @@ export default function PlatformHosts() {
     let rows = filterOffline ? hosts.filter((h) => h.state === 'offline') : hosts
     const q = search.trim().toLowerCase()
     if (q) rows = rows.filter((h) => h.hostname.toLowerCase().includes(q) || h.address?.toLowerCase().includes(q))
+    rows = rows.filter((h) => matchesCloudFilter(h, cloudFilter))
     return rows
-  }, [hosts, filterOffline, search])
+  }, [hosts, filterOffline, search, cloudFilter])
+  const cloudOptions = useMemo(() => cloudFilterOptions(hosts), [hosts])
   const hostList = useExpandable(visibleHosts, 30)
 
   const now = Date.now()
@@ -222,6 +226,18 @@ export default function PlatformHosts() {
                 ]}
               />
             </div>
+            {cloudOptions.providers.length > 0 ? (
+              <>
+                <select aria-label="Filter by cloud provider" className="input-field text-sm" value={cloudFilter.provider} onChange={(e) => setCloudFilter((f) => ({ ...f, provider: e.target.value }))} data-testid="hosts-filter-provider">
+                  <option value="">All providers</option>
+                  {cloudOptions.providers.map((p) => <option key={p} value={p}>{providerLabel(p)}</option>)}
+                </select>
+                <select aria-label="Filter by cloud zone" className="input-field text-sm" value={cloudFilter.zone} onChange={(e) => setCloudFilter((f) => ({ ...f, zone: e.target.value }))} data-testid="hosts-filter-zone">
+                  <option value="">All zones</option>
+                  {cloudOptions.zones.map((z) => <option key={z} value={z}>{z}</option>)}
+                </select>
+              </>
+            ) : null}
             <input type="search" aria-label="Filter hosts" placeholder="Filter hosts…" value={search} onChange={(e) => setSearch(e.target.value)} className="input-field text-sm w-48" data-testid="hosts-filter" />
           </div>
 
