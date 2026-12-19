@@ -41,6 +41,13 @@ describe('HostFleetCard', () => {
     expect(screen.getByTestId('host-card-transport').textContent).toContain('mTLS')
     expect(screen.getByTestId('host-card-agent').textContent).toContain('0.1.0')
   })
+  it('shows cloud provider, region, zone and spot chips only on a cloud host', () => {
+    view(host())
+    expect(screen.queryByTestId('host-card-cloud')).toBeNull()
+    cleanup()
+    view(host({ cloud_provider: 'gcp', cloud_region: 'europe-west1', cloud_zone: 'europe-west1-b', cloud_spot: true }))
+    expect(screen.getByTestId('host-card-cloud').textContent).toBe('GCPeurope-west1europe-west1-bSpot')
+  })
   it('says what is wrong instead of Healthy', () => {
     view(host({ validation_status: 'failed', agent_grpc_addr: '10.0.0.5:50051' }))
     expect(screen.getByTestId('host-card-state').textContent).toBe('Needs attention')

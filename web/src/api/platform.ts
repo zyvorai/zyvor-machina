@@ -408,6 +408,14 @@ export interface PlatformHost {
   agent_version?: string
   /** How the controller reaches this host's agent; shown as a badge only when present. */
   transport?: 'mtls' | 'token' | 'plaintext'
+  /** Reported by the agent from DMI and the provider's metadata service; empty on a machine that is not on a recognised public cloud. */
+  cloud_provider?: string
+  cloud_region?: string
+  cloud_zone?: string
+  cloud_instance_type?: string
+  cloud_instance_id?: string
+  /** Spot / preemptible capacity the provider can reclaim. */
+  cloud_spot?: boolean
 }
 
 export interface PlatformHostDetail extends PlatformHost {

@@ -8,6 +8,7 @@ import { statusPillClasses } from '../../../utils/semanticColors'
 import { formatAge, heartbeatAgeSecs, hostAttention, isControllerHost } from '../../../utils/hostAttention'
 import RingGauge from '../../kit/RingGauge'
 import { rowAction } from '../../../utils/rowAction'
+import { cloudChips } from '../../../utils/hostCloud'
 
 type Props = {
   host: PlatformHost
@@ -81,6 +82,14 @@ export default function HostFleetCard({ host, linux, selected, onSelect, now }: 
         <RingGauge value={host.state === 'online' ? Math.round(host.cpu_percent ?? 0) : null} label="CPU" size={64} />
         <RingGauge value={host.state === 'online' ? memoryPercent(host) : null} label="Memory" size={64} />
       </div>
+
+      {cloudChips(host).length > 0 ? (
+        <div className="flex flex-wrap gap-1.5 mb-3 text-[11px]" data-testid="host-card-cloud" title={host.cloud_instance_type ? `Instance type ${host.cloud_instance_type}` : undefined}>
+          {cloudChips(host).map((c) => (
+            <span key={c.key} className={`rounded-md border px-1.5 py-0.5 ${c.kind === 'spot' ? statusPillClasses('warn') : c.kind === 'provider' ? 'border-[var(--accent)]/40 text-[var(--accent)]' : 'border-[var(--apple-hairline)] text-[var(--text-secondary)]'}`}>{c.text}</span>
+          ))}
+        </div>
+      ) : null}
 
       {(host.site || host.rack || (host.tags && host.tags.length > 0)) ? (
         <div className="flex flex-wrap gap-1.5 mb-3 text-[11px]" data-testid="host-card-labels">
