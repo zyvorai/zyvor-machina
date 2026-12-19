@@ -53,6 +53,7 @@ import {
   type HostLldpInventory,
   type HostOsDiagnoseReport,
 } from '../../api/platform'
+import { cloudFacts } from '../../utils/hostCloud'
 import { cordonHost } from '../../api/day2'
 import { getFirewallTarget, type FirewallTargetDetail } from '../../api/zeusFirewall'
 import { useAi } from '../../contexts/AiContext'
@@ -373,6 +374,21 @@ export default function PlatformHostDetailPage() {
                         </li>
                       ))}
                     </ul>
+                  </MacSettingsGroup>
+                )}
+                {cloudFacts(host).length > 0 && (
+                  <MacSettingsGroup title="Cloud">
+                    <dl className="p-3 text-sm grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
+                      {cloudFacts(host).map((r) => (
+                        <div key={r.label} className="contents">
+                          <dt className="text-[var(--text-muted)]">{r.label}</dt>
+                          <dd className="font-mono text-xs break-all">{r.value}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                    <p className="px-3 pb-3 text-xs text-[var(--text-muted)]">
+                      Cloud hosts share no disks: moving a VM between them copies its storage unless it is on a network volume.
+                    </p>
                   </MacSettingsGroup>
                 )}
                 <MacSettingsGroup title="Actions">
