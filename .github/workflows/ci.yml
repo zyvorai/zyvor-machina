@@ -217,3 +217,25 @@ jobs:
       - name: Python SDK
         working-directory: sdk/python
         run: python -W error::ResourceWarning -m unittest discover -s tests
+
+  # Cloud provisioning modules: syntax, provider schema and our own variable guards. Nothing is planned or applied
+  # (there are no cloud credentials in CI); `validate` needs only the provider plugins.
+  cloud-terraform:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: opentofu/setup-opentofu@v1
+      - name: Format
+        run: tofu fmt -check -recursive deploy/terraform/cloud
+      - name: Validate each provider module
+        run: |
+          for p in aws gcp azure; do
+            tofu -chdir=deploy/terraform/cloud/$p init -backend=false -input=false
+            tofu -chdir=deploy/terraform/cloud/$p validate
+          done
+      - name: Shell tests (stubbed ssh, virsh, metadata server)
+        run: |
+          bash -n scripts/cloud/*.sh scripts/lib/cloud-ctl.sh
+          scripts/cloud/test-cloud-ctl.sh
+          scripts/cloud/test-join-nodes.sh
+          scripts/cloud/test-qualify.sh
