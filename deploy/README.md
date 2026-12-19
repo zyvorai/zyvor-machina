@@ -9,6 +9,7 @@ controller (see [QUICKSTART](../docs/QUICKSTART.md), step 2): `MACHINA_CONTROLLE
 | Ansible | [`ansible/`](ansible) | install the controller from release packages and join any number of nodes (`ansible-playbook -i inventory.ini site.yml`) |
 | cloud-init | [`cloud-init/`](cloud-init) | boot a node that joins by itself (`./render.sh --from-controller user@ctl > user-data`) |
 | Terraform / OpenTofu | [`terraform/join-nodes/`](terraform/join-nodes) | join existing machines over SSH |
+| Terraform / OpenTofu (cloud) | [`terraform/cloud/`](terraform/cloud) | create a network, a controller and nodes on AWS, GCP or Azure, then `scripts/cloud/join-nodes.sh`; validated only, not applied to a real account |
 | Docker Compose | [`compose/`](compose) | a controller-only demo from a release binary |
 | Helm | [`../contrib/k8s/machina`](../contrib/k8s/machina) | the daemon's identity/config pod only; it does not run libvirt, so it is not a way to add nodes |
 

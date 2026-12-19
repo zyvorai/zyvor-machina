@@ -33,3 +33,9 @@ scripts/deploy-mailer.env
 # Written by scripts/e2e-*.sh on every live run
 docs/e2e-last-run*.json
 docs/ux-wiring-live-report.json
+
+# Terraform / OpenTofu working files (modules under deploy/terraform)
+deploy/terraform/**/.terraform/
+deploy/terraform/**/.terraform.lock.hcl
+deploy/terraform/**/*.tfstate*
+deploy/terraform/**/terraform.tfvars
