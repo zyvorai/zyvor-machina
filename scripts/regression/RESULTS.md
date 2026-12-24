@@ -29,7 +29,7 @@ fixture, so every check that needs it fails by construction; nothing was created
 |-------|--------|
 | `make regression-api LOOPS=1` | 11 pass, 3 fail: `GET /vms/chrome-e2e-vm`, `/guest-health`, `/interfaces` (404, VM not on host) |
 | `make regression-mission` | 15 pass, 5 fail: `ensure-running`, `leave-running`, and the three `platform-libvirt-*` checks, which build their URL from the missing VM (`vms//libvirt`) |
-| Zyra review, digest and postmortem routes | exercised by hand (claims C67 to C69); not part of these suites |
+| Zyra review, digest and postmortem routes | exercised by hand; not part of these suites |
 
 Not run: `regression-ops`, `regression-catalog`, `regression-pages` (needs CDP), the PostgreSQL build.
 

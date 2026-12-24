@@ -13,4 +13,4 @@ The look follows the [Netra](https://github.com/zyvorai/netra) social cards in M
 
 Every claim on the cards maps to code in this repository. Licence wording follows `LICENSE`:
 the Zyvor Production Licence v2.0, with a commercial
-subscription required for production ([SUBSCRIPTION-MODEL.md](../SUBSCRIPTION-MODEL.md)).
+subscription required for production ([legal/LICENSING-MODEL.md](../../legal/LICENSING-MODEL.md)).

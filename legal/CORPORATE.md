@@ -1,6 +1,6 @@
 # ZyvorAI Labs — corporate reference
 
-Licensor for the zyvor.dev product suite. See [LICENSE](../../LICENSE) and the [commercial legal framework](README.md).
+Licensor for the zyvor.dev product suite. See [LICENSE](../LICENSE) and the [commercial legal framework](README.md).
 
 ## Product portfolio (recommended structure)
 
@@ -64,9 +64,9 @@ Always use **ZyvorAI Labs Private Limited** on licenses, contracts, and customer
 
 ## Customer software licensing
 
-- Deploy EULA: [LICENSE](../../LICENSE) (v1.6+)  
+- Deploy EULA: [LICENSE](../LICENSE) (v1.6+)  
 - Framework index: [README.md](README.md) (MSA, ELA, SLA, DPA, Order Form, AUP, export)  
-- Customer bundles: `LICENSE` + `docs/legal/` (added by `scripts/lib/finalize-customer-bundle.sh`)  
+- Customer bundles: `LICENSE` + `legal/` (added by `scripts/lib/finalize-customer-bundle.sh`)  
 - Contact: **info@zyvor.dev** (general) · **legal@zyvor.dev** (licensing)
 
 ## Related PDFs on file (`~/Downloads/PDFs`)

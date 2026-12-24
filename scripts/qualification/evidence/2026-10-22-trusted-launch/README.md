@@ -1,4 +1,4 @@
-# Trusted launch (claim C60): live run, 2026-10-22
+# Trusted launch: live run, 2026-10-22
 
 `scripts/qualification/trusted-launch-live.sh` against the daemon of a real host (Ubuntu 26.04.1, libvirt 12.0.0, QEMU 10.2.1,
 edk2-ovmf 2025.11-3ubuntu7.3, swtpm 0.10.1, kernel 7.0.0-38), build `0.3.1-lab2` (the release workflow run from the

@@ -1,4 +1,4 @@
-# Desktop pools (claim C63): live run, 2026-10-22
+# Desktop pools: live run, 2026-10-22
 
 One lab host (Ubuntu 26.04.1, libvirt 12.0.0), controller + agent + daemon built as `0.3.1-lab2`, then `0.3.1-lab3`. The template was a stopped
 256 MB VM with a blank 1 GB disk (no guest OS), pool `qual-dp` of 2 linked clones.

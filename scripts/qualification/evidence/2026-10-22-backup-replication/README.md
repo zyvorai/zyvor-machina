@@ -1,4 +1,4 @@
-# Backup replication (claim C64): live run, 2026-10-22
+# Backup replication: live run, 2026-10-22
 
 `scripts/qualification/backup-replication-live.sh` on the lab host (Ubuntu 26.04.1, build `0.3.1-lab2`), with moto 5 as the
 S3-compatible store (`moto_server` on loopback, bucket `qual-dr-backups`) and the aws CLI 1.46 from a virtualenv.

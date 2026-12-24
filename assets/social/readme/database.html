@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>Machina database</title>
 <!-- SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
-     1600x700. Rendered by ./build.sh to docs/ux/readme-database.jpg. Source of truth: docs/guides/database.md and claim C24. -->
+     1600x700. Rendered by ./build.sh to assets/ux/readme-database.jpg. Source of truth: the database section of CLAUDE.md. -->
 <link rel="stylesheet" href="card.css">
 <style>
   body { height:700px; }
@@ -27,6 +27,6 @@
       <div class="cmd">machinactl db setup pod | package | external --url postgres://&hellip;</div></div>
   </div>
   <div class="note">One source tree, chosen at build time: <b>every schema change ships twice</b> (SQLite and PostgreSQL migrations), and CI prepares every SQL statement against PostgreSQL. A managed Postgres pod, daily dumps, <span style="font-family:var(--mono)">machinactl db status|backup|restore</span> and the <span style="font-family:var(--mono)">machina-dbtool</span> importer are included.</div>
-  <div class="foot"><b>docs/guides/database.md</b><span class="r">Verified on PostgreSQL 16 on the lab host; not yet managing real hosts (claim C24)</span></div>
+  <div class="foot"><b>machinactl db</b><span class="r">Verified on PostgreSQL 16 on the lab host; not yet managing real hosts</span></div>
 </div>
 </body></html>

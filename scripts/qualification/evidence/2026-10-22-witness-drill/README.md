@@ -1,4 +1,4 @@
-# HA witness (claim C65): live drill, 2026-10-22
+# HA witness: live drill, 2026-10-22
 
 `scripts/qualification/witness-drill.sh` against a real controller (build `0.3.1-lab2`, SQLite, one host) on Ubuntu 26.04.1,
 with `MACHINA_WITNESS_URLS=http://127.0.0.1:18999/ok` pointing at a small HTTP server on the same machine. Result: PASS.

@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Docs rewritten.** The old `docs/` tree was removed and replaced by `README.md`, `docs/install.md`, `docs/tutorial.md`,
+  `docs/reference/configuration.md` and `docs/api.md`. Screenshots and cards moved to `assets/`, the generated OpenAPI
+  documents to `api/`, the legal reference to `legal/`, and qualification evidence to `scripts/qualification/evidence/`.
+  The customer PDF, client-deck and guide generators were removed with the pages they built.
+  `scripts/check-doc-links.py` now also fails on any `docs/` path that no longer exists. Mentions of `docs/` files
+  in older entries below refer to pages that are no longer in the tree (they remain in git history).
+
 ## v0.5.3 — 2026-12-16
 
 A patch release on v0.5.2: a one-command source install on clean hosts. Checked with `deploy` on Ubuntu 26.04 and AlmaLinux 9; Fedora, Debian and Ubuntu 24.04 are not yet checked.

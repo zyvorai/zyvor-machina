@@ -36,7 +36,7 @@ Customer
    → Acceptable Use Policy (AUP) + Export Compliance (incorporated by reference)
 ```
 
-Quick deploy / self-hosted tarball: [LICENSE](../../LICENSE). Enterprise deals should still execute the full stack above.
+Quick deploy / self-hosted tarball: [LICENSE](../LICENSE). Enterprise deals should still execute the full stack above.
 
 ---
 
@@ -57,7 +57,7 @@ Quick deploy / self-hosted tarball: [LICENSE](../../LICENSE). Enterprise deals s
 | Order Form | [templates/ORDER-FORM.md](templates/ORDER-FORM.md) | Commercial terms |
 | AUP | [templates/ACCEPTABLE-USE.md](templates/ACCEPTABLE-USE.md) | Abuse, lawful use |
 | Export | [templates/EXPORT-COMPLIANCE.md](templates/EXPORT-COMPLIANCE.md) | Sanctions, export control |
-| Deploy EULA | [../../LICENSE](../../LICENSE) | Self-hosted / deploy acceptance |
+| Deploy EULA | [../LICENSE](../LICENSE) | Self-hosted / deploy acceptance |
 
 ---
 
@@ -77,7 +77,7 @@ Prefer **transparent** pricing and metering over opaque audit traps. Document me
 
 ```bash
 # From repo root (requires pandoc or print from browser)
-pandoc docs/legal/SOURCE-DOCUMENTS.md -o docs/legal/SOURCE-DOCUMENTS.pdf
+pandoc legal/SOURCE-DOCUMENTS.md -o legal/SOURCE-DOCUMENTS.pdf
 ```
 
 Customer bundles include `LEGAL-INDEX.txt` (from this README) and `CORPORATE.md` via `package-binary-remote.sh`.
