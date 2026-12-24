@@ -387,7 +387,7 @@ Everything merged since v0.2.1 (#140 to #171). The detailed entries are the date
 ## 2026-10-13 — Cloud fabric, production profile, ARM64 packages, Transiva gateway
 
 See docs/cloud-fabric.md and
-[Production hardening](website/docs/operations/production-hardening.md). Claims C52 to C55 (#166).
+Production hardening guide (since removed). Claims C52 to C55 (#166).
 
 - **VPC forwarding.** Accepted peerings, internet-gateway routes and blackholes are installed on the hosts and EC2
   network ACLs are rendered into an early nftables chain (`machina_cloud_acl`, priority -250) with an implicit deny.
