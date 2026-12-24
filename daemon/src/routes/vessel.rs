@@ -224,10 +224,10 @@ async fn run_windows_dockur(
     let guest = body.guest.trim().to_string();
     if !matches!(
         guest.as_str(),
-        "win10" | "win11" | "windows-server-2022" | "windows-server-2025"
+        "win11" | "windows-server-2022" | "windows-server-2025"
     ) {
         return Err(AppError::from(LibvirtError::Invalid(
-            "guest must be win10, win11, windows-server-2022, or windows-server-2025".into(),
+            "guest must be win11, windows-server-2022, or windows-server-2025".into(),
         )));
     }
     let cfg = machina_core::MachinaConfig::load();

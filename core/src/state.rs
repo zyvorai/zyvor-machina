@@ -797,7 +797,7 @@ impl VmTemplate {
             },
             VmTemplate {
                 name: "windows".to_string(),
-                description: "Windows (dockur): 4 vCPUs, 8 GB RAM — use Golden Forge win11/win10 for base_image"
+                description: "Windows (dockur): 4 vCPUs, 8 GB RAM — use Golden Forge win11 for base_image"
                     .to_string(),
                 vcpus: 4,
                 memory_mb: 8192,
@@ -814,16 +814,6 @@ impl VmTemplate {
                 disk_gb: 64,
                 os_variant: "win11".to_string(),
                 base_image: Some("/var/lib/libvirt/images/win11.qcow2".to_string()),
-                template_disk_mode: "copy".to_string(),
-            },
-            VmTemplate {
-                name: "win10".to_string(),
-                description: "Windows 10 dockur golden (UEFI + VirtIO, KubeVirt-ready)".to_string(),
-                vcpus: 4,
-                memory_mb: 8192,
-                disk_gb: 64,
-                os_variant: "win10".to_string(),
-                base_image: Some("/var/lib/libvirt/images/win10.qcow2".to_string()),
                 template_disk_mode: "copy".to_string(),
             },
             VmTemplate {

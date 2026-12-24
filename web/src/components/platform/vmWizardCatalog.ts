@@ -15,13 +15,13 @@ export type OsFlavor = {
 
 const OS_FLAVORS: OsFlavor[] = [
   { id: 'ubuntu-24.04', label: 'Ubuntu 24.04 LTS', subtitle: 'Stable cloud-init image', category: 'Linux', icon: '🐧', featured: true },
-  { id: 'ubuntu-25.10', label: 'Ubuntu 25.10', subtitle: 'Current interim release', category: 'Linux', icon: '🐧', featured: true },
   { id: 'ubuntu-26.04', label: 'Ubuntu 26.04 LTS', subtitle: 'Latest LTS (Resolute Raccoon)', category: 'Linux', icon: '🐧', featured: true },
   { id: 'debian-13', label: 'Debian 13', subtitle: 'Trixie stable cloud image', category: 'Linux', icon: '🐧', featured: true },
   { id: 'rocky-10', label: 'Rocky Linux 10', subtitle: 'Enterprise Linux (RHEL 10)', category: 'Linux', icon: '🐧', featured: true },
   { id: 'alma-10', label: 'AlmaLinux 10', subtitle: 'RHEL 10-compatible', category: 'Linux', icon: '🐧', featured: true },
   { id: 'centos-stream-10', label: 'CentOS Stream 10', subtitle: 'RHEL 10 upstream', category: 'Linux', icon: '🐧', featured: true },
-  { id: 'fedora-44', label: 'Fedora 44', subtitle: 'Current Fedora release', category: 'Linux', icon: '🐧', featured: true },
+  { id: 'fedora-45', label: 'Fedora 45', subtitle: 'Current Fedora release', category: 'Linux', icon: '🐧', featured: true },
+  { id: 'fedora-44', label: 'Fedora 44', subtitle: 'Previous Fedora release', category: 'Linux', icon: '🐧', featured: true },
   { id: 'rhel-10', label: 'RHEL 10 profile', subtitle: 'Rocky/Alma 10 disk path', category: 'Linux', icon: '🐧' },
   { id: 'photon-os', label: 'Photon OS', subtitle: 'Container host appliance', category: 'Appliance', icon: '📦', featured: true },
   { id: 'nginx-proxy', label: 'Nginx proxy', subtitle: 'TLS & load balancing', category: 'Appliance', icon: '📦' },
@@ -34,7 +34,6 @@ const OS_FLAVORS: OsFlavor[] = [
   { id: 'k8s-node', label: 'Kubernetes node', subtitle: 'containerd + kubeadm', category: 'Special', icon: '☸', featured: true },
   { id: 'ai-inference-node', label: 'AI inference', subtitle: 'Model serving stack', category: 'Special', icon: '🤖', featured: true },
   { id: 'win11', label: 'Windows 11', subtitle: 'dockur Golden Forge · UEFI + VirtIO · KubeVirt-ready', category: 'Windows', icon: '🪟', featured: true, windows: true },
-  { id: 'win10', label: 'Windows 10', subtitle: 'dockur Golden Forge · UEFI + VirtIO · KubeVirt-ready', category: 'Windows', icon: '🪟', featured: true, windows: true },
   { id: 'windows-server-2022', label: 'Windows Server 2022', subtitle: 'dockur Golden Forge · UEFI + VirtIO · KubeVirt-ready', category: 'Windows', icon: '🪟', featured: true, windows: true },
   { id: 'windows-server-2025', label: 'Windows Server 2025', subtitle: 'dockur Golden Forge · UEFI + VirtIO · KubeVirt-ready', category: 'Windows', icon: '🪟', featured: true, windows: true },
   { id: 'custom-iso', label: 'Custom ISO', subtitle: 'Install from your image', category: 'Special', icon: '💿' },
