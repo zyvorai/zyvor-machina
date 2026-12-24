@@ -29,8 +29,7 @@
   --ifm-heading-font-weight: 600;
   --ifm-line-height-base: 1.65;
 
-  /* Same values as the dashboard's tokens (web/src/styles.css, contract in
-     docs/design/APPLE-UX-CONTRACT.md) so the site and the app never drift:
+  /* Same values as the dashboard's tokens (web/src/styles.css) so the site and the app never drift:
      white page, #1d1d1f / #6e6e73 text, #0066cc link. */
   --ifm-background-color: #ffffff;
   --ifm-background-surface-color: #ffffff;

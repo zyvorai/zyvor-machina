@@ -38,7 +38,7 @@ export const FEATURES: Feature[] = [
     body: 'Create, clone, snapshot, back up and migrate KVM guests from a UI, a REST API with 1,000+ routes, a CLI or Terraform.',
     bullets: ['Cloud-init and golden images (Packer)', 'GPU and PCI passthrough', 'Networks, storage pools and nwfilters'],
     shot: SHOTS[1],
-    doc: '/docs/core-concepts/virtual-machines',
+    doc: 'https://github.com/zyvorai/zyvor-machina/blob/main/docs/README.md',
   },
   {
     eyebrow: 'Reach',
@@ -46,7 +46,7 @@ export const FEATURES: Feature[] = [
     body: 'noVNC, SPICE, serial and SSH are proxied by machina-daemon itself, behind the same RBAC and audit log as everything else.',
     bullets: ['PAM, OIDC, SAML and LDAP sign-in', 'Role-based access control', 'Audit trail for every change'],
     shot: SHOTS[5],
-    doc: '/docs/core-concepts/consoles',
+    doc: 'https://github.com/zyvorai/zyvor-machina/blob/main/docs/README.md',
   },
   {
     eyebrow: 'Scale',
@@ -54,7 +54,7 @@ export const FEATURES: Feature[] = [
     body: 'A gRPC agent per hypervisor. The controller keeps desired state, fails VMs over when a host dies, balances load with DRS and live-migrates between hosts.',
     bullets: ['HA failover and host fencing', 'DRS balancing and live migration', 'Embedded SQLite, optional NATS'],
     shot: SHOTS[0],
-    doc: '/docs/core-concepts/fleet-ha',
+    doc: 'https://github.com/zyvorai/zyvor-machina/blob/main/docs/README.md',
   },
   {
     eyebrow: 'Self-service',
@@ -62,7 +62,7 @@ export const FEATURES: Feature[] = [
     body: 'Flavors, images, instances, volumes, security groups, keypairs, floating IPs, server groups, stacks, projects and load balancers, all native controller APIs.',
     bullets: ['OpenStack-style primitives + Keystone/Nova façade', 'Load balancers as host rules, no amphora VM', 'Cloud-init on every instance'],
     shot: SHOTS[2],
-    doc: '/docs/core-concepts/fleet-cloud',
+    doc: 'https://github.com/zyvorai/zyvor-machina/blob/main/docs/README.md',
   },
   {
     eyebrow: 'Protect',
@@ -70,7 +70,7 @@ export const FEATURES: Feature[] = [
     body: 'One eBPF service, machina-bpfd, replaces Cilium, Tetragon, kube-proxy and a separate firewall agent: service load balancing, a Kubernetes CNI, DDoS shield, VM isolation and flow visibility.',
     bullets: ['VM network policy: L3-L7, DNS, mTLS, threat feeds', 'Quarantine and just-in-time access under a lease', 'Maglev service LB and QUIC-LB at XDP'],
     shot: SHOTS[4],
-    doc: '/docs/networking/ebpf-overview',
+    doc: 'https://github.com/zyvorai/zyvor-machina/blob/main/docs/README.md',
   },
   {
     eyebrow: 'Provision',
@@ -78,7 +78,7 @@ export const FEATURES: Feature[] = [
     body: 'Discover or import BMCs, commission machines over PXE or BMC virtual media, write a checksum-verified OS image, and let each one join the fleet on first boot. Verified on VMs and BMC emulators; not yet on physical servers.',
     bullets: ['Redfish and IPMI power, boot device and virtual media', 'Image catalog: Ubuntu, Debian, Rocky, AlmaLinux', 'Profiles that keep N machines deployed'],
     shot: SHOTS[0],
-    doc: '/docs/core-concepts/bare-metal',
+    doc: 'https://github.com/zyvorai/zyvor-machina/blob/main/docs/README.md',
   },
   {
     eyebrow: 'Operate',
@@ -86,7 +86,7 @@ export const FEATURES: Feature[] = [
     body: 'Autonomous diagnostics, incident correlation, rightsizing and natural-language operations, with an approval queue in front of every change.',
     bullets: ['Human approval before actions', 'Verifies every fix, one-click undo', 'Bring your own LLM; keys encrypted at rest'],
     shot: SHOTS[3],
-    doc: '/docs/core-concepts/zyra-ai',
+    doc: 'https://github.com/zyvorai/zyvor-machina/blob/main/docs/README.md',
   },
 ];
 

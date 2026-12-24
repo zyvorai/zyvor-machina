@@ -63,7 +63,7 @@ variable "controller_instance_type" {
 variable "agent_instance_type" {
   description = <<-EOT
     Compute node type. Must expose hardware virtualization: a .metal type, or a virtual type that supports nested
-    virtualization (see docs/cloud/readiness.md; list them with `aws ec2 describe-instance-types --filters
+    virtualization (run `machinactl cloud check` on a node; list them with `aws ec2 describe-instance-types --filters
     Name=processor-info.supported-features,Values=nested-virtualization`). COST: the default is not free; destroy when done.
   EOT
   type        = string
@@ -82,7 +82,7 @@ variable "root_volume_gb" {
 }
 
 variable "data_volume_gb" {
-  description = "Extra EBS volume per node for VM images (mounted by the join at /var/lib/libvirt/images only if you do it; see docs/cloud/aws.md). 0 = none."
+  description = "Extra EBS volume per node for VM images (mounted by the join at /var/lib/libvirt/images only if you do it). 0 = none."
   type        = number
   default     = 100
 }

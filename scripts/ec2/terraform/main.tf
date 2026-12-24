@@ -1,5 +1,5 @@
 # Terraform (hashicorp/aws) against Machina's EC2-compatible endpoints. Throwaway resources only, all named var.name.
-# Driven by scripts/ec2/run-compat.sh; see README.md. Not every resource is expected to apply: docs/cloud-ec2-clients.md.
+# Driven by scripts/ec2/run-compat.sh; see README.md. Not every resource is expected to apply: see scripts/ec2/terraform/README.md.
 
 terraform {
   required_providers {

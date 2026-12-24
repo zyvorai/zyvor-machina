@@ -57,7 +57,7 @@ for d in "$(dirname "$0")/lib" "$(dirname "$0")/../share/machina/scripts/lib" /u
 done
 kvm_fix_hint() {
     if [ -n "$CLOUD_LIB" ] && [ "${CLOUD_PROVIDER:-other}" != other ]; then cloud_kvm_hint
-    else echo "Enable VT-x/AMD-V in the BIOS (or turn on nested virtualisation for this VM: on a cloud, choose a bare-metal or nested-virtualization instance, see docs/cloud), then load the module: sudo modprobe kvm_intel (or kvm_amd)."; fi
+    else echo "Enable VT-x/AMD-V in the BIOS (or turn on nested virtualisation for this VM: on a cloud, choose a bare-metal or nested-virtualization instance; run: machinactl cloud check), then load the module: sudo modprobe kvm_intel (or kvm_amd)."; fi
 }
 
 pkg_hint() {

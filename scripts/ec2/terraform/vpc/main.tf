@@ -1,6 +1,6 @@
 # Terraform (hashicorp/aws) against Machina's EC2 API: internet gateway, route table + route + association,
 # network ACL and DHCP options in an EXISTING VPC (the aws provider cannot pass Machina's `ProjectId` to CreateVpc, so the
-# VPC and its subnet are looked up, not created). Not run in CI: see docs/cloud-ec2-api.md.
+# VPC and its subnet are looked up, not created). Not run in CI.
 #
 #   export TF_VAR_endpoint=https://HOST:5093/ec2 TF_VAR_access_key=MCAK... TF_VAR_secret_key=...
 #   terraform init && terraform apply -var vpc_id=vpc-... -var subnet_id=subnet-...

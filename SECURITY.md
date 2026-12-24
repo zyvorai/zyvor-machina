@@ -20,4 +20,4 @@ Machina runs privileged code on hypervisor hosts. In scope:
 
 ## Supported versions
 
-Security fixes land on `main` and the latest release. Subscribers receive backports per their [subscription](docs/SUBSCRIPTION-MODEL.md).
+Security fixes land on `main` and the latest release. Subscribers receive backports per their subscription (see [legal/LICENSING-MODEL.md](legal/LICENSING-MODEL.md)).

@@ -12,6 +12,8 @@ import { navItemActive } from '../utils/routes'
 const EYEBROW: Record<string, string> = {
   workloads: 'Workloads',
   infra: 'Infrastructure',
+  cloud: 'Fleet Cloud',
+  zyra: 'Zyra AI',
   ops: 'Operations',
   secure: 'Security',
   admin: 'Administration',

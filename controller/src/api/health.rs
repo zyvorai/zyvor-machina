@@ -44,7 +44,7 @@ pub async fn ready(State(state): State<AppState>) -> Result<Json<serde_json::Val
     Ok(Json(json!({ "ready": true })))
 }
 
-const OPENAPI_JSON: &str = include_str!("../../../docs/openapi-controller.json");
+const OPENAPI_JSON: &str = include_str!("../../../api/openapi-controller.json");
 
 pub async fn openapi() -> impl IntoResponse {
     ([(header::CONTENT_TYPE, "application/json")], OPENAPI_JSON)

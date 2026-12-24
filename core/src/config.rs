@@ -525,7 +525,7 @@ impl TlsConfig {
     }
 }
 
-/// Execute allow-listed host commands as the OIDC-mapped local user (`docs/oidc-run-as-user.md`).
+/// Execute allow-listed host commands as the OIDC-mapped local user (see `contrib/run-as-user/README.md`).
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
 #[derive(Default)]
@@ -720,7 +720,7 @@ pub struct AuthConfig {
     /// Optional OpenID Connect login backend. When enabled, the web UI can redirect users to an external IdP.
     #[serde(default)]
     pub oidc: OidcConfig,
-    /// Optional run-as-user impersonation (`docs/oidc-run-as-user.md`).
+    /// Optional run-as-user impersonation (see `contrib/run-as-user/README.md`).
     #[serde(default)]
     pub run_as_user: RunAsUserConfig,
     /// Optional LDAP / Active Directory bind for password login (tried before PAM when enabled).

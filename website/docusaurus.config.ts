@@ -35,17 +35,14 @@ const config: Config = {
     locales: ['en'],
   },
 
-  // Screenshots and cards live once in docs/ux and docs/social; README and site share them.
-  staticDirectories: ['static', '../docs/ux', '../docs/social'],
+  // Screenshots and cards live once in assets/ux and assets/social; README and site share them.
+  staticDirectories: ['static', '../assets/ux', '../assets/social'],
 
   presets: [
     [
       'classic',
       {
-        docs: {
-          sidebarPath: './sidebars.ts',
-          editUrl: `${REPO}/tree/main/website/`,
-        },
+        docs: false,
         blog: {
           path: 'blog',
           routeBasePath: 'blog',
@@ -62,15 +59,6 @@ const config: Config = {
 
   themes: [
     '@docusaurus/theme-mermaid',
-    [
-      '@easyops-cn/docusaurus-search-local',
-      {
-        hashed: true,
-        indexBlog: true,
-        docsRouteBasePath: '/docs',
-        highlightSearchTermsOnTargetPage: true,
-      },
-    ],
   ],
 
   themeConfig: {
@@ -90,7 +78,7 @@ const config: Config = {
         src: 'img/favicon.svg',
       },
       items: [
-        {type: 'docSidebar', sidebarId: 'docsSidebar', position: 'left', label: 'Docs'},
+        {href: `${REPO}/blob/main/docs/README.md`, position: 'left', label: 'Docs'},
         {
           label: 'Compare',
           position: 'left',
@@ -121,12 +109,12 @@ const config: Config = {
         {
           title: 'Docs',
           items: [
-            {label: 'Quickstart', to: '/docs/getting-started/quickstart'},
-            {label: 'FluxVM day two', to: '/docs/getting-started/fluxvm-day-two'},
-            {label: 'Architecture', to: '/docs/core-concepts/architecture'},
-            {label: 'Native eBPF', to: '/docs/networking/ebpf-overview'},
-            {label: 'Security', to: '/docs/operations/security'},
-            {label: 'Troubleshooting', to: '/docs/operations/troubleshooting'},
+            {label: 'Quickstart', to: 'https://github.com/zyvorai/zyvor-machina/blob/main/docs/install.md'},
+            {label: 'FluxVM day two', to: 'https://github.com/zyvorai/zyvor-machina/blob/main/docs/README.md'},
+            {label: 'Architecture', to: 'https://github.com/zyvorai/zyvor-machina/blob/main/docs/README.md'},
+            {label: 'Native eBPF', to: 'https://github.com/zyvorai/zyvor-machina/blob/main/docs/README.md'},
+            {label: 'Security', to: 'https://github.com/zyvorai/zyvor-machina/blob/main/docs/README.md'},
+            {label: 'Troubleshooting', to: 'https://github.com/zyvorai/zyvor-machina/blob/main/docs/README.md'},
             {label: 'Machina vs OpenStack', to: '/vs-openstack'},
             {label: 'Machina vs Azure Local', to: '/vs-azure-local'},
             {label: 'Zyra AI', to: '/ai'},
@@ -147,7 +135,7 @@ const config: Config = {
           items: [
             {label: 'zyvor.dev', href: 'https://zyvor.dev'},
             {label: 'sales@zyvor.dev', href: 'mailto:sales@zyvor.dev'},
-            {label: 'Subscription model', href: `${REPO}/blob/main/docs/SUBSCRIPTION-MODEL.md`},
+            {label: 'Subscription model', href: `${REPO}/blob/main/legal/LICENSING-MODEL.md`},
           ],
         },
       ],

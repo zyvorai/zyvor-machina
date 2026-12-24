@@ -44,7 +44,7 @@ e2e_export_playwright_live_env "$BASE" "$USER" "$PASS"
 PW_EXIT=$?
 set -e
 
-echo "Report: ${ROOT}/docs/ux-wiring-live-report.json"
+echo "Report: ${ROOT}/web/e2e/ux-wiring-live-report.json"
 
 "${ROOT}/scripts/lib/send-deploy-report.sh" "${HOST}" \
   --overall "$( [[ $PW_EXIT -eq 0 ]] && echo PASS || echo FAIL )" || true

@@ -46,7 +46,7 @@ test('mission control dismiss keeps navigation responsive', async ({ page }) => 
   // retried like the other chaos-navigation tests rather than masked with an arbitrary wait.
   await page.keyboard.press('Escape')
 
-  // The dock this used to click through is gone (docs/design/APPLE-UX-CONTRACT.md — do not
+  // The dock this used to click through is gone (do not
   // reintroduce it); the current primary nav is the sidebar + GlobalBar's flyouts.
   await assertNoShellClickBlockers(page)
   await assertShellNavResponsive(page)

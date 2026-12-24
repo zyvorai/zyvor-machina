@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
 import React from 'react'
+import { navLabel, relabel } from './navLabels'
 import {
   LayoutDashboard,
   Monitor,
@@ -42,7 +43,7 @@ const ic = (Icon: React.ComponentType<{ className?: string }>) =>
   React.createElement(Icon, { className: 'w-4 h-4' })
 
 /** macOS 26 Tahoe–style Finder sidebar — Zeus OS 1:1 (host + platform). */
-export const PLATFORM_SIDEBAR: PlatformNavSection[] = [
+const RAW_PLATFORM_SIDEBAR: PlatformNavSection[] = [
   {
     label: 'Favorites',
     items: [
@@ -92,6 +93,8 @@ export const PLATFORM_SIDEBAR: PlatformNavSection[] = [
   },
 ]
 
+export const PLATFORM_SIDEBAR: PlatformNavSection[] = RAW_PLATFORM_SIDEBAR.map((s) => ({ ...s, items: relabel(s.items) }))
+
 /** Normal-tier sidebar favorites (flat list). */
 export const NORMAL_FAVORITE_PATHS = [
   '/platform',
@@ -102,7 +105,7 @@ export const NORMAL_FAVORITE_PATHS = [
   '/platform/settings',
 ] as const
 
-export const PLATFORM_PAGE_LABELS: Record<string, string> = {
+const RAW_PLATFORM_PAGE_LABELS: Record<string, string> = {
   '/platform': 'Overview',
   '/platform/vms': 'Finder',
   '/platform/applications': 'Applications',
@@ -177,3 +180,8 @@ export const PLATFORM_PAGE_LABELS: Record<string, string> = {
   '/platform/zyra/incidents': 'Incidents',
   '/platform/zyra/approvals': 'Approvals',
 }
+
+/** Window / tab titles by path; the label table in navLabels.ts wins over the entries above. */
+export const PLATFORM_PAGE_LABELS: Record<string, string> = Object.fromEntries(
+  Object.entries(RAW_PLATFORM_PAGE_LABELS).map(([path, label]) => [path, navLabel(path, label)]),
+)

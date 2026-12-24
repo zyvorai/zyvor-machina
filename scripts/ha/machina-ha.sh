@@ -11,7 +11,7 @@
 #   machina-ha.sh drill                   prove it end to end on a scratch database (safe; touches nothing real)
 #
 # Failover model: one active controller, one standby on another host. The standby promotes only when the primary
-# is confirmed down (or --force). The leadership epoch (see docs/controller-ha.md) bumps on takeover, so agents
+# is confirmed down (or --force). The leadership epoch bumps on takeover, so agents
 # refuse the old primary if it comes back. Each controller needs a unique MACHINA_CONTROLLER_ID.
 set -euo pipefail
 

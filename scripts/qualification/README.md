@@ -35,9 +35,8 @@ holds each API answer, the domain XML, the kubeconfig and so on. Archive it with
 
 ## Recording a result
 
-When a script passes on real infrastructure, update the claim in `docs/claims.md` in the same change: move the status from
-`unit-tested` to `verified on <date>`, and name the hardware, the version under test and where the evidence is kept. Record a
-failure there too, with what it showed.
+When a script passes on real infrastructure, keep the evidence under `scripts/qualification/evidence/<date>-<name>/` in the same change, and name the hardware and
+the version under test in the commit message and the CHANGELOG entry. Record a failure there too, with what it showed.
 
 ## What these scripts do not cover
 

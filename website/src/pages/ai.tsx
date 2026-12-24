@@ -19,36 +19,36 @@ const NEW: Feature[] = [
     tag: 'New',
     text: 'Before you approve anything, ask "what happens if I do?". Zyra shows the machines, hosts and application groups in reach, whether it can be undone, and a plain verdict.',
     how: 'GET /api/v1/ai/actions/{id}/review',
-    doc: '/docs/operations/zyra-ai#change-review',
+    doc: 'https://github.com/zyvorai/zyvor-machina/blob/main/docs/README.md',
   },
   {
     name: 'Postmortem Writer',
     tag: 'New',
     text: 'One click on an incident drafts the postmortem: summary, impact, timeline, root cause, actions taken and follow-ups. Where the data is missing it says so instead of guessing.',
     how: 'POST /api/v1/ai/incidents/{id}/postmortem',
-    doc: '/docs/operations/zyra-ai#postmortem-writer',
+    doc: 'https://github.com/zyvorai/zyvor-machina/blob/main/docs/README.md',
   },
   {
     name: 'Fleet Digest',
     tag: 'New',
     text: 'A briefing for the last day or week: what is down, what needs a person, what Zyra did, what it undid, and where the budget stands. Same text with or without an LLM.',
     how: 'GET /api/v1/ai/digest?hours=24',
-    doc: '/docs/operations/zyra-ai#fleet-digest',
+    doc: 'https://github.com/zyvorai/zyvor-machina/blob/main/docs/README.md',
   },
   {
     name: 'Migration Order Advisor',
     tag: 'New',
     text: 'Give it machines already in Machina that you want to move. It proposes batches: powered-off machines first, small running machines next, never two from one application group at once. Optionally checks each against the convergence oracle and moves noisy neighbours early.',
     how: 'POST /api/v1/ai/migration-order/advise',
-    doc: '/docs/operations/zyra-ai#migration-order-advisor',
+    doc: 'https://github.com/zyvorai/zyvor-machina/blob/main/docs/README.md',
   },
 ];
 
 const EXISTING: Feature[] = [
-  {name: 'Incidents', tag: 'Ships', text: 'Correlates failures into one incident with a timeline and runbook steps.', how: '/platform/zyra/incidents', doc: '/docs/operations/zyra-ai'},
-  {name: 'Black Box root cause', tag: 'Ships', text: 'Freezes a per-VM flight recording on a trigger and ranks likely causes with evidence.', how: '/api/v1/ai/incidents/blackbox', doc: '/docs/operations/zyra-ai'},
-  {name: 'Performance autopilot', tag: 'Ships', text: 'One ranked, evidence-backed optimisation plan per VM.', how: '/api/v1/ai/performance-autopilot', doc: '/docs/operations/zyra-ai'},
-  {name: 'Verify and undo', tag: 'Ships', text: 'Every executed action is checked afterwards and, when the reverse is exact, undone in one click.', how: '/platform/zyra/approvals', doc: '/docs/operations/zyra-ai'},
+  {name: 'Incidents', tag: 'Ships', text: 'Correlates failures into one incident with a timeline and runbook steps.', how: '/platform/zyra/incidents', doc: 'https://github.com/zyvorai/zyvor-machina/blob/main/docs/README.md'},
+  {name: 'Black Box root cause', tag: 'Ships', text: 'Freezes a per-VM flight recording on a trigger and ranks likely causes with evidence.', how: '/api/v1/ai/incidents/blackbox', doc: 'https://github.com/zyvorai/zyvor-machina/blob/main/docs/README.md'},
+  {name: 'Performance autopilot', tag: 'Ships', text: 'One ranked, evidence-backed optimisation plan per VM.', how: '/api/v1/ai/performance-autopilot', doc: 'https://github.com/zyvorai/zyvor-machina/blob/main/docs/README.md'},
+  {name: 'Verify and undo', tag: 'Ships', text: 'Every executed action is checked afterwards and, when the reverse is exact, undone in one click.', how: '/platform/zyra/approvals', doc: 'https://github.com/zyvorai/zyvor-machina/blob/main/docs/README.md'},
 ];
 
 const STEPS = [
@@ -87,7 +87,7 @@ export default function AiPage(): ReactNode {
           </p>
           <div className={styles.ctas}>
             <Link className="mx-btn mx-btn--primary" href={DEMO_URL}>Book a demo</Link>
-            <Link className="mx-btn mx-btn--ghost-dark" to="/docs/operations/zyra-ai">Read the guide</Link>
+            <Link className="mx-btn mx-btn--ghost-dark" to="https://github.com/zyvorai/zyvor-machina/blob/main/docs/README.md">Read the guide</Link>
           </div>
         </div>
       </header>
@@ -161,8 +161,8 @@ export default function AiPage(): ReactNode {
               <li>Network policy, temporary access and anything two-person are never automatic.</li>
               <li>Keys for your model provider are encrypted at rest. A local model needs no key.</li>
               <li>
-                Every statement on this page traces to the{' '}
-                <Link href={`${REPO}/blob/main/docs/claims.md`}>claims ledger</Link>, which says what has been run on a real host.
+                Every statement on this page is backed by the shipped code; the{' '}
+                <Link href={`${REPO}/blob/main/CHANGELOG.md`}>changelog</Link> says what changed in each release.
               </li>
             </ul>
           </div>

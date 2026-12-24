@@ -5,7 +5,6 @@ on:
     paths:
       - 'scripts/bpf/machina-blackbox.py'
       - 'scripts/bpf/test_machina_blackbox.py'
-      - 'docs/ebpf/blackbox.md'
       - '.github/workflows/blackbox.yml'
   push:
     branches: [main]

@@ -37,8 +37,6 @@
 
 ## Leave-behinds
 
-- [Customer site readiness](../../docs/CUSTOMER_SITE_READINESS.md)
-- Decks: [01 Business value](../../docs/client-presentations/01-business-value.html) · [08 Cinema](../../docs/client-presentations/08-consolehub-cinema-studio.html) · [03 Architecture](../../docs/client-presentations/03-technical-architecture.html)
 - Hardware Studio reel: https://youtu.be/MXX4d46_4Ew
 - GuestKit reel: https://youtu.be/LYoqOye3P3I
 - Desktop wow reel: https://youtu.be/GYjvbKwUufA (`~/Desktop/machina-wow-reel.mp4`, rebuild via README)

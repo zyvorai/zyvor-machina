@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 #
 # Qualify Machina on THIS cloud instance (run it on the node, as root or with sudo). It proves, with evidence you can attach
-# to docs/claims.md, that:
+# to the CHANGELOG, that:
 #   1. the readiness check passes (provider detected, /dev/kvm, nested virtualization)       [machinactl cloud check]
 #   2. the Machina daemon (and, if installed, controller and agent) are running and answer   [systemd + /api/v1/health]
 #   3. a tiny cloud-image VM boots under nested KVM, gets an address on the NAT network and answers on the network
@@ -207,5 +207,5 @@ json.dump({"when": datetime.datetime.now(datetime.timezone.utc).isoformat(), "ke
            "passed": nf == 0, "failed": nf, "checks": checks}, open(out, "w"), indent=2)
 PY
 echo
-if [ "$nf" = 0 ]; then echo "QUALIFIED: all checks passed. Evidence: $OUT/qualify.json (+ cloud-check.json). Record it in docs/claims.md C79 (date, provider, instance type, version)."; else echo "NOT QUALIFIED: $nf check(s) failed. Evidence: $OUT"; fi
+if [ "$nf" = 0 ]; then echo "QUALIFIED: all checks passed. Evidence: $OUT/qualify.json (+ cloud-check.json). Record it in the CHANGELOG (date, provider, instance type, version)."; else echo "NOT QUALIFIED: $nf check(s) failed. Evidence: $OUT"; fi
 [ "$nf" = 0 ]

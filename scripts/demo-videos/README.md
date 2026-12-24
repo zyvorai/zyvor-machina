@@ -74,8 +74,7 @@ node seg-hw-feats.mjs                 # classic Devices tab → Hardware drawer
 
 Upload `out/machina-wow-reel.mp4` (or `machina-hardware-wow-reel.mp4`) with `upload-wow-reel.py`
 (Zeus OS OAuth token), copy under `~/Desktop/`, wire the YouTube id into
-`../hypersdk-web/src/data/product-demo-videos.ts`, and link from
-[`docs/CUSTOMER_SITE_READINESS.md`](../../docs/CUSTOMER_SITE_READINESS.md).
+`../hypersdk-web/src/data/product-demo-videos.ts`.
 
 Current public cuts:
 - Desktop wow: https://youtu.be/GYjvbKwUufA

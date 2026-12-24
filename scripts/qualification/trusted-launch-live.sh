@@ -2,7 +2,7 @@
 # Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 # SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 #
-# Secure Boot and vTPM (claim C60): create a VM with secure_boot and vtpm on a real host, check
+# Secure Boot and vTPM: create a VM with secure_boot and vtpm on a real host, check
 # libvirt accepted the firmware auto-selection, SMM and the TPM, start it, and check the firmware
 # resolved to a signed build with keys enrolled. Also checks that Secure Boot on BIOS is refused.
 # Run against the DAEMON of a host with edk2-ovmf (signed build) and swtpm installed. The VM is

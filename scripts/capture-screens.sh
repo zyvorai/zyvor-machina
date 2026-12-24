@@ -21,12 +21,12 @@ TS
   CAPTURE_SCREENS_DIR="$tmp" npx playwright test -c pw.capture.config.ts capture-screens --reporter=line)
 
 for page in dashboard create fleet-cloud zyra native-ebpf security; do
-  cp "$tmp/$page-dark.png" "$root/docs/ux/machina-$page-dark.png"
+  cp "$tmp/$page-dark.png" "$root/assets/ux/machina-$page-dark.png"
 done
 for page in dashboard fleet-cloud zyra native-ebpf vms; do
-  cp "$tmp/$page-light.png" "$root/docs/ux/machina-$page.png"
+  cp "$tmp/$page-light.png" "$root/assets/ux/machina-$page.png"
 done
-cp "$tmp/ha-light.png" "$root/docs/ux/machina-fleet.png"
+cp "$tmp/ha-light.png" "$root/assets/ux/machina-fleet.png"
 
 # site name : captured page. Only the variants the site already has are rewritten.
 for pair in hero-img:dashboard vms:vms fleet-cloud:fleet-cloud zyra:zyra ebpf:native-ebpf; do
@@ -39,4 +39,4 @@ for pair in hero-img:dashboard vms:vms fleet-cloud:fleet-cloud zyra:zyra ebpf:na
     done
   done
 done
-echo "Screenshots updated in docs/ux and site/assets/img."
+echo "Screenshots updated in assets/ux and site/assets/img."

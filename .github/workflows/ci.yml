@@ -64,7 +64,7 @@ jobs:
         run: cargo clippy --workspace
 
   controller-postgres:
-    # The controller's PostgreSQL build: same tests, run against a real server (see docs/guides/database.md).
+    # The controller's PostgreSQL build: same tests, run against a real server (see CLAUDE.md, database section).
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -139,10 +139,8 @@ jobs:
         run: npm run test
       - name: Build
         run: npm run build
-      - name: Doc links (README, CHANGELOG, docs/)
+      - name: Doc links (README, CHANGELOG, docs/, CONTRIBUTING, SECURITY)
         run: python3 ../scripts/check-doc-links.py
-      - name: Customer docs routes match the nav
-        run: node ../scripts/customer-docs/check-routes.mjs
       # --- Advisory ---
       - name: OpenAPI drift check (advisory)
         continue-on-error: true

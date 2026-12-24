@@ -469,6 +469,15 @@ function AuthenticatedShellRoutes() {
                   <Route path="policy" element={<PlatformPolicy />} />
                   <Route path="integrations" element={<Navigate to="/platform/settings?section=integrations" replace />} />
                   <Route path="alerts" element={<Navigate to="/platform/notifications" replace />} />
+                  {/* Plain-word aliases for pages whose paths carry internal names, plus the old
+                      menu names, so typed or bookmarked guesses land on the page. */}
+                  <Route path="security" element={<Navigate to="/platform/zeus/security" replace />} />
+                  <Route path="firewall" element={<Navigate to="/platform/zeus/security/firewall" replace />} />
+                  <Route path="ai" element={<Navigate to="/platform/zyra" replace />} />
+                  <Route path="cloud" element={<Navigate to="/fleet-cloud" replace />} />
+                  <Route path="updates" element={<Navigate to="/platform/maintenance" replace />} />
+                  <Route path="finder" element={<Navigate to="/platform/vms" replace />} />
+                  <Route path="capacity" element={<Navigate to="/platform/reports" replace />} />
                   <Route path="infrastructure" element={<PlatformInfrastructureHub />} />
                   <Route path="workloads" element={<PlatformWorkloadsHub />} />
                   <Route path="administration" element={<PlatformAdministrationHub />} />

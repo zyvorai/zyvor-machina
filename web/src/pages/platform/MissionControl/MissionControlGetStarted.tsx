@@ -38,7 +38,7 @@ export default function MissionControlGetStarted({ state, onCreateVm }: { state:
     const missingAgent = running.filter((v) => !agentOk(v.guest_tools_status)).length
     const haOn = vms.some((v) => v.ha_enabled)
     return [
-      { id: 'host', title: 'Add a hypervisor', hint: 'Enroll the machine that will run your VMs.', done: hosts.length > 0, to: '/platform/enroll', cta: 'Add host' },
+      { id: 'host', title: 'Add a hypervisor', hint: 'Enroll the machine that will run your VMs.', done: hosts.length > 0, to: '/platform/enroll', cta: 'Add Host' },
       { id: 'vm', title: 'Create your first VM', hint: 'Pick an image and size — about a minute.', done: vms.length > 0, onClick: onCreateVm, cta: 'Create VM' },
       {
         id: 'agent',

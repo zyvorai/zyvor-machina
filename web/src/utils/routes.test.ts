@@ -38,7 +38,8 @@ describe('navGroups', () => {
 
 describe('routeLabelFor', () => {
   it('finds exact, trailing-id and mid-path-id routes', () => {
-    expect(routeLabelFor('/vms')).toBe('Virtual Machines')
+    expect(routeLabelFor('/vms')).toBe('Host Virtual Machines')
+    expect(routeLabelFor('/platform/vms')).toBe('Virtual Machines')
     expect(routeLabelFor('/fleet-cloud/volumes/vol-1')).toBe('Volume')
     expect(routeLabelFor('/vms/web-1/console')).toBe('Console')
     expect(routeLabelFor('/vms/web-1/rdp')).toBe('Remote Desktop')

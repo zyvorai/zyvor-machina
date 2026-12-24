@@ -2,7 +2,7 @@
 
 Every path here ends in the same place as the web wizard: the controller's one-paste join command, which installs
 libvirt/QEMU, fetches the agent from the controller, pins its CA and joins over mutual TLS. Prerequisite on the
-controller (see [QUICKSTART](../docs/QUICKSTART.md), step 2): `MACHINA_CONTROLLER_TLS_ADDR` set and `machinactl dist publish` run.
+controller (see [the tutorial](../docs/tutorial.md#add-a-host-to-a-fleet)): `MACHINA_CONTROLLER_TLS_ADDR` set and `machinactl dist publish` run.
 
 | Tool | Where | Use it to |
 |------|-------|-----------|

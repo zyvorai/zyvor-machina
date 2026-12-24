@@ -232,8 +232,8 @@ pkg_license_help_text() {
         echo "  LEGAL-INDEX.txt         index of all legal files"
         any=1
     fi
-    if [[ -d "${root}/docs/legal" ]]; then
-        echo "  docs/legal/             company reference"
+    if [[ -d "${root}/legal" ]]; then
+        echo "  legal/                  company reference"
         any=1
     fi
     [[ "${any}" -eq 1 ]]

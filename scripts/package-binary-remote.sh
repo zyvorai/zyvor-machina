@@ -26,7 +26,6 @@
 #
 # Prerequisites on remote: Rust, Node/npm, libvirt dev headers (see install.sh --deps-only)
 #
-# See: docs/PACKAGE_BINARY_REMOTE.md
 # ============================================================================
 
 set -euo pipefail
@@ -60,7 +59,6 @@ SSH_TIMEOUT="${DEPLOY_SSH_TIMEOUT:-20}"
 
 if [[ -z "${HOST}" ]]; then
     echo "Usage: $0 <host> [user] [--fetch] [--reuse-build]" >&2
-    echo "  See: docs/PACKAGE_BINARY_REMOTE.md" >&2
     exit 1
 fi
 

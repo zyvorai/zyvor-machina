@@ -31,8 +31,8 @@ web/e2e/.auth/
 scripts/deploy-mailer.env
 
 # Written by scripts/e2e-*.sh on every live run
-docs/e2e-last-run*.json
-docs/ux-wiring-live-report.json
+web/e2e/e2e-last-run*.json
+web/e2e/ux-wiring-live-report.json
 
 # Terraform / OpenTofu working files (modules under deploy/terraform)
 deploy/terraform/**/.terraform/

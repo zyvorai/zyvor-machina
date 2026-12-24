@@ -54,7 +54,7 @@ export const ZYVOR_PLATFORM_TAGLINE =
   'Manage your entire virtual datacenter like a modern operating system — not like a pile of scripts.';
 
 export const ZYVOR_PLATFORM_HELP_LINKS: HelpDocLink[] = [
-  { label: 'Platform architecture', href: 'https://github.com/zyvorai/zyvor-machina/blob/main/docs/platform.md' },
+  { label: 'Platform architecture', href: 'https://github.com/zyvorai/zyvor-machina/blob/main/CLAUDE.md' },
   { label: 'Support Assistant', href: '/platform/support' },
   { label: 'Zyvor documentation', href: ZYVOR_HELP.docs },
   { label: 'Contact Zyvor', href: ZYVOR_HELP.contact },

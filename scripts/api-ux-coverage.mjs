@@ -21,11 +21,11 @@ import {
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const WEB_SRC = path.join(ROOT, 'web/src')
 const API_DIR = path.join(WEB_SRC, 'api')
-const MANIFEST = path.join(ROOT, 'docs/api-ux-route-manifest.json')
-const OPENAPI_CTRL = path.join(ROOT, 'docs/openapi-controller.json')
-const OPENAPI_DAEMON = path.join(ROOT, 'docs/openapi-daemon.json')
-const OUT_JSON = path.join(ROOT, 'docs/api-ux-coverage.json')
-const OUT_MD = path.join(ROOT, 'docs/api-ux-coverage.md')
+const MANIFEST = path.join(ROOT, 'api/api-ux-route-manifest.json')
+const OPENAPI_CTRL = path.join(ROOT, 'api/openapi-controller.json')
+const OPENAPI_DAEMON = path.join(ROOT, 'api/openapi-daemon.json')
+const OUT_JSON = path.join(ROOT, 'api/api-ux-coverage.json')
+const OUT_MD = path.join(ROOT, 'api/ux-coverage.md')
 
 const DOCUMENTED = new Set([
   '/api/v1/health/ready',

@@ -33,7 +33,7 @@ resource "azurerm_subnet" "this" {
 }
 
 # ---- network security groups: only what Machina needs. Azure's default rules allow all traffic inside the VNet, so the
-# node/controller rules below are explicit deny-then-allow for the Machina ports; see docs/cloud/azure.md. ----
+# node/controller rules below are explicit deny-then-allow for the Machina ports. ----
 
 resource "azurerm_network_security_group" "controller" {
   name                = "${var.name}-controller"

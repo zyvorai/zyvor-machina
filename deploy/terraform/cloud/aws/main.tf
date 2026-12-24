@@ -55,7 +55,7 @@ resource "aws_route_table_association" "this" {
   route_table_id = aws_route_table.this.id
 }
 
-# ---- security groups: only what Machina needs (see docs/cloud/README.md for the port table) ----
+# ---- security groups: only what Machina needs (ports: see docs/install.md) ----
 
 resource "aws_security_group" "controller" {
   name_prefix = "${var.name}-controller-"
@@ -238,7 +238,7 @@ resource "aws_instance" "agent" {
   }
 
   # Guests on the NATed libvirt network must not reach the instance metadata service (it would answer with this
-  # instance's identity). Hop limit 1 makes the answer unreachable for forwarded traffic; docs/cloud/hardening.md.
+  # instance's identity). Hop limit 1 makes the answer unreachable for forwarded traffic.
   metadata_options {
     http_tokens                 = "required"
     http_put_response_hop_limit = 1

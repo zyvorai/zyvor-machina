@@ -326,7 +326,7 @@ pub fn free_gib(path: &Path) -> Option<u64> {
 }
 
 /// Provider-specific remediation for "no usable KVM". The facts come from the providers' own documentation, retrieved
-/// 2026-12-20 (URLs in docs/cloud/); sizes are never listed here, only how to look them up.
+/// 2026-12-20 (the provider URLs are in the strings below); sizes are never listed here, only how to look them up.
 pub fn kvm_remediation(p: Provider, info: &CloudInfo) -> String {
     match p {
         Provider::Aws => format!(
@@ -413,7 +413,7 @@ fn network_checks(root: &Path, provider: Provider) -> Vec<Check> {
             "network_bridge",
             Status::Warn,
             format!("the default route is on a bridge ({dev})"),
-            "Cloud networks forward only the instance's own MAC and IP, so guests bridged onto the VPC get no connectivity. Use libvirt's NAT or routed networks (docs/cloud/networking.md).",
+            "Cloud networks forward only the instance's own MAC and IP, so guests bridged onto the VPC get no connectivity. Use libvirt's NAT or routed networks.",
         ));
     }
     v

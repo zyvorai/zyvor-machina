@@ -39,4 +39,4 @@ prefer_session_libvirt_on_impersonation = true
 
 The helper only execs allow-listed basenames: `useradd`, `userdel`, `usermod`, `homectl`, `chpasswd`, `id`, `getent`. Review `run-as-user-helper/src/main.rs` before deploying.
 
-Alternative backends without setuid: `sudo` or `polkit` (see `docs/oidc-run-as-user.md`).
+Alternative backends without setuid: `sudo` or `polkit` (see `[auth.run_as_user]` in `contrib/machina.toml`).

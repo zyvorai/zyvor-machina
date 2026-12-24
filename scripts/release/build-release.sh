@@ -63,7 +63,7 @@ cp -R "$WEB_DIR/." "$STAGE/web/"
 cp "$REPO/contrib/machina.toml" "$STAGE/etc/machina.toml"
 cp "$REPO/contrib/machina-daemon.default" "$STAGE/etc/machina-daemon.default"
 cp "$REPO/LICENSE" "$STAGE/doc/LICENSE"
-cp "$REPO/docs/INSTALL.md" "$STAGE/doc/INSTALL.md"
+cp "$REPO/docs/install.md" "$STAGE/doc/INSTALL.md"
 # Package units point at /usr/bin; the offline bundle keeps /usr/local/bin like the source installer.
 for u in machina-daemon machina-controller machina-agent machina-bpfd machina-backup; do
     sed 's#/usr/local/bin/#/usr/bin/#g' "$REPO/contrib/$u.service" >"$STAGE/units/$u.service"

@@ -19,7 +19,7 @@ terraform plan -detailed-exitcode ...   # same -var flags; must exit 0 (empty pl
 terraform destroy ...
 ```
 
-Known limits (details in `docs/cloud-ec2-clients.md`):
+Known limits:
 
 - The provider cannot send Machina's `ProjectId`, which `CreateVpc` and `CreateLaunchTemplate` require. Create the VPC and
   subnet with boto3/the REST API and pass `vpc_id` / `subnet_id`; without them `aws_vpc` is expected to fail and everything after it

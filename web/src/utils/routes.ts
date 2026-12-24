@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
 import React from 'react'
+import { navLabel } from './navLabels'
 import type { LucideIcon } from 'lucide-react'
 import {
   Home, Server, Plus, Upload, Network, HardDrive, Camera, Shield, Archive, Globe,
@@ -130,7 +131,7 @@ export const TOP_BAR_QUICK_LINKS: NavItem[] = [
   { to: '/api-docs', icon: React.createElement(BookOpen, { className: 'w-4 h-4' }), label: 'API Docs' },
 ]
 
-export const navGroups: NavGroup[] = [
+const rawNavGroups: NavGroup[] = [
   {
     label: 'Core',
     barIcon: Home,
@@ -370,7 +371,16 @@ export const navGroups: NavGroup[] = [
   },
 ]
 
-export const routeLabels: Record<string, string> = {
+const relabelItems = (items: NavItem[]): NavItem[] => items.map((i) => ({ ...i, label: navLabel(i.to, i.label) }))
+
+/** The nav tree with every label taken from the one canonical table (see navLabels.ts). */
+export const navGroups: NavGroup[] = rawNavGroups.map((g) => ({
+  ...g,
+  items: relabelItems(g.items),
+  sections: g.sections?.map((sec) => ({ ...sec, items: relabelItems(sec.items) })),
+}))
+
+const rawRouteLabels: Record<string, string> = {
   '/': 'Dashboard',
   '/vms': 'Virtual Machines',
   '/create': 'Create VM',
@@ -541,6 +551,10 @@ export const routeLabels: Record<string, string> = {
  * The label for a concrete path: the exact entry, else the entry with some segments written as `:id`
  * (`/vms/web-1/console` finds `/vms/:id/console`; `/fleet-cloud/heat/a/b` finds `/fleet-cloud/heat/:id/:id`).
  */
+export const routeLabels: Record<string, string> = Object.fromEntries(
+  Object.entries(rawRouteLabels).map(([path, label]) => [path, navLabel(path, label)]),
+)
+
 export function routeLabelFor(pathname: string): string | undefined {
   if (routeLabels[pathname]) return routeLabels[pathname]
   const parts = pathname.split('/')

@@ -3,14 +3,14 @@
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
 /**
- * Seed docs/ux-wiring-live-manifest.json from nav sources + scraped tabs/filters + hand-curated actions.
+ * Seed web/e2e/ux-wiring-live-manifest.json from nav sources + scraped tabs/filters + hand-curated actions.
  */
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const OUT = path.join(ROOT, 'docs/ux-wiring-live-manifest.json')
+const OUT = path.join(ROOT, 'web/e2e/ux-wiring-live-manifest.json')
 const NAV_TS = path.join(ROOT, 'web/src/utils/platformNav.ts')
 const APP_TSX = path.join(ROOT, 'web/src/App.tsx')
 const PLATFORM_PAGES = path.join(ROOT, 'web/src/pages/platform')
