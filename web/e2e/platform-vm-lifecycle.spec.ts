@@ -103,7 +103,7 @@ test('machine finder delete from command center does not crash', async ({ page }
 
   // draggable divs swallow Playwright synthetic mouse events; dispatch a native DOM click instead
   await page.evaluate(() => {
-    const el = document.querySelector('[data-testid="machine-card-v1"]')
+    const el = document.querySelector('[data-testid="machine-card-00000000-0000-4000-8000-0000000000a1"]')
     el?.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window }))
   })
   await expect(page.getByRole('heading', { name: 'Command Center' })).toBeVisible({ timeout: 15_000 })
@@ -116,7 +116,7 @@ test('machine finder delete from command center does not crash', async ({ page }
   await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click()
   expect((await deleteReq).ok()).toBeTruthy()
 
-  await expect(page.getByTestId('machine-card-v1')).toHaveCount(0, { timeout: 10_000 })
+  await expect(page.getByTestId('machine-card-00000000-0000-4000-8000-0000000000a1')).toHaveCount(0, { timeout: 10_000 })
   await expect(page.getByText(/Application error|Something went wrong/i)).toHaveCount(0)
   expect(errors.filter((e) => !e.includes('ResizeObserver'))).toEqual([])
 })

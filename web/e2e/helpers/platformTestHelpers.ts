@@ -36,9 +36,16 @@ export async function expectPageScrolls(page: Page, opts?: { viewportHeight?: nu
       { timeout: 10_000 },
     )
     .toBe(true)
-  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
-  const atBottom = await page.evaluate(
-    () => window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 80,
-  )
-  expect(atBottom).toBe(true)
+  // Content can still be growing (lazy panels, late data) when we first scroll, which leaves the
+  // page short of the bottom. Re-scroll until it settles instead of checking once.
+  await expect
+    .poll(
+      () =>
+        page.evaluate(() => {
+          window.scrollTo(0, document.documentElement.scrollHeight)
+          return window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 80
+        }),
+      { timeout: 10_000 },
+    )
+    .toBe(true)
 }

@@ -248,7 +248,9 @@ test('mobile burger nav navigates to resources on power tier', async ({ page }) 
   await page.getByRole('button', { name: 'Menu' }).click()
   await (await navLink(page, '/platform/infrastructure')).click()
   await expect(page).toHaveURL(/\/platform\/infrastructure/)
-  await expect(page.getByText('Infrastructure', { exact: true }).first()).toBeVisible({ timeout: 15_000 })
+  // The top-bar "Infrastructure" button is hidden behind the burger at this width, so assert the
+  // page's own heading rather than the first text match.
+  await expect(page.getByRole('heading', { level: 1, name: 'Infrastructure' })).toBeVisible({ timeout: 15_000 })
 })
 
 test('spotlight lists resources workspaces on power tier', async ({ page }) => {

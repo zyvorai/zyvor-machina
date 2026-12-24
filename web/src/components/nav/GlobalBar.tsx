@@ -109,7 +109,11 @@ export default function GlobalBar({ onBurger, needsAttention = 0 }: { onBurger: 
         onMouseLeave={scheduleClose}
         onBlur={(e) => {
           // Tabbing out of the bar and its open menu closes the menu.
-          if (openGroup && !e.currentTarget.contains(e.relatedTarget as Node | null)) setOpenGroup(null)
+          // The Machina menu is portaled to <body> but React still bubbles its blur events here, so
+          // moving focus from its trigger onto one of its items must not count as leaving.
+          const to = e.relatedTarget as Element | null
+          if (to?.closest?.('.mac-menu-panel')) return
+          if (openGroup && !e.currentTarget.contains(to)) setOpenGroup(null)
         }}
       >
         <div className="gnb-bar-inner">
