@@ -83,7 +83,8 @@ test('random top-nav flyout, and menubar clicks stay navigable', async ({ page }
       await primaryGroups.nth(round % groupCount).click({ timeout: 2000 })
       await page.locator('.gnb-flyout-link').first().click({ timeout: 2000 })
     }).toPass({ timeout: 15_000 })
-    await expect(page).toHaveURL(/\/platform/)
+    // The Fleet Cloud group's first link is /fleet-cloud, which is not under /platform.
+    await expect(page).toHaveURL(/\/(platform|fleet-cloud)/)
     await assertNoShellClickBlockers(page)
   }
 })

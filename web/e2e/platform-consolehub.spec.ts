@@ -95,7 +95,7 @@ test.describe('Platform ConsoleHub', () => {
 
   test('restores saved Studio mode when consolehub URL omits mode', async ({ page }) => {
     await page.addInitScript(() => {
-      localStorage.setItem('machina-console-mode:v1', 'studio')
+      localStorage.setItem('machina-console-mode:00000000-0000-4000-8000-0000000000a1', 'studio')
     })
     await page.goto('/platform/vms/00000000-0000-4000-8000-0000000000a1/consolehub')
     await expect(page).toHaveURL(/mode=studio/, { timeout: 15_000 })
