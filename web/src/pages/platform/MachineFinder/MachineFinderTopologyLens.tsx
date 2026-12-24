@@ -146,7 +146,7 @@ export default function MachineFinderTopologyLens({ state }: Props) {
 
       {!loading && !hasGeography && (
         <PlatformEmptyState icon={Server} title="No infrastructure geography" subtitle="Enroll hosts and set site/rack metadata.">
-          <Link to="/platform/enroll" className="tahoe-btn-primary text-sm">Add host</Link>
+          <Link to="/platform/enroll" className="tahoe-btn-primary text-sm">Add Host</Link>
           <Link to="/platform/hosts" className={`tahoe-btn-ghost text-sm ${hubLinkClasses()}`}>Browse hosts</Link>
         </PlatformEmptyState>
       )}

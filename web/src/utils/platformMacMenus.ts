@@ -3,16 +3,9 @@
 
 import type { ReactNode } from 'react'
 import type { PlatformDesktopTier } from './platformDesktopTier'
-import { sidebarForTier, sidebarLocationsOnly } from './platformNavFilter'
 import type { PlatformNavItem, PlatformNavSection } from './platformNav'
-import {
-  administrationNavItemsForTier,
-  infrastructureNavItemsForTier,
-  operationsNavItemsForTier,
-  securityNavItemsForTier,
-  workloadsNavItemsForTier,
-  zyraNavItemsForTier,
-} from './platformNavRegistry'
+import { navGroups, navGroupItems } from './routes'
+import { navLabel } from './navLabels'
 
 type MacMenuNavItem = { to: string; label: string }
 
@@ -21,10 +14,10 @@ type MenubarProductSection = {
   items: MacMenuNavItem[]
 }
 
-/** Zeus-style top-level product menu (Workloads, Infra, …). */
+/** A top-level menu in the bar (Workloads, Infrastructure, …). */
 export type MenubarProductGroup = {
   id: string
-  /** Short menubar trigger label */
+  /** Label on the bar and in the mobile sheet. */
   compact: string
   sections: MenubarProductSection[]
 }
@@ -44,30 +37,52 @@ function isMenubarPathAllowed(path: string, tier: PlatformDesktopTier): boolean 
   return !MENUBAR_ADVANCED_ONLY_PREFIXES.some((p) => path === p || path.startsWith(`${p}/`))
 }
 
-function takeItems(
-  candidates: MacMenuNavItem[],
-  tier: PlatformDesktopTier,
-  covered: Set<string>,
-): MacMenuNavItem[] {
+/** Labels for destinations that exist in the route tree; tab destinations carry their own. */
+const LABEL_INDEX: Map<string, string> = (() => {
+  const map = new Map<string, string>()
+  for (const group of navGroups) for (const item of navGroupItems(group)) map.set(item.to, item.label)
+  return map
+})()
+
+/** A menu entry: the destination, plus a label only for destinations the route tree does not name. */
+type Entry = string | [to: string, label: string]
+
+function takeEntries(entries: Entry[], tier: PlatformDesktopTier, covered: Set<string>): MacMenuNavItem[] {
   const next: MacMenuNavItem[] = []
-  for (const item of candidates) {
-    if (!isMenubarPathAllowed(pathKey(item.to), tier)) continue
-    if (covered.has(item.to)) continue
-    covered.add(item.to)
-    next.push({ to: item.to, label: item.label })
+  for (const entry of entries) {
+    const [to, own] = typeof entry === 'string' ? [entry, undefined] : entry
+    if (!isMenubarPathAllowed(pathKey(to), tier)) continue
+    if (covered.has(to)) continue
+    covered.add(to)
+    next.push({ to, label: navLabel(to, own ?? LABEL_INDEX.get(to) ?? to) })
   }
   return next
 }
 
-function sectionFromItems(items: MacMenuNavItem[], label?: string): MenubarProductSection[] {
-  if (items.length === 0) return []
-  return [{ label, items }]
+type SectionSpec = { label?: string; entries: Entry[] }
+
+function buildGroup(
+  id: string,
+  title: string,
+  specs: SectionSpec[],
+  tier: PlatformDesktopTier,
+  covered: Set<string>,
+  extra: MenubarProductSection[] = [],
+): MenubarProductGroup | null {
+  const sections: MenubarProductSection[] = []
+  for (const spec of specs) {
+    const items = takeEntries(spec.entries, tier, covered)
+    if (items.length > 0) sections.push({ label: spec.label, items })
+  }
+  sections.push(...extra)
+  return sections.length > 0 ? { id, compact: title, sections } : null
 }
 
 /**
- * Zeus-parity product menus — full hub + Host/Fleet/Platform catalogs for discovery.
- * Desktop tier no longer starves the menubar (Normal previously showed ~7 items).
- * Only Advanced-only prefixes stay gated.
+ * The top-bar menus, grouped by what an operator is doing: running workloads, managing hardware,
+ * the Fleet Cloud, day-to-day operations, security, the Zyra assistant, administration, and the
+ * single host this daemon runs on. A destination appears once. Tier only hides the Advanced-only
+ * routes; every other page is listed so none depends on a hub page to be found.
  */
 export function menubarProductGroupsForTier(
   tier: PlatformDesktopTier,
@@ -75,106 +90,82 @@ export function menubarProductGroupsForTier(
 ): MenubarProductGroup[] {
   const covered = new Set<string>()
   const groups: MenubarProductGroup[] = []
-  const catalogTier: PlatformDesktopTier = 'advanced'
+  const add = (g: MenubarProductGroup | null) => { if (g) groups.push(g) }
 
-  const workloads = takeItems(
-    [
-      ...workloadsNavItemsForTier(catalogTier),
-      { to: '/vms', label: 'Host Virtual Machines' },
-      { to: '/create', label: 'Create VM' },
-      { to: '/containers', label: 'Containers' },
-      { to: '/platform/templates', label: 'Templates' },
-      { to: '/platform/fleet-snapshots', label: 'Snapshots' },
-      { to: '/platform/blueprints', label: 'Blueprints' },
-    ],
+  add(buildGroup('workloads', 'Workloads', [
+    { entries: ['/platform/applications', '/k8s/workloads', '/platform/k8s-clusters', '/containers', '/containers/pods', '/platform/desktop-pools'] },
+    { label: 'Create and reuse', entries: ['/platform/vm-builder', '/platform/create-advanced', '/platform/templates', '/platform/blueprints', '/platform/fleet-snapshots'] },
+  ], tier, covered))
+
+  add(buildGroup('infra', 'Infrastructure', [
+    { entries: ['/platform/infrastructure'] },
+    { label: 'Compute', entries: ['/platform/hosts', '/platform/enroll', '/platform/datacenter', '/platform/gpu', '/platform/vgpu', '/platform/baremetal'] },
+    { label: 'Storage', entries: ['/platform/storage', '/platform/storage-atlas', '/platform/storage-tiers', '/platform/content', '/platform/create-iso'] },
+    { label: 'Network', entries: ['/platform/networks', '/platform/network-canvas'] },
+    { label: 'Images and setup', entries: ['/platform/cloud-init'] },
+  ], tier, covered))
+
+  const cloud = navGroups.find((g) => g.label === 'Fleet Cloud')
+  add(buildGroup(
+    'cloud',
+    'Fleet Cloud',
+    (cloud ? (cloud.sections ?? []) : []).map((sec) => ({ label: sec.label, entries: sec.items.map((i) => i.to) })),
     tier,
     covered,
-  )
-  if (workloads.length > 0) {
-    groups.push({ id: 'workloads', compact: 'Workloads', sections: sectionFromItems(workloads) })
-  }
+  ))
 
-  const infra = takeItems(
-    [
-      ...infrastructureNavItemsForTier(catalogTier),
-      { to: '/networks', label: 'Host Networks' },
-      { to: '/storage', label: 'Host Storage' },
-    ],
-    tier,
-    covered,
-  )
-  if (infra.length > 0) {
-    groups.push({ id: 'infra', compact: 'Infra', sections: sectionFromItems(infra) })
-  }
+  add(buildGroup('ops', 'Operations', [
+    { entries: ['/platform/operations'] },
+    { label: 'Monitor', entries: ['/platform/activity', '/platform/observability', '/platform/topology', '/platform/reports', '/platform/recommendations'] },
+    { label: 'Alerts and tasks', entries: ['/platform/notifications', '/platform/alert-rules', '/platform/tasks', '/platform/scheduled-jobs', '/platform/events'] },
+    { label: 'Protect and maintain', entries: ['/platform/backups', '/platform/backup-replication', '/platform/placement', '/platform/ha', '/platform/failure-domains', '/platform/maintenance', '/platform/upgrade'] },
+    { label: 'Move', entries: ['/platform/migration', '/platform/migration-waves'] },
+  ], tier, covered))
 
-  const ops = takeItems(operationsNavItemsForTier(catalogTier), tier, covered)
-  if (ops.length > 0) {
-    groups.push({ id: 'ops', compact: 'Ops', sections: sectionFromItems(ops) })
-  }
+  add(buildGroup('secure', 'Security', [
+    { entries: ['/platform/zeus/security', '/platform/soc'] },
+    { label: 'Firewall', entries: [
+      '/platform/zeus/security/firewall',
+      '/platform/zeus/security/ports',
+      '/platform/zeus/security/services',
+      '/platform/zeus/security/activity',
+      '/platform/zeus/security/compliance',
+      '/platform/zeus/security/k8s',
+      '/platform/zeus/security/cloud',
+      '/platform/zeus/security/connectivity',
+      '/platform/zeus/security/policies',
+    ] },
+    { label: 'Threat protection', entries: [
+      '/platform/zyra/security/hunt',
+      '/platform/zyra/security/enforcement',
+      '/platform/zyra/security/native-bpf',
+      '/platform/zyra/security/network-policies',
+    ] },
+  ], tier, covered))
 
-  const secure = takeItems(securityNavItemsForTier(catalogTier), tier, covered)
-  if (secure.length > 0) {
-    groups.push({ id: 'secure', compact: 'Secure', sections: sectionFromItems(secure) })
-  }
+  add(buildGroup('zyra', 'Zyra AI', [
+    { entries: ['/platform/zyra', ['/platform/zyra?tab=fleet', 'Fleet AI'], ['/platform/zyra?tab=services', 'Service Insights'], ['/platform/zyra?tab=security', 'Attack Paths'], ['/platform/zyra?tab=knowledge', 'Knowledge'], ['/platform/zyra?tab=baremetal', 'Bare Metal Setup']] },
+    { label: 'Act on findings', entries: ['/platform/zyra/incidents', '/platform/zyra/approvals', '/platform/zyra/rightsizing'] },
+    { label: 'Set up', entries: ['/platform/zyra/configure', '/platform/ai-providers'] },
+  ], tier, covered))
 
-  const admin = takeItems(
-    [
-      ...administrationNavItemsForTier(catalogTier),
-      { to: '/platform/settings', label: 'Settings' },
-      { to: '/platform/enterprise', label: 'Enterprise' },
-      { to: '/platform/api-keys', label: 'API Keys' },
-      { to: '/platform/webhooks', label: 'Webhooks' },
-    ],
-    tier,
-    covered,
-  )
-  if (admin.length > 0) {
-    groups.push({ id: 'admin', compact: 'Admin', sections: sectionFromItems(admin) })
-  }
+  const integrations = integrationItems.map((item) => ({ to: item.to, label: item.label }))
+  add(buildGroup('admin', 'Administration', [
+    { entries: ['/platform/administration'] },
+    { label: 'Access', entries: ['/platform/users', '/platform/projects', '/platform/policy', '/platform/api-keys'] },
+    { label: 'Settings and connections', entries: ['/platform/settings', ['/platform/settings?section=integrations', 'Integrations'], '/platform/webhooks'] },
+    { label: 'Advanced', entries: ['/platform/enterprise', '/platform/developer', '/platform/marketplace', '/platform/support'] },
+  ], tier, covered, (() => {
+    const items = takeEntries(integrations.map((i) => [i.to, i.label] as Entry), tier, covered)
+    return items.length > 0 ? [{ label: 'Connected platforms', items }] : []
+  })()))
 
-  const moreSections: MenubarProductSection[] = []
-
-  const favorites = takeItems(
-    sidebarForTier('normal', [])
-      .flatMap((section) => section.items)
-      .map((item) => ({ to: item.to, label: item.label })),
-    tier,
-    covered,
-  )
-  if (favorites.length > 0) {
-    moreSections.push({ label: 'Favorites', items: favorites })
-  }
-
-  // Full Host / Fleet / Platform rail leftovers (not Normal favorites-only).
-  const locationSections = sidebarLocationsOnly(sidebarForTier('advanced', integrationItems))
-  for (const section of locationSections) {
-    const items = takeItems(
-      section.items.map((item) => ({ to: item.to, label: item.label })),
-      tier,
-      covered,
-    )
-    if (items.length > 0) {
-      moreSections.push({ label: section.label, items })
-    }
-  }
-
-  const zyra = takeItems(zyraNavItemsForTier(catalogTier), tier, covered)
-  if (zyra.length > 0) {
-    moreSections.push({ label: 'Zyra', items: zyra })
-  }
-
-  const integrations = takeItems(
-    integrationItems.map((item) => ({ to: item.to, label: item.label })),
-    tier,
-    covered,
-  )
-  if (integrations.length > 0) {
-    moreSections.push({ label: 'Connected', items: integrations })
-  }
-
-  if (moreSections.length > 0) {
-    groups.push({ id: 'more', compact: 'More', sections: moreSections })
-  }
+  add(buildGroup('host', 'This Host', [
+    { entries: ['/', '/node', '/events', '/system-check', '/capabilities', '/devices', '/services'] },
+    { label: 'Virtual machines and containers', entries: ['/vms', '/create', '/import', '/sprites', '/k8s'] },
+    { label: 'Storage and network', entries: ['/storage', '/disk-images', '/snapshots', '/backups', '/secrets', '/networks', '/nwfilters', '/host-networking'] },
+    { label: 'Logs and access', entries: ['/jobs', '/logs', '/audit', '/admin/sessions', '/host-ssh', '/settings', '/api-docs'] },
+  ], tier, covered))
 
   return groups
 }

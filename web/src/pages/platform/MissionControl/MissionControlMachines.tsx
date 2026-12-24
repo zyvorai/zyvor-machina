@@ -141,14 +141,14 @@ export default function MissionControlMachines({ state, apps, missingImagesCount
         <>
           <p className="apple-lede">Host and guest lists come from the platform controller. Fix the control plane, then retry.</p>
           <div className="apple-cta-row">
-            <button type="button" className="btn-primary" onClick={() => void state.load()}>Retry inventory</button>
+            <button type="button" className="btn-primary" onClick={() => void state.load()}>Retry</button>
           </div>
         </>
       )}
       {live && hosts.length === 0 && (
         <>
-          <p className="apple-lede">No hosts yet. Enroll a hypervisor, then manage guests from Virtual Machines.</p>
-          <div className="apple-cta-row"><Link to="/platform/enroll" className="btn-primary">Add host</Link></div>
+          <p className="apple-lede">No hosts yet. Add a host, then manage its guests from Virtual Machines.</p>
+          <div className="apple-cta-row"><Link to="/platform/enroll" className="btn-primary">Add Host</Link></div>
         </>
       )}
 

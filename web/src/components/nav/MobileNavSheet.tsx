@@ -1,7 +1,7 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router'
 import { ChevronDown, Plus, Search, Settings, X } from 'lucide-react'
 import { usePlatformInfo } from '../../contexts/PlatformInfoContext'
@@ -13,9 +13,10 @@ import { navItemActive } from '../../utils/routes'
 import { useNavFacts } from '../../hooks/useNavFacts'
 import { menuHiddenPaths, withoutPaths } from '../../utils/navAvailability'
 import { openQuickCreateVm } from '../../hooks/usePlatformVmCreate'
+import { isNavGroupOpen, loadNavGroupState, saveNavGroupState, type NavGroupState } from '../../utils/navGroupState'
 
 /**
- * Full-height navigation sheet for phones and tablets (<= 1024px), where the top-bar group buttons
+ * Full-height navigation sheet for phones and tablets (< 1220px), where the top-bar group buttons
  * are hidden. It renders the same groups as the desktop flyouts as collapsible sections; the group
  * that contains the current page starts open.
  */
@@ -35,6 +36,8 @@ export default function MobileNavSheet({
   const facts = useNavFacts(open)
   const groups = useMemo(() => withoutPaths(menubarProductGroupsForTier(tier, integrationNavItems(info)), menuHiddenPaths(facts)), [tier, info, facts])
   const panelRef = useRef<HTMLDivElement>(null)
+  const returnFocusRef = useRef<HTMLElement | null>(null)
+  const [groupState, setGroupState] = useState<NavGroupState>(loadNavGroupState)
 
   useEffect(() => {
     if (!open) return
@@ -42,8 +45,14 @@ export default function MobileNavSheet({
     document.addEventListener('keydown', onKey)
     const prev = document.body.style.overflow
     document.body.style.overflow = 'hidden'
+    returnFocusRef.current = document.activeElement as HTMLElement | null
     panelRef.current?.focus()
-    return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = prev }
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.body.style.overflow = prev
+      // Hand focus back to the burger (or whatever opened the sheet).
+      returnFocusRef.current?.focus?.()
+    }
   }, [open, onClose])
 
   // Close after navigating.
@@ -80,19 +89,31 @@ export default function MobileNavSheet({
         {groups.map((group) => {
           const hasActive = group.sections.some((s) => s.items.some((i) => isActive(i.to)))
           return (
-            <details key={group.id} className="gnb-sheet-group" open={hasActive}>
+            <details
+              key={group.id}
+              className="gnb-sheet-group"
+              open={isNavGroupOpen(groupState, group.id, hasActive)}
+              onToggle={(e) => {
+                const isOpen = e.currentTarget.open
+                if (isNavGroupOpen(groupState, group.id, hasActive) === isOpen) return
+                const next = { ...groupState, [group.id]: isOpen }
+                setGroupState(next)
+                saveNavGroupState(next)
+              }}
+            >
               <summary>
                 <span>{group.compact}</span>
                 <ChevronDown size={16} aria-hidden />
               </summary>
               {group.sections.map((section, idx) => (
-                <div key={section.label || `${group.id}-${idx}`} className="gnb-sheet-section">
-                  {section.label ? <p className="gnb-sheet-section-label">{section.label}</p> : null}
+                <div key={section.label || `${group.id}-${idx}`} className="gnb-sheet-section" role="group" aria-label={section.label || undefined}>
+                  {section.label ? <p className="gnb-sheet-section-label" aria-hidden>{section.label}</p> : null}
                   {section.items.map((item) => (
                     <NavLink
                       key={item.to}
                       to={item.to}
                       className={`gnb-sheet-link gnb-sheet-link--item${isActive(item.to) ? ' is-active' : ''}`}
+                      aria-current={isActive(item.to) ? 'page' : undefined}
                     >
                       {item.label}
                     </NavLink>

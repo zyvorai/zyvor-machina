@@ -13,6 +13,7 @@ import { listPools, StoragePoolInfo } from '../api/storage'
 import { listAllSnapshots, SnapshotInfo } from '../api/snapshot'
 import { useToastContext } from '../contexts/ToastContext'
 import { useKeyboardShortcut } from '../hooks/useKeyboardShortcut'
+import { legacyNames } from '../utils/navLabels'
 import { navGroups, navItemVisible, navGroupItems, TOP_BAR_QUICK_LINKS } from '../utils/routes'
 import { useNavFacts } from '../hooks/useNavFacts'
 import { unavailablePaths } from '../utils/navAvailability'
@@ -64,6 +65,8 @@ interface PaletteItem {
   label: string
   sublabel?: string
   badge?: React.ReactNode
+  /** Former names of this destination: searchable, never displayed. */
+  aliases?: string[]
   action: () => void
   category: string
 }
@@ -355,6 +358,7 @@ export default function CommandPalette({ onOpenHelp, spotlight = false }: Comman
           sublabel: entry.kind === 'hub'
             ? `Hub · ${entry.description ?? entry.zone}`
             : entry.description ?? entry.zone,
+          aliases: entry.aliases,
           action: () => go(entry.path),
           category: zone,
         })
@@ -366,7 +370,7 @@ export default function CommandPalette({ onOpenHelp, spotlight = false }: Comman
   const desktopTier = loadPlatformDesktopTier()
   const platformActions: PaletteItem[] = [
     { id: 'plat-create-vm', icon: <Plus className="w-4 h-4" />, label: 'Create VM', sublabel: 'Platform wizard', action: () => go('/platform/vms'), category: 'Platform Actions' },
-    { id: 'plat-migrate', icon: <Upload className="w-4 h-4" />, label: 'Import VM', sublabel: 'Migration Radar', action: () => go('/platform/migration'), category: 'Platform Actions' },
+    { id: 'plat-migrate', icon: <Upload className="w-4 h-4" />, label: 'Import VM', sublabel: 'Migration Assistant', action: () => go('/platform/migration'), category: 'Platform Actions' },
     { id: 'plat-iso', icon: <HardDrive className="w-4 h-4" />, label: 'Upload ISO', action: () => go('/platform/content'), category: 'Platform Actions' },
     { id: 'plat-tasks', icon: <ClipboardList className="w-4 h-4" />, label: 'Show running tasks', action: () => go(tasksHubHref(desktopTier)), category: 'Platform Actions' },
     { id: 'plat-alerts', icon: <Bell className="w-4 h-4" />, label: 'Show alerts', action: () => go(operationsHubHref(desktopTier)), category: 'Platform Actions' },
@@ -542,6 +546,7 @@ export default function CommandPalette({ onOpenHelp, spotlight = false }: Comman
           icon: item.icon,
           label: item.label,
           sublabel: group.label,
+          aliases: legacyNames(item.to),
           action: () => go(item.to),
           category: 'Pages',
         })
@@ -690,13 +695,13 @@ export default function CommandPalette({ onOpenHelp, spotlight = false }: Comman
   }
 
   const queryTokens = q.split(/\s+/).filter(Boolean)
-  const matchesQuery = (label: string, sublabel?: string, category?: string) => {
+  const matchesQuery = (label: string, sublabel?: string, category?: string, aliases?: string[]) => {
     if (queryTokens.length === 0) return true
-    const hay = `${label} ${sublabel ?? ''} ${category ?? ''}`.toLowerCase()
+    const hay = `${label} ${sublabel ?? ''} ${category ?? ''} ${(aliases ?? []).join(' ')}`.toLowerCase()
     return queryTokens.every((token) => hay.includes(token))
   }
   const filtered = q
-    ? items.filter((i) => matchesQuery(i.label, i.sublabel, i.category) || i.category === 'Platform Commands')
+    ? items.filter((i) => matchesQuery(i.label, i.sublabel, i.category, i.aliases) || i.category === 'Platform Commands')
     : items
 
   // Group by category

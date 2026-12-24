@@ -5,21 +5,25 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { ChevronDown } from 'lucide-react'
 import { usePlatformInfo } from '../contexts/PlatformInfoContext'
+import { routeLabels } from '../utils/routes'
 import PlatformFloatingMenu from './platform/mac/PlatformFloatingMenu'
 import { PlatformMenuLinkItem } from './platform/mac/PlatformMenuItem'
 
 type Tab = { to: string; label: string; end?: boolean }
 
+/** Same name here as in the top-bar menu, the palette and the browser title. */
+const named = (tabs: Tab[]): Tab[] => tabs.map((t) => (t.end ? t : { ...t, label: routeLabels[t.to] ?? t.label }))
+
 /** Primary destinations — kept as pills; everything else under More. */
-const PRIMARY: Tab[] = [
+const PRIMARY: Tab[] = named([
   { to: '/fleet-cloud', label: 'Overview', end: true },
   { to: '/fleet-cloud/instances', label: 'Instances' },
   { to: '/fleet-cloud/images', label: 'Images' },
   { to: '/fleet-cloud/volumes', label: 'Volumes' },
   { to: '/fleet-cloud/create', label: 'Create' },
-]
+])
 
-const MORE: Tab[] = [
+const MORE: Tab[] = named([
   { to: '/fleet-cloud/volume-snapshots', label: 'Snapshots' },
   { to: '/fleet-cloud/flavors', label: 'Flavors' },
   { to: '/fleet-cloud/qos', label: 'VM QoS' },
@@ -36,7 +40,7 @@ const MORE: Tab[] = [
   { to: '/fleet-cloud/identity', label: 'Identity' },
   { to: '/fleet-cloud/keypairs', label: 'Keys' },
   { to: '/fleet-cloud/security-groups', label: 'Security' },
-]
+])
 
 function tabActive(pathname: string, tab: Tab): boolean {
   if (tab.end) return pathname === tab.to
