@@ -6,7 +6,7 @@ import { mockPlatformApi } from './platformMock'
 
 test('Virtual Machines command center shows actions for selected VM', async ({ page }) => {
   await mockPlatformApi(page, { tier: 'normal' })
-  await page.goto('/platform/vms')
+  await page.goto('/platform/vms?lens=grid')
   await expect(page.getByRole('heading', { name: 'Virtual Machines', exact: true })).toBeVisible({ timeout: 15_000 })
   // The Virtual Machines list fixture names this VM "web-01" (id v1) — a differently-named fixture
   // backs its own detail page.

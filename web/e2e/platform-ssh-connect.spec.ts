@@ -36,7 +36,7 @@ test.describe('Platform SSH connect dialog', () => {
     // FleetCommandCenter isn't reachable from the bare Overview dashboard — it only ever
     // renders from Virtual Machines, which overrides testId to "machine-finder-command-center".
     // The Virtual Machines list fixture names this VM "web-01" (id v1).
-    await page.goto('/platform/vms')
+    await page.goto('/platform/vms?lens=grid')
     await page.getByText('web-01').first().click({ timeout: 15_000 })
     await expect(page.getByTestId('machine-finder-command-center')).toBeVisible()
     await page.getByTestId('machine-finder-command-center').getByRole('button', { name: 'SSH' }).click()

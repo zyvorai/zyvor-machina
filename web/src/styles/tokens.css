@@ -96,3 +96,56 @@ button.gnb-avatar { cursor: pointer; border: 0; }
 .gnb-flyout-account .gnb-flyout-link { min-height: 28px; padding-block: 2px; }
 .gnb-flyout-account .gnb-flyout-blurb { display: none; }
 .gnb-flyout-account .gnb-flyout-inner { padding-block: 20px 24px; }
+
+/* ---- Clean pages ------------------------------------------------------- */
+.clean-page { max-width: 1120px; width: 100%; margin: 0 auto; padding: 40px 20px 64px; display: flex; flex-direction: column; gap: 16px; }
+.clean-title { font-size: clamp(34px, 5vw, 56px); line-height: 1.08; letter-spacing: -0.025em; font-weight: 700; margin: 0; }
+.clean-dim { color: var(--text-muted); }
+.clean-note { font-size: 13px; }
+.clean-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; }
+.clean-actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 8px 0 16px; }
+.clean-card { background: var(--apple-surface); border-radius: 20px; padding: 24px; }
+.clean-card h2 { font-size: 17px; font-weight: 600; margin: 0 0 12px; }
+.clean-rings { display: flex; flex-wrap: wrap; justify-content: space-around; gap: 24px; }
+.clean-ring { display: flex; flex-direction: column; align-items: center; }
+.clean-ring svg { width: 128px; height: 128px; }
+.clean-ring circle { fill: none; stroke-width: 9; }
+.clean-ring-track { stroke: var(--surface-2); }
+.clean-ring-value { stroke: var(--accent-text); stroke-linecap: round; }
+.clean-ring text { fill: var(--text-primary); font-size: 18px; font-weight: 600; }
+.clean-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding: 14px 4px; border-top: 1px solid var(--apple-hairline); }
+a.clean-row:hover { background: var(--surface-hover); }
+.clean-card li:first-child .clean-row { border-top: 0; }
+.clean-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--text-faint); }
+.clean-dot.is-on { background: var(--machina-vm-running); }
+.clean-name { flex: 2 1 180px; font-weight: 600; }
+.clean-row > .clean-state { flex: 1 1 90px; text-transform: capitalize; }
+.clean-row > .clean-dim { flex: 1 1 110px; }
+.clean-row > .clean-dim:last-child { flex: 0 0 auto; }
+.clean-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; }
+.clean-tab { min-height: 40px; color: var(--text-muted); border-bottom: 2px solid transparent; }
+.clean-tab[aria-pressed='true'] { color: var(--text-primary); border-color: var(--accent-text); }
+.clean-search { margin-left: auto; min-height: 40px; min-width: 220px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--apple-hairline); background: var(--apple-surface); color: var(--text-primary); }
+.clean-more { color: var(--accent-text); display: inline-block; margin-top: 8px; }
+
+/* Fleet dashboard and machine list: the same calm rhythm. */
+.mission-control-page .mc-hero { text-align: left; max-width: 1120px; margin: 0 auto; width: 100%; background: none; }
+.mission-control-page .mc-hero .apple-cta-row { justify-content: flex-start; }
+.mission-control-page .apple-section { border: 0; max-width: 1120px; margin-inline: auto; width: 100%; }
+.machine-finder-root { max-width: 1120px; margin: 0 auto; width: 100%; }
+.machine-finder-filters > div > p { display: none; }
+.machine-finder-filters { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+.machine-finder-filters.space-y-3 > * { margin: 0; }
+
+a.clean-row, a.clean-row:hover, a.clean-row * { text-decoration: none; color: inherit; }
+a.clean-row .clean-dim { color: var(--text-muted); }
+.clean-menu { position: relative; }
+.clean-menu > summary { list-style: none; cursor: pointer; }
+.clean-menu > summary::-webkit-details-marker { display: none; }
+.clean-menu-panel { position: absolute; right: 0; top: calc(100% + 6px); z-index: 30; min-width: 180px; display: flex; flex-direction: column; padding: 6px; border-radius: 14px; background: var(--apple-surface-elevated); border: 1px solid var(--apple-hairline); box-shadow: 0 16px 32px rgba(0, 0, 0, 0.3); }
+.clean-menu-panel > * { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 10px; border-radius: 9px; font-size: 14px; text-align: left; color: var(--text-primary); }
+.clean-menu-panel > *:hover { background: var(--surface-hover); }
+html.machina-clean .mission-control-page header.mc-hero.apple-hero-band { text-align: left; align-items: flex-start; background: none; border: 0; }
+html.machina-clean .mission-control-page header.mc-hero.apple-hero-band .apple-cta-row { justify-content: flex-start; }
+html.machina-clean .mission-control-page header.mc-hero.apple-hero-band > * { margin-inline: 0; text-align: left; }
+html.machina-clean .machine-finder-command-bar { border-bottom: 0; padding-bottom: 8px; }

@@ -26,7 +26,6 @@ export default function MachineFinderCommandBar({ state }: Props) {
   return (
     <header className="machine-finder-command-bar apple-page-header border-b border-[var(--apple-hairline)] pb-8" data-testid="machine-finder-command-bar">
       <div className="min-w-0 flex-1 max-w-3xl">
-        <p className="apple-eyebrow">VM Center</p>
         <h1 className="page-title">Virtual Machines</h1>
         <p className="page-lede">{statsSubtitle}</p>
       </div>
@@ -52,15 +51,18 @@ export default function MachineFinderCommandBar({ state }: Props) {
             data-testid="machine-finder-search"
           />
         </div>
-        <button type="button" className="btn-secondary text-sm inline-flex items-center gap-1" disabled={fleetGuestBusy} onClick={() => void runFleetGuestQuery()}>
-          {fleetGuestBusy ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
-          Analyze
-        </button>
-        <button type="button" className="btn-secondary text-sm" onClick={() => state.setLens('migration')}>
-          Migrate
-        </button>
-        <Link to="/platform/vm-builder" className="btn-secondary text-sm hidden lg:inline-flex">AI Builder</Link>
-        <button type="button" className="btn-secondary text-sm hidden sm:inline-flex" onClick={() => setWindowsOpen(true)}>Windows</button>
+        <details className="clean-menu">
+          <summary className="btn-secondary text-sm">More</summary>
+          <div className="clean-menu-panel" onClick={(e) => e.currentTarget.closest('details')?.removeAttribute('open')}>
+            <button type="button" disabled={fleetGuestBusy} onClick={() => void runFleetGuestQuery()}>
+              {fleetGuestBusy ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
+              Analyze
+            </button>
+            <button type="button" onClick={() => state.setLens('migration')}>Migrate</button>
+            <Link to="/platform/vm-builder">AI Builder</Link>
+            <button type="button" onClick={() => setWindowsOpen(true)}>Windows</button>
+          </div>
+        </details>
         <button type="button" className="btn-secondary text-xs p-2.5" onClick={() => void load()} aria-label="Refresh"><RefreshCw className="w-4 h-4" /></button>
         <button
           type="button"

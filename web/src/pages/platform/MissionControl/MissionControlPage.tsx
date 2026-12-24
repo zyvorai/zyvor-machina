@@ -14,7 +14,7 @@ import MissionControlHero from './MissionControlHero'
 import MissionControlGetStarted from './MissionControlGetStarted'
 import UpdateBanner from '../../../components/platform/UpdateBanner'
 import { openQuickCreateVm } from '../../../hooks/usePlatformVmCreate'
-import MissionControlLaunchpad from './MissionControlLaunchpad'
+import HostDashboard from '../../../components/clean/HostDashboard'
 import MissionControlMachines from './MissionControlMachines'
 import { useApps } from './useApps'
 import { useMissionControlFleet } from './useMissionControlFleet'
@@ -58,6 +58,17 @@ export default function MissionControlPage() {
     [state.hosts.length, state.onlineHosts, state.failedTasks, state.notices],
   )
 
+  // Daemon-only install: show this host instead of an empty fleet.
+  if (state.notConfigured) {
+    return (
+      <PageLayout compact hideHeader contentClassName="mission-control-page w-full max-w-none px-0 pt-0">
+        <div data-testid="mission-control-page">
+          <HostDashboard onCreateVm={openQuickCreateVm} />
+        </div>
+      </PageLayout>
+    )
+  }
+
   return (
     <PageLayout
       compact
@@ -71,15 +82,6 @@ export default function MissionControlPage() {
             {/* One Retry for the page: the Machines panel below owns it, so the failure is never
                 offered two buttons that do the same thing. */}
             <StructuredErrorBanner error={{ message: state.error }} />
-          </div>
-        )}
-
-        {state.notConfigured && (
-          <div className="apple-section apple-section--tight" data-testid="platform-not-configured">
-            <p className="apple-lede">
-              Fleet features need machina-controller. On a daemon-only install, set MACHINA_PLATFORM_AUTH in
-              /etc/default/machina-daemon (see the admin configuration guide) and restart machina-daemon.
-            </p>
           </div>
         )}
 
@@ -111,8 +113,6 @@ export default function MissionControlPage() {
             </nav>
           </section>
         )}
-
-        <MissionControlLaunchpad />
 
         <div className="apple-section apple-section--tight">
           <MissionControlGeography expanded={geoExpanded} onToggle={() => setGeoExpanded((v) => !v)} />

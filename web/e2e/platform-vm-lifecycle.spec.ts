@@ -96,10 +96,12 @@ test('machine finder delete from command center does not crash', async ({ page }
     })
   })
 
-  await page.goto('/platform/vms')
+  await page.goto('/platform/vms?lens=grid')
   await expect(page.getByRole('heading', { name: 'Virtual Machines', exact: true })).toBeVisible({
     timeout: 15_000,
   })
+
+  await expect(page.getByTestId('machine-card-00000000-0000-4000-8000-0000000000a1')).toBeVisible({ timeout: 15_000 })
 
   // draggable divs swallow Playwright synthetic mouse events; dispatch a native DOM click instead
   await page.evaluate(() => {

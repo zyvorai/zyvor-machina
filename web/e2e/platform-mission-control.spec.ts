@@ -4,12 +4,12 @@
 import { test, expect } from '@playwright/test'
 import { mockPlatformApi } from './platformMock'
 
-test('mission control landing shows hero and launchpad', async ({ page }) => {
+test('mission control landing shows hero and machines', async ({ page }) => {
   await mockPlatformApi(page, { tier: 'normal' })
   await page.goto('/platform')
   await expect(page.getByTestId('mission-control-page')).toBeVisible({ timeout: 15_000 })
   await expect(page.getByTestId('mission-control-hero')).toBeVisible()
-  await expect(page.getByTestId('mission-control-launchpad')).toBeVisible()
+  await expect(page.getByTestId('mission-control-briefing')).toBeVisible()
   // The fleet title is an eyebrow <p> ("Machina · {fleetTitle}"), not a heading (MissionControlHero.tsx).
   await expect(
     page.getByTestId('mission-control-hero').getByText(/e2e-cluster|host-1|Overview|Machina fleet|Machina ·/i),

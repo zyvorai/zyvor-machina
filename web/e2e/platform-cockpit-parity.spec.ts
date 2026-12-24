@@ -62,13 +62,6 @@ test.describe('Cockpit parity surfaces (mock)', () => {
     await expect(page.getByTestId('vm-usage-memory')).toBeVisible()
   })
 
-  test('Virtual Machines resource strip shows pool and network counts', async ({ page }) => {
-    await page.goto('/platform/vms?lens=table')
-    const strip = page.getByTestId('machine-finder-resource-strip')
-    await expect(strip).toBeVisible({ timeout: 15_000 })
-    await expect(strip.getByText(/active/i).first()).toBeVisible()
-  })
-
   test('Host detail storage tab shows Cockpit storaged inventory', async ({ page }) => {
     await page.goto('/platform/hosts/h1?tab=storage')
     await expect(page.getByTestId('host-cockpit-storage')).toBeVisible({ timeout: 15_000 })

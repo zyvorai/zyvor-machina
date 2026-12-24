@@ -35,6 +35,7 @@ test.describe('Platform guest UX', () => {
     })
     await page.goto('/platform/vms')
     await page.getByTestId('machine-finder-search').fill('empty-test')
+    await page.locator('.clean-menu > summary').click()
     await page.getByRole('button', { name: 'Analyze' }).click()
     // The card's classes moved from literal Tailwind (rounded-xl, text-slate-200) to netra-look's
     // CSS-var tokens (rounded-2xl, text-[var(--text-primary)]) — match on text instead of color class.
@@ -65,6 +66,7 @@ test.describe('Platform guest UX', () => {
       })
     })
     await page.goto('/platform/vms')
+    await page.locator('.clean-menu > summary').click()
     await page.getByRole('button', { name: 'Analyze' }).click()
     await page.locator('a[href="/platform/vms/00000000-0000-4000-8000-0000000000a1?tab=guestHealth"]').click()
     await expect(page).toHaveURL(/\/platform\/vms\/00000000-0000-4000-8000-0000000000a1\?tab=guestHealth/)
