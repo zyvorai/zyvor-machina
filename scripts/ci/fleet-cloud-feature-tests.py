@@ -2,7 +2,7 @@
 # Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 # SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
-"""Run the unit tests of every Fleet Cloud feature in docs/guides/features.json, one feature at a time.
+"""Run the unit tests of every Fleet Cloud feature in scripts/ci/fleet-cloud-features.json, one feature at a time.
 
 A feature fails when any of its tests fails OR when fewer than `min` tests ran, so a renamed, moved or deleted test cannot
 silently stop covering it. Prints a table and writes it to $GITHUB_STEP_SUMMARY when set.
@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
-MANIFEST = ROOT / "docs" / "guides" / "features.json"
+MANIFEST = ROOT / "scripts" / "ci" / "fleet-cloud-features.json"
 RESULT_RE = re.compile(r"test result: (ok|FAILED)\. (\d+) passed; (\d+) failed")
 
 

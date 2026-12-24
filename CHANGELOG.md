@@ -363,7 +363,7 @@ Everything merged since v0.2.1 (#140 to #171). The detailed entries are the date
 
 ## 2026-10-13 — Cloud fabric, production profile, ARM64 packages, Transiva gateway
 
-See [docs/cloud-fabric.md](docs/cloud-fabric.md) and
+See docs/cloud-fabric.md and
 [Production hardening](website/docs/operations/production-hardening.md). Claims C52 to C55 (#166).
 
 - **VPC forwarding.** Accepted peerings, internet-gateway routes and blackholes are installed on the hosts and EC2
@@ -387,7 +387,7 @@ See [docs/cloud-fabric.md](docs/cloud-fabric.md) and
 
 ## 2026-10-12 — Bare-metal provisioning: BMCs to joined hosts
 
-See [docs/baremetal-provisioning.md](docs/baremetal-provisioning.md). Claims C49 to C51.
+See docs/baremetal-provisioning.md. Claims C49 to C51.
 
 - **Pipeline.** Discover or import BMCs, commission them (PXE or Redfish virtual media), pool by zone, allocate,
   deploy a checksum-verified OS image (or an Ubuntu/RHEL-family installer), join over the pinned TLS listener with
@@ -411,7 +411,7 @@ See [docs/baremetal-provisioning.md](docs/baremetal-provisioning.md). Claims C49
 
 ## 2026-10-08 — EC2 compatibility: one endpoint, four services, one reference
 
-See [docs/cloud-ec2-api.md](docs/cloud-ec2-api.md) and [docs/cloud-ec2-clients.md](docs/cloud-ec2-clients.md).
+See docs/cloud-ec2-api.md and docs/cloud-ec2-clients.md.
 
 - **Services.** `POST /ec2`, `/autoscaling`, `/elbv2` and `/monitoring` reach one SigV4 handler; the service in the credential
   scope picks the action table and response shape (E4, #116). Auto Scaling runs on the instance groups (E5, #120); ELBv2 on the native
@@ -425,7 +425,7 @@ See [docs/cloud-ec2-api.md](docs/cloud-ec2-api.md) and [docs/cloud-ec2-clients.m
 
 ## 2026-10-08 — FluxVM: NICs on namespace VMs, backups on every engine
 
-See [docs/fluxvm.md](docs/fluxvm.md).
+See docs/fluxvm.md.
 
 - **NICs.** Extra NICs work on QEMU VMs whose primary NIC is in its own network namespace; FluxVM hands QEMU the
   host-bridge taps as open file descriptors, at hot-add and on every restart. The **Manage** tab no longer hides NIC
@@ -439,7 +439,7 @@ See [docs/fluxvm.md](docs/fluxvm.md).
 - **FluxVM upgrade note.** FluxVM `main` now defaults to its native eBPF VM edge with `required = true`: on a host whose
   `/etc/fluxvm.toml` has no `[sandbox.dataplane]` mode, creating or starting a networked FluxVM VM from Machina fails
   if the BPF objects can't attach (it used to fall back to nftables). Install the BPF objects first, or set
-  `mode = "legacy"`. See [docs/fluxvm.md](docs/fluxvm.md#upgrading-fluxvm).
+  `mode = "legacy"`. See docs/fluxvm.md.
 - **FluxVM install ISOs.** `fluxvm_isos` on create (UI: **Install ISOs**) attaches up to four ISOs as CD-ROMs on a
   QEMU VM (`auto` picks QEMU). **Manage → Install media** lists them with **Eject**
   (`POST …/cdrom/eject/{drive}?backend=fluxvm`, live; the empty drive stays). Migration, the **Migrate** button and the
@@ -450,7 +450,7 @@ See [docs/fluxvm.md](docs/fluxvm.md).
 
 ## 2026-10-07 — FluxVM: full VM management and fleet HA
 
-See [docs/fluxvm.md](docs/fluxvm.md).
+See docs/fluxvm.md.
 
 - **Daemon.** FluxVM VMs get snapshots, backups (QEMU), add-only vCPU/memory hot-add (QEMU, Cloud Hypervisor),
   extra NICs on host-bridge QEMU VMs, live migration (to the same host or another fluxvm-api; QEMU on a shared disk)
@@ -464,7 +464,7 @@ See [docs/fluxvm.md](docs/fluxvm.md).
 
 ## 2026-10-06 — Fleet Cloud: EC2 semantics and API
 
-See [docs/cloud-ec2-semantics.md](docs/cloud-ec2-semantics.md) and [docs/cloud-ec2-api.md](docs/cloud-ec2-api.md).
+See docs/cloud-ec2-semantics.md and docs/cloud-ec2-api.md.
 
 - **Identity.** Tags and EC2-style ids on instances, volumes, security groups, key pairs, images, interfaces; tag filters;
   project-scoped API keys (`projects` on `POST /api/v1/api-keys`).
@@ -484,7 +484,7 @@ See [docs/cloud-ec2-semantics.md](docs/cloud-ec2-semantics.md) and [docs/cloud-e
 
 ## 2026-10-05 — Fleet Cloud: preemptible instances
 
-See [docs/fleet-cloud-features.md](docs/fleet-cloud-features.md#preemptible-instances).
+See docs/fleet-cloud-features.md.
 
 - **Preemption.** VMs flagged preemptible (priority 0–100) are saved to
   disk, lowest priority first, when their host drops below its free-memory
@@ -499,7 +499,7 @@ See [docs/fleet-cloud-features.md](docs/fleet-cloud-features.md#preemptible-inst
 
 ## 2026-10-05 — Fleet Cloud: game days
 
-See [docs/fleet-cloud-features.md](docs/fleet-cloud-features.md#game-days).
+See docs/fleet-cloud-features.md.
 
 - **Faults.** bpfd applies latency and loss (`tc netem` on the VM tap, the
   previous qdisc put back) and partitions (bridge table `machina_chaos`)
@@ -517,7 +517,7 @@ See [docs/fleet-cloud-features.md](docs/fleet-cloud-features.md#game-days).
 
 ## 2026-10-05 — Fleet Cloud: autopilot capacity
 
-See [docs/fleet-cloud-features.md](docs/fleet-cloud-features.md#autopilot-capacity).
+See docs/fleet-cloud-features.md.
 
 - **Instance groups.** Scaling policies take `predictive`, `scale_in`
   (`stop` / `sleep`), `load_balancer` and `drain_secs`. Scale-in takes the
@@ -541,7 +541,7 @@ See [docs/fleet-cloud-features.md](docs/fleet-cloud-features.md#autopilot-capaci
 
 ## 2026-10-05 — Fleet Cloud: stacks you describe
 
-See [docs/fleet-cloud-features.md](docs/fleet-cloud-features.md#stacks-you-describe).
+See docs/fleet-cloud-features.md.
 
 - **Stack v2 templates.** Instance groups (count, flavor, image, network,
   labels, anti-affinity, HA, auto-sleep, restore points, backups) and
@@ -563,7 +563,7 @@ See [docs/fleet-cloud-features.md](docs/fleet-cloud-features.md#stacks-you-descr
 
 ## 2026-10-05 — Fleet Cloud: time travel
 
-See [docs/fleet-cloud-features.md](docs/fleet-cloud-features.md#time-travel).
+See docs/fleet-cloud-features.md.
 
 - **Restore points.** `POST /api/v1/vms/{id}/restore-points` takes an
   external disk-only snapshot of every disk, quiesced through the guest
@@ -584,7 +584,7 @@ See [docs/fleet-cloud-features.md](docs/fleet-cloud-features.md#time-travel).
 
 ## 2026-10-05 — Fleet Cloud: scale to zero
 
-See [docs/fleet-cloud-features.md](docs/fleet-cloud-features.md#scale-to-zero).
+See docs/fleet-cloud-features.md.
 
 - **Sleep and wake.** `POST /api/v1/vms/{id}/sleep` managed-saves a running
   VM; its RAM and vCPUs go back to the host. The VM's addresses go into the
@@ -605,7 +605,7 @@ See [docs/fleet-cloud-features.md](docs/fleet-cloud-features.md#scale-to-zero).
 
 ## 2026-10-04 — Egress IPs added by Machina, agentless VM addresses, cross-host overlay
 
-See [docs/ebpf/vm-network-policy.md](docs/ebpf/vm-network-policy.md#cross-host-overlay-wireguard).
+See docs/ebpf/vm-network-policy.md.
 
 - **Egress IPs are added for you.** When a project egress IP is not on the
   host, `machina-bpfd` adds it (`/32` or `/128`) to the default route's
@@ -653,7 +653,7 @@ See [docs/ebpf/vm-network-policy.md](docs/ebpf/vm-network-policy.md#cross-host-o
 
 ## 2026-10-04 — Fleet project networking: gaps closed
 
-See [docs/ebpf/vm-network-policy.md](docs/ebpf/vm-network-policy.md#project-isolation-fleet-cloud).
+See docs/ebpf/vm-network-policy.md.
 
 - **All host and VM addresses.** `machina-bpfd` reports every global
   address of its host (`node_addrs`); the controller uses them for `host`
@@ -707,7 +707,7 @@ See [docs/ebpf/vm-network-policy.md](docs/ebpf/vm-network-policy.md#project-isol
 
 ## 2026-10-04 — Project isolation, egress control and segmentation evidence
 
-See [docs/ebpf/vm-network-policy.md](docs/ebpf/vm-network-policy.md#project-isolation-fleet-cloud).
+See docs/ebpf/vm-network-policy.md.
 
 - **Project isolation.** Fleet Cloud projects can be isolated from each
   other with `machinactl --fleet netpol project isolate P`, or by default
@@ -747,7 +747,7 @@ See [docs/ebpf/vm-network-policy.md](docs/ebpf/vm-network-policy.md#project-isol
 
 ## 2026-10-04 — Plain-English VM network policies
 
-See [docs/ebpf/vm-network-policy.md](docs/ebpf/vm-network-policy.md#plain-english-policies).
+See docs/ebpf/vm-network-policy.md.
 
 - **Drafts from sentences.** `machinactl netpol draft "only web servers can
   reach the db on port 5432"` prints policy YAML.
@@ -777,7 +777,7 @@ See [docs/ebpf/vm-network-policy.md](docs/ebpf/vm-network-policy.md#plain-englis
 
 ## 2026-10-04 — DNS threat feeds
 
-See [docs/ebpf/vm-network-policy.md](docs/ebpf/vm-network-policy.md#dns-threat-feeds).
+See docs/ebpf/vm-network-policy.md.
 
 - **Threat feeds.** `machinactl netpol threat set NAME --url U` (or `-f
   FILE`, `--domain D`) checks every VM's DNS replies against a domain list.
@@ -807,7 +807,7 @@ See [docs/ebpf/vm-network-policy.md](docs/ebpf/vm-network-policy.md#dns-threat-f
 
 ## 2026-10-04 — Just-in-time network access
 
-See [docs/ebpf/vm-network-policy.md](docs/ebpf/vm-network-policy.md#just-in-time-access).
+See docs/ebpf/vm-network-policy.md.
 
 - **Temporary access.** `machinactl netpol jit grant --from web-1 --to db-1
   --port 5432 --for 1h` lets one VM (or `host`) reach another VM's port
@@ -833,7 +833,7 @@ See [docs/ebpf/vm-network-policy.md](docs/ebpf/vm-network-policy.md#just-in-time
 
 ## 2026-10-04 — VM quarantine
 
-See [docs/ebpf/vm-network-policy.md](docs/ebpf/vm-network-policy.md#quarantine).
+See docs/ebpf/vm-network-policy.md.
 
 - **Quarantine.** `machinactl vm quarantine VM --for 1h` cuts every flow of
   a VM for a fixed time, up to 24 hours. That includes connections already
@@ -858,7 +858,7 @@ See [docs/ebpf/vm-network-policy.md](docs/ebpf/vm-network-policy.md#quarantine).
 
 ## 2026-10-04 — Flow history, service map, learn, replay and alerts
 
-See [docs/ebpf/vm-network-policy.md](docs/ebpf/vm-network-policy.md#flow-history-service-map-learn-replay-and-alerts).
+See docs/ebpf/vm-network-policy.md.
 
 - **Flow history.** bpfd keeps 7 days of VM flow edges, and saves them
   across restarts, with normalised L7 requests per edge. Proxied HTTP adds
@@ -898,7 +898,7 @@ See [docs/ebpf/vm-network-policy.md](docs/ebpf/vm-network-policy.md#flow-history
 
 Which VM may talk to which, in both directions, using the CiliumNetworkPolicy
 schema. Enforced natively by `machina-bpfd` on each VM tap, so Cilium is not
-needed. See [docs/ebpf/vm-network-policy.md](docs/ebpf/vm-network-policy.md).
+needed. See docs/ebpf/vm-network-policy.md.
 
 - **Policies.**
   - Accepts `CiliumNetworkPolicy`, `CiliumClusterwideNetworkPolicy` and
@@ -1005,7 +1005,7 @@ needed. See [docs/ebpf/vm-network-policy.md](docs/ebpf/vm-network-policy.md).
 
 `machina-bpfd` replaces the Cilium, Tetragon, Netra and PacketWolf
 integrations with Machina's own pure-Rust (Aya) programs. See
-[docs/ebpf/](docs/ebpf/README.md).
+docs/ebpf/.
 
 - **Wave 1** — Policies with an observe default and a datapath-checked enforce
   lease (`MACHINA_BPF_ENFORCE_LEASE_SECS`, never persisted); flows, DNS, L7,

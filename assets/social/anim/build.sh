@@ -4,7 +4,7 @@
 
 # Regenerate the animated SVGs (gen.mjs) and render GIF fallbacks for places that do not play SVG animation.
 # Needs node, ffmpeg and Google Chrome. Frames are made by pausing the CSS animations at each timestamp in headless Chrome.
-#   ./docs/social/anim/build.sh [scene ...]      FPS=5 WIDTH=900 to tune size
+#   ./assets/social/anim/build.sh [scene ...]      FPS=5 WIDTH=900 to tune size
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 CHROME="${CHROME:-/Applications/Google Chrome.app/Contents/MacOS/Google Chrome}"
@@ -26,5 +26,5 @@ for s in "${scenes[@]}"; do
   done | xargs -P 4 -I{} sh -c '"$0" --headless=new --disable-gpu --hide-scrollbars --window-size=1600,720 --screenshot="$1/f{}.png" "file://$1/f{}.html" >/dev/null 2>&1' "$CHROME" "$TMP/$s"
   ffmpeg -loglevel error -y -framerate "$FPS" -i "$TMP/$s/f%d.png" \
     -vf "scale=$WIDTH:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96[p];[b][p]paletteuse=dither=bayer:bayer_scale=4" -loop 0 "$HERE/$s.gif"
-  echo "wrote docs/social/anim/$s.gif ($(du -k "$HERE/$s.gif" | cut -f1) KB, $n frames)"
+  echo "wrote assets/social/anim/$s.gif ($(du -k "$HERE/$s.gif" | cut -f1) KB, $n frames)"
 done

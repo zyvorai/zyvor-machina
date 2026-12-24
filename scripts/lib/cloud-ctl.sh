@@ -99,7 +99,7 @@ print("true" if str(c.get("priority","")).lower() in ("spot","low") else "false"
 }
 
 # Provider-specific remediation for "no usable KVM". Facts from the providers' documentation (retrieved 2026-12-20,
-# URLs in docs/cloud/); sizes are never listed, only how to look them up.
+# URLs are in the strings below); sizes are never listed, only how to look them up.
 cloud_kvm_hint() {
     case "$CLOUD_PROVIDER" in
     aws) echo "AWS: use a bare-metal (.metal) instance type, or a virtual type that supports nested virtualization and enable it (aws ec2 run-instances --cpu-options NestedVirtualization=enabled, or modify-instance-cpu-options --nested-virtualization enabled on a stopped instance). List supporting types with: aws ec2 describe-instance-types --filters Name=processor-info.supported-features,Values=nested-virtualization. This instance type is '$CLOUD_INSTANCE_TYPE'. Docs: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/amazon-ec2-nested-virtualization.html" ;;
@@ -181,7 +181,7 @@ cloud_check() {
                 t=$((m - 80)); [ "$t" -gt 1420 ] && t=1420; [ "$t" -lt 1280 ] && t=1280
                 _c PASS network_mtu "$dev MTU $m: machina-wg will use $t$([ "$CLOUD_PROVIDER" = gcp ] && [ "$m" -le 1460 ] && echo " (Google's default VPC MTU is 1460; the overlay shrinks to fit)")"
             fi
-            [ -d "$CLOUD_ROOT/sys/class/net/$dev/bridge" ] && _c WARN network_bridge "the default route is on a bridge ($dev)" "Cloud networks forward only the instance's own MAC and IP, so guests bridged onto the VPC get no connectivity. Use libvirt's NAT or routed networks (docs/cloud/networking.md)."
+            [ -d "$CLOUD_ROOT/sys/class/net/$dev/bridge" ] && _c WARN network_bridge "the default route is on a bridge ($dev)" "Cloud networks forward only the instance's own MAC and IP, so guests bridged onto the VPC get no connectivity. Use libvirt's NAT or routed networks."
         fi
     fi
     gib="$(cloud_free_gib)"

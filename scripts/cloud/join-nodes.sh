@@ -66,7 +66,7 @@ for n in "${NODE_LIST[@]}"; do
         sleep 5
     done
     if node "$n" 'test ! -e /dev/kvm' </dev/null 2>/dev/null; then
-        echo "$n: WARNING /dev/kvm is missing: nested virtualization is not enabled for this instance. Join will install but VMs cannot start. See docs/cloud/readiness.md" >&2
+        echo "$n: WARNING /dev/kvm is missing: nested virtualization is not enabled for this instance. Join will install but VMs cannot start. Run machinactl cloud check on the node." >&2
     fi
     # one token per node; held only in this shell variable
     cmd="$(ctl 'sudo bash -s' <"$MINT")" || { echo "$n: could not mint a join token" >&2; rc=1; continue; }

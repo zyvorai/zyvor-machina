@@ -26,7 +26,7 @@ ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 USER="${1:?usage: $0 USER HOST}"
 HOST="${2:?HOST}"
 PASS="${VSPASS:-${SSHPASS:-}}"
-REPORT="${ROOT}/docs/e2e-last-run.json"
+REPORT="${ROOT}/web/e2e/e2e-last-run.json"
 
 if [[ -z "$PASS" ]]; then
   read -rsp "Password for ${USER}@${HOST}: " PASS
@@ -152,7 +152,7 @@ if [[ "${E2E_FEATURE_MATRIX:-0}" == "1" ]]; then
 fi
 
 ENDED="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-UX_REPORT="${ROOT}/docs/ux-wiring-live-report.json"
+UX_REPORT="${ROOT}/web/e2e/ux-wiring-live-report.json"
 UX_FAILED=""
 if [[ -f "$UX_REPORT" ]]; then
   UX_FAILED="$(python3 -c "

@@ -182,7 +182,7 @@ export default function AddMachinePanel({ onTokenCreated, terminalHeight = 360 }
         {section === 'automation' && code && (
           <div className="space-y-4" data-testid="automation-tab">
             <p className="text-sm text-[var(--text-secondary)]">
-              Every route ends in the same join command. Files are in <code>deploy/</code>; the walkthrough is <code>docs/QUICKSTART.md</code>.
+              Every route ends in the same join command. Files are in <code>deploy/</code>; the walkthrough is <code>docs/tutorial.md</code>.
             </p>
             {([['Ansible', code.ansible], ['cloud-init', code.cloudInit], ['Terraform / OpenTofu', code.terraform]] as const).map(([name, text]) => (
               <div key={name}>

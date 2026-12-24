@@ -47,8 +47,8 @@ export default function ComparisonPage({c}: {c: Comparison}): ReactNode {
           </table>
           <p className={styles.fine}>
             Status: Yes = shipped; Partial = part of the capability ships; Planned = on the roadmap, not available;
-            No = not offered. Each statement traces to the{' '}
-            <Link href={`${REPO}/blob/main/docs/claims.md`}>claims ledger</Link>.
+            No = not offered. Each statement is backed by the shipped code; see the{' '}
+            <Link href={`${REPO}/blob/main/CHANGELOG.md`}>changelog</Link>.
           </p>
         </Reveal>
 

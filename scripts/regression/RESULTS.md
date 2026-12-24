@@ -529,8 +529,6 @@ All remaining `npm run <ops>` suites (except meta `once`/`continuous`) re-run vi
 | `ops-ops.js` (operations) | **29/29 PASS** |
 | `page-sweep.js` | **121 pass / 9 soft / 0 fail** (130 routes; soft = short-body hydrate, known) |
 
-Customer gate doc: [`docs/CUSTOMER_SITE_READINESS.md`](../../docs/CUSTOMER_SITE_READINESS.md).
-
 ## 2026-08-05 wave 2 (hunt → planner)
 
 | Item | Result |

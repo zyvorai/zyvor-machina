@@ -3,7 +3,7 @@
 
    Brings Machina to the Netra dashboard's flat apple.com look: neutral hairlines,
    flat cards, no ambient gradients in light, quiet toolbars and tables, tinted
-   secondary buttons. Contract: docs/design/APPLE-UX-CONTRACT.md.
+   secondary buttons.
 
    Why a separate last layer instead of editing main/daylight/zeus-parity/apple-ux:
    those four define the same tokens in different formats (e.g. --border is a full

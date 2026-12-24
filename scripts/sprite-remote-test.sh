@@ -9,7 +9,7 @@
 # cleanly under a non-root `cargo test` and only actually run this way.
 #
 # Codifies a sequence that was otherwise being hand-typed over SSH each time
-# during development (see docs/customer or git log for context): fix up
+# during development (see git log for context): fix up
 # target/ ownership left root-owned by install.sh's `sudo` build step, then
 # run the tests with root's env pointed at the deploying user's rustup.
 #

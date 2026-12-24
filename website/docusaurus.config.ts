@@ -35,8 +35,8 @@ const config: Config = {
     locales: ['en'],
   },
 
-  // Screenshots and cards live once in docs/ux and docs/social; README and site share them.
-  staticDirectories: ['static', '../docs/ux', '../docs/social'],
+  // Screenshots and cards live once in assets/ux and assets/social; README and site share them.
+  staticDirectories: ['static', '../assets/ux', '../assets/social'],
 
   presets: [
     [
@@ -147,7 +147,7 @@ const config: Config = {
           items: [
             {label: 'zyvor.dev', href: 'https://zyvor.dev'},
             {label: 'sales@zyvor.dev', href: 'mailto:sales@zyvor.dev'},
-            {label: 'Subscription model', href: `${REPO}/blob/main/docs/SUBSCRIPTION-MODEL.md`},
+            {label: 'Subscription model', href: `${REPO}/blob/main/legal/LICENSING-MODEL.md`},
           ],
         },
       ],

@@ -103,7 +103,7 @@ max_sessions_global = 1000
 # button_label = "Sign in with SSO"
 # require_local_user_for_session_libvirt = true
 
-# Future: execute libvirt/host helpers as the OIDC-mapped local user (not implemented — see docs/oidc-run-as-user.md).
+# Future: execute libvirt/host helpers as the OIDC-mapped local user (not implemented — see contrib/run-as-user/README.md).
 # [auth.run_as_user]
 # enabled = false
 # mode = "disabled"   # disabled | sudo | polkit | setuid_helper

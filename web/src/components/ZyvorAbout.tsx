@@ -25,10 +25,6 @@ const MACHINA_HELP_LINKS: HelpDocLink[] = [
     href: 'https://github.com/zyvorai/zyvor-machina/tree/main/web',
   },
   {
-    label: 'KubeVirt migration guide',
-    href: 'https://github.com/zyvorai/zyvor-machina/blob/main/docs/kubevirt-migration.md',
-  },
-  {
     label: 'Zyvor documentation',
     href: ZYVOR_HELP.docs,
   },

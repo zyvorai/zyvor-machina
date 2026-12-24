@@ -161,8 +161,8 @@ export default function AiPage(): ReactNode {
               <li>Network policy, temporary access and anything two-person are never automatic.</li>
               <li>Keys for your model provider are encrypted at rest. A local model needs no key.</li>
               <li>
-                Every statement on this page traces to the{' '}
-                <Link href={`${REPO}/blob/main/docs/claims.md`}>claims ledger</Link>, which says what has been run on a real host.
+                Every statement on this page is backed by the shipped code; the{' '}
+                <Link href={`${REPO}/blob/main/CHANGELOG.md`}>changelog</Link> says what changed in each release.
               </li>
             </ul>
           </div>

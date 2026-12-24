@@ -29,9 +29,6 @@ mkdir -p "${STAGE}"
 ================================================================================
 
 START HERE
-  OPEN_FIRST.txt      ✦ open this first (points to welcome page)
-  docs/welcome.html   interactive offline guide (best experience)
-  docs/pdf/WELCOME.pdf
   cat START_HERE.txt
   ./install-everything.sh     recommended full automatic install
   ./install-everything.sh --help
@@ -39,8 +36,6 @@ START HERE
 
 DOCUMENTATION (read in this order)
   HELP.txt            all scripts explained (this file)
-  docs/pdf/           same guides as printable PDFs (Zyvor logo on each page)
-  docs/PDF_INDEX.txt  list of PDF filenames
   ZYVOR_INSTALL.txt   fastest install, no compile on this machine
   QUICKSTART.txt      step-by-step commands for ${PRODUCT}
   README.txt          archive contents and requirements
@@ -60,8 +55,8 @@ EOF
   if [[ -f "${STAGE}/LEGAL-INDEX.txt" ]]; then
     echo "  LEGAL-INDEX.txt         index of all legal files"
   fi
-  if [[ -d "${STAGE}/docs/legal" ]]; then
-    echo "  docs/legal/             company reference"
+  if [[ -d "${STAGE}/legal" ]]; then
+    echo "  legal/                  company reference"
   fi
   echo "  ./install.sh --help     license summary + install options"
 

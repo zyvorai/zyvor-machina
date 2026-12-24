@@ -6,7 +6,7 @@
 //! boots the commissioning image, and the script that image runs.
 //!
 //! Everything here renders text. Running dnsmasq and shipping the kernel, initrd and
-//! rootfs is the operator's boot host (see docs/baremetal-provisioning.md).
+//! rootfs is the operator's boot host (see the bare-metal commands in `machinactl metal --help`).
 
 use uuid::Uuid;
 

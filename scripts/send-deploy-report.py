@@ -16,7 +16,7 @@ from email.message import EmailMessage
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_REPORT = ROOT / "docs" / "ux-wiring-live-report.json"
+DEFAULT_REPORT = ROOT / "web" / "e2e" / "ux-wiring-live-report.json"
 
 
 def load_env() -> None:

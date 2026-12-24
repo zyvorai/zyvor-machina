@@ -2,8 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
 // Competitive comparison data. Every Machina cell starts with a status
-// (Yes / Partial / Planned / No) and must trace to a row in docs/claims.md
-// (C56 covers this page set). Competitor cells describe the product as
+// (Yes / Partial / Planned / No) and must be backed by the code or a recorded run. Competitor cells describe the product as
 // documented publicly; vendors change things, so each page carries a
 // "check the vendor's current documentation" note.
 

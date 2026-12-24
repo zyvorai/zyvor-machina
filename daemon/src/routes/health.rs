@@ -180,7 +180,7 @@ fn collect_host_problems() -> Json<serde_json::Value> {
                 "severity": "warning",
                 "title": "Automation worker stale",
                 "detail": format!("Last tick was {age}s ago (expected every ~60s)."),
-                "doc_url": "docs/guides/integrations.md",
+                "doc_url": null,
             }));
         }
     }
@@ -220,7 +220,7 @@ async fn host_libvirt_boot_status() -> Json<serde_json::Value> {
     })
 }
 
-const OPENAPI_JSON: &str = include_str!("../../../docs/openapi-daemon.json");
+const OPENAPI_JSON: &str = include_str!("../../../api/openapi-daemon.json");
 
 async fn openapi_spec() -> impl IntoResponse {
     ([(header::CONTENT_TYPE, "application/json")], OPENAPI_JSON)

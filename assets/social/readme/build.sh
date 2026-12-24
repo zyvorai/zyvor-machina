@@ -2,9 +2,9 @@
 # Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 # SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
-# Render the README cards (docs/social/readme/*.html) to JPEGs in docs/ux/.
+# Render the README cards (assets/social/readme/*.html) to JPEGs in assets/ux/.
 # Needs Google Chrome and macOS `sips` (both already on a Mac); nothing is installed.
-#   ./docs/social/readme/build.sh
+#   ./assets/social/readme/build.sh
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 OUT="$HERE/../../ux"
@@ -17,7 +17,7 @@ render() { # <html> <jpg> <height>
   "$CHROME" --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=2 \
     --window-size="1600,$3" --screenshot="$TMP/$2.png" "file://$HERE/$1" >/dev/null 2>&1
   sips -s format jpeg -s formatOptions 90 "$TMP/$2.png" --out "$OUT/$2" >/dev/null
-  echo "wrote docs/ux/$2 ($(du -k "$OUT/$2" | cut -f1) KB)"
+  echo "wrote assets/ux/$2 ($(du -k "$OUT/$2" | cut -f1) KB)"
 }
 render architecture.html readme-architecture.jpg 580
 render capabilities.html readme-capabilities.jpg 590

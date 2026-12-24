@@ -12,8 +12,8 @@ const live = process.env.PLAYWRIGHT_LIVE_URL?.replace(/\/$/, '')
 test.skip(!live, 'Set PLAYWRIGHT_LIVE_URL to run live UX wiring tests')
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
-const MANIFEST_PATH = path.join(ROOT, 'docs/ux-wiring-live-manifest.json')
-const REPORT_PATH = path.join(ROOT, 'docs/ux-wiring-live-report.json')
+const MANIFEST_PATH = path.join(ROOT, 'web/e2e/ux-wiring-live-manifest.json')
+const REPORT_PATH = path.join(ROOT, 'web/e2e/ux-wiring-live-report.json')
 
 interface ManifestAction {
   kind: 'tab' | 'click' | 'settingsSection' | 'filterPill'

@@ -5,12 +5,6 @@
   ║                                                              ║
   ╚══════════════════════════════════════════════════════════════╝
 
-  Best first open (offline — works in any browser):
-    docs/welcome.html
-
-  Or open the welcome PDF:
-    docs/pdf/WELCOME.pdf
-
   ──────────────────────────────────────────────────────────────
   QUICK INSTALL (3 steps)
   ──────────────────────────────────────────────────────────────
@@ -40,8 +34,6 @@
   MORE HELP
   ──────────────────────────────────────────────────────────────
 
-  docs/PDF_INDEX.txt    all PDFs + guides
-  ls docs/pdf/          printable docs (Zyvor logo)
   cat HELP.txt          every script explained
   ./install-everything.sh --help
 

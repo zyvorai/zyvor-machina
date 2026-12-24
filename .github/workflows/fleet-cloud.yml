@@ -1,7 +1,7 @@
 name: Fleet Cloud features
 
-# Runs the unit tests of every Fleet Cloud feature (docs/guides/features.json) one feature at a time, so a failure names the
-# feature, and checks the things that have broken before: migration numbering, guides that went missing, dead doc links.
+# Runs the unit tests of every Fleet Cloud feature (scripts/ci/fleet-cloud-features.json) one feature at a time, so a failure names the
+# feature, and checks the things that have broken before: migration numbering, dead doc links.
 # The general CI workflow still runs the whole workspace; this one is the per-feature view.
 on:
   pull_request:
@@ -13,6 +13,7 @@ on:
       - "spec/**"
       - "web/src/**"
       - "docs/**"
+      - "README.md"
       - "scripts/ci/**"
       - ".github/workflows/fleet-cloud.yml"
   push:
@@ -24,7 +25,7 @@ permissions:
 
 jobs:
   guards:
-    name: Migrations, guides, links
+    name: Migrations, manifest, links
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -38,8 +39,6 @@ jobs:
           else
             python3 scripts/ci/check-migrations.py
           fi
-      - name: Every feature has a complete guide
-        run: python3 scripts/ci/check-feature-docs.py
       - name: The feature manifest is valid
         run: python3 scripts/ci/fleet-cloud-feature-tests.py --dry-run
       - name: Doc links

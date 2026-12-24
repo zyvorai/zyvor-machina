@@ -13,7 +13,7 @@ export async function assertNoShellClickBlockers(page: Page) {
 /**
  * The shell has one navigation surface: the top bar (`nav[aria-label="Primary"]`, a row of buttons
  * that each open a `.gnb-flyout` of items) and, at <= 1024px, the burger-opened `.gnb-sheet`. The
- * sidebar and the Mac dock are gone by design (see docs/design/APPLE-UX-CONTRACT.md).
+ * sidebar and the Mac dock are gone by design.
  */
 const MOBILE_MAX = 1024
 

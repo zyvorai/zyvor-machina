@@ -26,8 +26,8 @@ const CTRL_CONSOLEHUB = path.join(ROOT, 'controller/src/consolehub.rs')
 const DAEMON_ROUTES = path.join(ROOT, 'daemon/src/routes')
 const DAEMON_WS = path.join(ROOT, 'daemon/src/routes/ws.rs')
 const CTRL_WS = path.join(ROOT, 'controller/src/console.rs')
-const OUT_CTRL = path.join(ROOT, 'docs/openapi-controller.json')
-const OUT_DAEMON = path.join(ROOT, 'docs/openapi-daemon.json')
+const OUT_CTRL = path.join(ROOT, 'api/openapi-controller.json')
+const OUT_DAEMON = path.join(ROOT, 'api/openapi-daemon.json')
 const OUT_PUBLIC = path.join(ROOT, 'web/public/openapi.json')
 
 const GENERIC_RESPONSES = {
