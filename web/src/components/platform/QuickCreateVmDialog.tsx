@@ -21,7 +21,7 @@ import type { VmWizardPayload } from './SimpleCreateVmWizard'
 import { SIZE_PRESETS, buildOsFlavorList, findTemplate, type OsFlavor } from './vmWizardCatalog'
 
 /** The images most people want, in the order they should appear. */
-const QUICK_IMAGE_ORDER = ['ubuntu-24.04', 'debian-13', 'rocky-10', 'fedora-44', 'alma-10', 'win11', 'k8s-node', 'postgresql-16']
+const QUICK_IMAGE_ORDER = ['ubuntu-26.04', 'ubuntu-24.04', 'debian-13', 'rocky-10', 'fedora-45', 'alma-10', 'win11', 'k8s-node', 'postgresql-16']
 const QUICK_SIZES = SIZE_PRESETS.filter((s) => s.id !== 'xlarge')
 /** Short, readable default name: "ubuntu-24-04-7k2f". */
 function suggestName(osId: string): string {
