@@ -33,7 +33,7 @@ const MACHINA_HELP_LINKS: HelpDocLink[] = [
     href: MACHINA_HELP.productUrl,
   },
   {
-    label: 'Zyra platform',
+    label: 'AI platform',
     href: ZEUS_OS_HELP.productUrl,
   },
   {
@@ -67,8 +67,8 @@ export default function ZyvorAbout({ className = '' }: { className?: string }) {
             {ZYVOR_BRAND}
           </a>{' '}
           product family — <span className="text-[var(--text-primary)]">{ZEUS_OS_PRODUCT}</span> is the enterprise virtualization platform.
-          {MACHINA_PRODUCT} is the AI-native infrastructure operating system (Zyra Assistant): libvirt/KVM and Fleet Cloud control,
-          fleet, observability, and Zyra (Spotlight, assistant, SRE, Autopilot, Digital Twin, Root Cause).
+          {MACHINA_PRODUCT} is the AI-native infrastructure operating system (AI Assistant): libvirt/KVM and Fleet Cloud control,
+          fleet, observability, and AI (Spotlight, assistant, SRE, Autopilot, Digital Twin, Root Cause).
         </p>
         <p className="text-xs text-[var(--text-muted)] leading-relaxed">
           <span style={{ color: ORANGE }} className="font-medium">

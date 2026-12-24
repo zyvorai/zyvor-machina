@@ -89,7 +89,7 @@ export default function ZyraAssistant() {
     setInput('')
     setMessages((m) => [...m, { role: 'user', text }])
     if (!platform) {
-      setMessages((m) => [...m, { role: 'assistant', text: 'Connect Zyvor Platform (control plane) to use Zyra.' }])
+      setMessages((m) => [...m, { role: 'assistant', text: 'Connect Zyvor Platform (control plane) to use AI.' }])
       return
     }
     setBusy(true)
@@ -232,7 +232,7 @@ export default function ZyraAssistant() {
           <div className="flex items-center gap-2 min-w-0">
             <Bot className="w-5 h-5 text-orange-400 shrink-0" />
             <div className="min-w-0">
-              <p className="font-semibold text-sm">Zyra</p>
+              <p className="font-semibold text-sm">AI</p>
               <p className="text-xs text-[var(--text-muted)] truncate">{modeLabel}</p>
             </div>
           </div>
@@ -240,13 +240,13 @@ export default function ZyraAssistant() {
             className="input text-xs max-w-[120px] mr-2"
             value={selectedAgent}
             onChange={(e) => setSelectedAgent(e.target.value)}
-            aria-label="Zyra agent"
+            aria-label="AI agent"
           >
             {agents.map((a) => (
               <option key={a.id} value={a.id}>{a.name}</option>
             ))}
           </select>
-          <button type="button" onClick={closeCopilot} className="p-1 text-[var(--text-muted)] hover:text-[var(--text-primary)]" aria-label="Close Zyra assistant"><X className="w-5 h-5" /></button>
+          <button type="button" onClick={closeCopilot} className="p-1 text-[var(--text-muted)] hover:text-[var(--text-primary)]" aria-label="Close AI assistant"><X className="w-5 h-5" /></button>
         </header>
 
         {(contextVmIds.length > 0 || contextSummary || contextVmId) && (
@@ -301,7 +301,7 @@ export default function ZyraAssistant() {
           {messages.length === 0 && (
             <div className="space-y-3">
               <p className="text-[var(--text-muted)]">
-                Ask Zyra about VM health, capacity, cost, migrations, security, guest agents, or network paths.
+                Ask AI about VM health, capacity, cost, migrations, security, guest agents, or network paths.
               </p>
               {showGuestPrompts && (
                 <div className="space-y-1.5">
@@ -331,9 +331,9 @@ export default function ZyraAssistant() {
         </div>
         <footer className="p-3 border-t border-white/[0.06] flex gap-2">
           <input
-            aria-label={showGuestPrompts ? 'Ask about guest agents' : 'Ask Zyra'}
+            aria-label={showGuestPrompts ? 'Ask about guest agents' : 'Ask AI'}
             className="input flex-1 text-sm"
-            placeholder={showGuestPrompts ? 'Ask about guest agents…' : 'Ask Zyra…'}
+            placeholder={showGuestPrompts ? 'Ask about guest agents…' : 'Ask AI…'}
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter') void send() }}

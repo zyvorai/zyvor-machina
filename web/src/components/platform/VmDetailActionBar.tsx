@@ -220,7 +220,7 @@ export default function VmDetailActionBar({
         </div>
       )}
 
-      {!isPopout ? <SpotlightPageAction prefill={spotlightPrefill} label="Ask Zyra" /> : null}
+      {!isPopout ? <SpotlightPageAction prefill={spotlightPrefill} label="Ask AI" /> : null}
     </div>
   )
 }

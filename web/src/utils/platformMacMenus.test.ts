@@ -8,11 +8,10 @@ describe('menubarProductGroupsForTier', () => {
   it('exposes Zeus-style product menus with full catalogs on normal', () => {
     const groups = menubarProductGroupsForTier('normal')
     const labels = groups.map((g) => g.compact)
-    expect(labels).toEqual(expect.arrayContaining(['Workloads', 'Infrastructure', 'Fleet Cloud', 'Operations', 'Security', 'Zyra AI', 'Administration', 'This Host']))
+    expect(labels).toEqual(expect.arrayContaining(['Compute', 'Infrastructure', 'Cloud', 'Operations', 'Security', 'AI', 'Administration', 'This Host']))
     const flat = groups.flatMap((g) => g.sections.flatMap((s) => s.items))
     expect(flat.length).toBeGreaterThan(40)
-    // Virtual Machines is the bar's own link, so it is not repeated inside a menu.
-    expect(flat.some((i) => i.to === '/platform/vms')).toBe(false)
+    expect(flat.some((i) => i.to === '/platform/vms')).toBe(true)
     expect(flat.some((i) => i.to === '/vms')).toBe(true)
     expect(flat.some((i) => i.to === '/platform/zeus/security')).toBe(true)
   })
@@ -34,7 +33,7 @@ describe('menubarProductGroupsForTier', () => {
     expect(new Set(paths).size).toBe(paths.length)
   })
 
-  it('gives Fleet Cloud, Zyra and the single host their own menus instead of a catch-all', () => {
+  it('gives Fleet Cloud, AI and the single host their own menus instead of a catch-all', () => {
     const groups = menubarProductGroupsForTier('normal')
     expect(groups.find((g) => g.id === 'more')).toBeUndefined()
     const pathsOf = (id: string) => groups.find((g) => g.id === id)!.sections.flatMap((s) => s.items.map((i) => i.to))
@@ -68,7 +67,7 @@ describe('macMenuSectionsForTier', () => {
   it('mirrors product group compact labels', () => {
     const sections = macMenuSectionsForTier('normal')
     const labels = sections.map((s) => s.label)
-    expect(labels).toContain('Workloads')
+    expect(labels).toContain('Compute')
     expect(labels).toContain('Infrastructure')
   })
 

@@ -13,7 +13,7 @@ const EYEBROW: Record<string, string> = {
   workloads: 'Workloads',
   infra: 'Infrastructure',
   cloud: 'Fleet Cloud',
-  zyra: 'Zyra AI',
+  zyra: 'AI',
   ops: 'Operations',
   secure: 'Security',
   admin: 'Administration',

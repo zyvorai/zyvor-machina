@@ -53,7 +53,7 @@ export default function ZyraAutonomousRunPanel() {
       const r = await zyraAutonomousExecute(text, agent === 'auto' ? undefined : agent)
       toast.success(r.message)
       if (/approval|queued|pending/i.test(r.message)) {
-        toast.info('Review pending actions in Zyra approvals')
+        toast.info('Review pending actions in AI approvals')
       }
     } catch (e: unknown) {
       setError(formatUserError(e))
@@ -67,7 +67,7 @@ export default function ZyraAutonomousRunPanel() {
     <ConfirmDialog
       open={showExecuteConfirm}
       title="Execute Autonomous Plan"
-      message="Execute this autonomous Zyra plan on the fleet? Risky steps may queue for approval before running."
+      message="Execute this autonomous AI plan on the fleet? Risky steps may queue for approval before running."
       confirmLabel="Execute"
       variant="danger"
       onCancel={() => setShowExecuteConfirm(false)}
@@ -75,7 +75,7 @@ export default function ZyraAutonomousRunPanel() {
     />
     <MacGlassPanel
       title="Autonomous run"
-      subtitle="Dry-run a multi-step Zyra goal, then execute with confirmation"
+      subtitle="Dry-run a multi-step AI goal, then execute with confirmation"
       action={
         <Link to="/platform/zyra/approvals" className={`text-xs ${hubLinkClasses()}`}>
           Approvals →
@@ -91,7 +91,7 @@ export default function ZyraAutonomousRunPanel() {
           aria-label="Autonomous run goal"
         />
         <div className="flex flex-wrap gap-2 items-center">
-          <select className="input text-xs" value={agent} onChange={(e) => setAgent(e.target.value)} aria-label="Zyra agent">
+          <select className="input text-xs" value={agent} onChange={(e) => setAgent(e.target.value)} aria-label="AI agent">
             <option value="auto">Auto agent</option>
             {agents.map((a) => (
               <option key={a.id} value={a.id}>{a.name}</option>

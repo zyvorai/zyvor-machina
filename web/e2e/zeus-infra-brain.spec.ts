@@ -31,7 +31,7 @@ test('Incident commander page loads fleet RCA', async ({ page }) => {
 test('Zeus approvals page lists pending actions', async ({ page }) => {
   await mockPlatformApi(page, { tier: 'power' })
   await page.goto('/platform/zyra/approvals')
-  await expect(page.getByText('Zyra approvals')).toBeVisible({ timeout: 15_000 })
+  await expect(page.getByText('AI approvals')).toBeVisible({ timeout: 15_000 })
   await expect(page.getByText('Restart idle-vm')).toBeVisible()
 })
 
@@ -71,7 +71,7 @@ test('Stopped VM overview shows AI troubleshoot panel', async ({ page }) => {
 test('Zeus settings shows enterprise posture and editable prompts', async ({ page }) => {
   await mockPlatformApi(page, { tier: 'power' })
   await page.goto('/platform/settings?section=zyra')
-  await expect(page.getByText('Enterprise Zyra posture')).toBeVisible({ timeout: 15_000 })
+  await expect(page.getByText('Enterprise AI posture')).toBeVisible({ timeout: 15_000 })
   await expect(page.getByText('RCA template')).toBeVisible()
   await page.getByRole('button', { name: 'Edit' }).click()
   await page.locator('li.border input.input.text-sm').first().fill('Updated RCA')

@@ -4,16 +4,8 @@
 (function () {
   try {
     var key = 'machina-theme'
-    var mig = 'machina-theme-migrated-apple-light-v1'
     var t = localStorage.getItem(key)
-    if (!localStorage.getItem(mig)) {
-      localStorage.setItem(mig, '1')
-      if (!t || t === 'dark') {
-        t = 'light'
-        localStorage.setItem(key, t)
-      }
-    }
-    if (!t) t = 'light'
+    if (t !== 'light') t = 'dark'
     var root = document.documentElement
     root.classList.add('machina-clean')
     if (t === 'light') {
@@ -31,10 +23,9 @@
     }
   } catch (e) {
     var r = document.documentElement
-    r.classList.add('machina-clean', 'apple-light', 'light-theme')
-    r.dataset.theme = 'tahoe-light'
-    r.setAttribute('data-ui-shell', 'tahoe-light')
-    r.style.colorScheme = 'light'
-    r.style.backgroundColor = '#f5f5f7'
+    r.classList.add('machina-clean', 'liquid-glass-app')
+    r.dataset.theme = 'tahoe'
+    r.setAttribute('data-ui-shell', 'default')
+    r.style.colorScheme = 'dark'
   }
 })()

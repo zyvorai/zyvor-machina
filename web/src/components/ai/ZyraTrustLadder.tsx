@@ -14,7 +14,7 @@ const NAMES: Record<string, { name: string; what: string }> = {
 }
 
 /**
- * Trust ladder. Every action class starts at "ask me". After a run of approvals Zyra offers to do that class by
+ * Trust ladder. Every action class starts at "ask me". After a run of approvals AI offers to do that class by
  * itself — never on its own, and only in autopilot mode, a few per run, all audited and undoable.
  */
 export default function ZyraTrustLadder({ canEdit = true }: { canEdit?: boolean }) {
@@ -43,9 +43,9 @@ export default function ZyraTrustLadder({ canEdit = true }: { canEdit?: boolean 
 
   return (
     <section className="rounded-2xl border border-[var(--apple-hairline)] bg-[var(--apple-surface)] p-4" data-testid="zyra-trust-ladder">
-      <p className="flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]"><ShieldCheck className="h-4 w-4 text-[#0071e3]" /> What Zyra may do on its own</p>
+      <p className="flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]"><ShieldCheck className="h-4 w-4 text-[#0071e3]" /> What AI may do on its own</p>
       <p className="mt-1 text-xs text-[var(--text-secondary)]">
-        Everything starts at “ask me”. Switch a kind of action to automatic and Zyra will approve those proposals itself when autopilot is on
+        Everything starts at “ask me”. Switch a kind of action to automatic and AI will approve those proposals itself when autopilot is on
         (a few per run, always audited and undoable). Network policy, temporary access and deletions can never be automatic.
       </p>
       <ul className="mt-3 divide-y divide-[var(--apple-hairline)]">
@@ -58,7 +58,7 @@ export default function ZyraTrustLadder({ canEdit = true }: { canEdit?: boolean 
                 <p className="text-xs text-[var(--text-muted)]">
                   {meta.what} {c.total_approved > 0 ? `You approved ${c.approved_streak} in a row (${c.total_approved} total).` : 'No history yet.'}
                 </p>
-                {c.offer ? <p className="mt-0.5 text-xs font-medium text-[#0071e3]">You’ve approved this {c.approved_streak} times in a row — want Zyra to just do it?</p> : null}
+                {c.offer ? <p className="mt-0.5 text-xs font-medium text-[#0071e3]">You’ve approved this {c.approved_streak} times in a row — want AI to just do it?</p> : null}
               </div>
               <div role="group" aria-label={`${meta.name} mode`} className="inline-flex overflow-hidden rounded-full border border-[var(--apple-hairline)] text-xs">
                 {(['ask', 'auto'] as const).map((lv) => (

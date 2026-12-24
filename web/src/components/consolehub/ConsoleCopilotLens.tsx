@@ -44,7 +44,7 @@ export default function ConsoleCopilotLens({ vmId, vmName, activeLens, guestIp, 
   return (
     <div className="flex flex-col flex-1 min-h-[320px] rounded-lg border border-[var(--apple-hairline)] bg-[var(--accent-soft)] p-4 gap-3 text-sm">
       <div className="flex items-center gap-2 text-[var(--text-primary)] font-medium">
-        <Bot className="w-4 h-4" /> Zyra Console Copilot
+        <Bot className="w-4 h-4" /> AI Console Copilot
       </div>
       <p className="text-xs text-[var(--text-muted)]">
         Console-aware AI for <span className="text-[var(--text-primary)]">{vmName}</span> — understands lens, state, and network context.

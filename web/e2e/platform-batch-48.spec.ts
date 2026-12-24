@@ -70,9 +70,9 @@ test('show offline hosts command navigates to filtered hosts', async ({ page }) 
   // before the page has hydrated and the shortcut listener is attached, dropping the keystroke.
   await page.keyboard.press('Control+k')
   const spotlight = page.locator('.liquid-glass-modal-backdrop').filter({
-    has: page.getByPlaceholder(/Zyra/i),
+    has: page.getByPlaceholder(/AI — search/),
   })
-  await spotlight.getByPlaceholder(/Zyra/i).fill('show offline hosts')
+  await spotlight.getByPlaceholder(/AI — search/).fill('show offline hosts')
   await spotlight.getByRole('button', { name: /Show offline hosts/i }).click()
   await expect(spotlight.getByText('Review command')).toBeVisible()
   await spotlight.getByRole('button', { name: /Confirm/i }).click()

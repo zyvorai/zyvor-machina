@@ -6,7 +6,7 @@ import { dispatchOpenSpotlight } from '../../utils/platformJarvisShell'
 
 export default function SpotlightPageAction({
   prefill,
-  label = 'Ask Zyra',
+  label = 'Ask AI',
   className = '',
 }: {
   prefill: string
@@ -18,7 +18,7 @@ export default function SpotlightPageAction({
       type="button"
       className={`btn-secondary text-sm inline-flex items-center gap-1.5 ${className}`}
       onClick={() => dispatchOpenSpotlight(prefill)}
-      title="Open Zyra Spotlight with context for this page (⌘K)"
+      title="Open AI Spotlight with context for this page (⌘K)"
     >
       <Sparkles className="w-4 h-4 text-orange-400" />
       {label}

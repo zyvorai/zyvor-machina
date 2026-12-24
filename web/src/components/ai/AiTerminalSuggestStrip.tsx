@@ -83,7 +83,7 @@ export default function AiTerminalSuggestStrip({
 
   return (
     <MacGlassPanel
-      title="Zyra terminal suggestions"
+      title="AI terminal suggestions"
       subtitle={vmName ? `${vmName} · ${suggest?.observed_state ?? 'guest commands'}` : 'Context-aware SSH and guest commands'}
       action={
         <button type="button" className="btn-secondary text-xs" disabled={busy} onClick={() => void load()}>

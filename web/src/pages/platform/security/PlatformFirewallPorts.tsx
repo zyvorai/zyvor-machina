@@ -72,7 +72,7 @@ export default function PlatformFirewallPorts() {
         { label: 'Warning', value: String(warningCount), tone: warningCount > 0 ? 'warn' : 'default' },
       ]}
       insight={explain ? (
-        <MacGlassPanel title="Zyra insight" subtitle="Exposure recommendation">
+        <MacGlassPanel title="AI insight" subtitle="Exposure recommendation">
           <p className="text-sm text-[var(--text-secondary)]">{explain}</p>
         </MacGlassPanel>
       ) : undefined}

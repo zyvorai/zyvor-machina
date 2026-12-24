@@ -36,7 +36,7 @@ export default function AiUsagePanel() {
 
   const t = data?.totals
   return (
-    <MacGlassPanel title="Usage and cost" subtitle="Model calls made by Zyra and the AI features. Counts only; prompts and answers are not stored.">
+    <MacGlassPanel title="Usage and cost" subtitle="Model calls made by AI and the AI features. Counts only; prompts and answers are not stored.">
       <div className="flex items-center gap-2 mb-3">
         <label htmlFor="ai-usage-window" className="text-xs text-[var(--text-muted)]">Window</label>
         <select id="ai-usage-window" className="input text-xs" style={{ width: '9rem' }} value={hours} onChange={(e) => setHours(Number(e.target.value))}>

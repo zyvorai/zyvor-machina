@@ -55,7 +55,7 @@ const PANEL_TRANSITION = { type: 'spring' as const, stiffness: 340, damping: 28 
 
 interface CommandPaletteProps {
   onOpenHelp?: (tab?: HelpTab) => void
-  /** When true, show Zyra Spotlight branding (⌘Space primary). */
+  /** When true, show AI Spotlight branding (⌘Space primary). */
   spotlight?: boolean
 }
 
@@ -638,7 +638,7 @@ export default function CommandPalette({ onOpenHelp, spotlight = false }: Comman
       id: `ai-intent-${intent.id}`,
       icon: <Terminal className="w-4 h-4 text-orange-400" />,
       label: intent.label,
-      sublabel: intent.review || 'Zyra Spotlight',
+      sublabel: intent.review || 'AI Spotlight',
       action: () => {
         if (intent.navigate) {
           go(intent.navigate)
@@ -666,7 +666,7 @@ export default function CommandPalette({ onOpenHelp, spotlight = false }: Comman
           })
         }
       },
-      category: 'Zyra Spotlight',
+      category: 'AI Spotlight',
     })
   }
 
@@ -710,7 +710,7 @@ export default function CommandPalette({ onOpenHelp, spotlight = false }: Comman
     'Recent pages',
     'Recent',
     'Pinned',
-    'Zyra Spotlight',
+    'AI Spotlight',
     'Platform Commands',
     ...spotlightZoneOrder(),
     'Platform Actions',
@@ -783,7 +783,7 @@ export default function CommandPalette({ onOpenHelp, spotlight = false }: Comman
           key="command-palette"
           role="dialog"
           aria-modal="true"
-          aria-label={spotlight ? 'Zyra Spotlight' : 'Command palette'}
+          aria-label={spotlight ? 'AI Spotlight' : 'Command palette'}
           initial={BACKDROP_INITIAL}
           animate={BACKDROP_ANIMATE}
           exit={BACKDROP_EXIT}
@@ -809,10 +809,10 @@ export default function CommandPalette({ onOpenHelp, spotlight = false }: Comman
             <input
               ref={inputRef}
               type="text"
-              aria-label={spotlight ? 'Zyra — search or ask' : 'Search command palette'}
+              aria-label={spotlight ? 'AI — search or ask' : 'Search command palette'}
               value={query}
               onChange={e => setQuery(e.target.value)}
-              placeholder={spotlight ? 'Zyra — search or ask…' : 'Search or type > import networks…'}
+              placeholder={spotlight ? 'AI — search or ask…' : 'Search or type > import networks…'}
               className="flex-1 py-3.5 bg-transparent text-sm text-[var(--text-primary)] placeholder-slate-500 focus:outline-none focus-visible:ring-1 focus-visible:ring-[color-mix(in_srgb,var(--accent)_45%,transparent)]"
             />
             {spotlight ? (
@@ -871,7 +871,7 @@ export default function CommandPalette({ onOpenHelp, spotlight = false }: Comman
                     className="btn-secondary text-sm"
                     onClick={() => { openCopilotWithQuery(query.trim()); close() }}
                   >
-                    Ask Zyra "{query.trim()}"
+                    Ask AI "{query.trim()}"
                   </button>
                 )}
               </div>

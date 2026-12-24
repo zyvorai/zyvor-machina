@@ -23,7 +23,7 @@ const TOOL_LABELS: Record<string, string> = {
 }
 
 /**
- * Ask Zyra in plain words. It looks at the real fleet and can queue proposals — it never changes anything
+ * Ask AI in plain words. It looks at the real fleet and can queue proposals — it never changes anything
  * itself; every proposal waits in the approvals queue for a human.
  */
 export default function ZyraAgentPanel({ onProposed }: { onProposed?: () => void }) {
@@ -59,8 +59,8 @@ export default function ZyraAgentPanel({ onProposed }: { onProposed?: () => void
 
   return (
     <section className="rounded-2xl border border-[color-mix(in_srgb,#0a84ff_30%,transparent)] bg-[linear-gradient(135deg,color-mix(in_srgb,#0a84ff_7%,transparent),color-mix(in_srgb,#bf5af2_5%,transparent))] p-4" data-testid="zyra-agent-panel">
-      <p className="flex items-center gap-2 font-medium text-[var(--text-primary)]"><Sparkles className="h-4 w-4 text-[#0a84ff]" /> Ask Zyra to take care of something</p>
-      <p className="mt-1 text-xs text-[var(--text-secondary)]">Zyra looks at your real machines and hosts, then queues what it recommends below. It never changes anything on its own.</p>
+      <p className="flex items-center gap-2 font-medium text-[var(--text-primary)]"><Sparkles className="h-4 w-4 text-[#0a84ff]" /> Ask AI to take care of something</p>
+      <p className="mt-1 text-xs text-[var(--text-secondary)]">AI looks at your real machines and hosts, then queues what it recommends below. It never changes anything on its own.</p>
 
       <form className="mt-3 flex flex-wrap gap-2" onSubmit={(e) => { e.preventDefault(); void go(prompt) }}>
         <input
@@ -68,10 +68,10 @@ export default function ZyraAgentPanel({ onProposed }: { onProposed?: () => void
           placeholder="e.g. Back up every running machine that has no backup"
           value={prompt}
           onChange={(e) => setPrompt(e.target.value)}
-          aria-label="What should Zyra look into?"
+          aria-label="What should AI look into?"
           maxLength={500}
         />
-        <button type="submit" className="btn-primary text-sm" disabled={busy || !prompt.trim()}>{busy ? 'Working…' : 'Ask Zyra'}</button>
+        <button type="submit" className="btn-primary text-sm" disabled={busy || !prompt.trim()}>{busy ? 'Working…' : 'Ask AI'}</button>
       </form>
       <div className="mt-2 flex flex-wrap gap-1.5">
         {SUGGESTIONS.map((s) => (

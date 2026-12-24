@@ -55,7 +55,7 @@ export default function FleetDigestPanel() {
             <Stat label="Hosts not online" value={digest.hosts_not_online} />
             <Stat label="Open incidents" value={digest.open_incidents} />
             <Stat label="Pending approvals" value={digest.pending_approvals} />
-            <Stat label="Zyra actions undone" value={digest.actions_undone} />
+            <Stat label="AI actions undone" value={digest.actions_undone} />
             <Stat label="Machines running" value={digest.vms_running} />
             <Stat label="Actions executed" value={digest.actions_executed} />
             <Stat label="Actions failed" value={digest.actions_failed} />

@@ -16,7 +16,7 @@ const RUN = {
   provider: 'anthropic',
 }
 
-test.describe('Zyra agent panel', () => {
+test.describe('AI agent panel', () => {
   test.beforeEach(async ({ page }) => {
     await mockPlatformApi(page)
     // Older controller without the stream route: the panel must fall back to the single request.
@@ -37,7 +37,7 @@ test.describe('Zyra agent panel', () => {
 
   test('a disabled AI provider shows the server message, not a blank panel', async ({ page }) => {
     await page.route('**/ai/agent/run', (route) =>
-      route.fulfill({ status: 400, json: { error: 'Zyra AI is turned off — enable an AI provider in Settings → AI Providers' } }))
+      route.fulfill({ status: 400, json: { error: 'AI is turned off — enable an AI provider in Settings → AI Providers' } }))
     await page.goto('/platform/zyra/approvals')
     const panel = page.getByTestId('zyra-agent-panel')
     await panel.getByText('Is anything unhealthy right now?').click()

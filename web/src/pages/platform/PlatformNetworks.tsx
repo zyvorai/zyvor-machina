@@ -620,7 +620,7 @@ export default function PlatformNetworks() {
         }}
       />
 
-      <MacSheet open={segmentSheetOpen} onClose={() => setSegmentSheetOpen(false)} title="New overlay segment" subtitle="Tier-0 uplink / Tier-1 workload segment with optional Zyra profile." wide>
+      <MacSheet open={segmentSheetOpen} onClose={() => setSegmentSheetOpen(false)} title="New overlay segment" subtitle="Tier-0 uplink / Tier-1 workload segment with optional AI profile." wide>
         <div className="space-y-4 xl:space-y-0 xl:columns-2 xl:gap-4 [&>*]:break-inside-avoid xl:[&>*]:mb-4">
           <label className="block text-sm">
             <span className="text-[var(--text-muted)]">Name</span>

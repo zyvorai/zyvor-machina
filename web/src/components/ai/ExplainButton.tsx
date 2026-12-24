@@ -50,8 +50,8 @@ export default function ExplainButton({
       </button>
       {open && (
         <div className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/50" onClick={() => setOpen(false)}>
-          <div ref={panelRef} className="max-w-lg w-full rounded-2xl bg-[var(--apple-surface)] border border-white/10 p-5" role="dialog" aria-modal="true" aria-label="Zyra Explain" onClick={(e) => e.stopPropagation()}>
-            <h3 className="font-semibold mb-2 flex items-center gap-2"><Sparkles className="w-4 h-4 text-orange-400" /> Zyra Explain</h3>
+          <div ref={panelRef} className="max-w-lg w-full rounded-2xl bg-[var(--apple-surface)] border border-white/10 p-5" role="dialog" aria-modal="true" aria-label="AI Explain" onClick={(e) => e.stopPropagation()}>
+            <h3 className="font-semibold mb-2 flex items-center gap-2"><Sparkles className="w-4 h-4 text-orange-400" /> AI Explain</h3>
             <p className="text-sm text-[var(--text-secondary)] whitespace-pre-wrap">{busy ? 'Analyzing…' : text}</p>
             <button type="button" className="btn-secondary text-sm mt-4 w-full" onClick={() => setOpen(false)}>Close</button>
           </div>

@@ -3,15 +3,15 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
-import { ChevronDown, LogOut, Plus, Search, Sparkles } from 'lucide-react'
+import { Plus, Search, Sparkles } from 'lucide-react'
 import { useAuth } from '../../contexts/AuthContext'
 import { useAi } from '../../contexts/AiContext'
+import { useTheme } from '../../contexts/ThemeContext'
 import { usePlatformInfo } from '../../contexts/PlatformInfoContext'
 import { ASK_ZYRA_LABEL } from '../../config/aiBrand'
 import { useFleetDesktop } from '../../hooks/useFleetDesktop'
 import { usePlatformDesktopTier } from '../../hooks/usePlatformDesktopTier'
 import PlatformControlCenter from '../platform/PlatformControlCenter'
-import PlatformMacMenuDropdown, { PlatformMacMenuItem } from '../platform/mac/PlatformMacMenuDropdown'
 import { integrationNavItems } from '../../utils/platformIntegrationsNav'
 import { menubarProductGroupsForTier, type MenubarProductGroup } from '../../utils/platformMacMenus'
 import { navItemActive } from '../../utils/routes'
@@ -20,7 +20,6 @@ import { menuHiddenPaths, withoutPaths } from '../../utils/navAvailability'
 import { navBlurb } from '../../utils/navBlurbs'
 import {
   PLATFORM_DESKTOP_TIER_LABELS,
-  type PlatformDesktopTier,
 } from '../../utils/platformDesktopTier'
 import { dispatchOpenMissionControl } from '../platform/mac/MissionControlContext'
 import { CLOSE_PLATFORM_MENUS_EVENT, dispatchOpenSpotlight, OPEN_SPOTLIGHT_EVENT } from '../../utils/platformJarvisShell'
@@ -40,8 +39,6 @@ export default function GlobalBar({ onBurger, needsAttention = 0 }: { onBurger: 
     const { desktop } = useFleetDesktop(true, 60_000)
 
   const [openGroup, setOpenGroup] = useState<string | null>(null)
-  // Horizontal centre (px) of the trigger that opened the flyout, so the panel sits under it like Netra's.
-  const [flyoutX, setFlyoutX] = useState<number | null>(null)
   const closeTimer = useRef<number | null>(null)
   const triggerEls = useRef<Record<string, HTMLElement | null>>({})
   const openGroupRef = useRef<string | null>(null)
@@ -60,9 +57,8 @@ export default function GlobalBar({ onBurger, needsAttention = 0 }: { onBurger: 
     }
   }, [])
 
-  const enter = useCallback((id: string, el?: HTMLElement | null) => {
+  const enter = useCallback((id: string) => {
     cancelClose()
-    if (el) { const r = el.getBoundingClientRect(); setFlyoutX(r.left + r.width / 2) }
     setOpenGroup(id)
   }, [cancelClose])
 
@@ -98,9 +94,31 @@ export default function GlobalBar({ onBurger, needsAttention = 0 }: { onBurger: 
     setOpenGroup(null)
   }, [location.pathname])
 
-  const pickTier = (next: PlatformDesktopTier) => setTier(next)
+  // Five entries in the bar. AI has its own button, and administration plus this host sit under Account.
+  const barGroups = ['workloads', 'infra', 'cloud', 'secure', 'ops'].flatMap((id) => groups.filter((g) => g.id === id))
+  const aiGroup = groups.find((g) => g.id === 'zyra')
+  const account: MenubarProductGroup = {
+    id: 'account',
+    compact: 'Account',
+    sections: groups.filter((g) => g.id === 'admin' || g.id === 'host').flatMap((g) => g.sections.map((s) => ({ ...s, label: s.label ?? g.compact }))),
+  }
+  const activeGroup = openGroup === 'account' ? account : groups.find((g) => g.id === openGroup) ?? null
+  const { theme, cycleTheme } = useTheme()
 
-  const activeGroup = groups.find((g) => g.id === openGroup) ?? null
+  const done = (run: () => void) => () => { setOpenGroup(null); run() }
+  const actions: FlyoutAction[] =
+    openGroup === 'zyra'
+      ? [{ label: ASK_ZYRA_LABEL, run: done(openCopilot) }]
+      : openGroup === 'account'
+        ? [
+            { label: 'Platform guide…', run: done(() => dispatchOpenHelp('platform')) },
+            { label: 'Keyboard shortcuts', run: done(() => dispatchOpenHelp('shortcuts')) },
+            { label: 'About Machina…', run: done(() => dispatchOpenHelp('about')) },
+            { label: 'Fleet Map', run: done(dispatchOpenMissionControl) },
+            ...(['normal', 'power', 'advanced'] as const).map((t) => ({ label: PLATFORM_DESKTOP_TIER_LABELS[t], checked: tier === t, run: () => setTier(t) })),
+            { label: 'Sign Out', run: done(() => void logout()) },
+          ]
+        : []
 
   return (
     <>
@@ -122,72 +140,40 @@ export default function GlobalBar({ onBurger, needsAttention = 0 }: { onBurger: 
           </button>
 
           <div className="gnb-brand">
-            <Link to="/platform" className="gnb-brand-mark" title="Machina" aria-label="Machina home">
+            <Link to="/platform" className="gnb-brand-mark" title="Machina home" aria-label="Machina home">
               <img src="/zyvor-logomark.svg" width={22} height={22} alt="" className="gnb-logomark" />
+              <span className="gnb-wordmark">Machina</span>
             </Link>
-            <PlatformMacMenuDropdown
-              label="Machina"
-              open={openGroup === 'machina'}
-              onToggle={() => setOpenGroup((prev) => (prev === 'machina' ? null : 'machina'))}
-              onClose={() => setOpenGroup(null)}
-            >
-              <PlatformMacMenuItem label="About Machina…" onClick={() => { dispatchOpenHelp('about'); setOpenGroup(null) }} />
-              {/* Platform guide / Keyboard shortcuts: the old menubar had a separate "Help" menu with
-                  these two items plus About; the shell rewrite folded About into this dropdown but
-                  dropped the other two, even though the dialogs they open (PlatformAboutHelp.tsx,
-                  App.tsx's OPEN_HELP_EVENT listener) are still fully wired — restoring the entry point. */}
-              <PlatformMacMenuItem label="Platform guide…" onClick={() => { dispatchOpenHelp('platform'); setOpenGroup(null) }} />
-              <PlatformMacMenuItem label="Keyboard shortcuts" onClick={() => { dispatchOpenHelp('shortcuts'); setOpenGroup(null) }} />
-              <PlatformMacMenuItem label="Settings…" shortcut="⌘," onClick={() => { navigate('/platform/settings'); setOpenGroup(null) }} />
-              <div className="my-1 border-t border-[var(--apple-hairline)]" />
-              <PlatformMacMenuItem label="Fleet Map" shortcut="F3" onClick={() => { dispatchOpenMissionControl(); setOpenGroup(null) }} />
-              <div className="my-1 border-t border-[var(--apple-hairline)]" />
-              <PlatformMacMenuItem label={PLATFORM_DESKTOP_TIER_LABELS.normal} checked={tier === 'normal'} onClick={() => pickTier('normal')} />
-              <PlatformMacMenuItem label={PLATFORM_DESKTOP_TIER_LABELS.power} checked={tier === 'power'} onClick={() => pickTier('power')} />
-              <PlatformMacMenuItem label={PLATFORM_DESKTOP_TIER_LABELS.advanced} checked={tier === 'advanced'} onClick={() => pickTier('advanced')} />
-              <div className="my-1 border-t border-[var(--apple-hairline)]" />
-              <PlatformMacMenuItem label="Add Host…" onClick={() => { navigate('/platform/enroll'); setOpenGroup(null) }} />
-              <div className="my-1 border-t border-[var(--apple-hairline)]" />
-              <PlatformMacMenuItem label="Sign Out" onClick={() => { void logout(); setOpenGroup(null) }} />
-            </PlatformMacMenuDropdown>
           </div>
 
           <nav className="gnb-nav" aria-label="Primary">
-            <Link
-              to="/platform/vms"
-              className="gnb-nav-item gnb-nav-link"
-              aria-current={location.pathname === '/platform/vms' || location.pathname.startsWith('/platform/hosts/finder') ? 'page' : undefined}
-              onMouseEnter={() => setOpenGroup(null)}
-            >
-              Virtual Machines
-              {needsAttention > 0 ? <i className="gnb-attn" title={`${needsAttention} ${needsAttention === 1 ? 'needs' : 'need'} attention`} aria-label={`${needsAttention} ${needsAttention === 1 ? 'needs' : 'need'} attention`} /> : null}
-            </Link>
-            {groups.map((group) => (
+            {barGroups.map((group) => (
               <button
                 key={group.id}
                 type="button"
                 ref={(el) => { triggerEls.current[group.id] = el }}
                 className="gnb-nav-item"
-                aria-current={group.sections.some((sec) => sec.items.some((item) => item.to !== '/platform/vms' && navItemActive({ to: item.to, label: item.label, icon: null }, location.pathname, location.search))) ? 'true' : undefined}
+                aria-current={group.sections.some((sec) => sec.items.some((item) => navItemActive({ to: item.to, label: item.label, icon: null }, location.pathname, location.search))) ? 'true' : undefined}
                 aria-haspopup="true"
                 aria-expanded={openGroup === group.id}
                 aria-controls={openGroup === group.id ? `gnb-flyout-${group.id}` : undefined}
-                onMouseEnter={(e) => enter(group.id, e.currentTarget)}
+                onMouseEnter={() => enter(group.id)}
                 // Opening on focus would open a menu for every Tab stop along the bar, so keyboard users
                 // open one with Enter/Space (click) or ArrowDown, which also moves into the menu.
                 onKeyDown={(e) => {
                   if (e.key !== 'ArrowDown') return
                   e.preventDefault()
-                  enter(group.id, e.currentTarget)
+                  enter(group.id)
                   window.setTimeout(() => document.querySelector<HTMLElement>(`#gnb-flyout-${group.id} .gnb-flyout-link`)?.focus(), 0)
                 }}
                 // Just open, don't toggle: `onMouseEnter` already opens the flyout as the pointer
                 // arrives, so a real click's toggle would immediately close what hover just opened
                 // — a mouse user could never click-open a group. Closing already has its own paths
                 // (Escape, the scrim, `onMouseLeave` via scheduleClose, route change).
-                onClick={(e) => enter(group.id, e.currentTarget)}
+                onClick={() => enter(group.id)}
               >
                 {group.compact}
+                {group.id === 'workloads' && needsAttention > 0 ? <i className="gnb-attn" title={`${needsAttention} ${needsAttention === 1 ? 'needs' : 'need'} attention`} aria-label={`${needsAttention} ${needsAttention === 1 ? 'needs' : 'need'} attention`} /> : null}
               </button>
             ))}
           </nav>
@@ -207,17 +193,17 @@ export default function GlobalBar({ onBurger, needsAttention = 0 }: { onBurger: 
               <Search size={17} />
             </button>
             <PlatformControlCenter />
-            <button type="button" className="gnb-icon-btn" aria-label={ASK_ZYRA_LABEL} title={ASK_ZYRA_LABEL} onClick={openCopilot}>
-              <Sparkles size={17} />
+            <button type="button" ref={(el) => { triggerEls.current.zyra = el }} className="gnb-text-btn" aria-haspopup="true" aria-expanded={openGroup === 'zyra'} onClick={() => (aiGroup ? enter('zyra') : openCopilot())}>
+              <Sparkles size={15} aria-hidden />AI
+            </button>
+            <button type="button" className="gnb-text-btn" onClick={cycleTheme}>
+              {theme === 'dark' ? 'Light' : 'Dark'}
             </button>
             <button type="button" className="gnb-new-vm" onClick={() => openQuickCreateVm()}>
               <Plus size={14} />New VM
             </button>
-            <span className="gnb-avatar" title={username || 'user'} aria-hidden>
+            <button type="button" ref={(el) => { triggerEls.current.account = el }} className="gnb-avatar" aria-label="Account" title={username || 'Account'} aria-haspopup="true" aria-expanded={openGroup === 'account'} onClick={() => enter('account')}>
               {(username || 'U').slice(0, 1).toUpperCase()}
-            </span>
-            <button type="button" className="gnb-icon-btn" aria-label="Sign out" title="Sign out" onClick={() => void logout()}>
-              <LogOut size={15} />
             </button>
           </div>
         </div>
@@ -225,7 +211,7 @@ export default function GlobalBar({ onBurger, needsAttention = 0 }: { onBurger: 
         {activeGroup ? (
           <GlobalBarFlyout
             group={activeGroup}
-            anchorX={flyoutX}
+            actions={actions}
             pathname={location.pathname}
             search={location.search}
             onEnter={() => enter(activeGroup.id)}
@@ -239,19 +225,11 @@ export default function GlobalBar({ onBurger, needsAttention = 0 }: { onBurger: 
   )
 }
 
-/** Panel width follows the number of columns (Netra: 480-720px) and is clamped to the viewport. */
-function flyoutStyle(anchorX: number | null, sections: number): React.CSSProperties {
-  const width = Math.min(Math.max(480, sections * 260), 760)
-  const vw = typeof window === 'undefined' ? 1440 : window.innerWidth
-  const w = Math.min(width, vw - 32)
-  const x = anchorX ?? vw / 2
-  const left = Math.min(Math.max(16, x - w / 2), vw - w - 16)
-  return { width: w, left, right: 'auto' }
-}
+type FlyoutAction = { label: string; run: () => void; checked?: boolean }
 
 function GlobalBarFlyout({
   group,
-  anchorX,
+  actions,
   pathname,
   search,
   onEnter,
@@ -259,7 +237,7 @@ function GlobalBarFlyout({
   onNavigate,
 }: {
   group: MenubarProductGroup
-  anchorX: number | null
+  actions: FlyoutAction[]
   pathname: string
   search: string
   onEnter: () => void
@@ -269,7 +247,7 @@ function GlobalBarFlyout({
   return (
     <div
       id={`gnb-flyout-${group.id}`}
-      className="gnb-flyout"
+      className={`gnb-flyout gnb-flyout-${group.id === 'account' ? 'account' : 'menu'}`}
       role="group"
       aria-label={`${group.compact} menu`}
       onMouseEnter={onEnter}
@@ -283,10 +261,20 @@ function GlobalBarFlyout({
         const next = e.key === 'Home' ? 0 : e.key === 'End' ? links.length - 1 : e.key === 'ArrowDown' ? (i + 1) % links.length : (i - 1 + links.length) % links.length
         links[next]?.focus()
       }}
-      style={flyoutStyle(anchorX, group.sections.length)}
     >
       <div className="gnb-flyout-inner">
         <div className="gnb-flyout-sections">
+          {actions.length > 0 ? (
+            <div className="gnb-flyout-section" role="group" aria-label={group.id === 'account' ? 'You' : 'Ask'}>
+              <div className="gnb-flyout-list">
+                {actions.map((a) => (
+                  <button key={a.label} type="button" className="gnb-flyout-link" aria-pressed={a.checked} onClick={a.run}>
+                    <span className="gnb-flyout-label">{a.label}{a.checked ? ' ✓' : ''}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : null}
           {group.sections.map((section, i) => (
             <div className="gnb-flyout-section" key={section.label || `${group.id}-${i}`} role="group" aria-label={section.label || undefined}>
               {section.label ? <p className="gnb-flyout-section-label" aria-hidden>{section.label}</p> : null}

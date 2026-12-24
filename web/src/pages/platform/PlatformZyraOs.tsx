@@ -268,7 +268,7 @@ export default function PlatformZyraOs() {
       error={error}
       onErrorRetry={() => void load()}
       prepend={<PlatformBackLink to="/platform" label="Dashboard" />}
-      title="Zyra Assistant"
+      title="AI Assistant"
       subtitle="Fleet intelligence · security graph · knowledge · services · bare metal"
       icon={<Cpu className="w-6 h-6 text-orange-400/80" />}
       actions={
@@ -331,7 +331,7 @@ export default function PlatformZyraOs() {
               )}
             </MacGlassPanel>
           )}
-          <MacGlassPanel title="Fleet AI diagnose" subtitle="NL diagnosis across Zyra + Linux health">
+          <MacGlassPanel title="Fleet AI diagnose" subtitle="NL diagnosis across AI + Linux health">
             <div className="flex flex-wrap gap-2 mb-2">
               <input aria-label="Fleet diagnose query" className="input text-sm flex-1 min-w-[12rem]" value={fleetDiagnoseQuery} onChange={(e) => setFleetDiagnoseQuery(e.target.value)} />
               <button

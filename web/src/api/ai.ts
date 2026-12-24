@@ -734,7 +734,7 @@ export const setBaremetalPower = (id: string, action: 'on' | 'off' | 'cycle', dr
     { method: 'POST', body: JSON.stringify({ action, dry_run: dryRun }) },
   )
 
-// --- Zyra AI redesign ---
+// --- AI redesign ---
 
 export interface AiProviderRow {
   id: string
@@ -992,7 +992,7 @@ export interface ZyraAgentRun {
   provider: string
 }
 
-/** Run the tool-calling Zyra agent. It can look at the fleet and queue proposals; it never executes a change. */
+/** Run the tool-calling AI agent. It can look at the fleet and queue proposals; it never executes a change. */
 export const runZyraAgent = (prompt: string) =>
   platformFetch<ZyraAgentRun>('/api/v1/ai/agent/run', { method: 'POST', body: JSON.stringify({ prompt }) })
 
@@ -1010,7 +1010,7 @@ export async function streamZyraAgent(prompt: string, onStep: (s: ZyraAgentStep)
   })
   if (res.status === 404 || res.status === 405) throw new AgentStreamUnsupported('no stream route')
   if (!res.ok) {
-    let msg = `Zyra agent failed (HTTP ${res.status})`
+    let msg = `AI agent failed (HTTP ${res.status})`
     try { msg = ((await res.json()) as { error?: string }).error ?? msg } catch { /* keep default */ }
     throw new Error(msg)
   }
@@ -1032,7 +1032,7 @@ export async function streamZyraAgent(prompt: string, onStep: (s: ZyraAgentStep)
         try { ev = JSON.parse(line.slice(6)) } catch { continue }
         if (ev.type === 'step') onStep({ kind: ev.kind as ZyraAgentStep['kind'], tool: ev.tool, detail: ev.detail ?? '' })
         else if (ev.type === 'done' && ev.run) final = ev.run
-        else if (ev.type === 'error') throw new Error(ev.message || 'Zyra agent failed')
+        else if (ev.type === 'error') throw new Error(ev.message || 'AI agent failed')
       }
     }
   }
@@ -1070,7 +1070,7 @@ export interface ZyraTrustClass {
   approved_streak: number
   total_approved: number
   total_rejected: number
-  /** Zyra suggests making this automatic (a long run of approvals). */
+  /** AI suggests making this automatic (a long run of approvals). */
   offer: boolean
 }
 
