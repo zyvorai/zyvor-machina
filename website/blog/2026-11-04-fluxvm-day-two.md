@@ -24,18 +24,18 @@ The VM list does not care which backend started the guest. Open it the same way.
 
 ## Try it in twenty minutes
 
-Follow [FluxVM day two](/docs/getting-started/fluxvm-day-two): enable `[fluxvm]`, create a small QEMU guest, open VNC,
+Follow [FluxVM day two](https://github.com/zyvorai/zyvor-machina/blob/main/docs/README.md): enable `[fluxvm]`, create a small QEMU guest, open VNC,
 attach a disk, snapshot, backup and clone. The long form lives in the repo as
-[tutorial 07](https://github.com/zyvorai/zyvor-machina/blob/main/docs/tutorials/07-fluxvm-day-two.md).
+[tutorial 07](https://github.com/zyvorai/zyvor-machina/blob/main/docs/tutorial.md).
 
 ## What we ran
 
 On a lab host with FluxVM 0.4.18, `make regression-fluxvm` for QEMU + shared-disk migrate/HA was **35/35**. Firecracker
 start-after-restore still fails on that FluxVM build (host-side); we call it out in the [changelog](https://github.com/zyvorai/zyvor-machina/blob/main/CHANGELOG.md)
-and [claims](https://github.com/zyvorai/zyvor-machina/blob/main/docs/claims.md).
+and [claims](https://github.com/zyvorai/zyvor-machina/blob/main/docs/README.md).
 
 ## Read more
 
-- [FluxVM backend](/docs/core-concepts/fluxvm)
-- [Operator guide](https://github.com/zyvorai/zyvor-machina/blob/main/docs/fluxvm.md)
+- [FluxVM backend](https://github.com/zyvorai/zyvor-machina/blob/main/docs/README.md)
+- [Operator guide](https://github.com/zyvorai/zyvor-machina/blob/main/docs/README.md)
 - [Release v0.3.2](https://github.com/zyvorai/zyvor-machina/releases/tag/v0.3.2)

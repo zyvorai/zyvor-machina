@@ -54,11 +54,11 @@ export default function VsOpenStack(): ReactNode {
           <img src={useBaseUrl('/readme-replace-openstack.jpg')} alt="Each OpenStack service and what replaces it in Machina" className={styles.card} loading="lazy" />
           <p>
             Machina is not a full drop-in of every OpenStack extension. Prefer the native REST API or the{' '}
-            <Link to="/docs/core-concepts/ec2-api">EC2-compatible API</Link> for new automation. A{' '}
-            <Link to="/docs/core-concepts/openstack-api">Keystone / Nova / Glance / Cinder / Neutron façade</Link> on
+            <Link to="https://github.com/zyvorai/zyvor-machina/blob/main/docs/README.md">EC2-compatible API</Link> for new automation. A{' '}
+            <Link to="https://github.com/zyvorai/zyvor-machina/blob/main/docs/README.md">Keystone / Nova / Glance / Cinder / Neutron façade</Link> on
             the controller also lets <code>openstack</code> CLI drive Fleet Cloud. Guests move via the first-party
             importer (Platform → Migration → OpenStack) or as disk images.{' '}
-            <Link to="/docs/getting-started/from-openstack">Read the migration guide →</Link>
+            <Link to="https://github.com/zyvorai/zyvor-machina/blob/main/docs/README.md">Read the migration guide →</Link>
           </p>
         </Reveal>
 

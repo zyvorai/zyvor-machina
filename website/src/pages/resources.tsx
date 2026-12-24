@@ -21,34 +21,13 @@ type Asset = {
 
 const ASSETS: Asset[] = [
   {
-    title: 'Customer feature guide',
-    meta: 'PDF',
-    blurb: 'The full capability map: compute, consoles, fleet, Fleet Cloud, storage, networking, security and AI operations.',
-    files: [{label: 'Download PDF', href: 'pathname:///resources/machina-customer-feature-guide.pdf'}],
-  },
-  {
-    title: 'Getting started',
-    meta: 'PDF',
-    blurb: 'First login and the everyday workflows: create a VM, open a console, take a snapshot.',
-    files: [{label: 'Download PDF', href: 'pathname:///resources/Machina-Getting-Started.pdf'}],
-  },
-  {
-    title: 'Admin basics',
-    meta: 'PDF',
-    blurb: 'Day-one setup and day-two administration for operators.',
-    files: [{label: 'Download PDF', href: 'pathname:///resources/Machina-Admin-Basics.pdf'}],
-  },
-  {
-    title: 'Page-by-page guide',
-    meta: 'PDF',
-    blurb: 'Every primary screen in the UI, what it is for and how to use it.',
-    files: [{label: 'Download PDF', href: 'pathname:///resources/Machina-Page-by-Page.pdf'}],
-  },
-  {
-    title: 'Customer README',
-    meta: 'PDF',
-    blurb: 'The customer documentation package in one printable file.',
-    files: [{label: 'Download PDF', href: 'pathname:///resources/Machina-Customer-README.pdf'}],
+    title: 'Install and tutorial',
+    meta: 'Markdown',
+    blurb: 'Install Machina, create your first VM and open a console, in the repository docs.',
+    files: [
+      {label: 'Install guide', href: `${REPO}/blob/main/docs/install.md`},
+      {label: 'Tutorial', href: `${REPO}/blob/main/docs/tutorial.md`},
+    ],
   },
   {
     title: 'Subscription model',
@@ -78,7 +57,7 @@ function Thumb({src, alt}: {src: string; alt: string}) {
 
 export default function Resources(): ReactNode {
   return (
-    <Layout title="Resources" description="Machina guides, PDFs and brand assets to download.">
+    <Layout title="Resources" description="Machina guides and brand assets to download.">
       <header className={styles.header}>
         <div className="container">
           <div className="mx-eyebrow">Resources</div>

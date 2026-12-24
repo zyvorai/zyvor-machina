@@ -39,7 +39,7 @@ function Hero() {
             cloud, a native eBPF datapath and AI operations, from a handful of Rust services on plain Linux + KVM.
           </p>
           <div className={styles.heroCtas}>
-            <Link className="mx-btn mx-btn--primary" to="/docs/getting-started/quickstart">
+            <Link className="mx-btn mx-btn--primary" to="https://github.com/zyvorai/zyvor-machina/blob/main/docs/install.md">
               Get started
             </Link>
             <Link className="mx-btn mx-btn--light" href={DEMO_URL}>
@@ -200,7 +200,7 @@ function VsOpenStack() {
           <Link className="mx-btn mx-btn--light" to="/vs-openstack">
             See the full comparison
           </Link>{' '}
-          <Link className="mx-btn mx-btn--ghost" to="/docs/getting-started/from-openstack">
+          <Link className="mx-btn mx-btn--ghost" to="https://github.com/zyvorai/zyvor-machina/blob/main/docs/README.md">
             Replace OpenStack: the guide
           </Link>
         </div>
@@ -210,10 +210,10 @@ function VsOpenStack() {
 }
 
 const DEPLOYS = [
-  {key: 'single', label: 'One host', src: '/anim/deploy-single-host.svg', alt: 'Deploy Machina on one host with ./machinactl deploy', doc: '/docs/getting-started/quickstart'},
-  {key: 'fleet', label: 'A fleet', src: '/anim/deploy-fleet.svg', alt: 'Add hosts; the controller fails a VM over to a healthy host', doc: '/docs/core-concepts/fleet-ha'},
-  {key: 'pg', label: 'PostgreSQL', src: '/anim/deploy-postgres.svg', alt: 'Move the controller from SQLite to PostgreSQL', doc: '/docs/getting-started/database'},
-  {key: 'ec2', label: 'EC2 API', src: '/anim/ec2-launch.svg', alt: 'Launch instances with the aws CLI', doc: '/docs/core-concepts/ec2-api'},
+  {key: 'single', label: 'One host', src: '/anim/deploy-single-host.svg', alt: 'Deploy Machina on one host with ./machinactl deploy', doc: 'https://github.com/zyvorai/zyvor-machina/blob/main/docs/install.md'},
+  {key: 'fleet', label: 'A fleet', src: '/anim/deploy-fleet.svg', alt: 'Add hosts; the controller fails a VM over to a healthy host', doc: 'https://github.com/zyvorai/zyvor-machina/blob/main/docs/README.md'},
+  {key: 'pg', label: 'PostgreSQL', src: '/anim/deploy-postgres.svg', alt: 'Move the controller from SQLite to PostgreSQL', doc: 'https://github.com/zyvorai/zyvor-machina/blob/main/docs/README.md'},
+  {key: 'ec2', label: 'EC2 API', src: '/anim/ec2-launch.svg', alt: 'Launch instances with the aws CLI', doc: 'https://github.com/zyvorai/zyvor-machina/blob/main/docs/README.md'},
 ];
 
 function Deploy() {
@@ -257,8 +257,8 @@ function Deploy() {
 function PlatformFacts() {
   const base = useBaseUrl('/');
   const items = [
-    {img: '/readme-database.jpg', alt: 'SQLite or PostgreSQL', title: 'SQLite or PostgreSQL', body: 'Embedded SQLite by default. PostgreSQL for hundreds of machines or several controllers, with a one-command migration and a way back.', to: '/docs/getting-started/database'},
-    {img: '/readme-ec2.jpg', alt: 'EC2-compatible API', title: 'EC2-compatible API', body: 'awscli, boto3 and Terraform work against the controller with an endpoint override. Every action is applied, recorded or refused by name.', to: '/docs/core-concepts/ec2-api'},
+    {img: '/readme-database.jpg', alt: 'SQLite or PostgreSQL', title: 'SQLite or PostgreSQL', body: 'Embedded SQLite by default. PostgreSQL for hundreds of machines or several controllers, with a one-command migration and a way back.', to: 'https://github.com/zyvorai/zyvor-machina/blob/main/docs/README.md'},
+    {img: '/readme-ec2.jpg', alt: 'EC2-compatible API', title: 'EC2-compatible API', body: 'awscli, boto3 and Terraform work against the controller with an endpoint override. Every action is applied, recorded or refused by name.', to: 'https://github.com/zyvorai/zyvor-machina/blob/main/docs/README.md'},
   ];
   return (
     <section className="mx-section">
@@ -318,7 +318,7 @@ function Architecture() {
           ))}
         </div>
         <div className="text--center">
-          <Link to="/docs/core-concepts/architecture">Read the architecture guide →</Link>
+          <Link to="https://github.com/zyvorai/zyvor-machina/blob/main/docs/README.md">Read the architecture guide →</Link>
         </div>
       </div>
     </section>
@@ -363,7 +363,7 @@ function Trust() {
               Every source file carries an SPDX header checked in CI, the full git history is scanned for secrets,
               and the whole stack builds from this repository. Evaluate, develop, test and run your lab for free.
             </p>
-            <Link to="/docs/license">How licensing works →</Link>
+            <Link to="https://github.com/zyvorai/zyvor-machina/blob/main/legal/LICENSING-MODEL.md">How licensing works →</Link>
           </div>
           <div className={styles.badges}>
             <img src={`${REPO}/actions/workflows/ci.yml/badge.svg`} alt="CI status" />

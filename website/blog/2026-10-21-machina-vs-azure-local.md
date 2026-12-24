@@ -28,4 +28,4 @@ Azure Local (formerly Azure Stack HCI) has grown into a family of deployment mod
 - Orchestrated disaster recovery. Machina copies backups to S3-compatible storage at another site and verifies them, with a manual restore runbook, but does not fail a site over.
 - Windows 11 multi-session desktops and Microsoft workloads such as SQL Server on site.
 
-Read the full [side-by-side table](/vs-azure-local). Every Machina statement traces to the [claims ledger](https://github.com/zyvorai/zyvor-machina/blob/main/docs/claims.md).
+Read the full [side-by-side table](/vs-azure-local). Every Machina statement traces to the [claims ledger](https://github.com/zyvorai/zyvor-machina/blob/main/docs/README.md).
