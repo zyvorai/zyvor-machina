@@ -32,13 +32,12 @@ beforeEach(() => { try { localStorage.clear() } catch { /* ignore */ } })
 afterEach(() => { cleanup(); vi.clearAllMocks() })
 
 describe('PlatformHosts', () => {
-  it('one host: cards by default, the fleet strip, and the "second machine" card', async () => {
+  it('one host: cards by default, the fleet strip', async () => {
     vi.mocked(api.listPlatformHosts).mockResolvedValue([host()])
     view()
     await waitFor(() => expect(screen.getByTestId('fleet-strip')).toBeTruthy())
     expect(screen.getByTestId('fleet-online').textContent).toContain('1 / 1')
     expect(screen.getByTestId('host-fleet-panels')).toBeTruthy()
-    expect(screen.getByTestId('first-run-card').textContent).toContain('Add your second machine')
     expect(screen.queryByTestId('attention-rail')).toBeNull()
     fireEvent.click(screen.getAllByTestId('add-machine')[0])
     expect(screen.getByTestId('wizard-open')).toBeTruthy()

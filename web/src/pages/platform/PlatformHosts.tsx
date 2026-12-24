@@ -203,16 +203,6 @@ export default function PlatformHosts() {
           <FleetStrip facts={facts} />
           <AttentionRail items={attention} busy={busy} onSelect={setSelectedId} onRecheck={(id) => void run('Validation queued', () => enqueueValidateHost(id))} />
 
-          {hosts.length === 1 && !filterOffline && (
-            <section data-testid="first-run-card" className="rounded-2xl border border-dashed border-[var(--accent)]/50 bg-[var(--accent)]/5 p-5 flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h2 className="m-0 text-base font-semibold text-[var(--text-primary)]">Add your second machine</h2>
-                <p className="m-0 mt-1 text-sm text-[var(--text-secondary)]">One command on the new machine; you watch it join, live. VMs can then move between machines.</p>
-              </div>
-              {addButton}
-            </section>
-          )}
-
           <div className="flex flex-wrap items-center gap-3">
             <div className="min-w-0 flex-1">
               <UnderlineTabs<Display>

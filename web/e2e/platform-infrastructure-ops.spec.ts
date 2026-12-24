@@ -14,11 +14,9 @@ test('networks page patches bridge and VLAN', async ({ page }) => {
   await expect(page.getByText('Updated default')).toBeVisible({ timeout: 10_000 })
 })
 
-test('templates page shows fleet catalog and webhook sync', async ({ page }) => {
+test('templates page shows webhook sync', async ({ page }) => {
   await mockPlatformApi(page, { tier: 'power' })
   await page.goto('/platform/templates')
-  await expect(page.getByText('Fleet template catalog')).toBeVisible({ timeout: 15_000 })
-  await expect(page.getByText('rhel-9:1.0.0')).toBeVisible()
   await page.getByRole('button', { name: 'Webhook sync' }).click()
   await expect(page.getByText('Webhook sync: 2 template(s) (webhook)')).toBeVisible({ timeout: 10_000 })
 })

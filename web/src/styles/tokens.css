@@ -164,3 +164,4 @@ html.machina-clean .apple-page table tbody a { text-decoration: none; }
 html.machina-clean .apple-page table tbody a:hover { text-decoration: underline; }
 .clean-links { list-style: none; margin: 0; padding-block: 8px !important; }
 .clean-links li + li { border-top: 1px solid var(--apple-hairline); }
+html.machina-clean .apple-page a.clean-row, html.machina-clean .apple-page a.clean-row * { text-decoration: none !important; }

@@ -356,19 +356,6 @@ export default function PlatformTemplates() {
           onPrefetchQueued={() => void load(false)}
         />
       )}
-      {fleetCatalog.length > 0 && (
-        <section className="text-sm">
-          <h2 className="font-semibold text-[var(--text-secondary)] mb-1">Fleet template catalog</h2>
-          <p className="text-xs text-[var(--text-muted)] mb-2">{fleetCatalog.length} template(s) — controller-registered golden images.</p>
-          <ul className="flex flex-wrap gap-2 text-xs">
-            {fleetCatalog.map((t) => (
-              <li key={`${t.name}-${t.version}`} className="px-2 py-1 rounded-lg bg-[var(--apple-fill-tertiary)]/80 text-[var(--text-secondary)] font-mono">
-                {t.name}:{t.version}
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
 
       {!loading && rows.length === 0 && (
         <TahoeListEmpty
