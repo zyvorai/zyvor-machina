@@ -194,9 +194,7 @@ export default function PlatformMaintenance() {
       eyebrow="Platform"
       error={error}
       onErrorRetry={() => void load()}
-      prepend={<PlatformBackLink to="/platform/operations" label="Operations" />}
       title="Maintenance"
-      subtitle="Fleet patch catalog, maintenance mission timeline, and deferred windows — guided orchestration only."
       icon={<Download className="w-6 h-6 text-[var(--text-muted)]" />}
       actions={<PlatformRefreshButton onClick={() => void load()} />}
       contentClassName="space-y-4"

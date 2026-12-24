@@ -193,7 +193,6 @@ export default function PlatformRuntimeEnforcement() {
       onErrorRetry={() => void load()}
       prepend={<Link to="/platform/zeus/security" className={`text-sm inline-flex items-center gap-1 min-h-9 ${hubLinkClasses()}`}>← Security Center</Link>}
       title="Runtime enforcement"
-      subtitle="Native eBPF (machina-bpfd) — process · DNS · port · IP · file · capability rules, lease-gated and fail-open"
       icon={<Shield className="w-6 h-6 text-[var(--text-muted)]" />}
       actions={
         <div className="flex items-center gap-2">

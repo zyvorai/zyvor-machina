@@ -19,7 +19,6 @@ import {
 } from '../api/securityGroups'
 import ConfirmDialog from '../components/ConfirmDialog'
 import { useToastContext } from '../contexts/ToastContext'
-import FleetCloudFooter from '../components/FleetCloudFooter'
 import PageLayout from '../components/PageLayout'
 import FleetCloudSubNav from '../components/FleetCloudSubNav'
 import { TahoeTableWrap, TahoeToolbar } from '../components/platform/tahoe/TahoeListKit'
@@ -371,7 +370,6 @@ function FleetCloudSecurityGroupsContent() {
         </div>
       )}
 
-      <FleetCloudFooter />
 
       <ConfirmDialog
         open={!!deleteGroupTarget}

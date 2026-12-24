@@ -71,7 +71,7 @@ export default function ChapterBar() {
   // highlighted as active there) with no extra links to justify the bar — skip it
   // here rather than show the same label twice on screen.
   const isPlatformHome = location.pathname === '/platform' || location.pathname.replace(/\/$/, '') === '/platform'
-  if (isPlatformHome || !ctx || !shouldShowContextBar(location.pathname, tier)) return null
+  if (isPlatformHome || !ctx || ctx.items.length <= 1 || !shouldShowContextBar(location.pathname, tier)) return null
 
   const overflowActive = overflow.some((item) => isContextNavActive(location.pathname, location.search, item))
 
@@ -87,7 +87,6 @@ export default function ChapterBar() {
           )}
         </div>
 
-        {ctx.items.length > 1 ? (
           <nav className="gnb-chapter-links" aria-label={`${ctx.appLabel} sections`}>
             {visible.map((item) => (
               <ChapterLink key={item.to} item={item} pathname={location.pathname} search={location.search} />
@@ -130,9 +129,6 @@ export default function ChapterBar() {
               </div>
             ) : null}
           </nav>
-        ) : (
-          <div className="flex-1 min-w-0" />
-        )}
       </div>
     </div>
   )

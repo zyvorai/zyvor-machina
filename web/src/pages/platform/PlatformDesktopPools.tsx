@@ -97,9 +97,7 @@ export default function PlatformDesktopPools() {
       eyebrow="Platform"
       error={error}
       onErrorRetry={() => void load()}
-      prepend={<PlatformBackLink to="/platform/operations" label="Operations" />}
       title="Desktop pools"
-      subtitle="A template VM cloned into numbered desktops, one per user. Non-persistent pools re-clone a desktop when it is released."
       icon={<MonitorCog className="w-6 h-6 text-[var(--text-muted)]" />}
       loading={loading && pools.length === 0}
     >

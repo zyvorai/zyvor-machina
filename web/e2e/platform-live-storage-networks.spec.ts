@@ -64,10 +64,4 @@ test.describe('Virtual Machines table (live)', () => {
     await expect(page.getByRole('columnheader', { name: 'Usage' })).toBeVisible()
   })
 
-  test('resource strip visible on machine finder', async ({ page }) => {
-    const live = liveBaseUrl()
-    await setDesktopTier(page, 'power')
-    await ensureLoggedIn(page, live, '/platform/vms')
-    await expect(page.getByTestId('machine-finder-resource-strip')).toBeVisible({ timeout: 30_000 })
-  })
 })

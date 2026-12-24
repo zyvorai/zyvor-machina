@@ -58,7 +58,6 @@ export default function AdminSessionsPage() {
       className="max-w-5xl"
       title="Web sessions"
       icon={<Users className={`w-7 h-7 ${statusToneClass('info')}`} />}
-      subtitle="In-memory browser logins for this machina daemon (not API bearer tokens). Revoking a session invalidates that cookie; the user must sign in again."
       actions={
         <button type="button" onClick={() => void load()} className="p-2 hover:bg-[var(--surface-hover)] rounded-lg transition" aria-label="Refresh" title="Refresh">
           <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />

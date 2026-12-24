@@ -6,7 +6,6 @@ import { Link } from 'react-router'
 import { Layers, Loader2, Plus, Trash2 } from 'lucide-react'
 import ConfirmDialog from '../components/ConfirmDialog'
 import FleetCloudSubNav from '../components/FleetCloudSubNav'
-import FleetCloudFooter from '../components/FleetCloudFooter'
 import PageLayout from '../components/PageLayout'
 import EmptyState from '../components/EmptyState'
 import StackComposer from '../components/flow/StackComposer'
@@ -184,7 +183,6 @@ function FleetCloudHeatContent() {
           } catch (e: unknown) { toast.error(formatUserError(e)) }
         }}
       />
-      <FleetCloudFooter />
     </PageLayout>
   )
 }

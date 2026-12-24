@@ -5,7 +5,6 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { KeyRound, Loader2, Plus } from 'lucide-react'
 import FleetCloudSubNav from '../components/FleetCloudSubNav'
-import FleetCloudFooter from '../components/FleetCloudFooter'
 import PageLayout from '../components/PageLayout'
 import EmptyState from '../components/EmptyState'
 import { TahoeTableWrap, TahoeToolbar } from '../components/platform/tahoe/TahoeListKit'
@@ -122,7 +121,6 @@ function FleetCloudIdentityContent() {
           </TahoeTableWrap>
         </>
       )}
-      <FleetCloudFooter />
     </PageLayout>
   )
 }

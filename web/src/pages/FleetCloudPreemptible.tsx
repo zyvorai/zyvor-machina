@@ -6,7 +6,6 @@ import * as preempt from '../api/preempt'
 import { listVms, type NativeVm } from '../api/nativeVms'
 import PageLayout from '../components/PageLayout'
 import FleetCloudSubNav from '../components/FleetCloudSubNav'
-import FleetCloudFooter from '../components/FleetCloudFooter'
 import { useToastContext } from '../contexts/ToastContext'
 import { formatUserError } from '../utils/apiError'
 
@@ -70,7 +69,6 @@ export default function FleetCloudPreemptible() {
   return (
     <PageLayout
       title="Preemptible instances"
-      subtitle="Instances that give way when a host runs short of memory: saved to disk instead of stopped, and back by themselves when there is room."
       prepend={<FleetCloudSubNav />}
       error={error}
     >
@@ -196,7 +194,6 @@ export default function FleetCloudPreemptible() {
           </section>
         )}
       </div>
-      <FleetCloudFooter />
     </PageLayout>
   )
 }

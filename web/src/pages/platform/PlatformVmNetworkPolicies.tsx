@@ -322,7 +322,6 @@ export default function PlatformVmNetworkPolicies() {
     <PlatformPageChrome
       eyebrow="Security"
       title="VM Network Policies"
-      subtitle="Which VM may talk to which — ingress and egress, Cilium policy schema, enforced natively by Machina's eBPF datapath on each libvirt host."
       icon={<ShieldHalf className="w-6 h-6 text-[var(--text-muted)]" />}
       loading={loading && policies.length === 0 && !error}
       error={error}

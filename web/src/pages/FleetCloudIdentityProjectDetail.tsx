@@ -5,7 +5,6 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { ArrowLeft, KeyRound } from 'lucide-react'
 import FleetCloudSubNav from '../components/FleetCloudSubNav'
-import FleetCloudFooter from '../components/FleetCloudFooter'
 import PageLayout from '../components/PageLayout'
 import PageSkeleton from '../components/PageSkeleton'
 import {
@@ -151,7 +150,6 @@ function FleetCloudIdentityProjectDetailContent() {
           {members.length === 0 && <p className="text-[var(--text-muted)] text-sm py-2">No members.</p>}
         </div>
       </section>
-      <FleetCloudFooter />
     </PageLayout>
   )
 }

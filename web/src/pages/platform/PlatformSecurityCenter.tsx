@@ -145,9 +145,7 @@ export default function PlatformSecurityCenter() {
       error={error}
       onErrorRetry={() => void load()}
       contentLoading={loading && !threat}
-      prepend={<PlatformBackLink to="/platform/zyra" label="AI Assistant" />}
       title="Security Center"
-      subtitle="Native eBPF · observe, understand, secure"
       icon={<Shield className="w-6 h-6 text-[var(--text-muted)]" />}
       actions={<PlatformRefreshButton onClick={() => void load()} />}
       contentClassName="space-y-4"

@@ -19,7 +19,6 @@ export default function PlatformInfrastructureHub() {
     <PlatformPageChrome
       eyebrow="Platform"
       title="Infrastructure"
-      subtitle="Storage, networking, and physical host resources"
       icon={<LayoutGrid className="w-6 h-6 text-[var(--text-muted)]" />}
     >
       <AppleDestinationList items={DESTINATIONS} />

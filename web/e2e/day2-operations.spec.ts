@@ -114,12 +114,12 @@ test('firewall compliance PDF export downloads via fetch through the controller 
   expect(download).toBeTruthy()
 })
 
-test('Live Preview Wall is reachable from the Overview launchpad', async ({ page }) => {
+test('Live Preview Wall is reachable from the Operations menu', async ({ page }) => {
   // /platform/mission-control/live had no inbound link anywhere in the app.
   await mockPlatformApi(page, { tier: 'power' })
   await page.goto('/platform')
-  await expect(page.getByTestId('mission-control-launchpad')).toBeVisible({ timeout: 15_000 })
-  await page.getByRole('link', { name: /Live Preview Wall/i }).click()
+  await page.getByRole('button', { name: 'Operations', exact: true }).click()
+  await page.locator('.gnb-flyout').getByRole('button', { name: /Live Wall/ }).click()
   await expect(page).toHaveURL(/\/platform\/mission-control\/live/)
   await expect(page.getByTestId('mission-control-live-wall')).toBeVisible({ timeout: 15_000 })
 })

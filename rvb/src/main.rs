@@ -36,7 +36,7 @@ enum Commands {
     List,
     /// Show one template (YAML)
     Show {
-        /// Template id (e.g. fedora-42)
+        /// Template id (e.g. fedora-45)
         id: String,
     },
     /// Generate mkosi.conf, run `mkosi build`, optional qcow2 convert, emit checksum + buildinfo

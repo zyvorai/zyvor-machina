@@ -135,7 +135,6 @@ export default function PlatformNetworkCanvas() {
       eyebrow="Platform"
       compact
       title="Network Map"
-      subtitle="Machina fleet topology + native eBPF flows from every host"
       error={error}
       onErrorRetry={() => void load()}
       actions={<PlatformRefreshButton onClick={() => void load()} />}

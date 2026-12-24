@@ -7,7 +7,6 @@ import { createNetwork, deleteNetwork, listNetworks, type NativeNetwork } from '
 import { createPort, deletePort, listPorts, type NativePort } from '../api/nativePorts'
 import { listVms, type NativeVm } from '../api/nativeVms'
 import FleetCloudSubNav from '../components/FleetCloudSubNav'
-import FleetCloudFooter from '../components/FleetCloudFooter'
 import PageLayout from '../components/PageLayout'
 import PageSkeleton from '../components/PageSkeleton'
 import ConfirmDialog from '../components/ConfirmDialog'
@@ -264,7 +263,6 @@ function FleetCloudNetworkingContent() {
         }}
       />
 
-      <FleetCloudFooter />
     </PageLayout>
   )
 }

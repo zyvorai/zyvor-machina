@@ -48,7 +48,6 @@ export default function CapabilitiesPage() {
     <PageLayout
       title="Capabilities"
       icon={<Cpu className="w-6 h-6" />}
-      subtitle="libvirt-reported guest architectures and host features for this QEMU/KVM worker."
       actions={
         <button onClick={load} className="p-2 hover:bg-[var(--surface-hover)] rounded transition shrink-0" title="Refresh" aria-label="Refresh">
           <RefreshCw className="w-4 h-4" />

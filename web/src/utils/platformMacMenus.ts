@@ -136,7 +136,7 @@ export function menubarProductGroupsForTier(
 
   add(buildGroup('ops', 'Operations', [
     { entries: ['/platform', '/platform/activity', '/platform/backups'] },
-    { label: 'Monitor', entries: ['/platform/observability', '/platform/reports', '/platform/recommendations'] },
+    { label: 'Monitor', entries: [['/platform/mission-control/live', 'Live Wall'], '/platform/observability', '/platform/reports', '/platform/recommendations'] },
     { label: 'Alerts and tasks', entries: ['/platform/notifications', '/platform/alert-rules', '/platform/events', '/platform/tasks', '/platform/scheduled-jobs'] },
     { label: 'Protect', entries: ['/platform/backup-replication'] },
   ], tier, covered))

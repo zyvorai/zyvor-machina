@@ -56,7 +56,6 @@ export default function PlatformDeveloper() {
       eyebrow="Platform"
       error={error}
       onErrorRetry={() => void load()}
-      prepend={<PlatformBackLink to="/platform/operations" label="Operations" />}
       title="Developer"
       subtitle={
         overview

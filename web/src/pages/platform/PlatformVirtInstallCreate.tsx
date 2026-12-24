@@ -254,9 +254,7 @@ export default function PlatformVirtInstallCreate() {
       eyebrow="Platform"
       error={error}
       onErrorRetry={() => void load()}
-      prepend={<PlatformBackLink to="/platform/vms" label="Virtual Machines" />}
       title="Advanced VM install"
-      subtitle="PXE, kickstart URL, libosinfo download, or define-only shell — Cockpit Machines parity via virt-install."
     >
       <PlatformStepWizard
         open

@@ -158,7 +158,7 @@ const PACKER_GOLDEN_ROOT: &str = "/var/lib/machina/packer-builds";
 fn packer_guest_is_windows_dockur(g: &str) -> bool {
     matches!(
         g,
-        "win10" | "win11" | "windows-server-2022" | "windows-server-2025"
+        "win11" | "windows-server-2022" | "windows-server-2025"
     )
 }
 
@@ -166,11 +166,9 @@ fn packer_guest_allowed(g: &str) -> bool {
     packer_guest_is_windows_dockur(g)
         || matches!(
             g,
-            "fedora43"
+            "fedora45"
                 | "ubuntu2204"
                 | "ubuntu2404"
-                | "ubuntu2504"
-                | "ubuntu2510"
                 | "ubuntu2604"
                 | "debian12"
                 | "debian13"

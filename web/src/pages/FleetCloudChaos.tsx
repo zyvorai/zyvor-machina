@@ -7,7 +7,6 @@ import { listVms, type NativeVm } from '../api/nativeVms'
 import { listPlatformHosts, type PlatformHost } from '../api/platform'
 import PageLayout from '../components/PageLayout'
 import FleetCloudSubNav from '../components/FleetCloudSubNav'
-import FleetCloudFooter from '../components/FleetCloudFooter'
 import ConfirmDialog from '../components/ConfirmDialog'
 import { useToastContext } from '../contexts/ToastContext'
 import { formatUserError } from '../utils/apiError'
@@ -386,7 +385,6 @@ export default function FleetCloudChaos() {
   return (
     <PageLayout
       title="Game days"
-      subtitle="Break things on purpose: inject latency, loss, partitions, slow disks and crashes into your own VMs, watch health probes, and get a report."
       prepend={<FleetCloudSubNav />}
       error={error}
     >
@@ -462,7 +460,6 @@ export default function FleetCloudChaos() {
         onConfirm={() => removing && void remove(removing)}
         onCancel={() => setRemoving(null)}
       />
-      <FleetCloudFooter />
     </PageLayout>
   )
 }

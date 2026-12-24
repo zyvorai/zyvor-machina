@@ -3,7 +3,6 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { Shield } from 'lucide-react'
-import FleetSettingsPane from '../../components/platform/FleetSettingsPane'
 import { MacGlassPanel, MacListRow } from '../../components/platform/mac/PlatformMacUi'
 import PlatformPageChrome, { PlatformRefreshButton } from '../../components/platform/PlatformPageChrome'
 import { listPolicyRules, listProjectQuotas, upsertProjectQuota, type PolicyRule } from '../../api/platform'
@@ -158,7 +157,6 @@ export default function PlatformPolicy({ embedded }: { embedded?: boolean } = {}
           ))}
         </ul>
       </MacGlassPanel>
-      {!embedded && <FleetSettingsPane kind="general" />}
     </PlatformPageChrome>
   )
 }

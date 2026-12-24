@@ -65,7 +65,7 @@ export default function ContainersPage() {
   const [showCreate, setShowCreate] = useState(false)
   const [creating, setCreating] = useState(false)
   const [windowsBusy, setWindowsBusy] = useState<
-    'win10' | 'win11' | 'windows-server-2022' | 'windows-server-2025' | null
+    'win11' | 'windows-server-2022' | 'windows-server-2025' | null
   >(null)
   const [newName, setNewName] = useState('')
   const [newImage, setNewImage] = useState('docker.io/library/nginx:alpine')
@@ -150,7 +150,7 @@ export default function ContainersPage() {
   }
 
   const onRunWindows = async (
-    guest: 'win10' | 'win11' | 'windows-server-2022' | 'windows-server-2025',
+    guest: 'win11' | 'windows-server-2022' | 'windows-server-2025',
   ) => {
     setWindowsBusy(guest)
     try {
@@ -218,20 +218,6 @@ export default function ContainersPage() {
               <Play className="w-3.5 h-3.5" />
             )}
             Win 11
-          </button>
-          <button
-            type="button"
-            disabled={!status?.connected || windowsBusy !== null}
-            onClick={() => void onRunWindows('win10')}
-            className="inline-flex items-center gap-1.5 btn-secondary text-sm disabled:opacity-40"
-            title="Start dockurr/windows in Podman or Docker (uses golden qcow2 when present)"
-          >
-            {windowsBusy === 'win10' ? (
-              <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-            ) : (
-              <Play className="w-3.5 h-3.5" />
-            )}
-            Win 10
           </button>
           <button
             type="button"
@@ -309,7 +295,7 @@ export default function ContainersPage() {
         <EmptyState
           icon={<Box className="w-8 h-8" />}
           title="No containers"
-          description="Run a Linux image, or start Windows 10/11 via dockur (Podman preferred, Docker fallback). Golden disks from Golden Forge are reused when present."
+          description="Run a Linux image, or start Windows 11 via dockur (Podman preferred, Docker fallback). Golden disks from Golden Forge are reused when present."
           primaryAction={
             <div className="flex flex-wrap gap-2">
               <button type="button" onClick={() => void onRunWindows('win11')} className="btn-primary text-sm">

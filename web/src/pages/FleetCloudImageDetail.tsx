@@ -6,7 +6,6 @@ import { Link, useParams } from 'react-router'
 import { ArrowLeft, HardDrive } from 'lucide-react'
 import { listTemplates, type NativeTemplate } from '../api/nativeTemplates'
 import FleetCloudSubNav from '../components/FleetCloudSubNav'
-import FleetCloudFooter from '../components/FleetCloudFooter'
 import ImageSharing from '../components/platform/ImageSharing'
 import PageLayout from '../components/PageLayout'
 import PageSkeleton from '../components/PageSkeleton'
@@ -96,7 +95,6 @@ function FleetCloudImageDetailContent() {
         )}
       </dl>
       <ImageSharing key={image.id} image={image} />
-      <FleetCloudFooter />
     </PageLayout>
   )
 }

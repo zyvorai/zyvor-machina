@@ -97,7 +97,6 @@ export default function PlatformObservability() {
       error={error}
       onErrorRetry={() => void load()}
       loading={loading && !overview && !error}
-      prepend={<PlatformBackLink to="/platform/operations" label="Operations" />}
       title="Observability"
       subtitle={
         overview

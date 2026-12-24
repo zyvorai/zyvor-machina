@@ -6,7 +6,6 @@ import { Link, useNavigate, useParams } from 'react-router'
 import { ArrowLeft, Layers } from 'lucide-react'
 import { deleteServerGroup, getServerGroup, removeVmFromServerGroup, type DerivedServerGroup } from '../api/nativeServerGroups'
 import FleetCloudSubNav from '../components/FleetCloudSubNav'
-import FleetCloudFooter from '../components/FleetCloudFooter'
 import PageLayout from '../components/PageLayout'
 import PageSkeleton from '../components/PageSkeleton'
 import ConfirmDialog from '../components/ConfirmDialog'
@@ -120,7 +119,6 @@ function FleetCloudServerGroupDetailContent() {
           } catch (e: unknown) { toast.error(formatUserError(e)) }
         }}
       />
-      <FleetCloudFooter />
     </PageLayout>
   )
 }

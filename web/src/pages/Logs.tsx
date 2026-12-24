@@ -97,7 +97,6 @@ export default function LogsPage() {
     <PageLayout
       eyebrow="System"
       title="System Logs"
-      subtitle="journald log viewer"
       actions={
         <button onClick={load} className="p-2 hover:bg-[var(--surface-hover)] rounded-lg transition" title="Refresh" aria-label="Refresh">
           <RefreshCw className="w-4 h-4" />

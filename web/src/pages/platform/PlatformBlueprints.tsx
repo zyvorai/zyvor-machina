@@ -118,7 +118,6 @@ export default function PlatformBlueprints() {
       eyebrow="Platform"
       error={error}
       onErrorRetry={() => void load()}
-      prepend={<PlatformBackLink to="/platform/operations" label="Operations" />}
       title="Blueprints"
       subtitle={
         fleet

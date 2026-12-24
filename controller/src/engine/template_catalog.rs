@@ -65,21 +65,6 @@ const CATALOG: &[CatalogTemplate] = &[
         icon: "🖥️",
     },
     CatalogTemplate {
-        name: "ubuntu-25.10",
-        version: "1.0.0",
-        source_disk: "/var/lib/libvirt/images/ubuntu-25.10.qcow2",
-        download_url: Some(
-            "https://cloud-images.ubuntu.com/releases/25.10/release/ubuntu-25.10-server-cloudimg-amd64.img",
-        ),
-        cloud_init: true,
-        os_family: "linux",
-        category: "Linux",
-        workload: "general",
-        description: "Ubuntu 25.10 — current interim release with latest kernel and packages.",
-        featured: true,
-        icon: "🐧",
-    },
-    CatalogTemplate {
         name: "ubuntu-26.04",
         version: "1.0.0",
         source_disk: "/var/lib/libvirt/images/ubuntu-26.04.qcow2",
@@ -155,6 +140,21 @@ const CATALOG: &[CatalogTemplate] = &[
         icon: "🐧",
     },
     CatalogTemplate {
+        name: "fedora-45",
+        version: "1.0.0",
+        source_disk: "/var/lib/libvirt/images/fedora-45.qcow2",
+        download_url: Some(
+            "https://download.fedoraproject.org/pub/fedora/linux/releases/45/Cloud/x86_64/images/Fedora-Cloud-Base-Generic-45-1.4.x86_64.qcow2",
+        ),
+        cloud_init: true,
+        os_family: "linux",
+        category: "Linux",
+        workload: "general",
+        description: "Fedora 45 — current Fedora with latest packages for dev and CI.",
+        featured: true,
+        icon: "🐧",
+    },
+    CatalogTemplate {
         name: "fedora-44",
         version: "1.0.0",
         source_disk: "/var/lib/libvirt/images/fedora-44.qcow2",
@@ -165,7 +165,7 @@ const CATALOG: &[CatalogTemplate] = &[
         os_family: "linux",
         category: "Linux",
         workload: "general",
-        description: "Fedora 44 — current Fedora with latest packages for dev and CI.",
+        description: "Fedora 44 — previous Fedora release.",
         featured: true,
         icon: "🐧",
     },
@@ -179,19 +179,6 @@ const CATALOG: &[CatalogTemplate] = &[
         category: "Windows",
         workload: "general",
         description: "Windows 11 — dockur/Podman Golden Forge (UEFI + VirtIO). Build via Create VM → Golden Forge, then clone or export to KubeVirt.",
-        featured: true,
-        icon: "🪟",
-    },
-    CatalogTemplate {
-        name: "win10",
-        version: "1.0.0",
-        source_disk: "/var/lib/libvirt/images/win10.qcow2",
-        download_url: None,
-        cloud_init: false,
-        os_family: "windows",
-        category: "Windows",
-        workload: "general",
-        description: "Windows 10 — dockur/Podman Golden Forge (UEFI + VirtIO). Build via Create VM → Golden Forge, then clone or export to KubeVirt.",
         featured: true,
         icon: "🪟",
     },
@@ -384,16 +371,10 @@ pub fn default_template_for_natural_language(query: &str) -> &'static str {
         if ql.contains("2025") || ql.contains("server 2025") {
             return "windows-server-2025";
         }
-        if ql.contains("win10") || ql.contains("windows 10") || ql.contains("windows-10") {
-            return "win10";
-        }
         return "win11";
     }
     if ql.contains("26.04") || ql.contains("26-04") {
         return "ubuntu-26.04";
-    }
-    if ql.contains("25.10") || ql.contains("25-10") {
-        return "ubuntu-25.10";
     }
     if ql.contains("rocky") || ql.contains("rhel") {
         return "rocky-10";
@@ -402,7 +383,7 @@ pub fn default_template_for_natural_language(query: &str) -> &'static str {
         return "debian-13";
     }
     if ql.contains("fedora") {
-        return "fedora-44";
+        return "fedora-45";
     }
     if ql.contains("latest") || (ql.contains("ubuntu") && ql.contains("lts")) {
         return "ubuntu-26.04";
@@ -420,6 +401,8 @@ const RETIRED_TEMPLATE_NAMES: &[&str] = &[
     "fedora-41",
     "fedora-42",
     "fedora-43",
+    "ubuntu-25.10",
+    "win10",
     "rhel-9",
 ];
 
@@ -537,7 +520,7 @@ mod tests {
         );
         assert_eq!(
             default_template_for_natural_language("create windows 10 desktop"),
-            "win10"
+            "win11"
         );
         assert_eq!(
             default_template_for_natural_language("create windows 11 vm"),

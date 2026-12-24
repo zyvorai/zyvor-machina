@@ -80,9 +80,7 @@ export default function PlatformMigration() {
   return (
     <PlatformPageChrome
       eyebrow="Platform"
-      prepend={<PlatformBackLink to="/platform/operations" label="Operations" />}
       title="Migration Radar"
-      subtitle="Machina Migration Radar — single-VM import + GuestKit offline assurance."
       icon={<ArrowRightLeft className="w-6 h-6 text-[var(--text-muted)]" />}
       className="w-full max-w-none"
       contentClassName="space-y-4"
@@ -231,11 +229,6 @@ export default function PlatformMigration() {
           <Link to="/import" className="tahoe-btn-primary text-sm">Open import wizard</Link>
           <Link to={INTEGRATIONS_ROUTE} className={`tahoe-btn-ghost text-sm ${hubLinkClasses()}`}>Migration integrations</Link>
         </PlatformEmptyState>
-        <p className="text-xs text-[var(--text-faint)] flex flex-wrap gap-3">
-          <Link to="/import" className={`inline-flex items-center gap-1 ${hubLinkClasses()}`}>Single-VM import <ExternalLink className="w-3 h-3" /></Link>
-          <Link to={INTEGRATIONS_ROUTE} className={hubLinkClasses()}>All migration tools →</Link>
-          <Link to={tasksHubHref(tier)} className={hubLinkClasses()}>View migration tasks →</Link>
-        </p>
       </section>
       </>
       )}

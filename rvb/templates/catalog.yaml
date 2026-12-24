@@ -1,8 +1,8 @@
 # Builtin catalog for `rvb` prototype — expand or replace with --catalog path later.
 templates:
-  - id: fedora-42
+  - id: fedora-45
     distribution: fedora
-    release: "42"
+    release: "45"
     format: disk
     bootable: true
     packages:

@@ -258,7 +258,6 @@ export default function PlatformSettingsHub() {
     <PlatformPageChrome
       eyebrow="Platform"
       title="Settings"
-      subtitle="Cluster, security, integrations, and platform preferences"
       icon={<Settings className="w-6 h-6 text-[var(--text-muted)]" />}
       actions={<Link to="/settings" className="btn-secondary text-sm">Host settings</Link>}
       contentClassName="space-y-0"

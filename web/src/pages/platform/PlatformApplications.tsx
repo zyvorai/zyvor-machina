@@ -11,7 +11,6 @@ export default function PlatformApplications() {
     <PlatformPageChrome
       eyebrow="Platform"
       title="Applications"
-      subtitle="Operate entire VM stacks like macOS app groups — start, stop, and backup together."
       icon={<Package className="w-6 h-6 text-[var(--text-muted)]" />}
       contentClassName="space-y-4"
     >

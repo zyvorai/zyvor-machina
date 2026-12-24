@@ -23,8 +23,9 @@ import { statusPillClasses } from '../../../utils/semanticColors'
 import { useToastContext } from '../../../contexts/ToastContext'
 import { toastQueuedOperation } from '../../../utils/platformTaskToast'
 import VmPlatformSshConnectDialog from '../../../components/vm/VmPlatformSshConnectDialog'
-import MachineFinderBriefing from './MachineFinderBriefing'
-import MachineFinderResourceStrip from '../../../components/platform/MachineFinderResourceStrip'
+import HostVmList from '../../../components/clean/HostVmList'
+import { openQuickCreateVm } from '../../../hooks/usePlatformVmCreate'
+import { useNoController } from '../../../components/clean/useNoController'
 import MachineFinderCanvas from './MachineFinderCanvas'
 import MachineFinderCommandBar from './MachineFinderCommandBar'
 import MachineFinderCommandCenter from './MachineFinderCommandCenter'
@@ -35,6 +36,19 @@ import { useMachineFinder } from './useMachineFinder'
 import { useForceStopConfirm } from '../../../hooks/useForceStopConfirm'
 
 export default function MachineFinderPage() {
+  // Daemon-only installs have no fleet inventory, so list this host's machines instead.
+  const noController = useNoController()
+  if (noController) {
+    return (
+      <PageLayout compact hideHeader>
+        <HostVmList onCreateVm={openQuickCreateVm} />
+      </PageLayout>
+    )
+  }
+  return <FleetMachines />
+}
+
+function FleetMachines() {
   const toast = useToastContext()
   const state = useMachineFinder()
   const {
@@ -73,7 +87,6 @@ export default function MachineFinderPage() {
     <PageLayout compact hideHeader contentClassName="machine-finder-page pb-[calc(var(--dock-height,0px)+5rem)]">
       <section className="machine-finder-root flex flex-col gap-4 min-h-0" data-testid="machine-finder-page">
         <MachineFinderCommandBar state={state} />
-        <Link to="/vms" className="self-end text-xs text-[var(--link)] hover:underline">This host's virtual machines ›</Link>
 
         {error && (
           <div className="space-y-2">
@@ -108,8 +121,6 @@ export default function MachineFinderPage() {
 
         <div className="flex flex-col gap-4 flex-1 min-h-0 w-full">
           {showSidebar && <MachineFinderSmartFolders state={state} />}
-          {showSidebar && <MachineFinderBriefing state={state} />}
-          <MachineFinderResourceStrip />
           <MachineFinderLensBar state={state} />
           {lens === 'gallery' ? (
             <div className="space-y-6" data-testid="machine-finder-gallery">

@@ -18,7 +18,6 @@ export default function PlatformOperationsHub() {
     <PlatformPageChrome
       eyebrow="Platform"
       title="Operations"
-      subtitle="Task queues, events, and fleet health monitoring"
       icon={<LayoutGrid className="w-6 h-6 text-[var(--text-muted)]" />}
     >
       <AppleDestinationList items={DESTINATIONS} />

@@ -11,24 +11,6 @@ import { mockPlatformApi } from './platformMock'
 // sidebar too. What each test actually verified — a briefing-chip action, the dashboard's search
 // entry point, the Normal-tier launchpad's reduced density — is rewritten against current markup.
 
-const recovery = (page: import('@playwright/test').Page) =>
-  page.getByTestId('mission-control-launchpad').getByRole('link', { name: /Recovery/ })
-
-test('Normal tier dashboard shows its shortcut cards and top bar', async ({ page }) => {
-  await mockPlatformApi(page, { tier: 'normal' })
-  await page.goto('/platform')
-  await expect(page.getByTestId('mission-control-briefing')).toBeVisible({ timeout: 15_000 })
-  await expect(recovery(page)).toBeVisible({ timeout: 15_000 })
-  await expect(page.getByRole('navigation', { name: 'Primary' })).toBeVisible()
-})
-
-test('a dashboard shortcut card navigates to its target route', async ({ page }) => {
-  await mockPlatformApi(page, { tier: 'normal' })
-  await page.goto('/platform')
-  await recovery(page).click()
-  await expect(page).toHaveURL(/\/platform\/backups/, { timeout: 15_000 })
-})
-
 test('Jarvis shell search entry point visible on power tier dashboard', async ({ page }) => {
   await mockPlatformApi(page, { tier: 'power' })
   await page.goto('/platform')
@@ -36,9 +18,9 @@ test('Jarvis shell search entry point visible on power tier dashboard', async ({
   await expect(page.locator('.gnb-bar').getByRole('button', { name: 'Search' })).toBeVisible()
 })
 
-test('normal tier dashboard shows launchpad without fleet insights', async ({ page }) => {
+test('normal tier dashboard has no fleet insights', async ({ page }) => {
   await mockPlatformApi(page, { tier: 'normal' })
   await page.goto('/platform')
-  await expect(page.getByTestId('mission-control-launchpad')).toBeVisible({ timeout: 15_000 })
+  await expect(page.getByTestId('mission-control-briefing')).toBeVisible({ timeout: 15_000 })
   await expect(page.getByTestId('platform-fleet-insights-toggle')).toHaveCount(0)
 })

@@ -135,9 +135,7 @@ export default function PlatformIsoCreate() {
       eyebrow="Platform"
       error={error}
       onErrorRetry={() => void load()}
-      prepend={<PlatformBackLink to="/platform/content" label="Content Library" />}
       title="Create VM from ISO"
-      subtitle="Guided install from approved Content Library images."
       contentLoading={loading}
     >
       {!loading && approved.length === 0 ? (

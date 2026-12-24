@@ -7,7 +7,6 @@ import { listProjectRegistry, type NativeProject } from '../api/nativeProjects'
 import { platformFetch } from '../api/platform'
 import PageLayout from '../components/PageLayout'
 import FleetCloudSubNav from '../components/FleetCloudSubNav'
-import FleetCloudFooter from '../components/FleetCloudFooter'
 import GroupAutoscale from '../components/cloud/GroupAutoscale'
 import { listLoadBalancers, type NativeLoadBalancer } from '../api/nativeLoadBalancers'
 import { useToastContext } from '../contexts/ToastContext'
@@ -160,7 +159,7 @@ export default function FleetCloudVpc() {
   }
 
   return (
-    <PageLayout title="Virtual private clouds" subtitle="Isolated networks and elastic instances on your hosts." prepend={<FleetCloudSubNav />} error={error}>
+    <PageLayout title="Virtual private clouds" prepend={<FleetCloudSubNav />} error={error}>
       <div className="space-y-6">
         <div className="flex flex-wrap items-end gap-3">
           <Labeled text="Project">
@@ -301,7 +300,6 @@ export default function FleetCloudVpc() {
           </ul>
         </section>
       </div>
-      <FleetCloudFooter />
     </PageLayout>
   )
 }

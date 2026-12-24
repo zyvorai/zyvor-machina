@@ -33,7 +33,17 @@ export default function MachineFinderCanvas({ state }: Props) {
   } = state
 
   if (lens === 'topology') return <MachineFinderTopologyLens state={state} />
-  if (lens === 'table') return <MachineFinderTableLens state={state} />
+  const prune = folder === 'missing' && filteredVms.length > 0 ? (
+    <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm">
+      <p className="font-medium text-[var(--text-primary)]">Missing from hypervisor inventory</p>
+      <p className="text-xs text-[var(--text-muted)] mt-1">Prune removes stale database rows (admin only).</p>
+      <button type="button" className="btn-destructive text-sm mt-2" disabled={pruneBusy} onClick={() => pruneMissing()}>
+        {pruneBusy ? 'Pruning…' : 'Prune missing records'}
+      </button>
+    </div>
+  ) : null
+
+  if (lens === 'table') return <div className="space-y-4">{prune}<MachineFinderTableLens state={state} /></div>
   if (lens === 'timeline') return <MachineFinderTimelineLens />
   if (lens === 'heatmap') return <MachineFinderHeatmapLens />
   if (lens === 'migration') {
@@ -48,15 +58,7 @@ export default function MachineFinderCanvas({ state }: Props) {
   return (
     <>
     <div className="machine-finder-canvas space-y-4 min-h-[40vh]" data-testid="machine-finder-canvas">
-      {folder === 'missing' && filteredVms.length > 0 && (
-        <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-800">
-          <p className="font-medium">Missing from hypervisor inventory</p>
-          <p className="text-xs text-amber-700/80 mt-1">Prune removes stale database rows (admin only).</p>
-          <button type="button" className="btn-destructive text-sm mt-2" disabled={pruneBusy} onClick={() => pruneMissing()}>
-            {pruneBusy ? 'Pruning…' : 'Prune missing records'}
-          </button>
-        </div>
-      )}
+      {prune}
 
       <GridLens state={state} />
 

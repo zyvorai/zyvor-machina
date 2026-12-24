@@ -14,7 +14,6 @@ import {
   type NativeSecurityGroupRule,
 } from '../api/securityGroups'
 import FleetCloudSubNav from '../components/FleetCloudSubNav'
-import FleetCloudFooter from '../components/FleetCloudFooter'
 import PageLayout from '../components/PageLayout'
 import PageSkeleton from '../components/PageSkeleton'
 import ConfirmDialog from '../components/ConfirmDialog'
@@ -157,7 +156,6 @@ function FleetCloudSecurityGroupDetailContent() {
           </ul>
         )}
       </section>
-      <FleetCloudFooter />
     </PageLayout>
   )
 }

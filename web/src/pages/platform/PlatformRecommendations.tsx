@@ -66,9 +66,7 @@ export default function PlatformRecommendations() {
       error={error}
       onErrorRetry={() => void load()}
       loading={loading && rows.length === 0 && !error}
-      prepend={<PlatformBackLink to="/platform/operations" label="Operations" />}
       title="Recommendations"
-      subtitle="Live analysis from your cluster — not static placeholders."
       icon={<Lightbulb className="w-6 h-6 text-[var(--text-muted)]" />}
       actions={<PlatformRefreshButton onClick={() => void load()} />}
       className="w-full max-w-none"

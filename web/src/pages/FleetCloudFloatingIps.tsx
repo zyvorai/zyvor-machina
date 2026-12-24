@@ -12,7 +12,6 @@ import {
   type NativeVm,
 } from '../api/nativeVms'
 import FleetCloudSubNav from '../components/FleetCloudSubNav'
-import FleetCloudFooter from '../components/FleetCloudFooter'
 import PageLayout from '../components/PageLayout'
 import ConfirmDialog from '../components/ConfirmDialog'
 import { TahoeTableWrap, TahoeToolbar } from '../components/platform/tahoe/TahoeListKit'
@@ -234,7 +233,6 @@ function FleetCloudFloatingIpsContent() {
           View instance
         </Link>
       )}
-      <FleetCloudFooter />
     </PageLayout>
   )
 }

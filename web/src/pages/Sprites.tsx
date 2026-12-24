@@ -167,7 +167,6 @@ export default function SpritesPage() {
     <PageLayout
       eyebrow="Hypervisor"
       title="Sprites"
-      subtitle="Instant, disposable sandbox VMs — TTL-reaped, no persistent state."
       icon={<Zap className="w-6 h-6" />}
       actions={
         <div className="flex items-center gap-2">

@@ -58,11 +58,10 @@ test('power tier shows context bar on hub roots only', { retries: 1 }, async ({ 
   await expect(page.locator('.gnb-chapter')).toHaveCount(0)
 })
 
-test('power tier dashboard shows launchpad and mission briefing', async ({ page }) => {
+test('power tier dashboard shows mission briefing', async ({ page }) => {
   await mockPlatformApi(page, { tier: 'power' })
   await page.goto('/platform')
-  await expect(page.getByTestId('mission-control-launchpad')).toBeVisible({ timeout: 15_000 })
-  await expect(page.getByTestId('mission-control-briefing')).toBeVisible()
+  await expect(page.getByTestId('mission-control-briefing')).toBeVisible({ timeout: 15_000 })
 })
 
 test('security context bar collapses overflow into More menu', async ({ page }) => {

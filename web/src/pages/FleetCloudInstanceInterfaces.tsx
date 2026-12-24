@@ -8,7 +8,6 @@ import { ArrowLeft, Network } from 'lucide-react'
 import { listNetworks, type NativeNetwork } from '../api/nativeNetworks'
 import { attachVmNic, detachVmNic, getVm, listVmNics, type NativeVm, type NativeVmNic } from '../api/nativeVms'
 import FleetCloudSubNav from '../components/FleetCloudSubNav'
-import FleetCloudFooter from '../components/FleetCloudFooter'
 import PageLayout from '../components/PageLayout'
 import PageSkeleton from '../components/PageSkeleton'
 import { useToastContext } from '../contexts/ToastContext'
@@ -138,7 +137,6 @@ function FleetCloudInstanceInterfacesContent() {
             )}>Attach NIC</button>
         </div>
       </section>
-      <FleetCloudFooter />
     </PageLayout>
   )
 }

@@ -303,7 +303,6 @@ export default function PlatformSoc() {
     <PlatformPageChrome
       eyebrow="Platform"
       title="Security Operations Center"
-      subtitle="Unified detection, hunting, ASM, and SIEM export"
       icon={<Shield className="w-5 h-5" />}
       loading={loading}
       error={error}
@@ -315,12 +314,6 @@ export default function PlatformSoc() {
         tabs={tabs.map((t) => ({ id: t.id, label: t.label }))}
         value={tab}
         onChange={(id) => setTab(id as typeof tab)}
-        trailing={
-          <>
-            <Link to="/platform/zyra/security/hunt" className={`text-[13px] ${hubLinkClasses()}`}>Threat hunting →</Link>
-            <Link to="/platform/zeus/security" className={`text-[13px] ${hubLinkClasses()}`}>Security Center →</Link>
-          </>
-        }
       />
 
       {tab === 'overview' && (

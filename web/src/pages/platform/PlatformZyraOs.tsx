@@ -267,9 +267,7 @@ export default function PlatformZyraOs() {
       eyebrow="Platform"
       error={error}
       onErrorRetry={() => void load()}
-      prepend={<PlatformBackLink to="/platform" label="Dashboard" />}
       title="AI Assistant"
-      subtitle="Fleet intelligence · security graph · knowledge · services · bare metal"
       icon={<Cpu className="w-6 h-6 text-orange-400/80" />}
       actions={
         <>

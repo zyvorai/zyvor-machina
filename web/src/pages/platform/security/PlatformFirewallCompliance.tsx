@@ -96,7 +96,6 @@ export default function PlatformFirewallCompliance() {
         </Link>
       }
       title="Firewall Compliance"
-      subtitle="Production exposure, approvals, eBPF anomalies, and GitOps policy sync"
       icon={<CheckCircle2 className="w-6 h-6 text-[var(--text-muted)]" />}
       actions={
         <button type="button" className="btn-secondary text-xs" onClick={() => void load()} aria-label="Refresh">

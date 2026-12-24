@@ -1554,7 +1554,7 @@ export default function CreateVMPage() {
               Golden image source
             </h2>
             <p className="text-sm text-[var(--text-muted)]">
-              After Packer writes e.g. <code className="text-[var(--text-secondary)]">output-fedora43/fedora43.qcow2</code>, keep one canonical file on the host and reuse it: either register a{' '}
+              After Packer writes e.g. <code className="text-[var(--text-secondary)]">output-fedora45/fedora45.qcow2</code>, keep one canonical file on the host and reuse it: either register a{' '}
               <span className="text-[var(--text-primary)]">saved template</span> JSON under{' '}
               <code className="text-[var(--text-secondary)]">/var/lib/machina/templates/</code> with <code className="text-[var(--text-secondary)]">base_image</code> pointing at that path, or attach the qcow2 directly as a{' '}
               <span className="text-[var(--text-primary)]">backing store</span> (thin overlay per VM).
@@ -1658,7 +1658,7 @@ export default function CreateVMPage() {
                     value={backingGoldenPath}
                     onChange={(e) => setBackingGoldenPath(e.target.value)}
                     className="input-field flex-1 font-mono text-sm"
-                    placeholder="/var/lib/libvirt/images/fedora43.qcow2"
+                    placeholder="/var/lib/libvirt/images/fedora45.qcow2"
                   />
                   <button
                     type="button"

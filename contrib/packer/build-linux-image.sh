@@ -5,11 +5,11 @@
 # Build qcow2 Linux guest images with HashiCorp Packer (QEMU builder).
 # QEMU builder options follow: https://developer.hashicorp.com/packer/integrations/hashicorp/qemu/latest/components/builder/qemu
 # Windows + VirtIO (manual ISO): contrib/packer/windows-qemu/
-# Windows 10/11 golden (dockur/Podman): contrib/packer/build-windows-dockur.sh
-# Usage: ./build-linux-image.sh {fedora43|ubuntu2204|ubuntu2404|ubuntu2504|ubuntu2510|ubuntu2604|debian12|debian13|almalinux9|rocky9|centos9stream|oraclelinux9} [workdir]
+# Windows 11 golden (dockur/Podman): contrib/packer/build-windows-dockur.sh
+# Usage: ./build-linux-image.sh {fedora45|ubuntu2204|ubuntu2404|ubuntu2604|debian12|debian13|almalinux9|rocky9|centos9stream|oraclelinux9} [workdir]
 set -euo pipefail
 
-GUEST="${1:-fedora43}"
+GUEST="${1:-fedora45}"
 WORKDIR="${2:-packer-${GUEST}}"
 
 # HashiCorp Packer binary. On RHEL/Alma, `packer` in PATH often resolves to /usr/sbin/packer -> cracklib-packer
@@ -98,14 +98,14 @@ make_files() {
   BOOT_WAIT="5s"
 
   case "$GUEST" in
-    fedora43)
+    fedora45)
       # Fedora netinst uses GRUB; edit kernel line (e … Ctrl+X) so kickstart is applied; SSH as packer.
       SSH_USER="packer"
       SSH_TIMEOUT="90m"
       BOOT_WAIT="10s"
       SHUTDOWN_CMD='echo password | sudo -S shutdown -P now'
-      ISO_URL="https://download.fedoraproject.org/pub/fedora/linux/releases/43/Server/x86_64/iso/Fedora-Server-netinst-x86_64-43-1.6.iso"
-      KS_URL="https://download.fedoraproject.org/pub/fedora/linux/releases/43/Everything/x86_64/os/"
+      ISO_URL="https://download.fedoraproject.org/pub/fedora/linux/releases/45/Server/x86_64/iso/Fedora-Server-netinst-x86_64-45-1.4.iso"
+      KS_URL="https://download.fedoraproject.org/pub/fedora/linux/releases/45/Everything/x86_64/os/"
       BOOT_COMMAND="$(cat <<'BOOT'
 ["e<wait>", "<down><down><end>", " inst.text inst.ks=http://{{ .HTTPIP }}:{{ .HTTPPort }}/ks.cfg", "<leftCtrlOn>x<leftCtrlOff>"]
 BOOT
@@ -244,15 +244,13 @@ systemctl enable sshd
 KS
       ;;
 
-    ubuntu2204|ubuntu2404|ubuntu2504|ubuntu2510|ubuntu2604)
+    ubuntu2204|ubuntu2404|ubuntu2604)
       SSH_USER="packer"
       SSH_TIMEOUT="60m"
       SHUTDOWN_CMD="echo 'password' | sudo -S shutdown -P now"
       case "$GUEST" in
         ubuntu2204) ISO_URL="https://releases.ubuntu.com/22.04/ubuntu-22.04.5-live-server-amd64.iso" ;;
         ubuntu2404) ISO_URL="https://releases.ubuntu.com/24.04/ubuntu-24.04.4-live-server-amd64.iso" ;;
-        ubuntu2504) ISO_URL="https://releases.ubuntu.com/25.04/ubuntu-25.04-live-server-amd64.iso" ;;
-        ubuntu2510) ISO_URL="https://releases.ubuntu.com/25.10/ubuntu-25.10-live-server-amd64.iso" ;;
         ubuntu2604) ISO_URL="https://releases.ubuntu.com/26.04/ubuntu-26.04-live-server-amd64.iso" ;;
       esac
       BOOT_COMMAND='["e<wait>","<down><down><down><end> autoinstall ds=nocloud-net\\;s=http://{{ .HTTPIP }}:{{ .HTTPPort }}/ ---<f10>"]'
@@ -352,7 +350,7 @@ PROV
       ;;
 
     *)
-      echo "Usage: $0 {fedora43|ubuntu2204|ubuntu2404|ubuntu2504|ubuntu2510|ubuntu2604|debian12|debian13|almalinux9|rocky9|centos9stream|oraclelinux9} [workdir]"
+      echo "Usage: $0 {fedora45|ubuntu2204|ubuntu2404|ubuntu2604|debian12|debian13|almalinux9|rocky9|centos9stream|oraclelinux9} [workdir]"
       exit 1
       ;;
   esac

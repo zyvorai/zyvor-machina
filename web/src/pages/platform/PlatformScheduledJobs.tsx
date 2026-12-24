@@ -104,9 +104,7 @@ export default function PlatformScheduledJobs() {
       eyebrow="Platform"
       error={error}
       onErrorRetry={() => void load()}
-      prepend={<PlatformBackLink to="/platform/operations" label="Operations" />}
       title="Scheduled jobs"
-      subtitle="Recurring controller operations (whitelisted) — e.g. periodic host inventory refresh."
       icon={<CalendarClock className="w-6 h-6 text-[var(--text-muted)]" />}
       actions={<PlatformRefreshButton onClick={() => void load()} />}
       loading={loading && rows.length === 0}

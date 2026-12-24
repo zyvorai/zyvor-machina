@@ -148,7 +148,6 @@ export default function SettingsPage() {
       eyebrow="System"
       className="w-full min-w-0 max-w-full"
       title="Settings"
-      subtitle="RBAC, tokens, alerts, and schedules for the hypervisor control plane on this host."
       icon={<Settings className={`w-6 h-6 ${statusToneClass('info')}`} />}
       actions={
         <button type="button" onClick={load} className="p-2 hover:bg-[var(--surface-hover)] rounded-lg transition" aria-label="Refresh"><RefreshCw className="w-4 h-4" aria-hidden="true" /></button>

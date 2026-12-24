@@ -50,9 +50,8 @@ function vmHasGpu(vm: PlatformVm): boolean {
 
 function parseLens(raw: string | null): MachineFinderLens {
   if (raw && VALID_LENSES.has(raw as MachineFinderLens)) return raw as MachineFinderLens
-  // 'grid' is the canonical default lens — setLens() below strips ?lens= from the URL specifically
-  // when switching back to grid, so a bare /platform/vms URL must resolve to grid to round-trip.
-  return 'grid'
+  // Rows are the default. setLens() below drops ?lens= for them, so a bare URL round-trips.
+  return 'table'
 }
 
 function parseOverlay(raw: string | null): MachineFinderOverlay {
@@ -181,7 +180,7 @@ export function useMachineFinder() {
   const setLens = useCallback(
     (next: MachineFinderLens) => {
       const p = new URLSearchParams(searchParams)
-      if (next === 'grid') p.delete('lens')
+      if (next === 'table') p.delete('lens')
       else p.set('lens', next)
       setSearchParams(p, { replace: true })
     },

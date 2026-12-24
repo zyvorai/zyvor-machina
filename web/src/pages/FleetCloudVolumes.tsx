@@ -21,7 +21,6 @@ import ConfirmDialog from '../components/ConfirmDialog'
 import { useExpandable } from '../hooks/useExpandable'
 import { ExpandableToggle } from '../components/ui/ExpandableToggle'
 import FleetCloudSubNav from '../components/FleetCloudSubNav'
-import FleetCloudFooter from '../components/FleetCloudFooter'
 import PageLayout from '../components/PageLayout'
 import PageSkeleton from '../components/PageSkeleton'
 import { TahoeTableWrap, TahoeToolbar } from '../components/platform/tahoe/TahoeListKit'
@@ -384,7 +383,6 @@ function FleetCloudVolumesContent() {
           }
         }}
       />
-      <FleetCloudFooter />
     </PageLayout>
   )
 }
