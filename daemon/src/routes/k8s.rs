@@ -467,7 +467,7 @@ struct K8sHelmQuery {
     context: Option<String>,
 }
 
-fn ensure_k8s_context_name(ctx: &str) -> Result<(), LibvirtError> {
+pub(crate) fn ensure_k8s_context_name(ctx: &str) -> Result<(), LibvirtError> {
     let t = ctx.trim();
     if t.is_empty() || t.len() > 200 {
         return Err(LibvirtError::Invalid("invalid kubectl context".into()));
@@ -512,7 +512,7 @@ struct K8sActionRequest {
     context: Option<String>,
 }
 
-fn ensure_safe_name(value: &str, field: &str) -> Result<(), LibvirtError> {
+pub(crate) fn ensure_safe_name(value: &str, field: &str) -> Result<(), LibvirtError> {
     if value.is_empty() {
         return Err(LibvirtError::Invalid(format!("{field} is required")));
     }
@@ -591,7 +591,7 @@ const ERROR_SNIPPET_MAX_BYTES: usize = 400;
 /// useful, so detect it and swap in a clean message instead of leaking raw
 /// memory addresses and internals to the browser. The full dump is still
 /// logged server-side (via the `warn!` at the call site) for diagnosis.
-fn sanitize_kubectl_stderr(stderr: &str) -> String {
+pub(crate) fn sanitize_kubectl_stderr(stderr: &str) -> String {
     let looks_like_crash_dump = stderr.contains("goroutine ")
         || stderr.contains("SIGABRT")
         || stderr.contains("SIGSEGV")
@@ -3309,94 +3309,12 @@ async fn k8s_kubevirt_vm_lifecycle(
     ensure_safe_name(&namespace, "namespace")?;
     ensure_safe_name(&name, "name")?;
     let action = body.action.trim().to_ascii_lowercase();
-    let patch = match action.as_str() {
-        "start" => Some(r#"{"spec":{"running":true}}"#),
-        "stop" => Some(r#"{"spec":{"running":false}}"#),
-        "restart" => None,
-        other => {
-            return Err(AppError::from(LibvirtError::Invalid(format!(
-                "action must be start, stop, or restart (got \"{other}\")"
-            ))));
-        }
-    };
-    if action == "restart" {
-        let stop_args = vec![
-            "patch".into(),
-            "virtualmachine.kubevirt.io".into(),
-            name.clone(),
-            "-n".into(),
-            namespace.clone(),
-            "--type".into(),
-            "merge".into(),
-            "-p".into(),
-            r#"{"spec":{"running":false}}"#.into(),
-        ];
-        let stop_res = run_kubectl_timeout(&stop_args, KUBECTL_TIMEOUT_SECS, ctx).await?;
-        if !stop_res.ok {
-            warn!(
-                "kubevirt restart (stop phase) failed (exit {}): {}{}",
-                stop_res.exit_code, stop_res.stderr, stop_res.stdout
-            );
-            return Err(AppError::from(LibvirtError::Operation(format!(
-                "kubevirt restart (stop phase) failed (exit {}): {}",
-                stop_res.exit_code,
-                sanitize_kubectl_stderr(&stop_res.stderr)
-            ))));
-        }
-        let start_args = vec![
-            "patch".into(),
-            "virtualmachine.kubevirt.io".into(),
-            name.clone(),
-            "-n".into(),
-            namespace.clone(),
-            "--type".into(),
-            "merge".into(),
-            "-p".into(),
-            r#"{"spec":{"running":true}}"#.into(),
-        ];
-        let start_res = run_kubectl_timeout(&start_args, KUBECTL_TIMEOUT_SECS, ctx).await?;
-        if !start_res.ok {
-            warn!(
-                "kubevirt restart (start phase) failed (exit {}): {}{}",
-                start_res.exit_code, start_res.stderr, start_res.stdout
-            );
-            return Err(AppError::from(LibvirtError::Operation(format!(
-                "kubevirt restart (start phase) failed (exit {}): {}",
-                start_res.exit_code,
-                sanitize_kubectl_stderr(&start_res.stderr)
-            ))));
-        }
-        return Ok(Json(serde_json::json!({
-            "action": action,
-            "namespace": namespace,
-            "name": name,
-            "ok": true,
-        })));
-    }
-    let patch = patch.expect("start/stop always have patch");
-    let args = vec![
-        "patch".into(),
-        "virtualmachine.kubevirt.io".into(),
-        name.clone(),
-        "-n".into(),
-        namespace.clone(),
-        "--type".into(),
-        "merge".into(),
-        "-p".into(),
-        patch.into(),
-    ];
-    let res = run_kubectl_timeout(&args, KUBECTL_TIMEOUT_SECS, ctx).await?;
-    if !res.ok {
-        warn!(
-            "kubevirt {action} failed (exit {}): {}{}",
-            res.exit_code, res.stderr, res.stdout
-        );
-        return Err(AppError::from(LibvirtError::Operation(format!(
-            "kubevirt {action} failed (exit {}): {}",
-            res.exit_code,
-            sanitize_kubectl_stderr(&res.stderr)
+    if !matches!(action.as_str(), "start" | "stop" | "restart") {
+        return Err(AppError::from(LibvirtError::Invalid(format!(
+            "action must be start, stop, or restart (got \"{action}\")"
         ))));
     }
+    super::kubevirt_ops::subresource("virtualmachines", &namespace, &name, &action, ctx).await?;
     Ok(Json(serde_json::json!({
         "action": action,
         "namespace": namespace,
@@ -4370,6 +4288,14 @@ pub fn k8s_routes() -> Router<LibvirtManager> {
         .route(
             "/k8s/kubevirt/virtualmachines/{namespace}/{name}/spec",
             post(k8s_kubevirt_vm_spec),
+        )
+        .route(
+            "/k8s/kubevirt/virtualmachines/{namespace}/{name}/action",
+            post(super::kubevirt_ops::kubevirt_vm_action),
+        )
+        .route(
+            "/k8s/kubevirt/virtualmachines/{namespace}/{name}/guest",
+            get(super::kubevirt_ops::kubevirt_vm_guest),
         )
         .route("/k8s/action", post(k8s_action))
         .route("/k8s/kata-deploy", post(k8s_kata_deploy))

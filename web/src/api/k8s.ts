@@ -1,7 +1,7 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
-import { apiDelete, apiPost, readJsonArray, readJsonObject, readJsonItemsList } from './client'
+import { apiGet, apiDelete, apiPost, readJsonArray, readJsonObject, readJsonItemsList } from './client'
 
 const API = '/api/v1'
 
@@ -535,6 +535,23 @@ export const postK8sKubevirtVmLifecycle = (
     `${API}/k8s/kubevirt/virtualmachines/${encodeURIComponent(namespace)}/${encodeURIComponent(name)}/lifecycle`,
     { action, context },
   )
+
+export type KubevirtAction = 'pause' | 'unpause' | 'softreboot' | 'freeze' | 'unfreeze' | 'migrate' | 'snapshot' | 'restore' | 'delete_snapshot' | 'clone'
+
+export type KubevirtGuest = {
+  info: { hostname?: string; os?: { prettyName?: string; name?: string; kernelRelease?: string } } | null
+  users: Array<{ userName: string }>
+  filesystems: Array<{ mountPoint: string; fileSystemType?: string; usedBytes?: number; totalBytes?: number }>
+  snapshots: Array<{ name: string; created?: string; ready: boolean }>
+}
+
+const kubevirtVmUrl = (namespace: string, name: string) => `${API}/k8s/kubevirt/virtualmachines/${encodeURIComponent(namespace)}/${encodeURIComponent(name)}`
+
+export const getK8sKubevirtGuest = (namespace: string, name: string, context?: string) =>
+  apiGet<KubevirtGuest>(withK8sContext(`${kubevirtVmUrl(namespace, name)}/guest`, context))
+
+export const postK8sKubevirtAction = (namespace: string, name: string, action: KubevirtAction, target?: string, context?: string) =>
+  apiPost<{ ok: boolean }>(`${kubevirtVmUrl(namespace, name)}/action`, { action, target, context })
 
 export const deleteK8sKubevirtVm = (namespace: string, name: string, context?: string) => {
   let url = `${API}/k8s/kubevirt/virtualmachines/${encodeURIComponent(namespace)}/${encodeURIComponent(name)}`
