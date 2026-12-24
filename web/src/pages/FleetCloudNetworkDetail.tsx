@@ -6,7 +6,6 @@ import { Link, useNavigate, useParams } from 'react-router'
 import { ArrowLeft, Network, Trash2 } from 'lucide-react'
 import { deleteNetwork, getNetwork, type NativeNetwork } from '../api/nativeNetworks'
 import FleetCloudSubNav from '../components/FleetCloudSubNav'
-import FleetCloudFooter from '../components/FleetCloudFooter'
 import PageLayout from '../components/PageLayout'
 import PageSkeleton from '../components/PageSkeleton'
 import { useToastContext } from '../contexts/ToastContext'
@@ -109,7 +108,6 @@ function FleetCloudNetworkDetailContent() {
           </div>
         </div>
       )}
-      <FleetCloudFooter />
     </PageLayout>
   )
 }

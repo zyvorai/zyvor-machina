@@ -6,7 +6,6 @@ import { Link } from 'react-router'
 import { Loader2, Plus, Scale, Trash2 } from 'lucide-react'
 import ConfirmDialog from '../components/ConfirmDialog'
 import FleetCloudSubNav from '../components/FleetCloudSubNav'
-import FleetCloudFooter from '../components/FleetCloudFooter'
 import PageLayout from '../components/PageLayout'
 import EmptyState from '../components/EmptyState'
 import { TahoeTableWrap, TahoeToolbar } from '../components/platform/tahoe/TahoeListKit'
@@ -187,7 +186,6 @@ function FleetCloudLoadBalancersContent() {
           } catch (e: unknown) { toast.error(formatUserError(e)) }
         }}
       />
-      <FleetCloudFooter />
     </PageLayout>
   )
 }

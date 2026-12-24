@@ -11,7 +11,6 @@ import {
   type VmQosPolicy,
 } from '../api/vmQos'
 import ConfirmDialog from '../components/ConfirmDialog'
-import FleetCloudFooter from '../components/FleetCloudFooter'
 import FleetCloudSubNav from '../components/FleetCloudSubNav'
 import PageLayout from '../components/PageLayout'
 import { TahoeTableWrap, TahoeToolbar } from '../components/platform/tahoe/TahoeListKit'
@@ -217,7 +216,6 @@ function FleetCloudQosContent() {
           }
         }}
       />
-      <FleetCloudFooter />
     </PageLayout>
   )
 }

@@ -4,7 +4,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Globe } from 'lucide-react'
 import FleetCloudSubNav from '../components/FleetCloudSubNav'
-import FleetCloudFooter from '../components/FleetCloudFooter'
 import PageLayout from '../components/PageLayout'
 import { listNetworks, type NativeNetwork } from '../api/nativeNetworks'
 import { listPorts, type NativePort } from '../api/nativePorts'
@@ -123,7 +122,6 @@ function FleetCloudTopologyContent() {
           </svg>
         </div>
       )}
-      <FleetCloudFooter />
     </PageLayout>
   )
 }

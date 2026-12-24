@@ -110,9 +110,7 @@ export default function PlatformK8sClusters() {
       eyebrow="Platform"
       error={error}
       onErrorRetry={() => void load()}
-      prepend={<PlatformBackLink to="/platform/operations" label="Operations" />}
       title="Kubernetes clusters (k3s)"
-      subtitle="One server node plus agent nodes on enrolled hosts."
       icon={<Boxes className="w-6 h-6 text-[var(--text-muted)]" />}
       loading={loading && clusters.length === 0}
     >

@@ -216,7 +216,6 @@ export default function PlatformBareMetal() {
       eyebrow="Platform"
       error={error}
       onErrorRetry={() => void load()}
-      prepend={<PlatformBackLink to="/platform/hosts" label="Hosts" />}
       title="Bare Metal"
       subtitle={
         <span className="flex flex-col gap-1">

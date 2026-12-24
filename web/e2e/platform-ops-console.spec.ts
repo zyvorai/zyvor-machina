@@ -4,11 +4,9 @@
 import { test, expect } from '@playwright/test'
 import { mockPlatformApi } from './platformMock'
 
-test('tasks page shows controller health and task detail', async ({ page }) => {
+test('tasks page shows task detail', async ({ page }) => {
   await mockPlatformApi(page, { tier: 'power' })
   await page.goto('/platform/tasks')
-  await expect(page.getByText('Controller health')).toBeVisible({ timeout: 15_000 })
-  await expect(page.getByText('ctrl-test-1')).toBeVisible()
   await page.getByRole('button', { name: 'Details' }).first().click()
   await expect(page.getByText('Task detail')).toBeVisible({ timeout: 10_000 })
   await expect(page.getByText('vm.migrate').first()).toBeVisible()

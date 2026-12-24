@@ -120,32 +120,12 @@ export default function PlatformTasks() {
       loading={loading && rows.length === 0}
       error={error}
       onErrorRetry={() => void load()}
-      prepend={<PlatformBackLink to="/platform/operations" label="Operations" />}
       title="Tasks"
-      subtitle="Everything the platform is doing or has done."
       icon={<ClipboardList className="w-6 h-6 text-[var(--text-muted)]" />}
       actions={<PlatformRefreshButton onClick={() => void load()} />}
       contentClassName="space-y-4"
     >
       <TaskFailuresPanel onShowOperation={(op) => { setOpFilter(op); setFilter('failed') }} onChanged={() => void load()} />
-      {controllerHealth && (
-        <MacGlassPanel title="Controller health">
-          <dl className="grid gap-2 text-sm sm:grid-cols-3">
-            <div>
-              <dt className="text-xs text-[var(--text-muted)]">Status</dt>
-              <dd className="text-[var(--text-primary)] capitalize">{controllerHealth.status}</dd>
-            </div>
-            <div>
-              <dt className="text-xs text-[var(--text-muted)]">Leader</dt>
-              <dd className="text-[var(--text-primary)]">{controllerHealth.leader == null ? '—' : controllerHealth.leader ? 'yes' : 'no'}</dd>
-            </div>
-            <div>
-              <dt className="text-xs text-[var(--text-muted)]">Controller ID</dt>
-              <dd className="font-mono text-[var(--text-primary)] text-xs">{controllerHealth.controller_id ?? '—'}</dd>
-            </div>
-          </dl>
-        </MacGlassPanel>
-      )}
 
       {taskDetail && (
         <MacGlassPanel

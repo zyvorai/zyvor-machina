@@ -6,7 +6,6 @@ import { Link } from 'react-router'
 import { createTemplate, deleteTemplate, listTemplates, type NativeTemplate } from '../api/nativeTemplates'
 import { useToastContext } from '../contexts/ToastContext'
 import ConfirmDialog from '../components/ConfirmDialog'
-import FleetCloudFooter from '../components/FleetCloudFooter'
 import { Cloud, RefreshCw, Plus, Trash2 } from 'lucide-react'
 import FleetCloudSubNav from '../components/FleetCloudSubNav'
 import PageLayout from '../components/PageLayout'
@@ -194,7 +193,6 @@ function FleetCloudImagesContent() {
         </table>
       </TahoeTableWrap>
 
-      <FleetCloudFooter />
 
       <ConfirmDialog
         open={!!deleteTarget}

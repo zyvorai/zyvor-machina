@@ -117,7 +117,6 @@ export default function PlatformPlacement() {
       error={error}
       onErrorRetry={() => void load()}
       loading={loading && !settings && !ha}
-      prepend={<PlatformBackLink to="/platform/operations" label="Operations" />}
       title="Placement & HA"
       subtitle={
         <span className="flex flex-col gap-1">

@@ -89,7 +89,6 @@ export default function PlatformUpgrade() {
       eyebrow="Platform"
       error={error}
       onErrorRetry={() => void load()}
-      prepend={<PlatformBackLink to="/platform/settings" label="Settings" />}
       title="Agent Upgrades"
       subtitle={
         <span className="flex flex-col gap-1">

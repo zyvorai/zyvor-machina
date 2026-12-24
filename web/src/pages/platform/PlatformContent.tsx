@@ -248,7 +248,6 @@ export default function PlatformContent() {
       eyebrow="Platform"
       error={error}
       onErrorRetry={() => void load()}
-      prepend={<PlatformBackLink to="/platform/infrastructure" label="Infrastructure" />}
       title="Content Library"
       subtitle={
         <span className="flex flex-col gap-1">

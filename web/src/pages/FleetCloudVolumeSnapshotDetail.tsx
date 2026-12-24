@@ -12,7 +12,6 @@ import {
 } from '../api/nativeVolumes'
 import ConfirmDialog from '../components/ConfirmDialog'
 import FleetCloudSubNav from '../components/FleetCloudSubNav'
-import FleetCloudFooter from '../components/FleetCloudFooter'
 import PageLayout from '../components/PageLayout'
 import PageSkeleton from '../components/PageSkeleton'
 import { useToastContext } from '../contexts/ToastContext'
@@ -135,7 +134,6 @@ function FleetCloudVolumeSnapshotDetailContent() {
           } catch (e: unknown) { toast.error(formatUserError(e)) }
         }}
       />
-      <FleetCloudFooter />
     </PageLayout>
   )
 }

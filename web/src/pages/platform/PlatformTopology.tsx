@@ -98,9 +98,7 @@ export default function PlatformTopology() {
       eyebrow="Platform"
       error={error}
       onErrorRetry={() => void load()}
-      prepend={<PlatformBackLink to="/platform/operations" label="Operations" />}
       title="Topology"
-      subtitle="Digital twin graph — hosts, VMs, overlay segments, and LLDP uplinks"
       icon={<GitBranch className="w-6 h-6 text-[var(--text-muted)]" />}
       actions={<PlatformRefreshButton onClick={() => { void load(); void loadLldp() }} label={lldpLoading ? 'Refreshing LLDP…' : 'Refresh LLDP'} />}
       contentLoading={loading && !graph}

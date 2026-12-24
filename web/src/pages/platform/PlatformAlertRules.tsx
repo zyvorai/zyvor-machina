@@ -143,9 +143,7 @@ export default function PlatformAlertRules() {
       eyebrow="Platform"
       error={error}
       onErrorRetry={() => void load()}
-      prepend={<PlatformBackLink to="/platform/operations" label="Operations" />}
       title="Alert rules"
-      subtitle="Alerts on hosts, storage, backups, failed tasks and VM CPU / memory — and where they are sent."
       icon={<Gauge className="w-6 h-6 text-[var(--text-muted)]" />}
       actions={<PlatformRefreshButton onClick={() => void load()} />}
       loading={loading && rows.length === 0}

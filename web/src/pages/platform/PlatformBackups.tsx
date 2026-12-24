@@ -349,9 +349,6 @@ export default function PlatformBackups() {
 
       {tab === 'timeline' && (
         <>
-          <p className="text-sm text-[var(--text-muted)]">
-            Need per-VM legacy jobs? <Link to="/backups" className={hubLinkClasses()}>Open classic backups UI →</Link>
-          </p>
           {fleet?.summary ? <p className="text-sm text-[var(--text-muted)]">{fleet.summary}</p> : null}
           <div className="space-y-6" id={timelineList.listId}>
             {grouped.length === 0 && !error && (

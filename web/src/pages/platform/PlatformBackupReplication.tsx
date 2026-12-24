@@ -77,9 +77,7 @@ export default function PlatformBackupReplication() {
       eyebrow="Platform"
       error={error}
       onErrorRetry={() => void load()}
-      prepend={<PlatformBackLink to="/platform/backups" label="Backup & Restore" />}
       title="Off-site backup replication"
-      subtitle="Backups copied to S3-compatible storage at another site, verified by size and SHA-256 checksum."
       icon={<Cloud className="w-6 h-6 text-[var(--text-muted)]" />}
       loading={loading && replicas.length === 0}
     >

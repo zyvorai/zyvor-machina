@@ -7,7 +7,6 @@ import { Link, useNavigate, useParams } from 'react-router'
 import { ArrowLeft, Layers, Trash2 } from 'lucide-react'
 import ConfirmDialog from '../components/ConfirmDialog'
 import FleetCloudSubNav from '../components/FleetCloudSubNav'
-import FleetCloudFooter from '../components/FleetCloudFooter'
 import PageLayout from '../components/PageLayout'
 import PageSkeleton from '../components/PageSkeleton'
 import { deleteStack, getStack, type NativeStack } from '../api/stacks'
@@ -172,7 +171,6 @@ function FleetCloudHeatDetailContent() {
           } catch (e: unknown) { toast.error(formatUserError(e)) }
         }}
       />
-      <FleetCloudFooter />
     </PageLayout>
   )
 }

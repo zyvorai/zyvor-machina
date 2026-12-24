@@ -94,7 +94,6 @@ export default function PlatformRightsizing() {
     <PlatformPageChrome
       eyebrow="Platform"
       title="VM Rightsizing"
-      subtitle="FinOps recommendations from fleet metrics"
       icon={<DollarSign className="w-6 h-6" />}
       loading={loading}
       error={error}

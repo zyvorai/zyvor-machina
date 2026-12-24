@@ -14,7 +14,6 @@ export default function PlatformLaunchpad() {
       compact
       eyebrow="Platform"
       title="Launchpad"
-      subtitle="Quick-launch shortcuts now live in Blueprints."
       icon={<Rocket className="w-6 h-6 text-[var(--text-secondary)]" />}
     >
       <div className="text-center">

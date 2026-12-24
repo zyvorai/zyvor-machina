@@ -66,9 +66,7 @@ export default function PlatformNotifications() {
       loading={loading && rows.length === 0}
       error={error}
       onErrorRetry={() => void load()}
-      prepend={<PlatformBackLink to="/platform/operations" label="Operations" />}
       title="Alerts"
-      subtitle="Notification Center — actionable alerts, not just log lines."
       icon={<Bell className="w-6 h-6 text-[var(--text-muted)]" />}
       actions={
         <>

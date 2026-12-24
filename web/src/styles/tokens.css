@@ -149,3 +149,18 @@ html.machina-clean .mission-control-page header.mc-hero.apple-hero-band { text-a
 html.machina-clean .mission-control-page header.mc-hero.apple-hero-band .apple-cta-row { justify-content: flex-start; }
 html.machina-clean .mission-control-page header.mc-hero.apple-hero-band > * { margin-inline: 0; text-align: left; }
 html.machina-clean .machine-finder-command-bar { border-bottom: 0; padding-bottom: 8px; }
+
+/* ---- Every page: the dashboard's measure, header, cards and tables ---- */
+html.machina-clean .apple-page { width: 100%; max-width: 68rem; margin-inline: auto; }
+html.machina-clean .apple-page .apple-page-header { align-items: flex-end; border: 0; padding-bottom: 4px; }
+html.machina-clean .apple-page .apple-page-header .page-title { font-size: clamp(32px, 4vw, 44px); font-weight: 700; letter-spacing: -0.025em; line-height: 1.08; }
+html.machina-clean .apple-page .page-lede { margin-top: 8px; font-size: 16px; color: var(--text-muted); }
+html.machina-clean .apple-page .nl-stat-strip { display: flex; flex-wrap: wrap; gap: 28px; }
+html.machina-clean .apple-page .nl-stat b { font-size: 24px; font-weight: 600; letter-spacing: -0.01em; color: var(--text-primary); }
+html.machina-clean .apple-page :is(.tahoe-glass-card, .apple-surface, .table-container, .card) { border-radius: 20px; border: 1px solid var(--apple-hairline); background: var(--apple-surface); box-shadow: none; }
+html.machina-clean .apple-page table th { text-transform: none; letter-spacing: 0; font-size: 13px; font-weight: 500; color: var(--text-muted); background: transparent; }
+html.machina-clean .apple-page table :is(th, td) { padding-block: 14px; }
+html.machina-clean .apple-page table tbody a { text-decoration: none; }
+html.machina-clean .apple-page table tbody a:hover { text-decoration: underline; }
+.clean-links { list-style: none; margin: 0; padding-block: 8px !important; }
+.clean-links li + li { border-top: 1px solid var(--apple-hairline); }

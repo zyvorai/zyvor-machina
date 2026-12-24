@@ -6,7 +6,6 @@ import { Link, useParams } from 'react-router'
 import { ArrowLeft, Cpu, Loader2 } from 'lucide-react'
 import { getFlavor, type NativeFlavor } from '../api/flavors'
 import FleetCloudSubNav from '../components/FleetCloudSubNav'
-import FleetCloudFooter from '../components/FleetCloudFooter'
 import PageLayout from '../components/PageLayout'
 import PageSkeleton from '../components/PageSkeleton'
 import { useToastContext } from '../contexts/ToastContext'
@@ -82,7 +81,6 @@ function FleetCloudFlavorDetailContent() {
         <div><dt className="text-xs text-[var(--text-muted)] uppercase font-sans">Disk</dt><dd className="text-[var(--text-primary)] mt-1">{flavor.disk_gib} GiB</dd></div>
       </dl>
       <Link to="/fleet-cloud/create" className="btn-primary text-sm">Create instance with this flavor</Link>
-      <FleetCloudFooter />
     </PageLayout>
   )
 }

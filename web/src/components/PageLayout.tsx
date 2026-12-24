@@ -4,12 +4,11 @@
 import type { ReactNode } from 'react'
 import ErrorBanner from './ErrorBanner'
 import PageSkeleton from './PageSkeleton'
-import { useNavGroupEyebrow } from '../hooks/useNavGroupEyebrow'
 
 type PageLayoutProps = {
   title?: string
   subtitle?: ReactNode
-  /** Quiet product line above the title (apple.com eyebrow). */
+  /** Accepted for existing callers; the clean header shows the title only. */
   eyebrow?: string
   icon?: ReactNode
   actions?: ReactNode
@@ -48,8 +47,6 @@ function ContentSpinner() {
 export default function PageLayout({
   title,
   subtitle,
-  eyebrow,
-  icon,
   actions,
   children,
   loading,
@@ -68,7 +65,6 @@ export default function PageLayout({
   className,
   contentClassName,
 }: PageLayoutProps) {
-  const navEyebrow = useNavGroupEyebrow()
   if (loading) {
     return <PageSkeleton />
   }
@@ -93,16 +89,8 @@ export default function PageLayout({
       {!hideHeader ? (
         <header className="apple-page-header">
           <div className="min-w-0 flex-1 max-w-3xl">
-            {eyebrow ?? navEyebrow ? <p className="apple-eyebrow">{eyebrow ?? navEyebrow}</p> : null}
             {/* An empty <h1> is announced as a blank heading; the shell supplies a hidden one instead. */}
-            {icon ? (
-              <div className="flex items-center gap-3">
-                <span className="shrink-0 text-[var(--text-muted)]" aria-hidden>{icon}</span>
-                {title ? <h1 className="page-title">{title}</h1> : null}
-              </div>
-            ) : title ? (
-              <h1 className="page-title">{title}</h1>
-            ) : null}
+            {title ? <h1 className="page-title">{title}</h1> : null}
             {subtitle ? <div className="page-lede">{subtitle}</div> : null}
           </div>
           {actions ? (

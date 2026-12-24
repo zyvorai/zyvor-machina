@@ -53,9 +53,7 @@ export default function PlatformVmBuilder() {
   return (
     <PlatformPageChrome
       eyebrow="Platform"
-      prepend={<PlatformBackLink to="/platform/vms" label="Virtual Machines" />}
       title="AI VM Builder"
-      subtitle="Describe workload in plain language — AI sizes CPU, memory, and FinOps estimate."
       icon={<Sparkles className="w-6 h-6 text-[var(--accent)]" />}
     >
       <MacGlassPanel title="Prompt">

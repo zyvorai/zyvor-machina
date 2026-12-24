@@ -127,9 +127,7 @@ export default function PlatformMigrationWaves() {
       eyebrow="Platform"
       error={error}
       onErrorRetry={() => void load()}
-      prepend={<PlatformBackLink to="/platform/migration" label="Migration" />}
       title="Migration waves"
-      subtitle="Plan a batch of VMs for Transiva, start them a few at a time, and track a cutover checklist."
       icon={<GitBranch className="w-6 h-6 text-[var(--text-muted)]" />}
       loading={loading && waves.length === 0}
     >

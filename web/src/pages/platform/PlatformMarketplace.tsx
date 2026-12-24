@@ -82,7 +82,6 @@ export default function PlatformMarketplace() {
       eyebrow="Platform"
       error={error}
       onErrorRetry={() => void load()}
-      prepend={<PlatformBackLink to="/platform/settings?section=integrations" label="Settings" />}
       title="Marketplace"
       subtitle={
         <span className="flex flex-col gap-1">

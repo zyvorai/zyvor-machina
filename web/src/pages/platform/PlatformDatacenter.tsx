@@ -97,7 +97,7 @@ export default function PlatformDatacenter() {
   }, [vms])
 
   return (
-    <PageLayout compact title="Datacenter" subtitle="Multi-hypervisor inventory (honest scope)">
+    <PageLayout compact title="Datacenter">
       <PlatformPageChrome
       eyebrow="Platform" loading={loading && hosts.length === 0 && vms.length === 0} error={error} onErrorRetry={reload}>
         <p className="text-sm text-[var(--text-muted)] mb-4">

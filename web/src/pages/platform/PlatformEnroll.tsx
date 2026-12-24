@@ -33,9 +33,7 @@ export default function PlatformEnroll() {
     <PlatformPageChrome
       eyebrow="Platform"
       loading={false}
-      prepend={<PlatformBackLink to="/platform/hosts" label="Hosts" />}
       title="Add a machine"
-      subtitle="One command on the new machine, and you watch it join the fleet"
       icon={<KeyRound className="w-6 h-6 text-[var(--text-muted)]" />}
       contentClassName="space-y-4"
     >

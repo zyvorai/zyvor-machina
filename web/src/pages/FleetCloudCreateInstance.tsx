@@ -11,7 +11,6 @@ import { listKeypairs, type NativeKeypair } from '../api/nativeKeypairs'
 import { useToastContext } from '../contexts/ToastContext'
 import { ChoiceCard, ChoiceCardGrid } from '../components/ChoiceCards'
 import { ArrowLeft, Cloud, Disc, Loader2, Network } from 'lucide-react'
-import FleetCloudFooter from '../components/FleetCloudFooter'
 import PageLayout from '../components/PageLayout'
 import FleetCloudSubNav from '../components/FleetCloudSubNav'
 import { formatUserError } from '../utils/apiError'
@@ -127,7 +126,6 @@ export default function FleetCloudCreateInstancePage() {
         prepend={<><FleetCloudSubNav /></>}
         eyebrow="Fleet Cloud"
         title="Create instance"
-        subtitle="Pick an image and flavor to launch a new Fleet Cloud VM."
         icon={<Cloud className="w-7 h-7 text-[var(--accent)]" />}
         contentLoading
       />
@@ -140,7 +138,6 @@ export default function FleetCloudCreateInstancePage() {
       prepend={<><FleetCloudSubNav /></>}
       eyebrow="Fleet Cloud"
       title="Create instance"
-      subtitle="Pick an image and flavor to launch a new Fleet Cloud VM."
       icon={<Cloud className="w-7 h-7 text-[var(--accent)]" />}
       actions={
         <div className="flex items-center gap-3">
@@ -334,7 +331,6 @@ export default function FleetCloudCreateInstancePage() {
         )}
       </div>
 
-      <FleetCloudFooter />
     </PageLayout>
   )
 }

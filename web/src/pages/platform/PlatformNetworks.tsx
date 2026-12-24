@@ -12,7 +12,6 @@ import PageSkeleton from '../../components/PageSkeleton'
 import PlatformEmptyState from '../../components/platform/PlatformEmptyState'
 import { TahoeListEmpty, TahoeTableWrap, TahoeToolbar } from '../../components/platform/tahoe/TahoeListKit'
 import NetworkCreateWizard from '../../components/platform/NetworkCreateWizard'
-import FleetSettingsPane from '../../components/platform/FleetSettingsPane'
 import MachinaNetworkLens from '../../components/ai/MachinaNetworkLens'
 import {
   MacGlassPanel,
@@ -278,7 +277,6 @@ export default function PlatformNetworks() {
       eyebrow="Platform"
       error={error}
       onErrorRetry={() => void load(false)}
-      prepend={<PlatformBackLink to="/platform/infrastructure" label="Infrastructure" />}
       title="Networks"
       subtitle={
         <span className="flex flex-col gap-1">
@@ -704,7 +702,6 @@ export default function PlatformNetworks() {
           </div>
         )}
       </MacSheet>
-      {tab === 'networks' && <FleetSettingsPane kind="network" />}
       <ConfirmDialog
         open={confirmDeleteNetwork !== null}
         title="Remove Network"

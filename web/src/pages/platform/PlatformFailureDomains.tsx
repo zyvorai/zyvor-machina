@@ -44,9 +44,7 @@ export default function PlatformFailureDomains() {
       eyebrow="Platform"
       error={error}
       onErrorRetry={() => void load()}
-      prepend={<PlatformBackLink to="/platform/operations" label="Operations" />}
       title="Failure domains"
-      subtitle="Racks (site + rack labels) and whether HA could re-home each one if it were lost."
       icon={<Layers className="w-6 h-6 text-[var(--text-muted)]" />}
       loading={loading && report === null}
     >

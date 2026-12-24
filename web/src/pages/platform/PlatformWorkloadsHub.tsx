@@ -18,7 +18,6 @@ export default function PlatformWorkloadsHub() {
     <PlatformPageChrome
       eyebrow="Platform"
       title="Workloads"
-      subtitle="Virtual machines, templates, and containerized workloads"
       icon={<LayoutGrid className="w-6 h-6 text-[var(--text-muted)]" />}
     >
       <AppleDestinationList items={DESTINATIONS} />

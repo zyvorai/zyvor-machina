@@ -16,7 +16,6 @@ export default function PlatformNotFound() {
       compact
       eyebrow="Platform"
       title="Route not found"
-      subtitle="This platform route does not exist or the session may have expired."
       icon={<AlertTriangle className="w-6 h-6 text-amber-400" />}
       contentClassName="mission-control-page"
     >

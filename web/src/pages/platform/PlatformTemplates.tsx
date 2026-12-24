@@ -288,7 +288,6 @@ export default function PlatformTemplates() {
       error={error}
       onErrorRetry={() => void load(false)}
       loading={loading && rows.length === 0}
-      prepend={<PlatformBackLink to="/platform/workloads" label="Workloads" />}
       title="Templates"
       subtitle={
         <span className="flex flex-col gap-1">

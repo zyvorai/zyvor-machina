@@ -104,7 +104,6 @@ export default function ImportVMPage() {
       eyebrow="Hypervisor"
       className="max-w-3xl mx-auto"
       title="Import guest VM"
-      subtitle="Bring a disk image onto this hypervisor host and define a libvirt domain—useful for bare-metal lab or worker pools before optional KubeVirt migration."
       icon={<Upload className="w-6 h-6 text-[var(--accent)]" />}
       actions={
         <Link to="/vms" className="p-2 hover:bg-[var(--surface-hover)] rounded transition" aria-label="Back"><ArrowLeft className="w-5 h-5" /></Link>

@@ -128,7 +128,6 @@ export default function PlatformIncidentCommander() {
     <PlatformPageChrome
       eyebrow="Platform"
       title="Incidents"
-      subtitle="Correlated war room for infrastructure outages"
       icon={<Siren className="w-6 h-6" />}
       loading={loading}
       error={error}

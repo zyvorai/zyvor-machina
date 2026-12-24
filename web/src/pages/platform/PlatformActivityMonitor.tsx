@@ -62,20 +62,12 @@ export default function PlatformActivityMonitor() {
       eyebrow="Platform"
       error={error}
       onErrorRetry={() => void load()}
-      prepend={<PlatformBackLink to="/platform/operations" label="Operations" />}
       title="Monitoring"
-      subtitle="Fleet-wide CPU, memory, and Linux PSI — for your hypervisors."
       icon={<Activity className="w-6 h-6 text-[var(--text-muted)]" />}
       actions={<PlatformRefreshButton onClick={() => void load()} />}
       contentLoading={loading && !data}
       contentClassName="space-y-4"
     >
-      <div className="flex flex-wrap gap-3 text-xs">
-        <Link to="/platform/placement" className={hubLinkClasses()}>HA status & fence events →</Link>
-        <Link to="/platform/developer" className={hubLinkClasses()}>Developer SDK →</Link>
-        <Link to="/platform/reports?tab=runbooks" className={hubLinkClasses()}>Ops runbooks →</Link>
-        <Link to="/platform/settings?section=integrations" className={hubLinkClasses()}>Classic tools →</Link>
-      </div>
       {data && <p className="text-sm text-[var(--text-muted)]">{data.summary}</p>}
 
       <DetailTabs

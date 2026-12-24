@@ -6,7 +6,6 @@ import { Link } from 'react-router'
 import { isSleeping, listVms, rebootVm, sleepVm, startVm, stopVm, vmDisplayStatus, wakeVm, type NativeVm } from '../api/nativeVms'
 import { useToastContext } from '../contexts/ToastContext'
 import { Play, Square, RotateCcw, RefreshCw, Cloud, Plus, Moon, Sun } from 'lucide-react'
-import FleetCloudFooter from '../components/FleetCloudFooter'
 import FleetCloudSubNav from '../components/FleetCloudSubNav'
 import EmptyState from '../components/EmptyState'
 import PageLayout from '../components/PageLayout'
@@ -277,7 +276,6 @@ function FleetCloudInstancesContent() {
         <ExpandableToggle expanded={instanceList.expanded} hidden={instanceList.hidden} listId={instanceList.listId} onToggle={instanceList.toggle} noun="instances" />
       )}
 
-      <FleetCloudFooter />
       <ConfirmDialog
         open={pendingAction !== null}
         variant="warning"
