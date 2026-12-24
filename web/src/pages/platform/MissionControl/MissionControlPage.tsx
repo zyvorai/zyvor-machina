@@ -68,8 +68,9 @@ export default function MissionControlPage() {
       <div className="mission-control-root apple-story-stack w-full" data-testid="mission-control-page">
         {state.error && (
           <div className="apple-section apple-section--tight space-y-3">
+            {/* One Retry for the page: the Machines panel below owns it, so the failure is never
+                offered two buttons that do the same thing. */}
             <StructuredErrorBanner error={{ message: state.error }} />
-            <button type="button" className="btn-secondary text-sm" onClick={() => void state.load()}>Retry</button>
           </div>
         )}
 

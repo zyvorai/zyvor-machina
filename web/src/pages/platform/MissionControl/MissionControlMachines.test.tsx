@@ -44,6 +44,6 @@ describe('MissionControlMachines', () => {
   it('offers a retry when the controller is unreachable', () => {
     show({ hosts: [], error: 'down' })
     expect(screen.getByText('Control plane unreachable')).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'Retry inventory' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Retry' })).toBeTruthy()
   })
 })

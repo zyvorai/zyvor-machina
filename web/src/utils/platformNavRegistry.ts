@@ -11,6 +11,8 @@ import { platformPageLabel } from './platformDesktopTabs'
 import { hubHrefForTier } from './platformHubLinks'
 import { integrationNavItems } from './platformIntegrationsNav'
 import { sidebarForTier } from './platformNavFilter'
+import { menubarProductGroupsForTier } from './platformMacMenus'
+import { legacyNames, relabel } from './navLabels'
 import type { PlatformInfo } from '../api/system'
 
 export type ContextNavItem = {
@@ -32,6 +34,8 @@ export type SpotlightNavEntry = {
   zone: string
   description?: string
   kind: 'hub' | 'destination'
+  /** Former names, matched by search but never shown. */
+  aliases?: string[]
 }
 
 type DesktopHubId = 'infrastructure' | 'workloads' | 'operations' | 'administration' | 'security'
@@ -74,7 +78,7 @@ const SETTINGS_ENTRIES: SettingsNavEntry[] = [
   // Support / About live in the top menubar Help menu — not the Settings side rail.
 ]
 
-const SECURITY_ITEMS: ContextNavItem[] = [
+const SECURITY_ITEMS: ContextNavItem[] = relabel([
   { to: '/platform/soc', label: 'SOC' },
   { to: '/platform/zeus/security', label: 'Security Center' },
   { to: '/platform/zeus/security/firewall', label: 'Firewall' },
@@ -90,9 +94,9 @@ const SECURITY_ITEMS: ContextNavItem[] = [
   { to: '/platform/zyra/security/enforcement', label: 'Enforcement' },
   { to: '/platform/zyra/security/native-bpf', label: 'Native eBPF' },
   { to: '/platform/zyra/security/network-policies', label: 'VM Network Policies' },
-]
+])
 
-const INFRASTRUCTURE_ITEMS: ContextNavItem[] = [
+const INFRASTRUCTURE_ITEMS: ContextNavItem[] = relabel([
   { to: '/platform/infrastructure', label: 'Overview' },
   { to: '/platform/datacenter', label: 'Clusters' },
   { to: '/platform/hosts', label: 'Hosts' },
@@ -103,24 +107,24 @@ const INFRASTRUCTURE_ITEMS: ContextNavItem[] = [
   { to: '/platform/content', label: 'Images & ISOs' },
   { to: '/platform/templates', label: 'Templates' },
   { to: '/platform/cloud-init', label: 'Cloud-Init' },
-]
+])
 
-const WORKLOADS_ITEMS: ContextNavItem[] = [
+const WORKLOADS_ITEMS: ContextNavItem[] = relabel([
   { to: '/platform/workloads', label: 'Overview' },
   { to: '/platform/applications', label: 'Applications' },
   { to: '/platform/vms', label: 'Virtual Machines' },
   { to: '/k8s/workloads', label: 'Kubernetes Workloads' },
-]
+])
 
-const ADMINISTRATION_ITEMS: ContextNavItem[] = [
+const ADMINISTRATION_ITEMS: ContextNavItem[] = relabel([
   { to: '/platform/administration', label: 'Overview' },
   { to: '/platform/users', label: 'Users' },
   { to: '/platform/projects', label: 'Projects' },
   { to: '/platform/policy', label: 'Policies' },
   { to: '/platform/settings?section=integrations', label: 'Integrations' },
-]
+])
 
-const OPERATIONS_ITEMS: ContextNavItem[] = [
+const OPERATIONS_ITEMS: ContextNavItem[] = relabel([
   { to: '/platform/operations', label: 'Overview' },
   { to: '/platform/activity', label: 'Monitoring' },
   { to: '/platform/events', label: 'Events' },
@@ -139,9 +143,9 @@ const OPERATIONS_ITEMS: ContextNavItem[] = [
   { to: '/platform/observability', label: 'Observability' },
   { to: '/platform/recommendations', label: 'Recommendations' },
   { to: '/platform/blueprints', label: 'Shortcuts' },
-]
+])
 
-const ZEUS_ITEMS: ContextNavItem[] = [
+const ZEUS_ITEMS: ContextNavItem[] = relabel([
   { to: '/platform/zyra', label: 'Overview' },
   { to: '/platform/zyra?tab=fleet', label: 'Fleet AI' },
   { to: '/platform/zyra?tab=services', label: 'Services' },
@@ -149,7 +153,7 @@ const ZEUS_ITEMS: ContextNavItem[] = [
   { to: '/platform/zyra?tab=knowledge', label: 'Knowledge' },
   { to: '/platform/zyra?tab=baremetal', label: 'Bare Metal' },
   { to: '/platform/zeus/security', label: 'Security Center' },
-]
+])
 
 /** Hub launchpads — deep routes live inside these pages, not as duplicate chrome. */
 export const DESKTOP_HUB_TILES: DesktopHubTile[] = [
@@ -171,7 +175,7 @@ export const DESKTOP_HUB_TILES: DesktopHubTile[] = [
     id: 'operations',
     label: 'Operations',
     href: '/platform/operations',
-    description: 'Monitoring, events, backups, and upgrades',
+    description: 'Monitoring, events, backups, and software updates',
     zone: 'Platform',
   },
   {
@@ -294,7 +298,7 @@ const HUB_DEFINITIONS: ContextDefinition[] = [
   {
     id: 'finder',
     match: (p) => p.startsWith('/platform/vms'),
-    appLabel: 'Finder',
+    appLabel: 'Virtual Machines',
     appIcon: Monitor,
     hubPath: '/platform/vms',
     items: [{ to: '/platform/vms', label: 'Virtual Machines' }],
@@ -306,8 +310,8 @@ const HUB_DEFINITIONS: ContextDefinition[] = [
     appIcon: Server,
     hubPath: '/platform/hosts',
     items: [
-      { to: '/platform/hosts', label: 'Machines' },
-      { to: '/platform/vms?lens=topology', label: 'Topology lens' },
+      { to: '/platform/hosts', label: 'Hosts' },
+      { to: '/platform/vms?lens=topology', label: 'Topology View' },
       { to: '/platform/enroll', label: 'Add Host' },
     ],
   },
@@ -543,6 +547,8 @@ export function spotlightZoneOrder(): string[] {
     'Favorites',
     'Fleet',
     'Platform',
+    'Fleet Cloud',
+    'This Host',
     'Connected platforms',
   ]
 }
@@ -569,7 +575,8 @@ export function spotlightEntriesForTier(tier: PlatformDesktopTier, info: Platfor
   const push = (entry: SpotlightNavEntry) => {
     if (seen.has(entry.path)) return
     seen.add(entry.path)
-    entries.push(entry)
+    const aliases = legacyNames(entry.path)
+    entries.push(aliases.length > 0 ? { ...entry, aliases } : entry)
   }
 
   for (const hub of DESKTOP_HUB_TILES) {
@@ -611,6 +618,23 @@ export function spotlightEntriesForTier(tier: PlatformDesktopTier, info: Platfor
         zone: section.label,
         kind: 'destination',
       })
+    }
+  }
+
+  // Fleet Cloud and the single host's own pages: reachable from the menus, so searchable too.
+  for (const group of menubarProductGroupsForTier(tier, integrationNavItems(info))) {
+    if (group.id !== 'cloud' && group.id !== 'host') continue
+    for (const section of group.sections) {
+      for (const item of section.items) {
+        push({
+          id: `nav-${item.to}`,
+          label: item.label,
+          path: item.to,
+          zone: group.compact,
+          description: section.label,
+          kind: 'destination',
+        })
+      }
     }
   }
 

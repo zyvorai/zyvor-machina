@@ -113,11 +113,24 @@
   transform: scaleX(0);
   transition: transform 0.25s var(--nl-ease, cubic-bezier(0.28, 0.11, 0.32, 1));
 }
-.gnb-nav-item[aria-current='true'] {
+.gnb-nav-item[aria-current='true'],
+.gnb-nav-item[aria-current='page'] {
   color: var(--text-primary);
 }
-.gnb-nav-item[aria-current='true']::after {
+.gnb-nav-item[aria-current='true']::after,
+.gnb-nav-item[aria-current='page']::after {
   transform: scaleX(1);
+}
+/* Keyboard focus is always visible on the bar, the menus and the phone sheet. */
+.gnb-nav-item:focus-visible,
+.gnb-icon-btn:focus-visible,
+.gnb-flyout-link:focus-visible,
+.gnb-sheet-link:focus-visible,
+.gnb-sheet-group > summary:focus-visible,
+.gnb-chapter-link:focus-visible {
+  outline: 2px solid var(--apple-link, #0066cc);
+  outline-offset: -2px;
+  border-radius: 0.5rem;
 }
 .gnb-right {
   display: flex;
@@ -374,8 +387,8 @@ html.dark .gnb-tasks {
 }
 
 /* ── responsive ── */
-/* Below 1025px the group buttons are replaced by the burger, which opens .gnb-sheet. */
-@media (max-width: 1024px) {
+/* Below 1220px the nine group buttons no longer fit beside the controls, so the burger opens .gnb-sheet. */
+@media (max-width: 1219px) {
   .gnb-nav {
     display: none;
   }
@@ -489,6 +502,7 @@ html.dark .gnb-tasks {
   border-bottom: 1px solid var(--apple-hairline);
 }
 .gnb-sheet-link.active,
+.gnb-sheet-link[aria-current='page'],
 .gnb-sheet-link.is-active {
   color: var(--apple-link, #0066cc);
 }
@@ -540,20 +554,24 @@ html.dark .gnb-tasks {
   border-top: 1px solid var(--apple-hairline);
 }
 
-/* ── Mid widths (1025–1279px): the nav, brand and controls share one row ── */
-@media (min-width: 1025px) and (max-width: 1279px) {
+/* ── Mid widths (1220–1599px): the nav, brand and controls share one row, so spacing tightens ── */
+@media (min-width: 1220px) and (max-width: 1599px) {
+  .gnb-nav-item { padding: 0 0.5rem; }
+  .gnb-nav-item::after { left: 0.5rem; right: 0.5rem; }
+  /* "Live" collapses to its dot (the text stays in the DOM for assistive tech). */
+  .gnb-live { font-size: 0; padding: 0 0.375rem; }
+  .gnb-avatar { display: none; }
+}
+@media (min-width: 1220px) and (max-width: 1279px) {
+  .gnb-nav-item { padding: 0 0.4375rem; }
+  .gnb-nav-item::after { left: 0.4375rem; right: 0.4375rem; }
+  /* Same icon-only "New VM" the phone uses; the text stays in the DOM for assistive tech. */
+  .gnb-new-vm { font-size: 0; width: 40px; height: 40px; padding: 0; justify-content: center; }
   .gnb-tasks {
     max-width: 7rem;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-  }
-}
-@media (min-width: 1025px) and (max-width: 1119px) {
-  /* "Live" collapses to its dot (the text stays in the DOM for assistive tech). */
-  .gnb-live {
-    font-size: 0;
-    padding: 0 0.375rem;
   }
 }
 

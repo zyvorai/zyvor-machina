@@ -247,16 +247,16 @@ html.light-theme .btn-secondary:hover:not(:disabled) {
   }
   .gnb-new-vm {
     font-size: 0;
-    width: 36px;
-    height: 36px;
+    width: 40px;
+    height: 40px;
     padding: 0;
     margin-left: 0;
     justify-content: center;
     border-radius: 999px;
   }
   .gnb-icon-btn {
-    width: 36px;
-    height: 36px;
+    width: 40px;
+    height: 40px;
   }
   /* Sign out is also in the Machina menu, so the standalone icon is a duplicate here, and it is
      the 16px that pushed the cluster past the screen edge. */
@@ -264,14 +264,15 @@ html.light-theme .btn-secondary:hover:not(:disabled) {
     display: none;
   }
   .gnb-brand-mark {
-    min-width: 36px;
-    min-height: 36px;
+    min-width: 40px;
+    min-height: 40px;
     display: grid;
     place-items: center;
   }
-  .gnb-right button[aria-label='Control Center'] {
-    min-width: 36px;
-    min-height: 36px;
+  /* The attribute selectors outrank `main button.text-sm`, which would otherwise hold this at 36px. */
+  html .gnb-right button[aria-label='Control Center'][aria-haspopup][aria-expanded] {
+    min-width: 40px;
+    min-height: 40px;
     justify-content: center;
   }
   .gnb-tasks {

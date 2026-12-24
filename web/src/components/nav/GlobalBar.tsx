@@ -43,6 +43,9 @@ export default function GlobalBar({ onBurger, needsAttention = 0 }: { onBurger: 
   // Horizontal centre (px) of the trigger that opened the flyout, so the panel sits under it like Netra's.
   const [flyoutX, setFlyoutX] = useState<number | null>(null)
   const closeTimer = useRef<number | null>(null)
+  const triggerEls = useRef<Record<string, HTMLElement | null>>({})
+  const openGroupRef = useRef<string | null>(null)
+  openGroupRef.current = openGroup
 
   const facts = useNavFacts()
   const groups = useMemo(
@@ -70,7 +73,12 @@ export default function GlobalBar({ onBurger, needsAttention = 0 }: { onBurger: 
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpenGroup(null)
+      if (e.key !== 'Escape') return
+      const id = openGroupRef.current
+      if (!id) return
+      setOpenGroup(null)
+      // Give focus back to what opened the menu so keyboard users do not lose their place.
+      triggerEls.current[id]?.focus()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -96,9 +104,16 @@ export default function GlobalBar({ onBurger, needsAttention = 0 }: { onBurger: 
 
   return (
     <>
-      <header className="gnb-bar" onMouseLeave={scheduleClose}>
+      <header
+        className="gnb-bar"
+        onMouseLeave={scheduleClose}
+        onBlur={(e) => {
+          // Tabbing out of the bar and its open menu closes the menu.
+          if (openGroup && !e.currentTarget.contains(e.relatedTarget as Node | null)) setOpenGroup(null)
+        }}
+      >
         <div className="gnb-bar-inner">
-          <button type="button" className="gnb-icon-btn gnb-burger" aria-label="Menu" onClick={onBurger}>
+          <button type="button" className="gnb-icon-btn gnb-burger" aria-label="Open navigation menu" onClick={onBurger}>
             <span className="gnb-burger-lines" aria-hidden />
           </button>
 
@@ -121,7 +136,7 @@ export default function GlobalBar({ onBurger, needsAttention = 0 }: { onBurger: 
               <PlatformMacMenuItem label="Keyboard shortcuts" onClick={() => { dispatchOpenHelp('shortcuts'); setOpenGroup(null) }} />
               <PlatformMacMenuItem label="Settings…" shortcut="⌘," onClick={() => { navigate('/platform/settings'); setOpenGroup(null) }} />
               <div className="my-1 border-t border-[var(--apple-hairline)]" />
-              <PlatformMacMenuItem label="Overview" shortcut="F3" onClick={() => { dispatchOpenMissionControl(); setOpenGroup(null) }} />
+              <PlatformMacMenuItem label="Fleet Map" shortcut="F3" onClick={() => { dispatchOpenMissionControl(); setOpenGroup(null) }} />
               <div className="my-1 border-t border-[var(--apple-hairline)]" />
               <PlatformMacMenuItem label={PLATFORM_DESKTOP_TIER_LABELS.normal} checked={tier === 'normal'} onClick={() => pickTier('normal')} />
               <PlatformMacMenuItem label={PLATFORM_DESKTOP_TIER_LABELS.power} checked={tier === 'power'} onClick={() => pickTier('power')} />
@@ -137,7 +152,7 @@ export default function GlobalBar({ onBurger, needsAttention = 0 }: { onBurger: 
             <Link
               to="/platform/vms"
               className="gnb-nav-item gnb-nav-link"
-              aria-current={location.pathname === '/platform/vms' || location.pathname.startsWith('/platform/hosts/finder') ? 'true' : undefined}
+              aria-current={location.pathname === '/platform/vms' || location.pathname.startsWith('/platform/hosts/finder') ? 'page' : undefined}
               onMouseEnter={() => setOpenGroup(null)}
             >
               Virtual Machines
@@ -147,11 +162,21 @@ export default function GlobalBar({ onBurger, needsAttention = 0 }: { onBurger: 
               <button
                 key={group.id}
                 type="button"
+                ref={(el) => { triggerEls.current[group.id] = el }}
                 className="gnb-nav-item"
                 aria-current={group.sections.some((sec) => sec.items.some((item) => item.to !== '/platform/vms' && navItemActive({ to: item.to, label: item.label, icon: null }, location.pathname, location.search))) ? 'true' : undefined}
+                aria-haspopup="true"
                 aria-expanded={openGroup === group.id}
+                aria-controls={openGroup === group.id ? `gnb-flyout-${group.id}` : undefined}
                 onMouseEnter={(e) => enter(group.id, e.currentTarget)}
-                onFocus={(e) => enter(group.id, e.currentTarget)}
+                // Opening on focus would open a menu for every Tab stop along the bar, so keyboard users
+                // open one with Enter/Space (click) or ArrowDown, which also moves into the menu.
+                onKeyDown={(e) => {
+                  if (e.key !== 'ArrowDown') return
+                  e.preventDefault()
+                  enter(group.id, e.currentTarget)
+                  window.setTimeout(() => document.querySelector<HTMLElement>(`#gnb-flyout-${group.id} .gnb-flyout-link`)?.focus(), 0)
+                }}
                 // Just open, don't toggle: `onMouseEnter` already opens the flyout as the pointer
                 // arrives, so a real click's toggle would immediately close what hover just opened
                 // — a mouse user could never click-open a group. Closing already has its own paths
@@ -174,7 +199,7 @@ export default function GlobalBar({ onBurger, needsAttention = 0 }: { onBurger: 
                 <i />{desktop.failed_tasks_24h} failed task{desktop.failed_tasks_24h === 1 ? '' : 's'}
               </Link>
             ) : null}
-            <button type="button" className="gnb-icon-btn" aria-label="Search" title="Search  ⌘K" onClick={() => dispatchOpenSpotlight()}>
+            <button type="button" className="gnb-icon-btn" aria-label="Search" title="Search  ⌘K" aria-keyshortcuts="Meta+K Control+K" onClick={() => dispatchOpenSpotlight()}>
               <Search size={17} />
             </button>
             <PlatformControlCenter />
@@ -238,12 +263,29 @@ function GlobalBarFlyout({
   onNavigate: (to: string) => void
 }) {
   return (
-    <div className="gnb-flyout" onMouseEnter={onEnter} onMouseLeave={onLeave} style={flyoutStyle(anchorX, group.sections.length)}>
+    <div
+      id={`gnb-flyout-${group.id}`}
+      className="gnb-flyout"
+      role="group"
+      aria-label={`${group.compact} menu`}
+      onMouseEnter={onEnter}
+      onMouseLeave={onLeave}
+      onKeyDown={(e) => {
+        if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return
+        const links = Array.from(e.currentTarget.querySelectorAll<HTMLElement>('.gnb-flyout-link'))
+        if (links.length === 0) return
+        e.preventDefault()
+        const i = links.indexOf(document.activeElement as HTMLElement)
+        const next = e.key === 'Home' ? 0 : e.key === 'End' ? links.length - 1 : e.key === 'ArrowDown' ? (i + 1) % links.length : (i - 1 + links.length) % links.length
+        links[next]?.focus()
+      }}
+      style={flyoutStyle(anchorX, group.sections.length)}
+    >
       <div className="gnb-flyout-inner">
         <div className="gnb-flyout-sections">
           {group.sections.map((section, i) => (
-            <div className="gnb-flyout-section" key={section.label || `${group.id}-${i}`}>
-              {section.label ? <p className="gnb-flyout-section-label">{section.label}</p> : null}
+            <div className="gnb-flyout-section" key={section.label || `${group.id}-${i}`} role="group" aria-label={section.label || undefined}>
+              {section.label ? <p className="gnb-flyout-section-label" aria-hidden>{section.label}</p> : null}
               <div className="gnb-flyout-list">
                 {section.items.map((item) => {
                   const active = navItemActive({ to: item.to, label: item.label, icon: null }, pathname, search)
@@ -253,6 +295,7 @@ function GlobalBarFlyout({
                       type="button"
                       className={`gnb-flyout-link ${active ? 'gnb-flyout-link-active' : ''}`}
                       data-to={item.to}
+                      aria-current={active ? 'page' : undefined}
                       onClick={() => onNavigate(item.to)}
                     >
                       <span className="gnb-flyout-label">{item.label}</span>

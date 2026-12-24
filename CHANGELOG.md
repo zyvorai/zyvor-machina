@@ -8,6 +8,22 @@
   The customer PDF, client-deck and guide generators were removed with the pages they built.
   `scripts/check-doc-links.py` now also fails on any `docs/` path that no longer exists. Mentions of `docs/` files
   in older entries below refer to pages that are no longer in the tree (they remain in git history).
+- **Clearer menus.** The top bar is now grouped by what you are doing: Workloads, Infrastructure, Fleet Cloud, Operations,
+  Security, Zyra AI, Administration and This Host (the pages for the single host the daemon runs on). The abbreviated
+  "Infra", "Ops", "Secure", "Admin" and the catch-all "More" are gone; Fleet Cloud and Zyra have their own menus, and
+  the pages that used to be reachable only from hub pages (High Availability, Kubernetes Clusters, Desktop Pools, Backup
+  Replication, Incidents, Approvals, Rightsizing, Marketplace and others) are listed. Menus are split into labelled sections,
+  rarely used items sit under "Advanced" in Administration.
+- **One name per page.** A page now has the same name in the menus, the section bar, the Fleet Cloud tabs, the palette and
+  the browser title (for example "Software Updates" was "Upgrades", "Maintenance" and "Software Update"; "Event Log" was
+  "Events" and "Console"; "Blueprints" was also "Shortcuts"; "Virtual Machines" was also "Finder"). The old names still
+  find the page in search. No URL changed; `/platform/security`, `/platform/ai`, `/platform/cloud`, `/platform/updates`,
+  `/platform/finder`, `/platform/capacity` and `/platform/firewall` now redirect to the page they name.
+- **Navigation usability.** Menu groups on the phone sheet remember whether you left them open. The bar menus open with
+  Enter or the Down arrow, move with the arrow keys, close with Escape and return focus to where you were, and no longer
+  open on mere focus. Active pages are marked `aria-current`. Tap targets in the top bar are 40px on phones, and the
+  burger replaces the bar below 1220px so nine groups never overlap the controls. The dashboard shows one Retry for a
+  failed control plane instead of two.
 
 ## v0.5.3 — 2026-12-16
 

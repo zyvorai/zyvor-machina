@@ -8,10 +8,11 @@ describe('menubarProductGroupsForTier', () => {
   it('exposes Zeus-style product menus with full catalogs on normal', () => {
     const groups = menubarProductGroupsForTier('normal')
     const labels = groups.map((g) => g.compact)
-    expect(labels).toEqual(expect.arrayContaining(['Workloads', 'Infra', 'Ops', 'Secure', 'Admin', 'More']))
+    expect(labels).toEqual(expect.arrayContaining(['Workloads', 'Infrastructure', 'Fleet Cloud', 'Operations', 'Security', 'Zyra AI', 'Administration', 'This Host']))
     const flat = groups.flatMap((g) => g.sections.flatMap((s) => s.items))
     expect(flat.length).toBeGreaterThan(40)
-    expect(flat.some((i) => i.to === '/platform/vms')).toBe(true)
+    // Virtual Machines is the bar's own link, so it is not repeated inside a menu.
+    expect(flat.some((i) => i.to === '/platform/vms')).toBe(false)
     expect(flat.some((i) => i.to === '/vms')).toBe(true)
     expect(flat.some((i) => i.to === '/platform/zeus/security')).toBe(true)
   })
@@ -33,12 +34,33 @@ describe('menubarProductGroupsForTier', () => {
     expect(new Set(paths).size).toBe(paths.length)
   })
 
-  it('puts leftover Host / Fleet destinations under More', () => {
+  it('gives Fleet Cloud, Zyra and the single host their own menus instead of a catch-all', () => {
     const groups = menubarProductGroupsForTier('normal')
-    const more = groups.find((g) => g.id === 'more')
-    expect(more).toBeTruthy()
-    const morePaths = more!.sections.flatMap((s) => s.items.map((i) => i.to))
-    expect(morePaths).toEqual(expect.arrayContaining(['/platform/zyra', '/fleet-cloud', '/platform']))
+    expect(groups.find((g) => g.id === 'more')).toBeUndefined()
+    const pathsOf = (id: string) => groups.find((g) => g.id === id)!.sections.flatMap((s) => s.items.map((i) => i.to))
+    expect(pathsOf('cloud')).toEqual(expect.arrayContaining(['/fleet-cloud', '/fleet-cloud/instances', '/fleet-cloud/volumes']))
+    expect(pathsOf('zyra')).toEqual(expect.arrayContaining(['/platform/zyra', '/platform/zyra/configure', '/platform/ai-providers']))
+    expect(pathsOf('host')).toEqual(expect.arrayContaining(['/', '/node', '/logs', '/audit']))
+  })
+
+  it('lists the pages that used to be reachable only from hub pages', () => {
+    const paths = menubarProductGroupsForTier('normal').flatMap((g) => g.sections.flatMap((s) => s.items.map((i) => i.to)))
+    for (const p of ['/platform/ha', '/platform/k8s-clusters', '/platform/desktop-pools', '/platform/backup-replication', '/platform/zyra/incidents', '/platform/marketplace']) {
+      expect(paths, p).toContain(p)
+    }
+  })
+
+  it('puts rarely used administration items under an Advanced section', () => {
+    const admin = menubarProductGroupsForTier('advanced').find((g) => g.id === 'admin')!
+    const advanced = admin.sections.find((s) => s.label === 'Advanced')!
+    expect(advanced.items.map((i) => i.to)).toEqual(expect.arrayContaining(['/platform/enterprise', '/platform/developer']))
+    const normalAdvanced = menubarProductGroupsForTier('normal').find((g) => g.id === 'admin')!.sections.find((s) => s.label === 'Advanced')!
+    expect(normalAdvanced.items.map((i) => i.to)).not.toContain('/platform/developer')
+  })
+
+  it('has no abbreviated bar labels', () => {
+    const labels = menubarProductGroupsForTier('normal').map((g) => g.compact)
+    for (const old of ['Infra', 'Ops', 'Secure', 'Admin', 'More']) expect(labels).not.toContain(old)
   })
 })
 
@@ -47,7 +69,7 @@ describe('macMenuSectionsForTier', () => {
     const sections = macMenuSectionsForTier('normal')
     const labels = sections.map((s) => s.label)
     expect(labels).toContain('Workloads')
-    expect(labels).toContain('Infra')
+    expect(labels).toContain('Infrastructure')
   })
 
   it('flattenMacMenuForTier matches section item count', () => {
