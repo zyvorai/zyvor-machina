@@ -26,6 +26,8 @@ export default function HostDashboard({ onCreateVm }: { onCreateVm: () => void }
   const { vms, node, stats, error } = useHostData()
   const running = vms?.filter(isRunning).length ?? 0
   const title = error ? 'This host is not answering.' : vms === null ? 'Connecting…' : vms.length === 0 ? 'Ready for your first machine.' : `${running} of ${vms.length} running.`
+  // libvirt reports cores per socket and threads per core, so the total is the product.
+  const cpus = node ? (node.cpu_sockets || 1) * (node.cpu_cores || 1) * (node.cpu_threads || 1) : 0
   const gib = (mb: number) => Math.round(mb / 1024)
 
   return (
@@ -41,7 +43,7 @@ export default function HostDashboard({ onCreateVm }: { onCreateVm: () => void }
       <section className="clean-card">
         <h2>Capacity</h2>
         <div className="clean-rings">
-          <Ring label="CPU" percent={stats?.cpu_percent ?? null} detail={node ? `${node.cpu_threads} threads` : ''} />
+          <Ring label="CPU" percent={stats?.cpu_percent ?? null} detail={cpus ? `${cpus} CPUs` : ''} />
           <Ring label="Memory" percent={stats?.memory_percent ?? null} detail={stats ? `${gib(stats.memory_used_mb)} of ${gib(stats.memory_total_mb)} GB` : ''} />
           <Ring label="Storage" percent={stats?.disk_percent ?? null} detail={stats ? `${Math.round(stats.disk_used_gb)} of ${Math.round(stats.disk_total_gb)} GB` : ''} />
         </div>
