@@ -180,8 +180,7 @@ export function useMachineFinder() {
   const setLens = useCallback(
     (next: MachineFinderLens) => {
       const p = new URLSearchParams(searchParams)
-      if (next === 'table') p.delete('lens')
-      else p.set('lens', next)
+      p.set('lens', next)
       setSearchParams(p, { replace: true })
     },
     [searchParams, setSearchParams],
@@ -281,6 +280,7 @@ export function useMachineFinder() {
     if (vms.some((v) => v.id === vmParamId)) setSelectedVmId(vmParamId)
     const next = new URLSearchParams(searchParams)
     next.delete('vm')
+    if (!next.has('lens')) next.set('lens', 'table')
     setSearchParams(next, { replace: true })
   }, [vmParamId, vms, lens, searchParams, setSearchParams])
 
@@ -315,6 +315,7 @@ export function useMachineFinder() {
     setWizardOpen(true)
     const next = new URLSearchParams(searchParams)
     next.delete('create')
+    next.set('lens', 'table') // stay in the full view, where the wizard lives
     next.delete('os')
     next.delete('size')
     next.delete('network')

@@ -165,3 +165,18 @@ html.machina-clean .apple-page table tbody a:hover { text-decoration: underline;
 .clean-links { list-style: none; margin: 0; padding-block: 8px !important; }
 .clean-links li + li { border-top: 1px solid var(--apple-hairline); }
 html.machina-clean .apple-page a.clean-row, html.machina-clean .apple-page a.clean-row * { text-decoration: none !important; }
+.clean-notices { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 0; }
+
+/* App health tiles */
+.app-space h3 { font-size: 13px; font-weight: 500; margin: 16px 0 8px; }
+.app-tiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+.app-tile { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--apple-hairline); }
+.app-tile svg { width: 34px; height: 34px; flex: none; }
+.app-tile circle { fill: none; stroke-width: 5; }
+.app-ring-track { stroke: var(--surface-2); }
+.app-ring-value { stroke: var(--machina-vm-running); stroke-linecap: round; }
+.app-tile[data-tone='part'] .app-ring-value { stroke: var(--machina-status-warn); }
+.app-tile[data-tone='bad'] { border-color: color-mix(in srgb, var(--machina-status-warn) 55%, transparent); }
+.app-tile[data-tone='bad'] .app-ring-track { stroke: color-mix(in srgb, var(--machina-status-warn) 35%, transparent); }
+.app-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
+html.machina-clean .clean-notices a.clean-more { text-decoration: none !important; }

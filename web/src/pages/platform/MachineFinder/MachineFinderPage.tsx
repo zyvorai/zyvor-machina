@@ -1,7 +1,7 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
-import { Link } from 'react-router'
+import { Link , useSearchParams } from 'react-router'
 import {
   Camera,
   Pause,
@@ -24,6 +24,7 @@ import { useToastContext } from '../../../contexts/ToastContext'
 import { toastQueuedOperation } from '../../../utils/platformTaskToast'
 import VmPlatformSshConnectDialog from '../../../components/vm/VmPlatformSshConnectDialog'
 import HostVmList from '../../../components/clean/HostVmList'
+import FleetVmList from '../../../components/clean/FleetVmList'
 import { openQuickCreateVm } from '../../../hooks/usePlatformVmCreate'
 import { useNoController } from '../../../components/clean/useNoController'
 import MachineFinderCanvas from './MachineFinderCanvas'
@@ -38,10 +39,13 @@ import { useForceStopConfirm } from '../../../hooks/useForceStopConfirm'
 export default function MachineFinderPage() {
   // Daemon-only installs have no fleet inventory, so list this host's machines instead.
   const noController = useNoController()
-  if (noController) {
+  // A bare /platform/vms is the simple list; any folder, lens or action opens the full view.
+  const [searchParams] = useSearchParams()
+  const simple = [...searchParams.keys()].length === 0
+  if (noController || simple) {
     return (
       <PageLayout compact hideHeader>
-        <HostVmList onCreateVm={openQuickCreateVm} />
+        {noController ? <HostVmList onCreateVm={openQuickCreateVm} /> : <FleetVmList onCreateVm={openQuickCreateVm} />}
       </PageLayout>
     )
   }

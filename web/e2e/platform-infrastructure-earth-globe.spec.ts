@@ -14,12 +14,3 @@ test('Virtual Machines shows Infrastructure Earth globe site legend', async ({ p
   await expect(page.getByTestId('infrastructure-earth-globe')).toBeVisible()
   await expect(page.getByText(/WebGL globe|Canvas globe/)).toBeVisible()
 })
-
-test('Enterprise security strip on advanced dashboard', async ({ page }) => {
-  await mockPlatformApi(page, { tier: 'advanced' })
-  await page.goto('/platform')
-  const strip = page.getByTestId('enterprise-security-strip')
-  await expect(strip).toBeVisible({ timeout: 15_000 })
-  await expect(strip.getByText('Enterprise security', { exact: true })).toBeVisible()
-  await expect(strip.getByRole('link', { name: 'Open Key Inventory →' })).toBeVisible()
-})

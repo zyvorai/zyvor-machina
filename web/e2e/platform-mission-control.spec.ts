@@ -21,7 +21,7 @@ test('mission control card opens command center', async ({ page }) => {
   // dashboard — it only ever renders from Virtual Machines, which overrides the testid to
   // "machine-finder-command-center". The Virtual Machines list fixture names this VM "web-01" (id v1).
   await mockPlatformApi(page, { tier: 'normal' })
-  await page.goto('/platform/vms')
+  await page.goto('/platform/vms?lens=table')
   await page.getByText('web-01').first().click({ timeout: 15_000 })
   await expect(page.getByTestId('machine-finder-command-center')).toBeVisible()
 })
@@ -29,6 +29,7 @@ test('mission control card opens command center', async ({ page }) => {
 test('F3 expands fleet geography on mission control', async ({ page }) => {
   await mockPlatformApi(page, { tier: 'normal' })
   await page.goto('/platform')
+  await expect(page.getByTestId('mission-control-briefing')).toBeVisible({ timeout: 15_000 })
   await page.keyboard.press('F3')
   await expect(page.getByTestId('mission-control-geography')).toBeVisible({ timeout: 10_000 })
 })
