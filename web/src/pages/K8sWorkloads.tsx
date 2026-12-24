@@ -1,6 +1,7 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
+import AppHealth from '../components/clean/AppHealth'
 import K8sNotSetUp from '../components/K8sNotSetUp'
 import { isKubectlMissing } from '../utils/k8sErrors'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -408,6 +409,7 @@ spec:
           </div>
         }
       />
+      <AppHealth />
 
       {connectionError && (
         <div className="sticky top-2 z-30">

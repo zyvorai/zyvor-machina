@@ -116,7 +116,7 @@ test('machine finder page renders without crash', { retries: 1 }, async ({ page 
   page.on('pageerror', (err) => errors.push(err.message))
 
   await mockPlatformApi(page)
-  await page.goto('/platform/vms')
+  await page.goto('/platform/vms?lens=table')
   await expect(page.getByTestId('machine-finder-page')).toBeVisible({ timeout: 15_000 })
   await expect(page.getByRole('heading', { name: 'Virtual Machines' })).toBeVisible()
   await expect(page.getByTestId('machine-finder-new-vm')).toBeVisible()

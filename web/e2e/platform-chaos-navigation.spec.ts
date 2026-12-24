@@ -21,7 +21,7 @@ test.beforeEach(async ({ page }) => {
 })
 
 test('control center tile navigation does not trap clicks', async ({ page }) => {
-  await page.goto('/platform/vms')
+  await page.goto('/platform/vms?lens=table')
   await expect(page.getByRole('heading', { level: 1, name: 'Virtual Machines' })).toBeVisible({
     timeout: 15_000,
   })

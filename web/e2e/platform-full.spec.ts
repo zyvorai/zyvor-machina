@@ -14,9 +14,9 @@ async function expectRouteVisible(
 }
 
 const NORMAL_ROUTES: Array<{ path: string; heading: string | RegExp }> = [
-  // MissionControlBriefing.tsx's headline text, not a cluster/host name (that only ever showed up
+  // The dashboard's headline, not a cluster/host name (that only ever showed up
   // in a "Fleet summary unavailable" fallback body line, never the heading itself).
-  { path: '/platform', heading: /Fleet at a glance|Scanning fleet|Control plane unreachable/i },
+  { path: '/platform', heading: /running\.$|first machine|Connecting|Control plane offline/i },
   { path: '/platform/vms', heading: 'Virtual Machines' },
   { path: '/platform/hosts', heading: 'Hosts' },
   // /platform/integrations now redirects into Settings (App.tsx) and renders embedded there —

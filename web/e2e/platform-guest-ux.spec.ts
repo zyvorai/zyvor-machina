@@ -33,7 +33,7 @@ test.describe('Platform guest UX', () => {
         }),
       })
     })
-    await page.goto('/platform/vms')
+    await page.goto('/platform/vms?lens=table')
     await page.getByTestId('machine-finder-search').fill('empty-test')
     await page.locator('.clean-menu > summary').click()
     await page.getByRole('button', { name: 'Analyze' }).click()
@@ -65,7 +65,7 @@ test.describe('Platform guest UX', () => {
         }),
       })
     })
-    await page.goto('/platform/vms')
+    await page.goto('/platform/vms?lens=table')
     await page.locator('.clean-menu > summary').click()
     await page.getByRole('button', { name: 'Analyze' }).click()
     await page.locator('a[href="/platform/vms/00000000-0000-4000-8000-0000000000a1?tab=guestHealth"]').click()

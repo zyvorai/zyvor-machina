@@ -24,7 +24,7 @@ test('context bar shows security sub-nav on policy studio route', async ({ page 
 
 test('dashboard has no desktop tabs row', async ({ page }) => {
   await mockPlatformApi(page, { tier: 'power' })
-  await page.goto('/platform/vms')
+  await page.goto('/platform/vms?lens=table')
   await page.goto('/platform/hosts')
   await expect(page.locator('.mac-desktop-tabs')).toHaveCount(0)
   await expect(page.locator('.gnb-chapter')).toHaveCount(0)
