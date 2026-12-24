@@ -81,19 +81,19 @@ export default function PlatformZyraSettings({ embedded }: { embedded?: boolean 
       eyebrow="Platform"
       hideHeader={embedded}
       compact={embedded}
-      title={embedded ? undefined : 'Zyra'}
+      title={embedded ? undefined : 'AI'}
       subtitle={embedded ? undefined : 'Prompt library, memory controls, and agent marketplace'}
       icon={embedded ? undefined : <Sparkles className="w-6 h-6 text-[var(--text-muted)]" />}
       actions={embedded ? undefined : <PlatformRefreshButton onClick={() => void load()} />}
       contentClassName="space-y-4"
     >
       <p className="text-sm text-[var(--text-muted)]">
-        <Link to="/platform/zyra/approvals" className={hubLinkClasses()}>Zyra approvals queue →</Link>
+        <Link to="/platform/zyra/approvals" className={hubLinkClasses()}>AI approvals queue →</Link>
         {' '}Review pending AI actions before they run on the fleet.
       </p>
 
       {enterprise && (
-        <MacGlassPanel title="Enterprise Zyra posture" subtitle="RBAC, air-gap LLM, and audit activity">
+        <MacGlassPanel title="Enterprise AI posture" subtitle="RBAC, air-gap LLM, and audit activity">
           <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4 text-sm">
             <p className="text-[var(--text-secondary)]">Admin: <span className={enterprise.zyra_admin_role ? 'text-emerald-400' : 'text-[var(--text-muted)]'}>{enterprise.zyra_admin_role ? 'yes' : 'no'}</span></p>
             <p className="text-[var(--text-secondary)]">Execute: <span className={enterprise.zyra_execute_role ? 'text-emerald-400' : 'text-[var(--text-muted)]'}>{enterprise.zyra_execute_role ? 'yes' : 'no'}</span></p>
@@ -120,7 +120,7 @@ export default function PlatformZyraSettings({ embedded }: { embedded?: boolean 
               onClick={async () => {
                 try {
                   setEnterprise(await patchZyraEnterprise({ air_gap_llm: enterprise.air_gap_llm }))
-                  toast.success('Enterprise Zyra settings saved')
+                  toast.success('Enterprise AI settings saved')
                 } catch (e: unknown) { toast.error(formatUserError(e)) }
               }}
             >
@@ -134,7 +134,7 @@ export default function PlatformZyraSettings({ embedded }: { embedded?: boolean 
         <div className="space-y-3 text-sm">
           <label className="flex items-center gap-2">
             <input type="checkbox" checked={memory.enabled} onChange={(e) => setMemory({ ...memory, enabled: e.target.checked })} />
-            Enable Zyra memory
+            Enable AI memory
           </label>
           <label className="flex items-center gap-2">
             <input type="checkbox" checked={memory.team_scope} onChange={(e) => setMemory({ ...memory, team_scope: e.target.checked })} />

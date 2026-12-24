@@ -31,13 +31,13 @@ export type HelpDocLink = {
 
 export const MACHINA_HELP: ProductHelpMeta = {
   name: 'Machina',
-  tagline: 'Zyra Assistant for your infrastructure',
+  tagline: 'AI Assistant for your infrastructure',
   version: '0.2.0',
   productUrl: 'https://zyvor.dev/machina',
 };
 
 export const ZEUS_OS_HELP: ProductHelpMeta = {
-  name: 'Zyra',
+  name: 'AI',
   tagline: 'The enterprise virtualization operating system',
   version: '1.0',
   productUrl: 'https://zyvor.dev/zyra',

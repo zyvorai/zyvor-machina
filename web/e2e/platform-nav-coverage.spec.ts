@@ -182,9 +182,9 @@ test('spotlight lists platform hubs on power tier', async ({ page }) => {
   // The wait above matters more than that old click ever did — without it, Ctrl+K can fire before
   // the page has hydrated and the shortcut listener is attached, dropping the keystroke.
   await page.keyboard.press('Control+k')
-  await expect(page.getByPlaceholder('Zyra — search or ask…')).toBeVisible({ timeout: 5000 })
+  await expect(page.getByPlaceholder('AI — search or ask…')).toBeVisible({ timeout: 5000 })
   const spotlight = page.locator('.liquid-glass-modal-backdrop').filter({
-    has: page.getByPlaceholder('Zyra — search or ask…'),
+    has: page.getByPlaceholder('AI — search or ask…'),
   })
   await expect(spotlight.getByText('Platform hubs', { exact: true })).toBeVisible()
   await expect(spotlight.getByRole('button', { name: /Operations Hub ·/i })).toBeVisible()
@@ -196,7 +196,7 @@ test('spotlight lists operations workspaces on power tier', async ({ page }) => 
   await expect(page.getByTestId('mission-control-briefing')).toBeVisible({ timeout: 15_000 })
   await page.keyboard.press('Control+k')
   const spotlight = page.locator('.liquid-glass-modal-backdrop').filter({
-    has: page.getByPlaceholder('Zyra — search or ask…'),
+    has: page.getByPlaceholder('AI — search or ask…'),
   })
   await expect(
     spotlight.locator('button').filter({ hasText: 'Observability' }).filter({ hasNotText: /Hub ·/ }),
@@ -208,17 +208,17 @@ test('spotlight opens via keyboard shortcut', async ({ page }) => {
   await page.goto('/platform')
   await expect(page.getByTestId('mission-control-briefing')).toBeVisible({ timeout: 15_000 })
   await page.keyboard.press('Control+k')
-  await expect(page.getByPlaceholder('Zyra — search or ask…')).toBeVisible({ timeout: 5000 })
+  await expect(page.getByPlaceholder('AI — search or ask…')).toBeVisible({ timeout: 5000 })
 })
 
-test('spotlight keeps page context prefill from Ask Zyra', async ({ page }) => {
+test('spotlight keeps page context prefill from Ask AI', async ({ page }) => {
   await mockPlatformApi(page, { tier: 'power' })
   await page.goto('/platform/vms/00000000-0000-4000-8000-0000000000a1')
   await expect(page.getByRole('heading', { name: 'vm-1' }).first()).toBeVisible({ timeout: 15_000 })
   await page.evaluate(() => {
     window.dispatchEvent(new CustomEvent('machina-open-spotlight', { detail: { prefill: 'vm-1 guest health' } }))
   })
-  const input = page.getByPlaceholder('Zyra — search or ask…')
+  const input = page.getByPlaceholder('AI — search or ask…')
   await expect(input).toBeVisible({ timeout: 5000 })
   await expect(input).toHaveValue('vm-1 guest health')
 })
@@ -241,16 +241,16 @@ test('normal tier hub preview unlocks operations', async ({ page }) => {
   await expect(page).toHaveURL(/\/platform\/zeus\/security/)
 })
 
-test('mobile burger nav navigates to resources on power tier', async ({ page }) => {
+test('mobile burger nav navigates to storage on power tier', async ({ page }) => {
   await mockPlatformApi(page, { tier: 'power' })
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/platform')
   await page.getByRole('button', { name: 'Menu' }).click()
-  await (await navLink(page, '/platform/infrastructure')).click()
-  await expect(page).toHaveURL(/\/platform\/infrastructure/)
+  await (await navLink(page, '/platform/storage')).click()
+  await expect(page).toHaveURL(/\/platform\/storage/)
   // The top-bar "Infrastructure" button is hidden behind the burger at this width, so assert the
   // page's own heading rather than the first text match.
-  await expect(page.getByRole('heading', { level: 1, name: 'Infrastructure' })).toBeVisible({ timeout: 15_000 })
+  await expect(page.getByRole('heading', { level: 1, name: /Storage/ })).toBeVisible({ timeout: 15_000 })
 })
 
 test('spotlight lists resources workspaces on power tier', async ({ page }) => {
@@ -259,7 +259,7 @@ test('spotlight lists resources workspaces on power tier', async ({ page }) => {
   await expect(page.getByTestId('mission-control-briefing')).toBeVisible({ timeout: 15_000 })
   await page.keyboard.press('Control+k')
   const spotlight = page.locator('.liquid-glass-modal-backdrop').filter({
-    has: page.getByPlaceholder('Zyra — search or ask…'),
+    has: page.getByPlaceholder('AI — search or ask…'),
   })
   await expect(
     spotlight.getByRole('button', { name: 'Networks Infrastructure workspace' }),
@@ -272,7 +272,7 @@ test('spotlight lists security workspaces on advanced tier', async ({ page }) =>
   await expect(page.getByTestId('mission-control-briefing')).toBeVisible({ timeout: 15_000 })
   await page.keyboard.press('Control+k')
   const spotlight = page.locator('.liquid-glass-modal-backdrop').filter({
-    has: page.getByPlaceholder('Zyra — search or ask…'),
+    has: page.getByPlaceholder('AI — search or ask…'),
   })
   await expect(
     spotlight.locator('button').filter({ hasText: 'Policy Studio' }).filter({ hasNotText: /Hub ·/ }),
@@ -285,7 +285,7 @@ test('spotlight lists zeus workspaces on power tier', async ({ page }) => {
   await expect(page.getByTestId('mission-control-briefing')).toBeVisible({ timeout: 15_000 })
   await page.keyboard.press('Control+k')
   const spotlight = page.locator('.liquid-glass-modal-backdrop').filter({
-    has: page.getByPlaceholder('Zyra — search or ask…'),
+    has: page.getByPlaceholder('AI — search or ask…'),
   })
   await expect(
     spotlight.locator('button').filter({ hasText: 'Knowledge' }).filter({ hasNotText: /Hub ·/ }),
@@ -309,7 +309,7 @@ test('normal tier zyra route renders in place without redirect', async ({ page }
   // "zyra fleet tab loads without JS crash" in platform-full.spec.ts.
   await mockPlatformApi(page, { tier: 'normal' })
   await page.goto('/platform/zyra')
-  await expect(page.getByRole('heading', { name: 'Zyra Assistant' })).toBeVisible({ timeout: 15_000 })
+  await expect(page.getByRole('heading', { name: 'AI Assistant' })).toBeVisible({ timeout: 15_000 })
   await expect(page).toHaveURL(/\/platform\/zyra/)
 })
 
@@ -319,7 +319,7 @@ test('spotlight hides legacy Pages category on platform desktop', async ({ page 
   await expect(page.getByTestId('mission-control-briefing')).toBeVisible({ timeout: 15_000 })
   await page.keyboard.press('Control+k')
   const spotlight = page.locator('.liquid-glass-modal-backdrop').filter({
-    has: page.getByPlaceholder('Zyra — search or ask…'),
+    has: page.getByPlaceholder('AI — search or ask…'),
   })
   await expect(spotlight.getByText('Pages', { exact: true })).toHaveCount(0)
   await expect(spotlight.getByText('Resources workspace', { exact: true })).toHaveCount(0)
@@ -333,7 +333,7 @@ test('Go menu operations navigates without tier bounce on power tier', async ({ 
   await expect(page.getByTestId('mission-control-briefing')).toBeVisible({ timeout: 15_000 })
   await page.keyboard.press('Control+k')
   const spotlight = page.locator('.liquid-glass-modal-backdrop').filter({
-    has: page.getByPlaceholder('Zyra — search or ask…'),
+    has: page.getByPlaceholder('AI — search or ask…'),
   })
   await spotlight.getByRole('button', { name: /Operations Hub ·/i }).click()
   await expect(page).toHaveURL(/\/platform\/operations/)
@@ -354,9 +354,9 @@ test('spotlight platform command shows review before execute', async ({ page }) 
   await expect(page.getByTestId('mission-control-briefing')).toBeVisible({ timeout: 15_000 })
   await page.keyboard.press('Control+k')
   const spotlight = page.locator('.liquid-glass-modal-backdrop').filter({
-    has: page.getByPlaceholder('Zyra — search or ask…'),
+    has: page.getByPlaceholder('AI — search or ask…'),
   })
-  await spotlight.getByPlaceholder('Zyra — search or ask…').fill('import storage')
+  await spotlight.getByPlaceholder('AI — search or ask…').fill('import storage')
   await spotlight.getByRole('button', { name: /Import storage/i }).click()
   await expect(spotlight.getByText('Review command')).toBeVisible()
   await expect(spotlight.getByText(/Discover storage pools/i)).toBeVisible()
@@ -370,9 +370,9 @@ test('spotlight import networks command shows review before execute', async ({ p
   await expect(page.getByTestId('mission-control-briefing')).toBeVisible({ timeout: 15_000 })
   await page.keyboard.press('Control+k')
   const spotlight = page.locator('.liquid-glass-modal-backdrop').filter({
-    has: page.getByPlaceholder('Zyra — search or ask…'),
+    has: page.getByPlaceholder('AI — search or ask…'),
   })
-  await spotlight.getByPlaceholder('Zyra — search or ask…').fill('import networks')
+  await spotlight.getByPlaceholder('AI — search or ask…').fill('import networks')
   await spotlight.getByRole('button', { name: /Import networks/i }).click()
   await expect(spotlight.getByText('Review command')).toBeVisible()
   await expect(spotlight.getByText(/Import libvirt networks/i)).toBeVisible()

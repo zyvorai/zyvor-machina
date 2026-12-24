@@ -4,6 +4,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router'
 import { ChevronDown, Plus, Search, Settings, X } from 'lucide-react'
+import { useAuth } from '../../contexts/AuthContext'
 import { usePlatformInfo } from '../../contexts/PlatformInfoContext'
 import { usePlatformDesktopTier } from '../../hooks/usePlatformDesktopTier'
 import { integrationNavItems } from '../../utils/platformIntegrationsNav'
@@ -30,6 +31,7 @@ export default function MobileNavSheet({
   needsAttention?: number
 }) {
   const location = useLocation()
+  const { logout } = useAuth()
   const navigate = useNavigate()
   const { info } = usePlatformInfo()
   const [tier] = usePlatformDesktopTier()
@@ -80,12 +82,6 @@ export default function MobileNavSheet({
       </div>
 
       <nav className="gnb-sheet-body" aria-label="Primary">
-        <NavLink to="/platform" end className="gnb-sheet-link">Overview</NavLink>
-        <NavLink to="/platform/vms" className="gnb-sheet-link">
-          Virtual Machines
-          {needsAttention > 0 ? <span className="gnb-sheet-count">{needsAttention}</span> : null}
-        </NavLink>
-
         {groups.map((group) => {
           const hasActive = group.sections.some((s) => s.items.some((i) => isActive(i.to)))
           return (
@@ -103,6 +99,7 @@ export default function MobileNavSheet({
             >
               <summary>
                 <span>{group.compact}</span>
+                {group.id === 'workloads' && needsAttention > 0 ? <span className="gnb-sheet-count">{needsAttention}</span> : null}
                 <ChevronDown size={16} aria-hidden />
               </summary>
               {group.sections.map((section, idx) => (
@@ -131,6 +128,9 @@ export default function MobileNavSheet({
         </button>
         <button type="button" className="btn-secondary text-sm" onClick={() => { onClose(); navigate('/platform/settings') }}>
           <Settings size={15} /> Settings
+        </button>
+        <button type="button" className="btn-secondary text-sm" onClick={() => { onClose(); void logout() }}>
+          Sign Out
         </button>
         <button type="button" className="btn-primary text-sm" onClick={() => { onClose(); openQuickCreateVm() }}>
           <Plus size={15} /> New VM

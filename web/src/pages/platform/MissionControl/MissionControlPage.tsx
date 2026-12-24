@@ -106,7 +106,7 @@ export default function MissionControlPage() {
               <Link to="/platform/vms?folder=guest_agent_missing" className="apple-text-link">Guest agents ›</Link>
               <Link to="/platform/vms?folder=needs_attention" className="apple-text-link">Stopped VMs ›</Link>
               <button type="button" className="apple-text-link" onClick={() => dispatchOpenSpotlight('diagnose fleet attention items')}>
-                Ask Zyra ›
+                Ask AI ›
               </button>
             </nav>
           </section>

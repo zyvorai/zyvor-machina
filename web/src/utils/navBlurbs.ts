@@ -39,7 +39,7 @@ const BLURBS: Record<string, string> = {
   '/platform/placement': 'Disaster recovery placement',
   '/platform/topology': 'How everything connects',
   '/platform/observability': 'Metrics, logs and traces',
-  '/platform/recommendations': 'Suggestions from Zyra',
+  '/platform/recommendations': 'Suggestions from AI',
   '/platform/soc': 'Alerts and detections',
   '/platform/zeus/security': 'Fleet security posture',
   '/platform/zeus/security/firewall': 'Host firewall profiles',

@@ -9,6 +9,7 @@ import AppErrorBoundary from './components/AppErrorBoundary'
 import './styles/fonts.css'
 import './styles/main.css'
 import './styles/netra-look.css'
+import './styles/tokens.css'
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

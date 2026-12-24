@@ -20,12 +20,12 @@ test('classic storage empty state stays inside the unified platform shell', asyn
 test('classic navbar help opens platform guide dialog', async ({ page }) => {
   // Navbar.tsx (the old classic-only navbar with its own "Help menu" button) is unimported dead
   // code — /vms renders under the same PlatformLayout shell as /platform/vms, so help lives in
-  // the same "Machina" dropdown (.gnb-brand button, .mac-menu-panel; items are role="menuitem").
+  // the same Account menu.
   await mockPlatformApi(page, { tier: 'normal' })
   await page.goto('/vms')
   await expect(page.getByRole('heading', { name: /Virtual machines/i })).toBeVisible({ timeout: 15_000 })
-  await page.locator('.gnb-brand button').click()
-  await page.locator('.mac-menu-panel').getByRole('menuitem', { name: 'Platform guide…' }).click()
+  await page.getByRole('button', { name: 'Account', exact: true }).click()
+  await page.locator('.gnb-flyout').getByRole('button', { name: 'Platform guide…' }).click()
   await expect(page.getByRole('dialog', { name: 'Help' })).toBeVisible({ timeout: 10_000 })
   await expect(page.getByText(/libvirt\/KVM stays the engine/i)).toBeVisible()
 })
@@ -36,11 +36,9 @@ test('platform help menu opens platform guide dialog', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1, name: 'Virtual Machines' })).toBeVisible({
     timeout: 15_000,
   })
-  // The old menubar had a separate "Help" menu; the current GlobalBar folds Platform guide /
-  // Keyboard shortcuts / About into the "Machina" dropdown (.gnb-brand button, .mac-menu-panel
-  // is unchanged). Items in it are role="menuitem" (see PlatformMenuItem.tsx), not "button".
-  await page.locator('.gnb-brand button').click()
-  await page.locator('.mac-menu-panel').getByRole('menuitem', { name: 'Platform guide…' }).click()
+  // Platform guide, shortcuts and About live in the Account menu.
+  await page.getByRole('button', { name: 'Account', exact: true }).click()
+  await page.locator('.gnb-flyout').getByRole('button', { name: 'Platform guide…' }).click()
   await expect(page.getByRole('dialog', { name: 'Help' })).toBeVisible({ timeout: 10_000 })
   await expect(page.getByText(/libvirt\/KVM stays the engine/i)).toBeVisible()
 })

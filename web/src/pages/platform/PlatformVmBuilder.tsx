@@ -55,7 +55,7 @@ export default function PlatformVmBuilder() {
       eyebrow="Platform"
       prepend={<PlatformBackLink to="/platform/vms" label="Virtual Machines" />}
       title="AI VM Builder"
-      subtitle="Describe workload in plain language — Zyra sizes CPU, memory, and FinOps estimate."
+      subtitle="Describe workload in plain language — AI sizes CPU, memory, and FinOps estimate."
       icon={<Sparkles className="w-6 h-6 text-[var(--accent)]" />}
     >
       <MacGlassPanel title="Prompt">
@@ -75,7 +75,7 @@ export default function PlatformVmBuilder() {
           Generate plan
         </button>
         <p className="text-xs text-[var(--text-muted)] mt-2">
-          Multi-VM environments: <Link to="/platform/zyra" className={hubLinkClasses()}>Zyra Assistant → Environment intent</Link>
+          Multi-VM environments: <Link to="/platform/zyra" className={hubLinkClasses()}>AI Assistant → Environment intent</Link>
         </p>
       </MacGlassPanel>
 

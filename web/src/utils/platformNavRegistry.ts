@@ -207,11 +207,11 @@ const HUB_DEFINITIONS: ContextDefinition[] = [
   {
     id: 'zyra',
     match: (p) => p === '/platform/zyra' || p.startsWith('/platform/zyra/'),
-    appLabel: 'Zyra Assistant',
+    appLabel: 'AI Assistant',
     appIcon: Cpu,
     hubPath: '/platform/zyra',
     items: ZEUS_ITEMS,
-    spotlightZone: 'Zyra',
+    spotlightZone: 'AI',
   },
   {
     id: 'infrastructure',
@@ -543,7 +543,7 @@ export function spotlightZoneOrder(): string[] {
     'Operations',
     'Administration',
     'Security',
-    'Zyra',
+    'AI',
     'Favorites',
     'Fleet',
     'Platform',
@@ -564,7 +564,7 @@ const SPOTLIGHT_HUB_ZONES: Array<{
   { zone: 'Operations', itemsForTier: operationsNavItemsForTier, description: 'Operations workspace' },
   { zone: 'Administration', itemsForTier: administrationNavItemsForTier, description: 'Administration workspace' },
   { zone: 'Security', itemsForTier: securityNavItemsForTier, description: 'Security workspace' },
-  { zone: 'Zyra', itemsForTier: zyraNavItemsForTier, description: 'Zyra workspace' },
+  { zone: 'AI', itemsForTier: zyraNavItemsForTier, description: 'AI workspace' },
 ]
 
 /** Spotlight / Command palette entries grouped by sidebar zone. */

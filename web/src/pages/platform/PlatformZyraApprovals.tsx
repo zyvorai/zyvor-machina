@@ -118,8 +118,8 @@ export default function PlatformZyraApprovals() {
   return (
     <PlatformPageChrome
       eyebrow="Platform"
-      title="Zyra approvals"
-      subtitle="Review and execute pending AI actions from Zyra, NL Ops, and firewall automation"
+      title="AI approvals"
+      subtitle="Review and execute pending AI actions from AI, NL Ops, and firewall automation"
       icon={<ShieldCheck className="w-6 h-6 text-orange-400" />}
       loading={loading}
       error={error}
@@ -136,7 +136,7 @@ export default function PlatformZyraApprovals() {
         {actions.length === 0 && !loading && (
           <PlatformEmptyState
             title="No pending approvals"
-            subtitle="When Zyra or NL Ops queues a risky change, it appears here for human approval."
+            subtitle="When AI or NL Ops queues a risky change, it appears here for human approval."
           />
         )}
         <div className="space-y-2">
@@ -159,7 +159,7 @@ export default function PlatformZyraApprovals() {
       <ZyraTrustLadder />
 
       {history.length > 0 && (
-        <MacGlassPanel title="Recent actions" subtitle="What Zyra and your team executed — check it worked, or undo it when it is reversible">
+        <MacGlassPanel title="Recent actions" subtitle="What AI and your team executed — check it worked, or undo it when it is reversible">
           <ul className="divide-y divide-[var(--apple-hairline)]" data-testid="zyra-action-history">
             {history.map((h) => {
               const v = h.verify?.status
@@ -222,7 +222,7 @@ export default function PlatformZyraApprovals() {
       />
       <ConfirmDialog
         open={confirmExecute !== null}
-        title="Approve Zyra action"
+        title="Approve AI action"
         message={confirmExecute ? `Approve and execute "${confirmExecute.label}"? ${confirmExecute.review} · Risk: ${confirmExecute.risk}` : ''}
         confirmLabel="Approve"
         variant="danger"

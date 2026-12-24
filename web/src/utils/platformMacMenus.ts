@@ -80,7 +80,7 @@ function buildGroup(
 
 /**
  * The top-bar menus, grouped by what an operator is doing: running workloads, managing hardware,
- * the Fleet Cloud, day-to-day operations, security, the Zyra assistant, administration, and the
+ * the Fleet Cloud, day-to-day operations, security, the AI assistant, administration, and the
  * single host this daemon runs on. A destination appears once. Tier only hides the Advanced-only
  * routes; every other page is listed so none depends on a hub page to be found.
  */
@@ -92,66 +92,63 @@ export function menubarProductGroupsForTier(
   const groups: MenubarProductGroup[] = []
   const add = (g: MenubarProductGroup | null) => { if (g) groups.push(g) }
 
-  add(buildGroup('workloads', 'Workloads', [
-    { entries: ['/platform/applications', '/k8s/workloads', '/platform/k8s-clusters', '/containers', '/containers/pods', '/platform/desktop-pools'] },
-    { label: 'Create and reuse', entries: ['/platform/vm-builder', '/platform/create-advanced', '/platform/templates', '/platform/blueprints', '/platform/fleet-snapshots'] },
+  // The first section of each menu is its headline destinations, shown large and without a label.
+  add(buildGroup('workloads', 'Compute', [
+    { entries: ['/platform/vms', '/containers', '/platform/k8s-clusters'] },
+    { label: 'Create', entries: ['/platform/vm-builder', '/platform/create-advanced', '/platform/templates', '/platform/cloud-init', '/platform/create-iso', '/platform/blueprints'] },
+    { label: 'Run', entries: ['/platform/applications', '/k8s/workloads', '/containers/pods', '/platform/desktop-pools'] },
+    { label: 'Manage', entries: ['/platform/fleet-snapshots', '/platform/migration', '/platform/migration-waves'] },
   ], tier, covered))
 
   add(buildGroup('infra', 'Infrastructure', [
-    { entries: ['/platform/infrastructure'] },
-    { label: 'Compute', entries: ['/platform/hosts', '/platform/enroll', '/platform/datacenter', '/platform/gpu', '/platform/vgpu', '/platform/baremetal'] },
-    { label: 'Storage', entries: ['/platform/storage', '/platform/storage-atlas', '/platform/storage-tiers', '/platform/content', '/platform/create-iso'] },
-    { label: 'Network', entries: ['/platform/networks', '/platform/network-canvas'] },
-    { label: 'Images and setup', entries: ['/platform/cloud-init'] },
+    { entries: ['/platform/hosts', '/platform/storage', '/platform/networks'] },
+    { label: 'Hardware', entries: ['/platform/enroll', '/platform/datacenter', '/platform/baremetal', '/platform/gpu', '/platform/vgpu'] },
+    { label: 'Storage and network', entries: ['/platform/storage-atlas', '/platform/storage-tiers', '/platform/content', '/platform/network-canvas', '/platform/topology'] },
+    { label: 'Availability', entries: ['/platform/ha', '/platform/failure-domains', '/platform/placement', '/platform/maintenance', '/platform/upgrade'] },
   ], tier, covered))
 
-  const cloud = navGroups.find((g) => g.label === 'Fleet Cloud')
-  add(buildGroup(
-    'cloud',
-    'Fleet Cloud',
-    (cloud ? (cloud.sections ?? []) : []).map((sec) => ({ label: sec.label, entries: sec.items.map((i) => i.to) })),
-    tier,
-    covered,
-  ))
-
-  add(buildGroup('ops', 'Operations', [
-    { entries: ['/platform/operations'] },
-    { label: 'Monitor', entries: ['/platform/activity', '/platform/observability', '/platform/topology', '/platform/reports', '/platform/recommendations'] },
-    { label: 'Alerts and tasks', entries: ['/platform/notifications', '/platform/alert-rules', '/platform/tasks', '/platform/scheduled-jobs', '/platform/events'] },
-    { label: 'Protect and maintain', entries: ['/platform/backups', '/platform/backup-replication', '/platform/placement', '/platform/ha', '/platform/failure-domains', '/platform/maintenance', '/platform/upgrade'] },
-    { label: 'Move', entries: ['/platform/migration', '/platform/migration-waves'] },
-  ], tier, covered))
+  const cloudTree = navGroups.find((g) => g.label === 'Fleet Cloud')
+  const cloudPaths = (cloudTree?.sections ?? []).flatMap((sec) => sec.items.map((i) => i.to))
+  const cloudSpecs: SectionSpec[] = [
+    { entries: ['/fleet-cloud/instances', '/fleet-cloud/volumes', '/fleet-cloud/vpcs'] },
+    { label: 'Compute', entries: ['/fleet-cloud', '/fleet-cloud/create', '/fleet-cloud/flavors', '/fleet-cloud/images', '/fleet-cloud/keypairs', '/fleet-cloud/server-groups', '/fleet-cloud/preemptible', '/fleet-cloud/qos'] },
+    { label: 'Network and storage', entries: ['/fleet-cloud/networking', '/fleet-cloud/load-balancers', '/fleet-cloud/floating-ips', '/fleet-cloud/security-groups', '/fleet-cloud/topology', '/fleet-cloud/volume-snapshots'] },
+    { label: 'Automate', entries: ['/fleet-cloud/heat', '/fleet-cloud/autopilot', '/fleet-cloud/chaos', '/fleet-cloud/identity'] },
+  ]
+  // A cloud page added to the route tree later still shows up.
+  const placed = new Set(cloudSpecs.flatMap((spec) => spec.entries as string[]))
+  cloudSpecs.push({ label: 'More', entries: cloudPaths.filter((to) => !placed.has(to)) })
+  add(buildGroup('cloud', 'Cloud', cloudPaths.length > 0 ? cloudSpecs : [], tier, covered))
 
   add(buildGroup('secure', 'Security', [
-    { entries: ['/platform/zeus/security', '/platform/soc'] },
-    { label: 'Firewall', entries: [
-      '/platform/zeus/security/firewall',
-      '/platform/zeus/security/ports',
-      '/platform/zeus/security/services',
-      '/platform/zeus/security/activity',
-      '/platform/zeus/security/compliance',
-      '/platform/zeus/security/k8s',
-      '/platform/zeus/security/cloud',
-      '/platform/zeus/security/connectivity',
+    { entries: ['/platform/zeus/security', '/platform/zeus/security/firewall', '/platform/soc'] },
+    { label: 'Protect', entries: [
       '/platform/zeus/security/policies',
-    ] },
-    { label: 'Threat protection', entries: [
-      '/platform/zyra/security/hunt',
+      '/platform/zyra/security/network-policies',
       '/platform/zyra/security/enforcement',
       '/platform/zyra/security/native-bpf',
-      '/platform/zyra/security/network-policies',
+      '/platform/zeus/security/ports',
+      '/platform/zeus/security/services',
     ] },
+    { label: 'Investigate', entries: ['/platform/zyra/security/hunt', '/platform/zeus/security/activity', '/platform/zeus/security/compliance', '/platform/zeus/security/connectivity'] },
+    { label: 'Environments', entries: ['/platform/zeus/security/k8s', '/platform/zeus/security/cloud'] },
   ], tier, covered))
 
-  add(buildGroup('zyra', 'Zyra AI', [
-    { entries: ['/platform/zyra', ['/platform/zyra?tab=fleet', 'Fleet AI'], ['/platform/zyra?tab=services', 'Service Insights'], ['/platform/zyra?tab=security', 'Attack Paths'], ['/platform/zyra?tab=knowledge', 'Knowledge'], ['/platform/zyra?tab=baremetal', 'Bare Metal Setup']] },
-    { label: 'Act on findings', entries: ['/platform/zyra/incidents', '/platform/zyra/approvals', '/platform/zyra/rightsizing'] },
-    { label: 'Set up', entries: ['/platform/zyra/configure', '/platform/ai-providers'] },
+  add(buildGroup('ops', 'Operations', [
+    { entries: ['/platform', '/platform/activity', '/platform/backups'] },
+    { label: 'Monitor', entries: ['/platform/observability', '/platform/reports', '/platform/recommendations'] },
+    { label: 'Alerts and tasks', entries: ['/platform/notifications', '/platform/alert-rules', '/platform/events', '/platform/tasks', '/platform/scheduled-jobs'] },
+    { label: 'Protect', entries: ['/platform/backup-replication'] },
+  ], tier, covered))
+
+  add(buildGroup('zyra', 'AI', [
+    { entries: ['/platform/zyra', '/platform/zyra/approvals', '/platform/zyra/incidents'] },
+    { label: 'Insights', entries: [['/platform/zyra?tab=fleet', 'Fleet'], ['/platform/zyra?tab=services', 'Services'], ['/platform/zyra?tab=security', 'Attack Paths'], ['/platform/zyra?tab=knowledge', 'Knowledge'], '/platform/zyra/rightsizing'] },
+    { label: 'Set up', entries: ['/platform/ai-providers', '/platform/zyra/configure', ['/platform/zyra?tab=baremetal', 'Bare Metal Setup']] },
   ], tier, covered))
 
   const integrations = integrationItems.map((item) => ({ to: item.to, label: item.label }))
   add(buildGroup('admin', 'Administration', [
-    { entries: ['/platform/administration'] },
     { label: 'Access', entries: ['/platform/users', '/platform/projects', '/platform/policy', '/platform/api-keys'] },
     { label: 'Settings and connections', entries: ['/platform/settings', ['/platform/settings?section=integrations', 'Integrations'], '/platform/webhooks'] },
     { label: 'Advanced', entries: ['/platform/enterprise', '/platform/developer', '/platform/marketplace', '/platform/support'] },

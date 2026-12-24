@@ -47,7 +47,7 @@ describe('spotlightNavForTier', () => {
 
   it('includes zyra workspaces on power tier', () => {
     const entries = spotlightNavForTier('power')
-    const zyra = entries.filter((entry) => entry.zone === 'Zyra')
+    const zyra = entries.filter((entry) => entry.zone === 'AI')
     expect(zyra.some((entry) => entry.label === 'Knowledge')).toBe(true)
     expect(zyra.some((entry) => entry.path.includes('tab=knowledge'))).toBe(true)
   })

@@ -1782,7 +1782,7 @@ export default function VMDetailsPage() {
 
           {platformDoctor && (
             <div className="tahoe-glass-card p-4">
-              <div className="text-sm font-medium text-[var(--text-primary)] mb-1">Zyra SRE</div>
+              <div className="text-sm font-medium text-[var(--text-primary)] mb-1">AI SRE</div>
               <p className="text-xs text-[var(--text-muted)]">
                 Platform score: <span className="text-orange-600 font-semibold">{platformDoctor.score_numeric}/100</span>
                 {' · '}{platformDoctor.score_label}

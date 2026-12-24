@@ -253,7 +253,7 @@ export default function FleetCommandCenter({
       >
         <Sparkles className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[#0a84ff]" />
         <p className="text-[var(--text-secondary)]">
-          <span className="font-medium text-[var(--text-primary)]">Zyra — </span>
+          <span className="font-medium text-[var(--text-primary)]">AI — </span>
           {commandCenterHint(vmState, healthScore, selectedVm.guest_ip)}
         </p>
       </div>

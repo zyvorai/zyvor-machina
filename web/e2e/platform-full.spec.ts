@@ -121,9 +121,9 @@ test('Go menu navigates without tier bounce on allowed route', { retries: 1 }, a
   await expect(page.getByTestId('mission-control-briefing')).toBeVisible({ timeout: 30_000 })
   await page.keyboard.press('Control+k')
   const spotlight = page.locator('.liquid-glass-modal-backdrop').filter({
-    has: page.getByPlaceholder(/Zyra/i),
+    has: page.getByPlaceholder(/AI — search/),
   })
-  await spotlight.getByPlaceholder(/Zyra/i).fill('virtual machines')
+  await spotlight.getByPlaceholder(/AI — search/).fill('virtual machines')
   await spotlight.getByRole('button', { name: /Virtual Machines/i }).first().click()
   await expect(page).toHaveURL(/\/platform\/vms/)
 })
@@ -175,7 +175,7 @@ test('zyra fleet tab loads without JS crash', async ({ page }) => {
   page.on('pageerror', (err) => errors.push(err.message))
   await mockPlatformApi(page, { tier: 'power' })
   await page.goto('/platform/zyra?tab=fleet')
-  await expect(page.getByRole('heading', { name: 'Zyra Assistant' })).toBeVisible({ timeout: 20_000 })
+  await expect(page.getByRole('heading', { name: 'AI Assistant' })).toBeVisible({ timeout: 20_000 })
   await expect(page.getByText('Fleet Linux health')).toBeVisible({ timeout: 15_000 })
   expect(errors.filter((e) => !e.includes('ResizeObserver'))).toEqual([])
 })

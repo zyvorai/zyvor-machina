@@ -151,7 +151,7 @@ export default function PlatformDeveloper() {
             </p>
             <div className="space-y-3">
               <div>
-                <p className="text-xs text-[var(--text-muted)] mb-1">Zyra security telemetry (controller)</p>
+                <p className="text-xs text-[var(--text-muted)] mb-1">AI security telemetry (controller)</p>
                 <div className="flex items-start gap-2">
                   <pre className="text-xs bg-[var(--apple-surface)]/80 rounded-lg p-3 overflow-x-auto text-[var(--text-secondary)] flex-1">{`POST /api/v1/zeus-security/ingest/{host_id}
 Authorization: Bearer <controller-jwt-or-api-key>

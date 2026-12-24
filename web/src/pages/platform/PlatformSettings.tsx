@@ -256,21 +256,21 @@ export default function PlatformSettings({ embedded }: { embedded?: boolean }) {
         }}>Save quota</button>
       </SettingsBlock>
       {!aiLoaded && (
-        <SettingsBlock embedded={embedded} title="Zyra AI (BYOK)">
+        <SettingsBlock embedded={embedded} title="AI (BYOK)">
           <p className="text-sm text-[var(--text-muted)]">These settings could not be loaded, so they are not shown. Refresh to try again.</p>
         </SettingsBlock>
       )}
       {aiLoaded && (
-      <SettingsBlock embedded={embedded} title="Zyra AI (BYOK)" subtitle="Deterministic engines work with AI disabled. Optional LLM improves NL parsing and explanations. Configure providers under Settings → AI Providers.">
+      <SettingsBlock embedded={embedded} title="AI (BYOK)" subtitle="Deterministic engines work with AI disabled. Optional LLM improves NL parsing and explanations. Configure providers under Settings → AI Providers.">
         <label className="flex items-center gap-2 text-sm text-[var(--text-primary)]">
           <input type="checkbox" checked={ai.enabled} onChange={(e) => setAi({ ...ai, enabled: e.target.checked })} />
-          Enable Zyra AI
+          Enable AI
         </label>
         <label className="text-sm block text-[var(--text-primary)]">
           Mode
           <select className="input mt-1 block w-full max-w-xs" value={ai.mode} onChange={(e) => setAi({ ...ai, mode: e.target.value })}>
             <option value="advisor">Advisor — recommend only</option>
-            <option value="autopilot_preview">Autopilot preview — proposed fixes in Zyra</option>
+            <option value="autopilot_preview">Autopilot preview — proposed fixes in AI</option>
             <option value="autopilot">Autopilot — auto-run low-risk fixes (configurable batch)</option>
           </select>
         </label>
@@ -303,7 +303,7 @@ export default function PlatformSettings({ embedded }: { embedded?: boolean }) {
           </label>
         )}
         <label className="text-sm block text-[var(--text-primary)]">
-          Fleet peer controller URLs (one per line, for multi-cluster Zyra summary)
+          Fleet peer controller URLs (one per line, for multi-cluster AI summary)
           <textarea
             className="input mt-1 block w-full max-w-lg min-h-20 font-mono text-xs"
             placeholder="https://controller-site-b.example.com"
