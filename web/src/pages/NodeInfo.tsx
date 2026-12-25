@@ -1,7 +1,7 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
-import { useEffect, useState, useCallback } from 'react'
+import { useEffect, useState, useCallback, useRef } from 'react'
 import ConfirmDialog from '../components/ConfirmDialog'
 import { Link } from 'react-router'
 import { getNodeInfo, getHealth, NodeInfo, HealthStatus } from '../api/node'
@@ -58,7 +58,6 @@ import { libvirtErrorHints } from '../utils/libvirtHints'
 import PageLayout from '../components/PageLayout'
 import ErrorBanner from '../components/ErrorBanner'
 import EmptyState from '../components/EmptyState'
-import { AppleStoryHeader } from '../components/platform/apple/AppleStoryKit'
 
 interface StatsPoint { time: string; cpu: number; mem: number; disk: number; load: number }
 
@@ -209,80 +208,65 @@ export default function NodeInfoPage() {
 
   const canKillHostProcess = sessionRole === 'admin'
 
-  const load = useCallback(() => {
-    Promise.allSettled([
-      getNodeInfo(),
-      getHealth(),
-      getHostStats(),
-      getSystemInfo(),
-      getHostFilesystems(),
-      getHostTopProcesses(20, { sort: 'rss' }),
-      getHostTopProcesses(20, { sort: 'cpu' }),
-      getHostPackageUpdates(),
-      getHostNetCounters(),
-      getHostPasswdUsers(200),
-      getHostGroups(200),
-      getHostSecuritySummary(),
-      getHostLibvirtBoot(),
-      getHardwareInventory(),
-      getHardwareInventoryHistory(48),
-      getHostLinuxObservability(),
-      getHostLinuxAudit(),
-    ])
-      .then(([n, h, s, si, fs, tp, tpc, pk, nc, pw, gr, sec, lb, hi, hh, lo, la]) => {
-        if (n.status === 'fulfilled') setNode(n.value)
-        if (h.status === 'fulfilled') setHealth(h.value)
-        if (si.status === 'fulfilled') setSysInfo(si.value)
-        if (fs.status === 'fulfilled') setFilesystems(fs.value)
-        else setFilesystems([])
-        if (tp.status === 'fulfilled') setTopProcesses(tp.value)
-        else setTopProcesses([])
-        if (tpc.status === 'fulfilled') setTopProcessesByCpu(tpc.value)
-        else setTopProcessesByCpu([])
-        if (pk.status === 'fulfilled') {
-          setPkgUpdates(pk.value)
-        } else {
-          setPkgUpdates({
-            backend: 'unknown',
-            probed: false,
-            pending_count: null,
-            summary: null,
-            hint: 'Could not load package probe (non-Linux UI build, or API error).',
-            error: pk.status === 'rejected' ? formatUserError(pk.reason) : null,
-            reboot_required: false,
-          })
-        }
-        if (nc.status === 'fulfilled') setNetCounters(nc.value)
-        else setNetCounters([])
-        if (pw.status === 'fulfilled') setPasswdUsers(pw.value)
-        else setPasswdUsers([])
-        if (gr.status === 'fulfilled') setGroups(gr.value)
-        else setGroups([])
-        if (sec.status === 'fulfilled') setSecuritySummary(sec.value)
-        else setSecuritySummary(null)
-        if (lb.status === 'fulfilled') setLibvirtBoot(lb.value)
-        else setLibvirtBoot(null)
-        if (hi.status === 'fulfilled') setHardwareInventory(hi.value)
-        else setHardwareInventory(null)
-        if (hh.status === 'fulfilled') setHardwareInventoryHistory(hh.value)
-        else setHardwareInventoryHistory(null)
-        if (lo.status === 'fulfilled') setLinuxObs(lo.value)
-        else setLinuxObs(null)
-        if (la.status === 'fulfilled') setLinuxAudit(la.value)
-        else setLinuxAudit(null)
-        if (s.status === 'fulfilled') {
-          setStats(s.value)
-          const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
-          setHistory(prev => [...prev.slice(-59), {
-            time, cpu: parseFloat(s.value.cpu_percent.toFixed(1)),
-            mem: parseFloat(s.value.memory_percent.toFixed(1)),
-            disk: parseFloat(s.value.disk_percent.toFixed(1)),
-            load: s.value.load_1,
-          }])
-        }
-      })
-      .finally(() => setLoading(false))
+  // The page renders on the four quick calls; every other panel fills in when its own call returns.
+  const coreBusy = useRef(false)
+
+  const loadLive = useCallback(() => {
+    if (!coreBusy.current) {
+      coreBusy.current = true
+      Promise.allSettled([getNodeInfo(), getHealth(), getHostStats(), getSystemInfo()])
+        .then(([n, h, s, si]) => {
+          if (n.status === 'fulfilled') setNode(n.value)
+          if (h.status === 'fulfilled') setHealth(h.value)
+          if (si.status === 'fulfilled') setSysInfo(si.value)
+          if (s.status === 'fulfilled') {
+            setStats(s.value)
+            const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+            setHistory(prev => [...prev.slice(-59), {
+              time, cpu: parseFloat(s.value.cpu_percent.toFixed(1)),
+              mem: parseFloat(s.value.memory_percent.toFixed(1)),
+              disk: parseFloat(s.value.disk_percent.toFixed(1)),
+              load: s.value.load_1,
+            }])
+          }
+        })
+        .finally(() => {
+          coreBusy.current = false
+          setLoading(false)
+        })
+    }
+    void getHostTopProcesses(20, { sort: 'rss' }).then(setTopProcesses, () => setTopProcesses([]))
+    void getHostTopProcesses(20, { sort: 'cpu' }).then(setTopProcessesByCpu, () => setTopProcessesByCpu([]))
+    void getHostNetCounters().then(setNetCounters, () => setNetCounters([]))
   }, [])
+
+  const loadDetails = useCallback(() => {
+    void getHostFilesystems().then(setFilesystems, () => setFilesystems([]))
+    void getHostPackageUpdates().then(setPkgUpdates, (reason: unknown) =>
+      setPkgUpdates({
+        backend: 'unknown',
+        probed: false,
+        pending_count: null,
+        summary: null,
+        hint: 'Could not load package probe (non-Linux UI build, or API error).',
+        error: formatUserError(reason),
+        reboot_required: false,
+      }),
+    )
+    void getHostPasswdUsers(200).then(setPasswdUsers, () => setPasswdUsers([]))
+    void getHostGroups(200).then(setGroups, () => setGroups([]))
+    void getHostSecuritySummary().then(setSecuritySummary, () => setSecuritySummary(null))
+    void getHostLibvirtBoot().then(setLibvirtBoot, () => setLibvirtBoot(null))
+    void getHardwareInventory().then(setHardwareInventory, () => setHardwareInventory(null))
+    void getHardwareInventoryHistory(48).then(setHardwareInventoryHistory, () => setHardwareInventoryHistory(null))
+    void getHostLinuxObservability().then(setLinuxObs, () => setLinuxObs(null))
+    void getHostLinuxAudit().then(setLinuxAudit, () => setLinuxAudit(null))
+  }, [])
+
+  const load = useCallback(() => {
+    loadLive()
+    loadDetails()
+  }, [loadLive, loadDetails])
 
   const parsePackageList = (raw: string): string[] => {
     const parts = raw.split(/[\s,]+/).map((s) => s.trim()).filter(Boolean)
@@ -493,9 +477,13 @@ export default function NodeInfoPage() {
 
   useEffect(() => {
     load()
-    const interval = setInterval(load, 5000)
-    return () => clearInterval(interval)
-  }, [load])
+    const live = setInterval(loadLive, 5000)
+    const details = setInterval(loadDetails, 60_000)
+    return () => {
+      clearInterval(live)
+      clearInterval(details)
+    }
+  }, [load, loadLive, loadDetails])
 
   if (!loading && !node) {
     return (
@@ -520,7 +508,14 @@ export default function NodeInfoPage() {
 
   return (
     <PageLayout
-      hideHeader
+      title={node?.hostname}
+      subtitle={node ? `${node.hypervisor} ${node.hypervisor_version} · libvirt ${node.lib_version} · ${node.active_vms} active / ${node.defined_vms} defined VMs` : undefined}
+      actions={
+        <button type="button" onClick={() => load()} className="btn-secondary inline-flex items-center gap-2" aria-label="Refresh">
+          <RefreshCw className="w-4 h-4" />
+          Refresh
+        </button>
+      }
       className="min-w-0 !space-y-0"
       loading={loading}
       error={undefined}
@@ -559,24 +554,6 @@ export default function NodeInfoPage() {
       )}
 
       <div className="apple-story-stack w-full space-y-8">
-        <AppleStoryHeader
-          centered
-          eyebrow="Hypervisor"
-          title={node.hostname}
-          lede={`${node.hypervisor} ${node.hypervisor_version} · libvirt ${node.lib_version} · ${node.active_vms} active / ${node.defined_vms} defined VMs`}
-          cta={
-            <button
-              type="button"
-              onClick={load}
-              className="btn-secondary inline-flex items-center gap-2"
-              aria-label="Refresh"
-            >
-              <RefreshCw className="w-4 h-4" />
-              Refresh
-            </button>
-          }
-        />
-
         {stats && (
           <section aria-label="Host utilization" className="apple-section apple-section--tight">
             <div className="apple-metric-band">

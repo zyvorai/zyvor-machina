@@ -49,7 +49,8 @@ function FleetCloudFloatingIpsContent() {
 
   const loadVms = useCallback(async () => {
     try {
-      const list = await listVms()
+      // Port forwards exist only for libvirt VMs placed on a host; the controller refuses the rest.
+      const list = (await listVms()).filter((v) => v.inventory_source !== 'kubevirt' && v.host_id)
       setVms(list)
       if (!vmId && list.length > 0) setVmId(list[0].id)
       if (list.length === 0) setLoading(false)

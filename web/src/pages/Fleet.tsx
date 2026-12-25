@@ -29,7 +29,6 @@ import { formatUserError } from '../utils/apiError'
 import VmStatusBadge from '../components/VmStatusBadge'
 import { hubLinkClasses, statusToneClass } from '../utils/semanticColors'
 import { useTranslation } from 'react-i18next'
-import { AppleStoryHeader } from '../components/platform/apple/AppleStoryKit'
 import { useForceStopConfirm } from '../hooks/useForceStopConfirm'
 
 export default function FleetPage() {
@@ -117,7 +116,14 @@ export default function FleetPage() {
   const [askForceStop, forceStopDialog] = useForceStopConfirm()
   return (
     <PageLayout
-      hideHeader
+      title={t('fleet.title')}
+      subtitle={fleetLede}
+      actions={
+        <button type="button" onClick={() => void load()} className="btn-secondary inline-flex items-center gap-2" aria-label={t('common.refresh')}>
+          <RefreshCw className="w-4 h-4" />
+          {t('common.refresh')}
+        </button>
+      }
       className="min-w-0 !space-y-0"
       loading={loading}
       error={loadError}
@@ -125,24 +131,6 @@ export default function FleetPage() {
       onErrorRetry={() => void load()}
     >
       <div className="apple-story-stack w-full space-y-8">
-        <AppleStoryHeader
-          centered
-          eyebrow="Fleet"
-          title={t('fleet.title')}
-          lede={fleetLede}
-          cta={
-            <button
-              type="button"
-              onClick={() => void load()}
-              className="btn-secondary inline-flex items-center gap-2"
-              aria-label={t('common.refresh')}
-            >
-              <RefreshCw className="w-4 h-4" />
-              {t('common.refresh')}
-            </button>
-          }
-        />
-
         {enabled && metrics ? (
           <section aria-label="Fleet summary" className="apple-section apple-section--tight">
             <div className="apple-metric-band">

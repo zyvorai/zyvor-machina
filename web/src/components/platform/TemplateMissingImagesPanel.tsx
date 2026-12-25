@@ -26,6 +26,7 @@ export default function TemplateMissingImagesPanel({
   const toast = useToastContext()
   const [tier] = usePlatformDesktopTier()
   const [busy, setBusy] = useState(false)
+  const [open, setOpen] = useState(false)
   if (missing.length === 0) return null
 
   const fetchable = autoFetchCount ?? missing.filter((m) => m.auto_fetch).length
@@ -59,8 +60,9 @@ export default function TemplateMissingImagesPanel({
           )}
         </div>
       </div>
-      <ul className="text-xs space-y-1.5 max-h-32 overflow-y-auto">
-        {missing.slice(0, 8).map((m) => (
+      {open ? (
+      <ul className="text-xs space-y-1.5 max-h-48 overflow-y-auto">
+        {missing.map((m) => (
           <li key={`${m.name}@${m.version}`} className="flex items-center justify-between gap-2">
             <span className="text-[var(--text-primary)] truncate">
               {m.icon ? `${m.icon} ` : ''}{m.name}
@@ -76,7 +78,11 @@ export default function TemplateMissingImagesPanel({
           </li>
         ))}
       </ul>
+      ) : null}
       <div className="flex flex-wrap items-center gap-3">
+        <button type="button" className="btn-secondary text-xs" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+          {open ? 'Hide list' : `Show ${missing.length} missing`}
+        </button>
         {fetchable > 0 && (
           <button
             type="button"
