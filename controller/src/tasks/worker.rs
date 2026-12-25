@@ -1941,7 +1941,7 @@ async fn vm_snapshot_revert(state: &AppState, msg: &TaskMessage) -> anyhow::Resu
     let host_id = row
         .1
         .ok_or_else(|| anyhow::anyhow!("vm {} has no host", vm_id))?;
-    vm_undo::snapshot_first(state, vm_id, &row.0, host_id, "vm.snapshot.revert", &format!("Reverted to snapshot {snap_name}")).await;
+    vm_undo::snapshot_first(state, vm_id, &row.0, host_id, "vm.snapshot.revert", &format!("Reverted to snapshot {snap_name}"), Some(&snap_name)).await;
     let agent_addr = host_agent_addr(&state.pool, host_id).await?;
     let mut client = agent_client::connect(&agent_addr).await?;
     let resp = agent_client::revert_snapshot(&mut client, &row.0, &snap_name).await?;
@@ -2947,7 +2947,7 @@ async fn vm_disk_resize(state: &AppState, msg: &TaskMessage) -> anyhow::Result<(
         .as_u64()
         .ok_or_else(|| anyhow::anyhow!("size_gb missing"))?;
     let (name, host_id) = vm_host_row(&state.pool, vm_id).await?;
-    vm_undo::snapshot_first(state, vm_id, &name, host_id, "vm.disk.resize", &format!("Grew disk {target_dev} to {size_gb} GiB")).await;
+    vm_undo::snapshot_first(state, vm_id, &name, host_id, "vm.disk.resize", &format!("Grew disk {target_dev} to {size_gb} GiB"), None).await;
     let agent_addr = host_agent_addr(&state.pool, host_id).await?;
     let mut client = agent_client::connect(&agent_addr).await?;
     agent_client::resize_disk(&mut client, &name, &target_dev, size_gb).await?;
