@@ -29,11 +29,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout machina
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           path: machina
       - name: Checkout guestkit (sibling path dependency)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: zyvorai/zyvor-guestkit
           # Pinned to the version Cargo.lock records; bump both together (cargo --locked fails on drift).
@@ -86,11 +86,11 @@ jobs:
       TEST_DATABASE_URL: postgres://machina:machina@127.0.0.1:5432/machina_test
     steps:
       - name: Checkout machina
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           path: machina
       - name: Checkout guestkit (sibling path dependency)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: zyvorai/zyvor-guestkit
           # Pinned to the version Cargo.lock records; bump both together (cargo --locked fails on drift).
@@ -130,8 +130,8 @@ jobs:
       run:
         working-directory: web
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm
@@ -169,8 +169,8 @@ jobs:
       run:
         working-directory: web
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm
@@ -183,7 +183,7 @@ jobs:
   license:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: SPDX headers (Zyvor Production Licence v2.0)
         run: python3 scripts/add-spdx.py --check
       - name: machinactl and workflows pin the same guestkit
@@ -198,8 +198,8 @@ jobs:
   sdks:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
         with:
           go-version: stable
       - name: Go SDK
@@ -214,7 +214,7 @@ jobs:
           test -z "$(gofmt -l .)"
           go vet ./...
           go build ./...
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Python SDK
@@ -226,8 +226,8 @@ jobs:
   cloud-terraform:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: opentofu/setup-opentofu@v1
+      - uses: actions/checkout@v7
+      - uses: opentofu/setup-opentofu@v2
       - name: Format
         run: tofu fmt -check -recursive deploy/terraform/cloud
       - name: Validate each provider module
