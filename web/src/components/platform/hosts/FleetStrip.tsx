@@ -17,7 +17,7 @@ function Fact({ label, value, tone, testId }: { label: string; value: string; to
 export default function FleetStrip({ facts }: { facts: FleetFacts }) {
   const fleetTone = facts.total > 0 && facts.online === facts.total ? 'ok' : facts.total > 0 && facts.online === 0 ? 'error' : 'warn'
   return (
-    <section aria-label="Fleet summary" data-testid="fleet-strip" className="flex flex-wrap items-center gap-x-8 gap-y-3 rounded-2xl border border-[var(--apple-hairline)] bg-[var(--apple-surface)] px-5 py-4">
+    <section aria-label="Fleet summary" data-testid="fleet-strip" className="fleet-stats">
       <div data-testid="fleet-online">
         <p className="m-0 text-[11px] uppercase tracking-wide text-[var(--text-muted)]">Online</p>
         <p className="m-0 mt-0.5 flex items-center gap-2 text-xl font-semibold tabular-nums text-[var(--text-primary)]">

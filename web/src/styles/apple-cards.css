@@ -40,3 +40,13 @@ html .apple-page--hero .page-lede > span { justify-content: center; margin-top: 
 html .apple-page .nl-pulse-grid.vm-stats { gap: 1.25rem; background: none; border: 0; padding: 0; }
 .vm-stats .nl-pulse-figure { border-radius: 1.5rem; background: var(--apple-surface); padding: 1.75rem; }
 .vm-stats .nl-pulse-value { font-size: clamp(2.25rem, 4vw, 3.25rem); letter-spacing: -0.03em; }
+
+/* Summary numbers under a page title, on every page that has them. */
+html .apple-page .nl-stat-strip { gap: 0.75rem; margin-top: 0.75rem; }
+html .apple-page .nl-stat { min-width: 9rem; border-radius: 1.25rem; background: var(--apple-surface); padding: 1rem 1.25rem; }
+html .apple-page .nl-stat b { font-size: 1.75rem; }
+
+/* The host fleet summary, in the same large-number style. */
+.fleet-stats { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); }
+.fleet-stats > div { border-radius: 1.5rem; background: var(--apple-surface); padding: 1.25rem 1.5rem; }
+.fleet-stats p:last-child { font-size: 1.75rem; }
