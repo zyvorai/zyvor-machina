@@ -92,3 +92,17 @@ html .adv-page .machine-finder-filters { flex: none; height: auto; }
 .adv-folders .dash-stat b { font-size: 2.25rem; }
 html .adv-page .adv-folders { display: flex; flex-wrap: wrap; }
 .adv-folders .dash-stat { flex: 1 1 10rem; }
+
+/* Hosts: same rhythm as the VM page. */
+.hosts-page .fleet-stats > div { padding: 1.5rem 1.75rem; }
+.hosts-page .fleet-stats p:last-child { font-size: 2.5rem; letter-spacing: -0.03em; line-height: 1.1; }
+.hosts-page [role='tablist'] { flex: none; margin-inline: auto; gap: 0.25rem; padding: 0.25rem; border-radius: 999px; background: var(--apple-surface); }
+.hosts-page [role='tablist'] [role='tab'] { min-height: 2.25rem; border-radius: 999px; }
+.hosts-page [role='tablist'] [role='tab']::after { display: none; }
+.hosts-page [role='tablist'] [role='tab'][aria-selected='true'] { background: var(--surface-2); }
+.hosts-page div:has(> [role='tablist']) { border: 0; }
+.hosts-page .input-field { border-radius: 999px; }
+.host-grid { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); }
+html .hosts-page .host-grid .mc-host-fleet-card { border-radius: 1.5rem; padding: 2rem; background: var(--apple-surface) !important; }
+html .hosts-page .host-grid .mc-host-fleet-card[aria-selected] { border-color: var(--accent-text); }
+.hosts-page .mc-host-fleet-card h2 { font-size: 1.5rem; letter-spacing: -0.02em; }
