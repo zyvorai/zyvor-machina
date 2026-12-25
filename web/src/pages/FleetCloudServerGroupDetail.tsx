@@ -1,11 +1,10 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
+import { PlatformBackLink } from '../components/platform/PlatformPageChrome'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
-import { ArrowLeft, Layers } from 'lucide-react'
 import { deleteServerGroup, getServerGroup, removeVmFromServerGroup, type DerivedServerGroup } from '../api/nativeServerGroups'
-import FleetCloudSubNav from '../components/FleetCloudSubNav'
 import PageLayout from '../components/PageLayout'
 import PageSkeleton from '../components/PageSkeleton'
 import ConfirmDialog from '../components/ConfirmDialog'
@@ -56,29 +55,19 @@ function FleetCloudServerGroupDetailContent() {
 
   if (loading) return <PageSkeleton />
   if (!group) {
-    return (
-      <div className="space-y-4">
-        <FleetCloudSubNav />
-        <p className="text-[var(--text-muted)]">Server group not found.</p>
-        <Link to="/fleet-cloud/server-groups" className="text-[var(--accent)] hover:underline">Back</Link>
-      </div>
-    )
+    return <PageLayout title="Server group not found" actions={<PlatformBackLink to="/fleet-cloud/server-groups" label="Server groups" />} />
   }
 
   return (
     <PageLayout
-      hideHeader
-      className="w-full max-w-none"
-      prepend={<><FleetCloudSubNav /></>}
+      contentClassName="flex flex-col gap-4 [&>a]:self-start [&>button]:self-start"
+      title={group.name}
+      actions={
+        <>
+          <PlatformBackLink to="/fleet-cloud/server-groups" label="Server groups" />
+        </>
+      }
     >
-      <Link to="/fleet-cloud/server-groups" className="inline-flex items-center gap-2 text-[var(--text-muted)] hover:text-[var(--text-primary)] text-sm">
-        <ArrowLeft className="w-4 h-4" /> Server groups
-      </Link>
-      <p className="apple-eyebrow">Fleet Cloud</p>
-      <h1 className="page-title flex items-center gap-3">
-        <Layers className="w-7 h-7 text-[var(--accent)]" />
-        {group.name}
-      </h1>
       <dl className="rounded-2xl border border-[var(--apple-hairline)] bg-[var(--apple-surface)] p-4 text-sm space-y-3">
         <div><dt className="text-xs text-[var(--text-muted)] uppercase">Policy</dt><dd className="text-[var(--text-primary)] mt-1">anti-affinity</dd></div>
         <div>

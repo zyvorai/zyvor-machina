@@ -1,11 +1,10 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
+import { PlatformBackLink } from '../components/platform/PlatformPageChrome'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
-import { ArrowLeft, Cpu, Loader2 } from 'lucide-react'
 import { getFlavor, type NativeFlavor } from '../api/flavors'
-import FleetCloudSubNav from '../components/FleetCloudSubNav'
 import PageLayout from '../components/PageLayout'
 import PageSkeleton from '../components/PageSkeleton'
 import { useToastContext } from '../contexts/ToastContext'
@@ -51,36 +50,26 @@ function FleetCloudFlavorDetailContent() {
 
   if (loading) return <PageSkeleton />
   if (!flavor) {
-    return (
-      <div className="space-y-4">
-        <FleetCloudSubNav />
-        <p className="text-[var(--text-muted)]">Flavor not found.</p>
-        <Link to="/fleet-cloud/flavors" className="text-[var(--accent)] hover:underline">Back</Link>
-      </div>
-    )
+    return <PageLayout title="Flavor not found" actions={<PlatformBackLink to="/fleet-cloud/flavors" label="Flavors" />} />
   }
 
   return (
     <PageLayout
-      hideHeader
-      className="w-full max-w-none"
-      prepend={<><FleetCloudSubNav /></>}
+      contentClassName="flex flex-col gap-4 [&>a]:self-start [&>button]:self-start"
+      title={flavor.name}
+      actions={
+        <>
+          <PlatformBackLink to="/fleet-cloud/flavors" label="Flavors" />
+          <Link to="/fleet-cloud/create" className="btn-primary text-sm">Create instance with this flavor</Link>
+        </>
+      }
     >
-      <Link to="/fleet-cloud/flavors" className="inline-flex items-center gap-2 text-[var(--text-muted)] hover:text-[var(--text-primary)] text-sm">
-        <ArrowLeft className="w-4 h-4" /> Flavors
-      </Link>
-      <p className="apple-eyebrow">Fleet Cloud</p>
-      <h1 className="page-title flex items-center gap-3">
-        <Cpu className="w-7 h-7 text-[var(--accent)]" />
-        {flavor.name}
-      </h1>
       <dl className="grid sm:grid-cols-2 gap-4 rounded-2xl border border-[var(--apple-hairline)] bg-[var(--apple-surface)] p-4 text-sm font-mono">
         <div><dt className="text-xs text-[var(--text-muted)] uppercase font-sans">ID</dt><dd className="text-[var(--text-primary)] mt-1">{flavor.id}</dd></div>
         <div><dt className="text-xs text-[var(--text-muted)] uppercase font-sans">vCPU</dt><dd className="text-[var(--text-primary)] mt-1">{flavor.vcpus}</dd></div>
         <div><dt className="text-xs text-[var(--text-muted)] uppercase font-sans">RAM</dt><dd className="text-[var(--text-primary)] mt-1">{flavor.memory_mib} MiB</dd></div>
         <div><dt className="text-xs text-[var(--text-muted)] uppercase font-sans">Disk</dt><dd className="text-[var(--text-primary)] mt-1">{flavor.disk_gib} GiB</dd></div>
       </dl>
-      <Link to="/fleet-cloud/create" className="btn-primary text-sm">Create instance with this flavor</Link>
     </PageLayout>
   )
 }

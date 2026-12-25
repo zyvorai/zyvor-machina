@@ -1,9 +1,10 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
+import { PlatformBackLink } from '../components/platform/PlatformPageChrome'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
-import { ArrowLeft, Cloud, Play, RotateCcw, Square, Trash2 } from 'lucide-react'
+import { useNavigate, useParams } from 'react-router'
+import { Play, RotateCcw, Square, Trash2 } from 'lucide-react'
 import {
   deleteVm,
   getVm,
@@ -17,7 +18,6 @@ import {
   type NativeVmDisk,
   type NativeVmNic,
 } from '../api/nativeVms'
-import FleetCloudSubNav from '../components/FleetCloudSubNav'
 import PageLayout from '../components/PageLayout'
 import PageSkeleton from '../components/PageSkeleton'
 import ConfirmDialog from '../components/ConfirmDialog'
@@ -88,13 +88,7 @@ function FleetCloudInstanceDetailContent() {
   const [askForceStop, forceStopDialog] = useForceStopConfirm()
   if (loading && vm?.id !== id) return <PageSkeleton />
   if (!vm) {
-    return (
-      <div className="space-y-4">
-        <FleetCloudSubNav />
-        <p className="text-[var(--text-muted)]">Instance not found.</p>
-        <Link to="/fleet-cloud/instances" className="text-[var(--accent)] hover:underline">Back</Link>
-      </div>
-    )
+    return <PageLayout title="Instance not found" actions={<PlatformBackLink to="/fleet-cloud/instances" label="Instances" />} />
   }
 
   const status = vmDisplayStatus(vm)
@@ -110,19 +104,11 @@ function FleetCloudInstanceDetailContent() {
 
   return (
     <PageLayout
-      hideHeader
-      className="w-full max-w-none"
-      prepend={<><FleetCloudSubNav /></>}
-    >
-      <Link to="/fleet-cloud/instances" className="inline-flex items-center gap-2 text-[var(--text-muted)] hover:text-[var(--text-primary)] text-sm">
-        <ArrowLeft className="w-4 h-4" /> Instances
-      </Link>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="apple-eyebrow">Fleet Cloud</p>
-      <h1 className="page-title flex items-center gap-3">
-          <Cloud className="w-7 h-7 text-[var(--accent)]" /> {vm.name}
-        </h1>
-        <div className="flex gap-2">
+      contentClassName="flex flex-col gap-4 [&>a]:self-start [&>button]:self-start"
+      title={vm.name}
+      actions={
+        <>
+          <PlatformBackLink to="/fleet-cloud/instances" label="Instances" />
           <button type="button" title="Start" onClick={() => void runAction(startVm, 'Start')}
             className="p-2 rounded border border-[var(--apple-hairline)] hover:bg-[var(--apple-fill-tertiary)]"><Play className="w-4 h-4" /></button>
           <button type="button" title="Stop" onClick={() => askForceStop(`'${vm.name}'`, () => void runAction(stopVm, 'Stop'))}
@@ -131,9 +117,9 @@ function FleetCloudInstanceDetailContent() {
             className="p-2 rounded border border-[var(--apple-hairline)] hover:bg-[var(--apple-fill-tertiary)]"><RotateCcw className="w-4 h-4" /></button>
           <button type="button" title="Delete" onClick={() => setConfirmDelete(true)}
             className={`p-2 rounded border border-red-600/50 ${statusActionLinkClasses('error')}`}><Trash2 className="w-4 h-4" /></button>
-        </div>
-      </div>
-
+        </>
+      }
+    >
       <dl className="grid sm:grid-cols-2 gap-4 rounded-2xl border border-[var(--apple-hairline)] bg-[var(--apple-surface)] p-4 text-sm">
         <div><dt className="text-xs text-[var(--text-muted)] uppercase">ID</dt><dd className="font-mono mt-1 break-all">{vm.ec2_id ?? vm.id}{vm.ec2_id ? <span className="block text-[11px] text-[var(--text-muted)]">{vm.id}</span> : null}</dd></div>
         <div><dt className="text-xs text-[var(--text-muted)] uppercase">Status</dt><dd className="mt-1">

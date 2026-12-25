@@ -1,11 +1,10 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
+import { PlatformBackLink } from '../components/platform/PlatformPageChrome'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Link, useParams } from 'react-router'
-import { ArrowLeft, HardDrive } from 'lucide-react'
+import { useParams } from 'react-router'
 import { listTemplates, type NativeTemplate } from '../api/nativeTemplates'
-import FleetCloudSubNav from '../components/FleetCloudSubNav'
 import ImageSharing from '../components/platform/ImageSharing'
 import PageLayout from '../components/PageLayout'
 import PageSkeleton from '../components/PageSkeleton'
@@ -59,29 +58,15 @@ function FleetCloudImageDetailContent() {
   }
 
   if (!image) {
-    return (
-      <div className="space-y-4">
-        <FleetCloudSubNav />
-        <p className="text-[var(--text-muted)]">Image not found.</p>
-        <Link to="/fleet-cloud/images" className="text-[var(--accent)] hover:underline">Back to images</Link>
-      </div>
-    )
+    return <PageLayout title="Image not found" actions={<PlatformBackLink to="/fleet-cloud/images" label="Images" />} />
   }
 
   return (
     <PageLayout
-      hideHeader
-      className="w-full max-w-none"
-      prepend={<><FleetCloudSubNav /></>}
+      contentClassName="flex flex-col gap-4 [&>a]:self-start [&>button]:self-start"
+      title={image.name}
+      actions={<PlatformBackLink to="/fleet-cloud/images" label="Images" />}
     >
-      <Link to="/fleet-cloud/images" className="inline-flex items-center gap-2 text-[var(--text-muted)] hover:text-[var(--text-primary)] text-sm">
-        <ArrowLeft className="w-4 h-4" /> Images
-      </Link>
-      <p className="apple-eyebrow">Fleet Cloud</p>
-      <h1 className="page-title flex items-center gap-3">
-        <HardDrive className="w-7 h-7 text-[var(--accent)]" />
-        {image.name}
-      </h1>
       <dl className="grid sm:grid-cols-2 gap-4 rounded-2xl border border-[var(--apple-hairline)] bg-[var(--apple-surface)] p-4 text-sm">
         <div><dt className="text-xs text-[var(--text-muted)] uppercase">ID</dt><dd className="font-mono text-[var(--text-primary)] mt-1 break-all">{image.id}</dd></div>
         <div><dt className="text-xs text-[var(--text-muted)] uppercase">Status</dt><dd className="text-[var(--text-primary)] mt-1">{image.approval_status}</dd></div>

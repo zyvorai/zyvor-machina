@@ -1,18 +1,17 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
+import { GlassModal } from '../components/glass/GlassModal'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { createTemplate, deleteTemplate, listTemplates, type NativeTemplate } from '../api/nativeTemplates'
 import { useToastContext } from '../contexts/ToastContext'
 import ConfirmDialog from '../components/ConfirmDialog'
-import { Cloud, RefreshCw, Plus, Trash2 } from 'lucide-react'
-import FleetCloudSubNav from '../components/FleetCloudSubNav'
+import { RefreshCw, Plus, Trash2 } from 'lucide-react'
 import PageLayout from '../components/PageLayout'
 import { TahoeTableWrap, TahoeToolbar } from '../components/platform/tahoe/TahoeListKit'
 import { formatUserError } from '../utils/apiError'
 import { statusToneClass } from '../utils/semanticColors'
-import { platformStatSubtitle } from '../components/platform/PlatformPageChrome'
 
 // Native golden-image catalog — no old external-cloud gate component in the way
 // any more (the daemon's external-cloud-client integration has since been
@@ -33,6 +32,7 @@ function FleetCloudImagesContent() {
   const [version, setVersion] = useState('1.0')
   const [sourceDisk, setSourceDisk] = useState('')
   const [creating, setCreating] = useState(false)
+  const [creatingOpen, setCreatingOpen] = useState(false)
   const [search, setSearch] = useState('')
   const toast = useToastContext()
 
@@ -80,11 +80,9 @@ function FleetCloudImagesContent() {
 
   return (
     <PageLayout
-      eyebrow="Fleet Cloud"
-      prepend={<><FleetCloudSubNav /></>}
+      contentClassName="flex flex-col gap-4 [&>a]:self-start [&>button]:self-start"
       title="Images"
-      subtitle={platformStatSubtitle([{ label: 'Images', value: images.length }])}
-      icon={<Cloud className="w-7 h-7 text-[var(--accent)]" />}
+      subtitle={`${images.length} image${images.length === 1 ? '' : 's'}`}
       error={loadError}
       errorTitle="Failed to load images"
       technicalDetail={loadError}
@@ -99,13 +97,6 @@ function FleetCloudImagesContent() {
           >
             Manage disk images
           </Link>
-          <Link
-            to="/fleet-cloud/create"
-            className="btn-primary text-sm inline-flex items-center gap-2"
-          >
-            <Plus className="w-4 h-4" />
-            Boot instance
-          </Link>
           <button
             type="button"
             onClick={() => { setLoading(true); void load() }}
@@ -114,32 +105,12 @@ function FleetCloudImagesContent() {
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
             Refresh
           </button>
+          <button type="button" className="btn-primary text-sm inline-flex items-center gap-1" onClick={() => setCreatingOpen(true)}>
+            <Plus className="w-4 h-4" /> Register image
+          </button>
         </div>
       }
     >
-      <div className="rounded-2xl border border-[var(--apple-hairline)] bg-[var(--apple-surface)] p-4 space-y-3">
-        <h2 className="text-sm font-medium text-[var(--text-secondary)] flex items-center gap-2"><Plus className="w-4 h-4" /> Register image</h2>
-        <div className="grid sm:grid-cols-3 gap-3">
-          <input aria-label="Image name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Name"
-            className="input-field text-sm" />
-          <input aria-label="Version" value={version} onChange={(e) => setVersion(e.target.value)} placeholder="Version"
-            className="input-field text-sm" />
-          <input aria-label="Source disk path" value={sourceDisk} onChange={(e) => setSourceDisk(e.target.value)} placeholder="/path/to/golden.qcow2"
-            className="input-field text-sm font-mono" />
-        </div>
-        <button type="button" disabled={creating || !name.trim() || !sourceDisk.trim()}
-          className="btn-primary text-sm disabled:opacity-40"
-          onClick={async () => {
-            setCreating(true)
-            try {
-              await createTemplate({ name: name.trim(), version: version.trim() || '1.0', source_disk: sourceDisk.trim() })
-              toast.success('Image registered')
-              setName(''); setSourceDisk('')
-              void load()
-            } catch (e: unknown) { toast.error(formatUserError(e)) } finally { setCreating(false) }
-          }}>{creating ? 'Registering…' : 'Register'}</button>
-      </div>
-
       <TahoeToolbar
         search={search}
         onSearchChange={setSearch}
@@ -194,6 +165,30 @@ function FleetCloudImagesContent() {
       </TahoeTableWrap>
 
 
+      <GlassModal open={creatingOpen} onClose={() => setCreatingOpen(false)} title="Register image" wide>
+        <div className="space-y-3">
+        <div className="grid sm:grid-cols-3 gap-3">
+          <input aria-label="Image name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Name"
+            className="input-field text-sm" />
+          <input aria-label="Version" value={version} onChange={(e) => setVersion(e.target.value)} placeholder="Version"
+            className="input-field text-sm" />
+          <input aria-label="Source disk path" value={sourceDisk} onChange={(e) => setSourceDisk(e.target.value)} placeholder="/path/to/golden.qcow2"
+            className="input-field text-sm font-mono" />
+        </div>
+        <button type="button" disabled={creating || !name.trim() || !sourceDisk.trim()}
+          className="btn-primary text-sm disabled:opacity-40"
+          onClick={async () => {
+            setCreating(true)
+            try {
+              await createTemplate({ name: name.trim(), version: version.trim() || '1.0', source_disk: sourceDisk.trim() })
+              toast.success('Image registered')
+              setCreatingOpen(false)
+              setName(''); setSourceDisk('')
+              void load()
+            } catch (e: unknown) { toast.error(formatUserError(e)) } finally { setCreating(false) }
+          }}>{creating ? 'Registering…' : 'Register'}</button>
+        </div>
+      </GlassModal>
       <ConfirmDialog
         open={!!deleteTarget}
         title="Delete image"

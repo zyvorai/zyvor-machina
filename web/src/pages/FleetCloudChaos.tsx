@@ -1,12 +1,12 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
+import { GlassModal } from '../components/glass/GlassModal'
 import { useCallback, useEffect, useState } from 'react'
 import * as chaos from '../api/chaos'
 import { listVms, type NativeVm } from '../api/nativeVms'
 import { listPlatformHosts, type PlatformHost } from '../api/platform'
 import PageLayout from '../components/PageLayout'
-import FleetCloudSubNav from '../components/FleetCloudSubNav'
 import ConfirmDialog from '../components/ConfirmDialog'
 import { useToastContext } from '../contexts/ToastContext'
 import { formatUserError } from '../utils/apiError'
@@ -149,7 +149,7 @@ function Editor({ initial, vms, hosts, onSave, onCancel }: {
   }
 
   return (
-    <section className="tahoe-glass-card space-y-4 p-5" aria-label="Experiment editor">
+    <section className="space-y-4" aria-label="Experiment editor">
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="text-sm">Name<input className={input} aria-label="Experiment name" value={b.name} onChange={(e) => setB({ ...b, name: e.target.value })} /></label>
         <label className="text-sm">Description<input className={input} aria-label="Description" value={b.description} onChange={(e) => setB({ ...b, description: e.target.value })} /></label>
@@ -385,7 +385,7 @@ export default function FleetCloudChaos() {
   return (
     <PageLayout
       title="Game days"
-      prepend={<FleetCloudSubNav />}
+      actions={<button className={primary} onClick={() => setEditing({ id: null, body: blank() })}>New experiment</button>}
       error={error}
     >
       <div className="space-y-6">
@@ -405,14 +405,8 @@ export default function FleetCloudChaos() {
 
         {runId && <RunView key={runId} runId={runId} onDone={refresh} />}
 
-        {editing ? (
-          <Editor initial={editing.body} vms={vms} hosts={hosts} onSave={save} onCancel={() => setEditing(null)} />
-        ) : (
           <section className="tahoe-glass-card space-y-3 p-5" aria-label="Experiments">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="text-lg font-semibold">Experiments</h2>
-              <button className={primary} onClick={() => setEditing({ id: null, body: blank() })}>New experiment</button>
-            </div>
+            <h2 className="text-lg font-semibold">Experiments</h2>
             <p className={muted}>
               Every network fault runs under a lease on the host and lifts itself if the controller goes away. Host failure is a
               simulation of what would be affected; nothing is shut down.
@@ -440,8 +434,10 @@ export default function FleetCloudChaos() {
               ))}
             </ul>
           </section>
-        )}
       </div>
+      <GlassModal open={editing !== null} onClose={() => setEditing(null)} title={editing?.id ? 'Edit experiment' : 'New experiment'} wide>
+        {editing && <Editor initial={editing.body} vms={vms} hosts={hosts} onSave={save} onCancel={() => setEditing(null)} />}
+      </GlassModal>
       <ConfirmDialog
         open={confirm !== null}
         title={`Run ${confirm?.name ?? ''}?`}

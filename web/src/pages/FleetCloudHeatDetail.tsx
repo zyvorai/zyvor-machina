@@ -1,12 +1,12 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
+import { PlatformBackLink } from '../components/platform/PlatformPageChrome'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { usePlatformTabState } from '../hooks/usePlatformTabState'
-import { Link, useNavigate, useParams } from 'react-router'
-import { ArrowLeft, Layers, Trash2 } from 'lucide-react'
+import { useNavigate, useParams } from 'react-router'
+import { Trash2 } from 'lucide-react'
 import ConfirmDialog from '../components/ConfirmDialog'
-import FleetCloudSubNav from '../components/FleetCloudSubNav'
 import PageLayout from '../components/PageLayout'
 import PageSkeleton from '../components/PageSkeleton'
 import { deleteStack, getStack, type NativeStack } from '../api/stacks'
@@ -71,13 +71,7 @@ function FleetCloudHeatDetailContent() {
 
   if (loading) return <PageSkeleton />
   if (!stack) {
-    return (
-      <div className="space-y-4">
-        <FleetCloudSubNav />
-        <p className="text-[var(--text-muted)]">Stack not found.</p>
-        <Link to="/fleet-cloud/heat" className="text-[var(--accent)] hover:underline">Back</Link>
-      </div>
-    )
+    return <PageLayout title="Stack not found" actions={<PlatformBackLink to="/fleet-cloud/heat" label="Stacks" />} />
   }
 
   const tabs: { id: Tab; label: string }[] = [
@@ -89,19 +83,15 @@ function FleetCloudHeatDetailContent() {
 
   return (
     <PageLayout
-      hideHeader
-      className="w-full max-w-none"
-      prepend={<><FleetCloudSubNav /></>}
+      contentClassName="flex flex-col gap-4 [&>a]:self-start [&>button]:self-start"
+      title={stack.name}
+      subtitle={<DriftBadge stack={stack} />}
+      actions={
+        <>
+          <PlatformBackLink to="/fleet-cloud/heat" label="Stacks" />
+        </>
+      }
     >
-      <Link to="/fleet-cloud/heat" className="inline-flex items-center gap-2 text-[var(--text-muted)] hover:text-[var(--text-primary)] text-sm">
-        <ArrowLeft className="w-4 h-4" /> Stacks
-      </Link>
-      <p className="apple-eyebrow">Fleet Cloud</p>
-      <h1 className="page-title flex items-center gap-3">
-        <Layers className="w-7 h-7 text-[var(--accent)]" /> {stack.name}
-        <DriftBadge stack={stack} />
-      </h1>
-
       <div className="flex flex-wrap gap-2 border-b border-[var(--apple-hairline)] pb-2">
         {tabs.map((t) => (
           <button

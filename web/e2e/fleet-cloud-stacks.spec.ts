@@ -104,6 +104,7 @@ test('Fleet Cloud stacks: describe, plan, propose and approve', async ({ page })
   await expect(rows.getByRole('row').filter({ hasText: 'shop' }).getByLabel('Drift')).toHaveText('1 drifted')
   await expect(rows.getByRole('row').filter({ hasText: 'legacy' })).toContainText('—')
 
+  await page.getByRole('button', { name: 'New stack' }).click()
   const composer = page.getByRole('region', { name: 'Compose stack' })
   await composer.getByLabel('New stack name').fill('shop')
   await composer.getByLabel('Describe the stack').fill('2 web servers and a postgres database with daily backups')

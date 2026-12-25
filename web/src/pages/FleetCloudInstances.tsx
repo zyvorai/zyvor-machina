@@ -6,7 +6,6 @@ import { Link } from 'react-router'
 import { isSleeping, listVms, rebootVm, sleepVm, startVm, stopVm, vmDisplayStatus, wakeVm, type NativeVm } from '../api/nativeVms'
 import { useToastContext } from '../contexts/ToastContext'
 import { Play, Square, RotateCcw, RefreshCw, Cloud, Plus, Moon, Sun } from 'lucide-react'
-import FleetCloudSubNav from '../components/FleetCloudSubNav'
 import EmptyState from '../components/EmptyState'
 import PageLayout from '../components/PageLayout'
 import { TahoeTableWrap, TahoeToolbar } from '../components/platform/tahoe/TahoeListKit'
@@ -15,7 +14,6 @@ import { useExpandable } from '../hooks/useExpandable'
 import { ExpandableToggle } from '../components/ui/ExpandableToggle'
 import { formatUserError } from '../utils/apiError'
 import { instanceStatusTone, statusBadgeClasses, statusToneClass } from '../utils/semanticColors'
-import { platformStatSubtitle } from '../components/platform/PlatformPageChrome'
 
 const STATUS_CHIPS = ['', 'ACTIVE', 'SHUTOFF', 'SLEEPING', 'ERROR', 'CREATING'] as const
 
@@ -88,16 +86,9 @@ function FleetCloudInstancesContent() {
 
   return (
     <PageLayout
-      eyebrow="Fleet Cloud"
-      prepend={<><FleetCloudSubNav /></>}
+      contentClassName="flex flex-col gap-4 [&>a]:self-start [&>button]:self-start"
       title="Instances"
-      subtitle={platformStatSubtitle([
-        { label: 'Instances', value: vms.length },
-        { label: 'Running', value: vms.filter((v) => v.observed_state === 'running').length },
-        { label: 'Stopped', value: vms.filter((v) => v.observed_state !== 'running' && !isSleeping(v)).length },
-        { label: 'Sleeping', value: vms.filter(isSleeping).length },
-      ])}
-      icon={<Cloud className="w-7 h-7 text-[var(--accent)]" />}
+      subtitle={`${vms.length} total · ${vms.filter((v) => v.observed_state === 'running').length} running · ${vms.filter((v) => v.observed_state !== 'running' && !isSleeping(v)).length} stopped · ${vms.filter(isSleeping).length} sleeping`}
       error={loadError}
       errorTitle="Failed to load instances"
       technicalDetail={loadError}
@@ -106,12 +97,6 @@ function FleetCloudInstancesContent() {
       onErrorDismiss={() => setLoadError(null)}
       actions={
         <div className="flex flex-wrap gap-2">
-          <Link
-            to="/fleet-cloud/images"
-            className="btn-secondary text-sm inline-flex items-center gap-2"
-          >
-            Images
-          </Link>
           <Link
             to="/fleet-cloud/create"
             className="btn-primary text-sm inline-flex items-center gap-2"
@@ -159,11 +144,6 @@ function FleetCloudInstancesContent() {
           icon={<Cloud className="w-6 h-6" />}
           title="No instances"
           description="No VMs in this project yet."
-          secondaryAction={
-            <Link to="/fleet-cloud/create" className="btn-secondary text-sm">
-              Create instance
-            </Link>
-          }
         />
       ) : (
       <TahoeTableWrap>

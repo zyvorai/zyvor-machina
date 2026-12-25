@@ -5,7 +5,6 @@ import { useCallback, useEffect, useState } from 'react'
 import * as preempt from '../api/preempt'
 import { listVms, type NativeVm } from '../api/nativeVms'
 import PageLayout from '../components/PageLayout'
-import FleetCloudSubNav from '../components/FleetCloudSubNav'
 import { useToastContext } from '../contexts/ToastContext'
 import { formatUserError } from '../utils/apiError'
 
@@ -69,7 +68,6 @@ export default function FleetCloudPreemptible() {
   return (
     <PageLayout
       title="Preemptible instances"
-      prepend={<FleetCloudSubNav />}
       error={error}
     >
       <div className="space-y-6">

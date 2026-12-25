@@ -1,12 +1,12 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
+import { GlassModal } from '../components/glass/GlassModal'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { createNetwork, deleteNetwork, listNetworks, type NativeNetwork } from '../api/nativeNetworks'
 import { createPort, deletePort, listPorts, type NativePort } from '../api/nativePorts'
 import { listVms, type NativeVm } from '../api/nativeVms'
-import FleetCloudSubNav from '../components/FleetCloudSubNav'
 import PageLayout from '../components/PageLayout'
 import PageSkeleton from '../components/PageSkeleton'
 import ConfirmDialog from '../components/ConfirmDialog'
@@ -37,6 +37,8 @@ function FleetCloudNetworkingContent() {
   const [portNetId, setPortNetId] = useState('')
   const [portVmId, setPortVmId] = useState('')
   const [creatingPort, setCreatingPort] = useState(false)
+  const [netOpen, setNetOpen] = useState(false)
+  const [portOpen, setPortOpen] = useState(false)
   const [netSearch, setNetSearch] = useState('')
   const [portSearch, setPortSearch] = useState('')
   const [pendingDeleteNetwork, setPendingDeleteNetwork] = useState<NativeNetwork | null>(null)
@@ -90,39 +92,24 @@ function FleetCloudNetworkingContent() {
 
   return (
     <PageLayout
-      hideHeader
-      className="w-full max-w-none"
-      prepend={<><FleetCloudSubNav /></>}
+      contentClassName="flex flex-col gap-4 [&>a]:self-start [&>button]:self-start"
+      title="Networking"
+      actions={
+        <>
+          <button type="button" onClick={() => void load()} className="btn-secondary text-sm inline-flex items-center gap-1">
+            <RefreshCw className="w-4 h-4" /> Refresh
+          </button>
+          <button type="button" className="btn-secondary text-sm inline-flex items-center gap-1" onClick={() => setPortOpen(true)}>
+            <Plus className="w-4 h-4" /> New port
+          </button>
+          <button type="button" className="btn-primary text-sm inline-flex items-center gap-1" onClick={() => setNetOpen(true)}>
+            <Plus className="w-4 h-4" /> New network
+          </button>
+        </>
+      }
     >
-      <div className="flex items-center justify-between">
-        <p className="apple-eyebrow">Fleet Cloud</p>
-      <h1 className="page-title flex items-center gap-3">
-          <Network className="w-7 h-7 text-[var(--accent)]" />
-          Networking
-        </h1>
-        <button type="button" onClick={() => void load()}
-          className="btn-secondary text-sm inline-flex items-center gap-1">
-          <RefreshCw className="w-4 h-4" /> Refresh
-        </button>
-      </div>
-
       <section className="rounded-2xl border border-[var(--apple-hairline)] bg-[var(--apple-surface)] p-4 space-y-3">
-        <h2 className="text-sm font-medium text-[var(--text-secondary)] flex items-center gap-2"><Plus className="w-4 h-4" /> Create network</h2>
-        <div className="flex flex-wrap gap-2 items-end">
-          <input aria-label="Network name" value={newNetName} onChange={(e) => setNewNetName(e.target.value)} placeholder="Name"
-            className="input-field text-sm" />
-          <button type="button" disabled={!newNetName.trim() || creatingNet}
-            className="btn-primary text-sm disabled:opacity-40"
-            onClick={async () => {
-              setCreatingNet(true)
-              try {
-                await createNetwork({ name: newNetName.trim() })
-                toast.success('Network created')
-                setNewNetName('')
-                void load()
-              } catch (e: unknown) { toast.error(formatUserError(e)) } finally { setCreatingNet(false) }
-            }}>{creatingNet ? 'Creating…' : 'Create'}</button>
-        </div>
+        <h2 className="text-sm font-medium text-[var(--text-secondary)]">Networks</h2>
         <TahoeToolbar
           search={netSearch}
           onSearchChange={setNetSearch}
@@ -163,28 +150,7 @@ function FleetCloudNetworkingContent() {
       </section>
 
       <section className="rounded-2xl border border-[var(--apple-hairline)] bg-[var(--apple-surface)] p-4 space-y-3">
-        <h2 className="text-sm font-medium text-[var(--text-secondary)] flex items-center gap-2"><Plus className="w-4 h-4" /> Create port</h2>
-        <div className="flex flex-wrap gap-2 items-end">
-          <select value={portNetId} onChange={(e) => setPortNetId(e.target.value)}
-            aria-label="Network" className="input-field text-sm min-w-[10rem]">
-            {networks.map((n) => <option key={n.id} value={n.id}>{n.name}</option>)}
-          </select>
-          <select value={portVmId} onChange={(e) => setPortVmId(e.target.value)}
-            aria-label="VM (optional)" className="input-field text-sm min-w-[10rem]">
-            <option value="">Unbound port</option>
-            {vms.map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}
-          </select>
-          <button type="button" disabled={!portNetId || creatingPort}
-            className="btn-primary text-sm disabled:opacity-40"
-            onClick={async () => {
-              setCreatingPort(true)
-              try {
-                await createPort({ network_id: portNetId, vm_id: portVmId || undefined })
-                toast.success('Port created')
-                void load()
-              } catch (e: unknown) { toast.error(formatUserError(e)) } finally { setCreatingPort(false) }
-            }}>{creatingPort ? 'Creating…' : 'Create'}</button>
-        </div>
+        <h2 className="text-sm font-medium text-[var(--text-secondary)]">Ports</h2>
         <TahoeToolbar
           search={portSearch}
           onSearchChange={setPortSearch}
@@ -226,6 +192,48 @@ function FleetCloudNetworkingContent() {
         </TahoeTableWrap>
       </section>
 
+      <GlassModal open={netOpen} onClose={() => setNetOpen(false)} title="New network">
+        <div className="flex flex-wrap gap-2 items-end">
+          <input aria-label="Network name" value={newNetName} onChange={(e) => setNewNetName(e.target.value)} placeholder="Name"
+            className="input-field text-sm" />
+          <button type="button" disabled={!newNetName.trim() || creatingNet}
+            className="btn-primary text-sm disabled:opacity-40"
+            onClick={async () => {
+              setCreatingNet(true)
+              try {
+                await createNetwork({ name: newNetName.trim() })
+                toast.success('Network created')
+                setNetOpen(false)
+                setNewNetName('')
+                void load()
+              } catch (e: unknown) { toast.error(formatUserError(e)) } finally { setCreatingNet(false) }
+            }}>{creatingNet ? 'Creating…' : 'Create'}</button>
+        </div>
+      </GlassModal>
+      <GlassModal open={portOpen} onClose={() => setPortOpen(false)} title="New port" wide>
+        <div className="flex flex-wrap gap-2 items-end">
+          <select value={portNetId} onChange={(e) => setPortNetId(e.target.value)}
+            aria-label="Network" className="input-field text-sm min-w-[10rem]">
+            {networks.map((n) => <option key={n.id} value={n.id}>{n.name}</option>)}
+          </select>
+          <select value={portVmId} onChange={(e) => setPortVmId(e.target.value)}
+            aria-label="VM (optional)" className="input-field text-sm min-w-[10rem]">
+            <option value="">Unbound port</option>
+            {vms.map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}
+          </select>
+          <button type="button" disabled={!portNetId || creatingPort}
+            className="btn-primary text-sm disabled:opacity-40"
+            onClick={async () => {
+              setCreatingPort(true)
+              try {
+                await createPort({ network_id: portNetId, vm_id: portVmId || undefined })
+                toast.success('Port created')
+                setPortOpen(false)
+                void load()
+              } catch (e: unknown) { toast.error(formatUserError(e)) } finally { setCreatingPort(false) }
+            }}>{creatingPort ? 'Creating…' : 'Create'}</button>
+        </div>
+      </GlassModal>
       <ConfirmDialog
         open={!!pendingDeleteNetwork}
         title="Delete network"

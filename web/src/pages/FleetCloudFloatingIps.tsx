@@ -1,6 +1,7 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
+import { GlassModal } from '../components/glass/GlassModal'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import {
@@ -11,15 +12,13 @@ import {
   type NativePortForward,
   type NativeVm,
 } from '../api/nativeVms'
-import FleetCloudSubNav from '../components/FleetCloudSubNav'
 import PageLayout from '../components/PageLayout'
 import ConfirmDialog from '../components/ConfirmDialog'
 import { TahoeTableWrap, TahoeToolbar } from '../components/platform/tahoe/TahoeListKit'
 import { useToastContext } from '../contexts/ToastContext'
 import { formatUserError } from '../utils/apiError'
 import { statusActionLinkClasses } from '../utils/semanticColors'
-import { Globe, Loader2, RefreshCw } from 'lucide-react'
-import { platformStatSubtitle } from '../components/platform/PlatformPageChrome'
+import { Loader2, RefreshCw, Plus } from 'lucide-react'
 
 const PROTOCOLS = ['tcp', 'udp'] as const
 
@@ -44,6 +43,7 @@ function FleetCloudFloatingIpsContent() {
   const [vmPort, setVmPort] = useState('')
   const [description, setDescription] = useState('')
   const [creating, setCreating] = useState(false)
+  const [creatingOpen, setCreatingOpen] = useState(false)
   const [search, setSearch] = useState('')
   const [pendingRemove, setPendingRemove] = useState<NativePortForward | null>(null)
 
@@ -94,21 +94,20 @@ function FleetCloudFloatingIpsContent() {
 
   return (
     <PageLayout
-      hideHeader
-      className="w-full max-w-none"
-      prepend={<><FleetCloudSubNav /></>}
+      contentClassName="flex flex-col gap-4 [&>a]:self-start [&>button]:self-start"
+      title="Floating IPs (port forwards)"
+      subtitle={`Reach a VM service from outside with a host port to VM port rule. ${forwards.length} port forward${forwards.length === 1 ? '' : 's'} · ${vms.length} instance${vms.length === 1 ? '' : 's'}.`}
+      actions={
+        <>
+          <button type="button" onClick={() => void loadForwards()} className="btn-secondary text-sm inline-flex items-center gap-1">
+            <RefreshCw className="w-4 h-4" /> Refresh
+          </button>
+          <button type="button" className="btn-primary text-sm inline-flex items-center gap-1" onClick={() => setCreatingOpen(true)}>
+            <Plus className="w-4 h-4" /> New forward
+          </button>
+        </>
+      }
     >
-      <p className="apple-eyebrow">Fleet Cloud</p>
-      <h1 className="page-title flex items-center gap-3">
-        <Globe className="w-7 h-7 text-[var(--accent)]" />
-        Floating IPs (port forwards)
-      </h1>
-      {platformStatSubtitle([{ label: 'Port forwards', value: forwards.length }, { label: 'Instances', value: vms.length }])}
-      <p className="text-sm text-[var(--text-muted)]">
-        No allocatable floating-IP pool natively — reach a VM's service from outside via a
-        host_port → vm_port NAT rule instead.
-      </p>
-
       <div className="rounded-2xl border border-[var(--apple-hairline)] bg-[var(--apple-surface)] p-4 flex flex-wrap gap-3 items-end text-sm">
         <div>
           <label className="block text-xs text-[var(--text-muted)] mb-1">Instance</label>
@@ -121,48 +120,6 @@ function FleetCloudFloatingIpsContent() {
         {selectedVm && (
           <span className="text-xs text-[var(--text-muted)] font-mono">guest IP: {selectedVm.guest_ip || 'unknown yet'}</span>
         )}
-        <button type="button" onClick={() => void loadForwards()}
-          className="ml-auto inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-[var(--apple-hairline)]">
-          <RefreshCw className="w-4 h-4" /> Refresh
-        </button>
-      </div>
-
-      <div className="rounded-2xl border border-[var(--apple-hairline)] bg-[var(--apple-surface)] p-4 space-y-3 text-sm">
-        <h2 className="text-sm font-medium text-[var(--text-secondary)]">Add forward</h2>
-        <div className="flex flex-wrap gap-3 items-end">
-          <select value={protocol} onChange={(e) => setProtocol(e.target.value)}
-            aria-label="Protocol"
-            className="input-field">
-            {PROTOCOLS.map((p) => <option key={p} value={p}>{p}</option>)}
-          </select>
-          <input aria-label="Host port" value={hostPort} onChange={(e) => setHostPort(e.target.value)} placeholder="Host port" type="number"
-            className="w-28 input-field" />
-          <input aria-label="VM port" value={vmPort} onChange={(e) => setVmPort(e.target.value)} placeholder="VM port" type="number"
-            className="w-28 input-field" />
-          <input aria-label="Description" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Description (optional)"
-            className="input-field min-w-[10rem]" />
-          <button type="button" disabled={!vmId || !hostPort || !vmPort || creating}
-            className="btn-primary text-sm disabled:opacity-40"
-            onClick={async () => {
-              const hp = Number.parseInt(hostPort, 10)
-              const vp = Number.parseInt(vmPort, 10)
-              if (!Number.isFinite(hp) || !Number.isFinite(vp)) {
-                toast.warning('Ports must be numbers')
-                return
-              }
-              setCreating(true)
-              try {
-                await createVmPortForward(vmId, { protocol, host_port: hp, vm_port: vp, description })
-                toast.success('Forward added')
-                setHostPort(''); setVmPort(''); setDescription('')
-                void loadForwards()
-              } catch (e: unknown) {
-                toast.error(formatUserError(e))
-              } finally {
-                setCreating(false)
-              }
-            }}>{creating ? 'Adding…' : 'Add'}</button>
-        </div>
       </div>
 
       {loading ? (
@@ -210,6 +167,43 @@ function FleetCloudFloatingIpsContent() {
           </TahoeTableWrap>
         </>
       )}
+      <GlassModal open={creatingOpen} onClose={() => setCreatingOpen(false)} title="New forward" subtitle={selectedVm?.name}>
+        <div className="flex flex-wrap gap-3 items-end">
+          <select value={protocol} onChange={(e) => setProtocol(e.target.value)}
+            aria-label="Protocol"
+            className="input-field">
+            {PROTOCOLS.map((p) => <option key={p} value={p}>{p}</option>)}
+          </select>
+          <input aria-label="Host port" value={hostPort} onChange={(e) => setHostPort(e.target.value)} placeholder="Host port" type="number"
+            className="w-28 input-field" />
+          <input aria-label="VM port" value={vmPort} onChange={(e) => setVmPort(e.target.value)} placeholder="VM port" type="number"
+            className="w-28 input-field" />
+          <input aria-label="Description" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Description (optional)"
+            className="input-field min-w-[10rem]" />
+          <button type="button" disabled={!vmId || !hostPort || !vmPort || creating}
+            className="btn-primary text-sm disabled:opacity-40"
+            onClick={async () => {
+              const hp = Number.parseInt(hostPort, 10)
+              const vp = Number.parseInt(vmPort, 10)
+              if (!Number.isFinite(hp) || !Number.isFinite(vp)) {
+                toast.warning('Ports must be numbers')
+                return
+              }
+              setCreating(true)
+              try {
+                await createVmPortForward(vmId, { protocol, host_port: hp, vm_port: vp, description })
+                toast.success('Forward added')
+                setCreatingOpen(false)
+                setHostPort(''); setVmPort(''); setDescription('')
+                void loadForwards()
+              } catch (e: unknown) {
+                toast.error(formatUserError(e))
+              } finally {
+                setCreating(false)
+              }
+            }}>{creating ? 'Adding…' : 'Add'}</button>
+        </div>
+      </GlassModal>
       <ConfirmDialog
         open={!!pendingRemove}
         title="Remove port forward"
