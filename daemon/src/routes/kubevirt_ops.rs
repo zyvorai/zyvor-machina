@@ -22,7 +22,7 @@ const TIMEOUT_SECS: u64 = 30;
 const SUB: &str = "/apis/subresources.kubevirt.io/v1/namespaces";
 
 /// Run kubectl, optionally feeding `stdin`; returns stdout or the (trimmed) reason it failed.
-async fn kubectl(args: &[&str], stdin: Option<&str>, context: Option<&str>) -> Result<String, LibvirtError> {
+pub(crate) async fn kubectl(args: &[&str], stdin: Option<&str>, context: Option<&str>) -> Result<String, LibvirtError> {
     let choice = crate::k8s_kubeconfig::kubectl_kubeconfig_choice().await;
     let mut full = choice.prefix.clone();
     if let Some(c) = context.map(str::trim).filter(|c| !c.is_empty()) {
@@ -66,7 +66,7 @@ async fn create(manifest: Value, context: Option<&str>) -> Result<(), LibvirtErr
     kubectl(&["create", "-f", "-"], Some(&manifest.to_string()), context).await.map(drop)
 }
 
-fn guard(actor: &RequestActor, ns: &str, name: &str) -> Result<(), AppError> {
+pub(crate) fn guard(actor: &RequestActor, ns: &str, name: &str) -> Result<(), AppError> {
     require_browser_session_for_host_insight(actor)?;
     ensure_safe_name(ns, "namespace")?;
     ensure_safe_name(name, "name")?;
@@ -146,7 +146,7 @@ pub(crate) async fn kubevirt_vm_action(
 #[derive(Debug, Deserialize)]
 pub(crate) struct ContextQuery {
     #[serde(default)]
-    context: Option<String>,
+    pub(crate) context: Option<String>,
 }
 
 /// Guest-agent data and snapshots for one VM. Parts that cannot be read come back empty.

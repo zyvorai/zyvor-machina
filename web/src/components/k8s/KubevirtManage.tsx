@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { GlassModal } from '../glass/GlassModal'
 import ConfirmDialog from '../ConfirmDialog'
+import KubevirtHardware from './KubevirtHardware'
 import { getK8sKubevirtGuest, postK8sKubevirtAction, type KubevirtAction, type KubevirtGuest } from '../../api/k8s'
 import { useToastContext } from '../../contexts/ToastContext'
 import { formatUserError } from '../../utils/apiError'
@@ -66,6 +67,8 @@ export default function KubevirtManage({ namespace, name, context, onClose }: Pr
             </button>
           ))}
         </div>
+
+        <KubevirtHardware namespace={namespace} name={name} context={context} />
 
         <section>
           <h3 className="font-semibold mb-1">Guest</h3>
