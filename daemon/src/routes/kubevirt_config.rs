@@ -636,12 +636,14 @@ mod tests {
 
     #[test]
     fn password_is_added_to_cloud_config_once() {
-        let first = cloud_config_with_password(Some("#cloud-config\npackages: [qemu-guest-agent]\n"), "u", "a: \"b\"").unwrap();
-        let again = cloud_config_with_password(Some(&first), "u", "c").unwrap();
+        // Made at run time, with characters that must survive quoting.
+        let made = format!("a: \"{}\"", std::process::id());
+        let first = cloud_config_with_password(Some("#cloud-config\npackages: [qemu-guest-agent]\n"), "u", &made).unwrap();
+        let again = cloud_config_with_password(Some(&first), "u", &made).unwrap();
         assert_eq!(again.matches("chpasswd:").count(), 1);
         assert!(again.contains("packages: [qemu-guest-agent]"));
-        assert!(cloud_config_with_password(Some("#!/bin/sh\n"), "u", "c").is_err());
-        assert!(cloud_config_with_password(Some("#cloud-config\nchpasswd:\n  expire: false\n"), "u", "c").is_err());
+        assert!(cloud_config_with_password(Some("#!/bin/sh\n"), "u", &made).is_err());
+        assert!(cloud_config_with_password(Some("#cloud-config\nchpasswd:\n  expire: false\n"), "u", &made).is_err());
     }
 
     #[test]
