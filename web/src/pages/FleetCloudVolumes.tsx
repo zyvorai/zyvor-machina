@@ -131,58 +131,6 @@ function FleetCloudVolumesContent() {
         </>
       }
     >
-      <div className="rounded-2xl border border-[var(--apple-hairline)] bg-[var(--apple-surface)] p-4 space-y-3">
-        <h2 className="text-sm font-medium text-[var(--text-secondary)]">Attach volume to instance</h2>
-        <div className="flex flex-wrap gap-3 items-end">
-          <div className="min-w-[14rem]">
-            <label className="block text-xs text-[var(--text-muted)] mb-1">Volume</label>
-            <select
-              value={attachVolId}
-              onChange={(e) => setAttachVolId(e.target.value)}
-              aria-label="Volume to attach"
-              className="w-full input-field text-sm"
-            >
-              <option value="">Select volume…</option>
-              {volumes.filter((vol) => !vol.attached_vm_id).map((vol) => (
-                <option key={vol.id} value={vol.id}>
-                  {vol.name} ({vol.size_gib} GiB)
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="min-w-[14rem]">
-            <label className="block text-xs text-[var(--text-muted)] mb-1">Instance</label>
-            <select
-              value={attachInstId}
-              onChange={(e) => setAttachInstId(e.target.value)}
-              aria-label="Instance to attach to"
-              className="w-full input-field text-sm"
-            >
-              <option value="">Select instance…</option>
-              {instances.map((i) => (
-                <option key={i.id} value={i.id}>{i.name}</option>
-              ))}
-            </select>
-          </div>
-          <button
-            type="button"
-            disabled={!attachVolId || !attachInstId}
-            onClick={async () => {
-              try {
-                await attachVolume(attachVolId, { vm_id: attachInstId })
-                toast.success('Volume attached')
-                void load()
-              } catch (e: unknown) {
-                toast.error(formatUserError(e))
-              }
-            }}
-            className="btn-primary text-sm disabled:opacity-40"
-          >
-            Attach
-          </button>
-        </div>
-      </div>
-
       {loading ? (
         <PageSkeleton />
       ) : (
@@ -325,6 +273,60 @@ function FleetCloudVolumesContent() {
           )}
         </>
       )}
+      {!loading && volumes.some((vol) => !vol.attached_vm_id) && instances.length > 0 ? (
+        <div className="rounded-2xl border border-[var(--apple-hairline)] bg-[var(--apple-surface)] p-4 space-y-3">
+          <h2 className="text-sm font-medium text-[var(--text-secondary)]">Attach volume to instance</h2>
+          <div className="flex flex-wrap gap-3 items-end">
+            <div className="min-w-[14rem]">
+              <label className="block text-xs text-[var(--text-muted)] mb-1">Volume</label>
+              <select
+                value={attachVolId}
+                onChange={(e) => setAttachVolId(e.target.value)}
+                aria-label="Volume to attach"
+                className="w-full input-field text-sm"
+              >
+                <option value="">Select volume…</option>
+                {volumes.filter((vol) => !vol.attached_vm_id).map((vol) => (
+                  <option key={vol.id} value={vol.id}>
+                    {vol.name} ({vol.size_gib} GiB)
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="min-w-[14rem]">
+              <label className="block text-xs text-[var(--text-muted)] mb-1">Instance</label>
+              <select
+                value={attachInstId}
+                onChange={(e) => setAttachInstId(e.target.value)}
+                aria-label="Instance to attach to"
+                className="w-full input-field text-sm"
+              >
+                <option value="">Select instance…</option>
+                {instances.map((i) => (
+                  <option key={i.id} value={i.id}>{i.name}</option>
+                ))}
+              </select>
+            </div>
+            <button
+              type="button"
+              disabled={!attachVolId || !attachInstId}
+              onClick={async () => {
+                try {
+                  await attachVolume(attachVolId, { vm_id: attachInstId })
+                  toast.success('Volume attached')
+                  void load()
+                } catch (e: unknown) {
+                  toast.error(formatUserError(e))
+                }
+              }}
+              className="btn-primary text-sm disabled:opacity-40"
+            >
+              Attach
+            </button>
+          </div>
+        </div>
+      ) : null}
+
       <GlassModal open={creatingOpen} onClose={() => setCreatingOpen(false)} title="New volume" wide>
       <div className="flex flex-wrap gap-3 items-end">
         <div>
