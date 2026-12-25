@@ -139,8 +139,8 @@ html .hub-page #platform-detail-tabs { border-bottom: 0 !important; }
 html .backups-page .tahoe-segment { background: var(--apple-surface); border: 0; padding: 0.25rem; gap: 0.25rem; }
 html .backups-page .tahoe-segment [role='tab'] { min-height: 2.25rem; padding-inline: 1.1rem; font-size: 0.8125rem; }
 html .backups-page .tahoe-segment [role='tab'][aria-selected='true'] { background: var(--surface-2); }
-html .backups-page .platform-mac-panel, html .backups-page article.tahoe-glass-card { border-radius: 1.5rem; }
-.backups-page .platform-mac-panel > header { padding: 1.5rem 1.75rem 1rem; }
-.backups-page .platform-mac-panel > header h2 { font-size: 1.25rem; letter-spacing: -0.01em; }
-.backups-page .platform-mac-panel > div { padding: 1.5rem 1.75rem; }
+html .hub-page .platform-mac-panel, html .backups-page article.tahoe-glass-card { border-radius: 1.5rem; }
+.hub-page .platform-mac-panel > header { padding: 1.5rem 1.75rem 1rem; }
+.hub-page .platform-mac-panel > header h2 { font-size: 1.25rem; letter-spacing: -0.01em; }
+.hub-page .platform-mac-panel > div { padding: 1.5rem 1.75rem; }
 .backups-page article.tahoe-glass-card { padding: 1.25rem 1.5rem; }
