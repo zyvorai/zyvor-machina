@@ -121,6 +121,7 @@ export default function PlatformEvents({ embedded }: { embedded?: boolean } = {}
       icon={embedded ? undefined : <Terminal className="w-6 h-6 text-[var(--text-muted)]" />}
       actions={embedded ? undefined : <PlatformRefreshButton onClick={() => void load()} />}
       contentClassName="space-y-4"
+      className={embedded ? undefined : 'apple-page--hero hub-page'}
     >
       <OperatingSurfaceLayout testId="platform-events-page">
       <DetailTabs
@@ -152,8 +153,8 @@ export default function PlatformEvents({ embedded }: { embedded?: boolean } = {}
       />
 
       <section>
-        <h2 className="text-sm font-semibold text-[var(--text-secondary)] mb-2">Platform events</h2>
-        <p className="text-xs text-[var(--text-muted)] mb-3">What the controller has seen happen</p>
+        <h2 className="hub-heading mb-1">Platform events</h2>
+        <p className="text-sm text-[var(--text-muted)] mb-4">What the controller has seen happen</p>
         {platformEvents.length === 0 ? (
           <TahoeListEmpty
             icon={ScrollText}
@@ -185,8 +186,8 @@ export default function PlatformEvents({ embedded }: { embedded?: boolean } = {}
       </section>
 
       <section>
-        <h2 className="text-sm font-semibold text-[var(--text-secondary)] mb-2">Log stream</h2>
-        <p className="text-xs text-[var(--text-muted)] mb-3">Newest first — merged audit, events, and tasks.</p>
+        <h2 className="hub-heading mb-1">Log stream</h2>
+        <p className="text-sm text-[var(--text-muted)] mb-4">Newest first — merged audit, events, and tasks.</p>
         {!fleet ? (
           <p className="text-sm text-[var(--text-muted)] py-8 text-center">Loading fleet console…</p>
         ) : entries.length === 0 ? (
@@ -233,8 +234,8 @@ export default function PlatformEvents({ embedded }: { embedded?: boolean } = {}
 
       {controllerAudit.length > 0 && (
         <section>
-          <h2 className="text-sm font-semibold text-[var(--text-secondary)] mb-2">Controller audit log</h2>
-          <p className="text-xs text-[var(--text-muted)] mb-3">{controllerAudit.length} entries</p>
+          <h2 className="hub-heading mb-1">Controller audit log</h2>
+          <p className="text-sm text-[var(--text-muted)] mb-4">{controllerAudit.length} entries</p>
           <TahoeTableWrap>
             <table className="apple-table w-full font-mono text-xs" aria-label="Controller audit log">
               <thead>

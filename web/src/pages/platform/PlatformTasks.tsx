@@ -9,7 +9,7 @@ import { MacGlassPanel } from '../../components/platform/mac/PlatformMacUi'
 import PlatformEmptyState from '../../components/platform/PlatformEmptyState'
 import TaskFailuresPanel from '../../components/platform/TaskFailuresPanel'
 import PlatformFilterPills from '../../components/platform/PlatformFilterPills'
-import PlatformPageChrome, { PlatformBackLink, PlatformRefreshButton } from '../../components/platform/PlatformPageChrome'
+import PlatformPageChrome, { PlatformBackLink, PlatformRefreshButton, platformStatSubtitle } from '../../components/platform/PlatformPageChrome'
 import { statusBgClass, taskStatusTone } from '../../utils/semanticColors'
 import { cancelTask, getPlatformHealth, getPlatformTask, listPlatformTasks, retryTask, type PlatformTask } from '../../api/platform'
 import { useToastContext } from '../../contexts/ToastContext'
@@ -121,6 +121,17 @@ export default function PlatformTasks() {
       error={error}
       onErrorRetry={() => void load()}
       title="Tasks"
+      className="apple-page--hero hub-page"
+      subtitle={
+        <span className="flex flex-col gap-1">
+          <span className="text-[var(--text-muted)]">Work the platform is doing now, and what finished or failed.</span>
+          {recent.length > 0 && platformStatSubtitle([
+            { label: 'Running', value: statusCounts.running },
+            { label: 'Pending', value: statusCounts.pending },
+            { label: 'Failed', value: statusCounts.failed },
+          ])}
+        </span>
+      }
       icon={<ClipboardList className="w-6 h-6 text-[var(--text-muted)]" />}
       actions={<PlatformRefreshButton onClick={() => void load()} />}
       contentClassName="space-y-4"
@@ -162,6 +173,7 @@ export default function PlatformTasks() {
         </MacGlassPanel>
       )}
 
+      <div className="chip-filters">
       <PlatformFilterPills
         value={filter}
         onChange={setFilter}
@@ -173,8 +185,8 @@ export default function PlatformTasks() {
           { id: 'failed', label: 'Failed', count: statusCounts.failed },
         ]}
       />
-      <div className="relative max-w-xs">
-        <input className={`input w-full ${opFilter ? 'pr-8' : 'pr-4'}`} aria-label="Filter by operation" placeholder="Filter by operation" value={opFilter} onChange={(e) => setOpFilter(e.target.value)} />
+      <div className="relative w-full max-w-sm">
+        <input className={`input w-full !rounded-full ${opFilter ? 'pr-8' : 'pr-4'}`} aria-label="Filter by operation" placeholder="Filter by operation" value={opFilter} onChange={(e) => setOpFilter(e.target.value)} />
         {opFilter && (
           <button type="button" aria-label="Clear filter" onClick={() => setOpFilter('')}
             className="absolute right-2 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-primary)]">
@@ -186,6 +198,7 @@ export default function PlatformTasks() {
         <input type="checkbox" checked={showRoutine} onChange={(e) => setShowRoutine(e.target.checked)} />
         Show routine upkeep
       </label>
+      </div>
       {rows.length === 0 && !error ? (
         <PlatformEmptyState
           title="No tasks"
@@ -201,13 +214,13 @@ export default function PlatformTasks() {
             <li
               key={t.id}
               ref={highlighted ? highlightRef : undefined}
-              className={`platform-mac-stat rounded-xl border bg-[var(--apple-surface)] p-4 transition ${
-                highlighted ? 'border-[var(--accent)]/50 ring-1 ring-[var(--accent)]/40' : 'border-white/[0.06]'
+              className={`platform-mac-stat rounded-2xl border bg-[var(--apple-surface)] p-6 transition ${
+                highlighted ? 'border-[var(--accent)]/50 ring-1 ring-[var(--accent)]/40' : 'border-transparent'
               }`}
             >
               <div className="flex flex-wrap items-center justify-between gap-3 mb-2">
                 <div>
-                  <p className="font-medium text-[var(--text-primary)]">{t.operation}</p>
+                  <p className="text-lg font-semibold text-[var(--text-primary)]">{t.operation}</p>
                   <p className="text-xs text-[var(--text-muted)] font-mono">{t.id.slice(0, 8)}</p>
                 </div>
                 <span className="text-xs capitalize text-[var(--text-muted)]">{t.status}</span>
