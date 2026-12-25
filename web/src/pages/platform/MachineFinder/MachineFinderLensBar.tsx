@@ -36,17 +36,13 @@ export default function MachineFinderLensBar({ state }: Props) {
     : OVERLAYS
 
   return (
-    <div className="machine-finder-lens-bar flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between" data-testid="machine-finder-lens-bar">
-      <div className="flex flex-wrap gap-1">
+    <div className="machine-finder-lens-bar flex flex-col items-center gap-2" data-testid="machine-finder-lens-bar">
+      <div className="adv-segment">
         {LENSES.map((l) => (
           <button
             key={l.id}
             type="button"
-            className={`px-2.5 py-1 rounded-lg text-xs font-medium transition ${
-              lens === l.id
-                ? 'bg-[var(--plasma-tint)] text-[var(--plasma-strong)] ring-1 ring-[color-mix(in_srgb,var(--plasma)_35%,transparent)]'
-                : 'text-[var(--text-muted)] hover:bg-[var(--surface-hover)]'
-            }`}
+            aria-pressed={lens === l.id}
             onClick={() => setLens(l.id)}
           >
             {l.label}

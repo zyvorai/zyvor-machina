@@ -88,7 +88,7 @@ function FleetMachines() {
 
   const [askForceStop, forceStopDialog] = useForceStopConfirm()
   return (
-    <PageLayout compact hideHeader contentClassName="machine-finder-page pb-[calc(var(--dock-height,0px)+5rem)]">
+    <PageLayout compact hideHeader className="dash-page adv-page" contentClassName="machine-finder-page pb-[calc(var(--dock-height,0px)+5rem)]">
       <section className="machine-finder-root flex flex-col gap-4 min-h-0" data-testid="machine-finder-page">
         <MachineFinderCommandBar state={state} />
 
@@ -137,7 +137,7 @@ function FleetMachines() {
           ) : (
             <MachineFinderCanvas state={state} />
           )}
-          {showSidebar && <MachineFinderCommandCenter state={state} />}
+          {showSidebar && state.selectedVm && <MachineFinderCommandCenter state={state} />}
         </div>
       </section>
 

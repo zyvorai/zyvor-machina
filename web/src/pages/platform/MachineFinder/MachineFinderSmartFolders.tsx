@@ -1,7 +1,7 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
-import { FolderOpen, Server, Tag } from 'lucide-react'
+import { Tag } from 'lucide-react'
 import type { MachineFinderState } from './useMachineFinder'
 import type { PlatformVm } from '../../../api/platform'
 
@@ -78,37 +78,27 @@ export default function MachineFinderSmartFolders({ state }: Props) {
 
   return (
     <section className="machine-finder-filters w-full space-y-3" data-testid="machine-finder-smart-folders">
-      <div className="space-y-2">
-        <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] flex items-center gap-1">
-          <FolderOpen className="w-3 h-3" /> Smart Folders
-        </p>
-        <div className="flex flex-wrap gap-2">
-          {(finder?.smart_folders ?? []).map((f) => (
-            <FilterChip
-              key={f.id}
-              active={!tag && !project && !source && folder === f.id}
-              label={f.label}
-              count={liveSmartFolderCount(f, vms)}
-              onClick={() => setFilter({ folder: f.id })}
-            />
-          ))}
-        </div>
+      {/* The large numbers are the smart folders. */}
+      <div className="dash-stats adv-folders" role="group" aria-label="Smart folders">
+        {(finder?.smart_folders ?? []).map((f) => (
+          <button key={f.id} type="button" className="dash-stat dash-filter" aria-pressed={!tag && !project && !source && folder === f.id} onClick={() => setFilter({ folder: f.id })}>
+            <span className="dash-stat-label">{f.label}</span>
+            <b>{liveSmartFolderCount(f, vms)}</b>
+          </button>
+        ))}
       </div>
 
-      <div className="space-y-2">
-        <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] flex items-center gap-1">
-          <Server className="w-3 h-3" /> Sources
-        </p>
-        <div className="flex flex-wrap gap-2">
-          <FilterChip active={!source && folder === 'all' && !tag && !project} label="All Machines" count={state.vms.length} onClick={() => setFilter({ folder: 'all', source: '' })} />
-          <FilterChip active={source === 'libvirt'} label="Libvirt" count={sourceCounts.libvirt} onClick={() => setSource('libvirt')} />
-          <FilterChip active={source === 'kubevirt'} label="KubeVirt" count={sourceCounts.kubevirt} onClick={() => setSource('kubevirt')} />
-          <FilterChip active={source === 'vmware'} label="VMware" count={sourceCounts.vmware} onClick={() => setSource('vmware')} />
-          {sourceCounts.fluxvm > 0 || source === 'fluxvm' ? (
-            <FilterChip active={source === 'fluxvm'} label="FluxVM" count={sourceCounts.fluxvm} onClick={() => setSource('fluxvm')} />
-          ) : null}
+      {/* Only sources that have machines, or the one being looked at. */}
+      <div className="flex flex-wrap justify-center gap-2" role="group" aria-label="Sources">
+        <FilterChip active={!source && folder === 'all' && !tag && !project} label="All Machines" count={state.vms.length} onClick={() => setFilter({ folder: 'all', source: '' })} />
+        {([['libvirt', 'Libvirt'], ['kubevirt', 'KubeVirt'], ['vmware', 'VMware'], ['fluxvm', 'FluxVM']] as const).map(([id, label]) =>
+          sourceCounts[id] > 0 || source === id ? (
+            <FilterChip key={id} active={source === id} label={label} count={sourceCounts[id]} onClick={() => setSource(id)} />
+          ) : null,
+        )}
+        {sourceCounts.discovered > 0 || folder === 'discovered' ? (
           <FilterChip active={!source && folder === 'discovered'} label="Discovered" count={sourceCounts.discovered} onClick={() => setFilter({ folder: 'discovered' })} />
-        </div>
+        ) : null}
       </div>
 
       {(finder?.tags?.length ?? 0) > 0 && (

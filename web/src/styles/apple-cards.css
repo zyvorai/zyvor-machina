@@ -76,3 +76,19 @@ html .dash-page .btn-primary, html .dash-page .btn-secondary { border-radius: 99
 .dash-page .clean-search { margin-left: 0; flex: 1 1 16rem; border-radius: 999px; }
 .dash-page .clean-row { padding-block: 1.125rem; }
 .dash-page .clean-name { font-size: 1.0625rem; }
+
+/* Advanced view: the same rhythm, still a working view. */
+html .apple-page.adv-page { max-width: 75rem; margin-inline: auto; }
+.adv-actions { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.75rem; width: min(100%, 40rem); margin-top: 0.5rem; }
+.adv-folders { grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); }
+.adv-segment { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.25rem; padding: 0.25rem; border-radius: 999px; background: var(--apple-surface); }
+.adv-segment button { min-height: 2.25rem; padding: 0 1rem; border-radius: 999px; font-size: 0.875rem; color: var(--text-muted); }
+.adv-segment button[aria-pressed='true'] { background: var(--surface-2); color: var(--text-primary); font-weight: 600; }
+.adv-page .apple-table th, .adv-page .apple-table td { padding-block: 1rem; }
+html .adv-page .machine-finder-filters { display: flex; flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 0.75rem; }
+html .adv-page .machine-finder-filters { flex: none; height: auto; }
+.adv-folders { flex: none; grid-auto-rows: max-content; align-content: start; align-items: start; }
+.adv-folders .dash-stat { height: auto; min-height: 0; padding: 1.25rem 1.5rem; }
+.adv-folders .dash-stat b { font-size: 2.25rem; }
+html .adv-page .adv-folders { display: flex; flex-wrap: wrap; }
+.adv-folders .dash-stat { flex: 1 1 10rem; }

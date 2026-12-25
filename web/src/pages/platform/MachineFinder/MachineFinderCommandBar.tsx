@@ -24,14 +24,12 @@ export default function MachineFinderCommandBar({ state }: Props) {
   } = state
 
   return (
-    <header className="machine-finder-command-bar apple-page-header border-b border-[var(--apple-hairline)] pb-8" data-testid="machine-finder-command-bar">
-      <div className="min-w-0 flex-1 max-w-3xl">
-        <h1 className="page-title">Virtual Machines</h1>
-        <p className="page-lede">{statsSubtitle}</p>
-      </div>
+    <header className="machine-finder-command-bar dash-hero" data-testid="machine-finder-command-bar">
+      <h1 className="clean-title">Virtual Machines</h1>
+      <p className="clean-dim">{statsSubtitle}</p>
 
-      <div className="apple-page-actions flex-1 sm:justify-end min-w-0">
-        <div className="relative flex-1 min-w-[14rem] max-w-md">
+      <div className="adv-actions">
+        <div className="relative flex-1 min-w-[14rem]">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-faint)] pointer-events-none" />
           <input
             id="machine-finder-search"
