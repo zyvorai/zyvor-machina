@@ -12,6 +12,11 @@ on:
       - 'scripts/bpf/machina-blackbox.py'
       - 'scripts/bpf/test_machina_blackbox.py'
 
+# A newer push cancels the older run of this workflow on the same branch or PR.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
