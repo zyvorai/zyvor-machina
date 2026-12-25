@@ -51,12 +51,9 @@ export default function FleetDashboard({ state, apps, missingImages, onCreateVm 
       title={title}
       vms={rows}
       onCreateVm={onCreateVm}
-      notices={down ? (
+      attention={notices}
+      error={down ? (
         <p className="clean-dim">{state.error} <button type="button" className="clean-more" onClick={() => void state.load()}>Retry</button></p>
-      ) : notices.length > 0 ? (
-        <p className="clean-notices" data-testid="attention-reasons">
-          {notices.map((r) => <Link key={r.text} to={r.to} className="clean-more">{r.text} ›</Link>)}
-        </p>
       ) : null}
       capacity={[
         { label: 'CPU', percent: down ? null : cpu, detail: plural(online.length, 'host') },

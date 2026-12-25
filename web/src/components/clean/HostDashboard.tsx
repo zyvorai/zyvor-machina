@@ -22,7 +22,7 @@ export default function HostDashboard({ onCreateVm }: { onCreateVm: () => void }
       title={title}
       vms={rows}
       onCreateVm={onCreateVm}
-      notices={error ? <p className="clean-dim">{error}</p> : null}
+      error={error ? <p className="clean-dim">{error}</p> : null}
       capacity={[
         { label: 'CPU', percent: stats?.cpu_percent ?? null, detail: cpus ? `${cpus} CPUs` : '' },
         { label: 'Memory', percent: stats?.memory_percent ?? null, detail: stats ? `${gib(stats.memory_used_mb)} of ${gib(stats.memory_total_mb)} GB` : '' },
