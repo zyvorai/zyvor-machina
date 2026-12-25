@@ -6,7 +6,7 @@ import ConfirmDialog from '../../components/ConfirmDialog'
 import { Camera, Plus, Trash2 } from 'lucide-react'
 import OperatingSurfaceLayout from '../../components/platform/OperatingSurfaceLayout'
 import PlatformEmptyState from '../../components/platform/PlatformEmptyState'
-import PlatformPageChrome, { PlatformBackLink } from '../../components/platform/PlatformPageChrome'
+import PlatformPageChrome, { PlatformBackLink, platformStatSubtitle } from '../../components/platform/PlatformPageChrome'
 import { MacGlassPanel, MacListRow } from '../../components/platform/mac/PlatformMacUi'
 import {
   createFleetSnapshotSchedule,
@@ -81,14 +81,25 @@ export default function PlatformFleetSnapshots() {
       eyebrow="Platform"
       error={error}
       onErrorRetry={() => void load()}
+      className="platform-readable apple-page--hero hub-page"
       title="Fleet snapshot schedules"
+      subtitle={
+        <span className="flex flex-col gap-1">
+          <span className="text-[var(--text-muted)]">Nightly snapshots of managed virtual machines, by project or tag.</span>
+          {rows.length > 0 && platformStatSubtitle([
+            { label: 'Schedules', value: rows.length },
+            { label: 'Cover every VM', value: rows.filter((r) => !r.project && !r.tag_filter).length },
+            { label: 'App-consistent', value: rows.filter((r) => r.quiesce).length },
+          ])}
+        </span>
+      }
       icon={<Camera className="w-6 h-6 text-[var(--text-muted)]" />}
       loading={loading && rows.length === 0}
-      contentClassName="space-y-4 xl:space-y-0 xl:columns-2 xl:gap-4 [&>*]:break-inside-avoid xl:[&>*]:mb-4"
+      contentClassName="space-y-4"
     >
       <OperatingSurfaceLayout testId="platform-fleet-snapshots-page">
       <MacGlassPanel title="New schedule">
-        <div className="grid gap-3 md:grid-cols-2 max-w-2xl">
+        <div className="grid gap-3 md:grid-cols-2">
           <input className="input text-sm" aria-label="Schedule name" placeholder="Name" value={name} onChange={(e) => setName(e.target.value)} aria-invalid={nameMissing} />
           <input className="input text-sm" aria-label="Project" placeholder="Project (optional)" value={project} onChange={(e) => setProject(e.target.value)} />
           <input className="input text-sm md:col-span-2" aria-label="Tag filter" placeholder="Tag filter (optional)" value={tagFilter} onChange={(e) => setTagFilter(e.target.value)} />
@@ -122,7 +133,7 @@ export default function PlatformFleetSnapshots() {
               <MacListRow
                 key={s.id}
                 title={s.name}
-                subtitle={`${s.project || 'all projects'} · tag=${s.tag_filter || '*'} · disk_only=${s.disk_only} · quiesce=${s.quiesce}`}
+                subtitle={`${s.project || 'All projects'} · ${s.tag_filter ? `tag ${s.tag_filter}` : 'any tag'} · ${s.disk_only ? 'disk only' : 'full snapshot'}${s.quiesce ? ' · app-consistent' : ''}`}
                 badge={
                   <button type="button" className="btn-secondary text-xs p-1.5" aria-label="Delete" onClick={() => setConfirmDeleteId(s.id)}>
                     <Trash2 className="w-3.5 h-3.5" />
