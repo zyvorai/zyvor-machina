@@ -1662,20 +1662,23 @@ export default function K8sOverviewPage() {
                   <td className="px-4 py-3 text-[var(--text-muted)] hidden 2xl:table-cell">{n.os_image}</td>
                   <td className="px-4 py-3">
                     <div className="flex items-center justify-center gap-2">
-                      <button
-                        className={`text-xs disabled:opacity-50 hover:bg-[color-mix(in_srgb,var(--machina-status-warn)_30%,transparent)] ${statusPillClasses('warn')}`}
-                        onClick={() => void runNodeAction(n.name, 'node_cordon')}
-                        disabled={acting !== null}
-                      >
-                        Cordon
-                      </button>
-                      <button
-                        className={`text-xs disabled:opacity-50 hover:bg-[color-mix(in_srgb,var(--machina-status-ok)_30%,transparent)] ${statusPillClasses('ok')}`}
-                        onClick={() => void runNodeAction(n.name, 'node_uncordon')}
-                        disabled={acting !== null}
-                      >
-                        Uncordon
-                      </button>
+                      {n.unschedulable ? (
+                        <button
+                          className={`text-xs disabled:opacity-50 hover:bg-[color-mix(in_srgb,var(--machina-status-ok)_30%,transparent)] ${statusPillClasses('ok')}`}
+                          onClick={() => void runNodeAction(n.name, 'node_uncordon')}
+                          disabled={acting !== null}
+                        >
+                          Uncordon
+                        </button>
+                      ) : (
+                        <button
+                          className={`text-xs disabled:opacity-50 hover:bg-[color-mix(in_srgb,var(--machina-status-warn)_30%,transparent)] ${statusPillClasses('warn')}`}
+                          onClick={() => void runNodeAction(n.name, 'node_cordon')}
+                          disabled={acting !== null}
+                        >
+                          Cordon
+                        </button>
+                      )}
                       <button
                         className={`text-xs disabled:opacity-50 hover:bg-[color-mix(in_srgb,var(--machina-status-error)_30%,transparent)] ${statusPillClasses('error')}`}
                         onClick={() => setDrainConfirmNode(n.name)}
