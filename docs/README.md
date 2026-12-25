@@ -4,6 +4,7 @@
 |---|---|
 | [install.md](install.md) | Install from source, the release tarball or packages; sign in; join nodes; upgrade; back up |
 | [tutorial.md](tutorial.md) | Create a first VM, open a console, add a host to a fleet, back up |
+| [develop.md](develop.md) | Build and test the Rust workspace and the web UI |
 | [reference/configuration.md](reference/configuration.md) | Look up a setting in `/etc/machina/config.toml` or an environment file |
 | [api.md](api.md) | Use the REST API and its OpenAPI documents |
 

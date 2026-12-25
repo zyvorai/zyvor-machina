@@ -1,31 +1,29 @@
 <div align="center">
 
-<img src="social/og.png" width="840" alt="Machina: your metal, your cloud. The overview page with sample data." />
-
-# Machina
-
-### A private cloud on your own Linux and KVM hosts
-
-**[Website](https://zyvorai.github.io/zyvor-machina/)** &nbsp;·&nbsp; [Install](docs/install.md) &nbsp;·&nbsp; [Tutorial](docs/tutorial.md) &nbsp;·&nbsp; [Configuration](docs/reference/configuration.md) &nbsp;·&nbsp; [API](docs/api.md)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/social/machina-banner-dark.png">
+  <img src="docs/social/machina-banner-light.png" width="840" alt="Machina: A private cloud on Linux and KVM. Web console, REST API and command line.">
+</picture>
 
 [![CI](https://github.com/zyvorai/zyvor-machina/actions/workflows/ci.yml/badge.svg)](https://github.com/zyvorai/zyvor-machina/actions/workflows/ci.yml)
-[![License: Zyvor Production v2.0](https://img.shields.io/badge/License-Zyvor%20Production%20v2.0-orange.svg)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/zyvorai/zyvor-machina?label=release&color=0071e3)](https://github.com/zyvorai/zyvor-machina/releases)
+[![License: Zyvor Production Licence v2.0](https://img.shields.io/badge/license-Zyvor_Production_Licence_v2.0-0071e3)](LICENSE)
+
+[Quickstart](#quickstart) &nbsp;·&nbsp; [Documentation](docs/README.md) &nbsp;·&nbsp; [Tutorial](docs/tutorial.md) &nbsp;·&nbsp; [Website](https://zyvorai.github.io/zyvor-machina/)
 
 </div>
 
-Machina runs virtual machines on one Linux host or a fleet of them, from a web console, a REST API and a command line.
-It is a few Rust services on plain Linux, libvirt and KVM, with an embedded database, so one person can install,
-understand and upgrade it.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/ux/machina-dashboard-dark.png">
+  <img alt="Machina overview page with sample data: one card per host, with CPU, memory and its VMs." src="assets/ux/machina-dashboard.png">
+</picture>
 
-- **Virtual machines:** create, clone, snapshot, back up and migrate, with VNC, SPICE, serial and SSH consoles in the browser.
-- **A fleet:** a controller and an agent per host, with high availability, scheduling and live migration.
-- **Fleet Cloud:** instances, volumes, networks, security groups, load balancers and an EC2-compatible API served by the controller.
-- **Networking and security:** an eBPF datapath (`machina-bpfd`) and VM network policy.
-- **AI assistant:** proposes operational changes and waits for approval before making them.
+Machina runs virtual machines on one Linux host or a fleet of them. It is a few Rust services on plain Linux, libvirt
+and KVM, with an embedded database, so one person can install, understand and upgrade it.
 
-![The overview page: one card per host](assets/ux/machina-dashboard-dark.png)
+<a id="install"></a>
 
-## Install
+## Quickstart
 
 On a Linux host with KVM, systemd and `git`, as your own user (who can use `sudo`):
 
@@ -37,18 +35,26 @@ git clone https://github.com/zyvorai/zyvor-machina.git machina && cd machina && 
 build takes a while. Then open `https://<host>:5092` and sign in with a Linux account on that host (PAM). Create one with
 `sudo useradd -m alice && sudo passwd alice` if you need to.
 
-A release tarball, packages, a remote deploy and a fleet are covered in [docs/install.md](docs/install.md).
+In the console, choose **Create VM**, set a name, size and install ISO, then open the VM, press **Start** and open its
+console. The [tutorial](docs/tutorial.md) has the REST equivalent. A release tarball, packages, a remote deploy and a
+fleet are covered in the [install guide](docs/install.md).
 
-## Your first VM
+<a id="your-first-vm"></a>
 
-1. Open **Create VM** in the console, choose a name, size and install ISO, and create it.
-2. Open the VM from **Virtual Machines**, press **Start**, then open its console.
+## What you get
 
-![Create a VM](assets/ux/machina-create-dark.png)
+| Feature | What it does |
+|---|---|
+| **Virtual machines** | Create, clone, snapshot, back up and migrate, with VNC, SPICE, serial and SSH consoles in the browser. [Tutorial](docs/tutorial.md) |
+| **A fleet** | A controller and an agent per host, with high availability, scheduling and live migration. |
+| **Fleet Cloud** | Instances, volumes, networks, security groups, load balancers and an EC2-compatible API served by the controller. |
+| **Networking and security** | An eBPF datapath (`machina-bpfd`) and VM network policy. |
+| **AI assistant** | Proposes operational changes and waits for approval before making them. |
+| **API and CLI** | A REST API with generated OpenAPI documents, and `machinactl`; `./machinactl help` lists every command. [API](docs/api.md) |
 
-Steps, the REST equivalent, adding hosts to a fleet and backups are in [docs/tutorial.md](docs/tutorial.md).
+<a id="components"></a>
 
-## Components
+## How it works
 
 | Component | Port | Role |
 |---|---|---|
@@ -61,35 +67,12 @@ The daemon alone is a complete single-host manager. Add the controller and an ag
 
 ## Documentation
 
-| | |
+| Topic | Pages |
 |---|---|
-| [docs/install.md](docs/install.md) | Install, sign in, join nodes, upgrade, back up the controller |
-| [docs/tutorial.md](docs/tutorial.md) | First VM, console, fleet, backups |
-| [docs/reference/configuration.md](docs/reference/configuration.md) | Every `config.toml` setting and the environment files |
-| [docs/api.md](docs/api.md) | REST API and the generated OpenAPI documents |
-| [CHANGELOG.md](CHANGELOG.md) | What changed in each release |
-| [CLAUDE.md](CLAUDE.md) | Architecture and code conventions |
-
-`./machinactl help` lists every command.
-
-## Develop
-
-The Rust workspace needs Linux libvirt headers, so build on Linux (or use `./scripts/deploy-remote.sh user@host --remote-build`
-from a Mac). The web UI builds anywhere.
-
-```bash
-make build && make test && make lint       # Rust workspace (Linux)
-cd web && npm install && npm run dev       # UI on :3000, proxied to a daemon on :5092
-cd web && npm test && npm run build        # vitest, typecheck, bundle
-```
-
-See [CONTRIBUTING.md](CONTRIBUTING.md). Report vulnerabilities privately as described in [SECURITY.md](SECURITY.md).
-
-## Releases
-
-Server releases are on the [releases page](https://github.com/zyvorai/zyvor-machina/releases) with a tarball per
-architecture, checksums and an SBOM. Machina for Mac is a separate native client for a daemon or controller you run
-elsewhere, released as `macos-v*` ([latest](https://github.com/zyvorai/zyvor-machina/releases/tag/macos-v0.5.0)).
+| **Start** | [Install](docs/install.md) · [Tutorial](docs/tutorial.md) |
+| **Reference** | [Configuration](docs/reference/configuration.md) · [REST API](docs/api.md) |
+| **Project** | [Develop](docs/develop.md) · [Contributing](CONTRIBUTING.md) · [Architecture and conventions](CLAUDE.md) · [Security policy](SECURITY.md) |
+| **Releases** | [Changelog](CHANGELOG.md) · [Releases](https://github.com/zyvorai/zyvor-machina/releases): server tarballs per architecture with checksums and an SBOM, and Machina for Mac (`macos-v*`), a native client for a daemon or controller you run elsewhere |
 
 ## License
 
