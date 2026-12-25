@@ -71,10 +71,14 @@ The daemon alone is a complete single-host manager. Add the controller and an ag
 | **Project** | [Develop](docs/develop.md) · [Contributing](CONTRIBUTING.md) · [Architecture and conventions](CLAUDE.md) · [Security policy](SECURITY.md) |
 | **Releases** | [Changelog](CHANGELOG.md) · [Releases](https://github.com/zyvorai/zyvor-machina/releases): server tarballs per architecture with checksums and an SBOM, and Machina for Mac (`macos-v*`), a native client for a daemon or controller you run elsewhere |
 
-## License
+## Licence
 
-**Free, with no order** ([Machina Free Use Addendum](FREE-USE-ADDENDUM.md)): evaluate on any number of nodes for 60 days (no production use), or run up to 3 nodes, production included. This applies where other text here says a paid order is needed.
+**Free** on up to 3 nodes for your own use, production included.\
+**Free to evaluate** for 60 days on any number of nodes (not for production).\
+**Anything else** needs a paid order: [pricing](https://zyvor.dev/pricing) · sales@zyvor.dev
 
-Machina is source-available under the [Zyvor Production Licence v2.0](LICENSE) (SPDX `LicenseRef-Zyvor-Production-2.0`).
-A 30-day trial is available on request from sales@zyvor.dev; production use needs a paid subscription beyond the free grants of the [Free Use Addendum](FREE-USE-ADDENDUM.md). Plans and terms are in
-[legal/LICENSING-MODEL.md](legal/LICENSING-MODEL.md). Contributions are accepted under the same license.
+Source-available under the [Zyvor Production Licence v2.0](LICENSE) with the
+[Free Use Addendum](FREE-USE-ADDENDUM.md). Those files are the terms; this is a summary.
+Earlier releases keep the licence they shipped with.
+
+A 30-day trial key is available from sales@zyvor.dev.
