@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
 import AppHealth from '../components/clean/AppHealth'
+import KubevirtManage from '../components/k8s/KubevirtManage'
+import KubevirtDiskImport from '../components/k8s/KubevirtDiskImport'
 import K8sNotSetUp from '../components/K8sNotSetUp'
 import { isKubectlMissing } from '../utils/k8sErrors'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -124,6 +126,7 @@ spec:
               password: cirros
               chpasswd: { expire: False }
 `)
+  const [importDisk, setImportDisk] = useState(false)
   const [liveKubeVirt, setLiveKubeVirt] = useState<null | { kind: 'vnc' | 'console'; namespace: string; name: string }>(null)
   const [exposeVm, setExposeVm] = useState<null | { name: string; namespace: string; nodeInternalIp?: string | null }>(null)
   const [acting, setActing] = useState<string | null>(null)
@@ -311,6 +314,9 @@ spec:
       run: () => void runAction(payload),
     })
   }, [runAction])
+
+  const [manageVm, setManageVm] = useState<{ namespace: string; name: string } | null>(null)
+
 
   const askKubevirt = useCallback((namespace: string, name: string, action: 'stop' | 'restart') => {
     const label = action === 'stop' ? 'Stop' : 'Restart'
@@ -784,6 +790,9 @@ spec:
             >
               {showKubevirtCreate ? 'Hide create YAML' : 'Create VM (YAML)'}
             </button>
+            <button type="button" data-testid="kubevirt-import-disk" className="btn-secondary text-xs" onClick={() => setImportDisk(true)}>
+              Import disk
+            </button>
             <button
               type="button"
               data-testid="kubevirt-load-crs"
@@ -949,6 +958,13 @@ spec:
                           onClick={() => askKubevirt(v.namespace, v.name, 'restart')}
                         >
                           <RotateCw className="w-3.5 h-3.5" /> Restart
+                        </button>
+                        <button
+                          type="button"
+                          className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs bg-[var(--surface-hover)]/80 text-[var(--text-primary)] border border-[var(--apple-hairline)] hover:bg-[var(--surface-hover)]"
+                          onClick={() => setManageVm({ namespace: v.namespace, name: v.name })}
+                        >
+                          Manage
                         </button>
                         <button
                           type="button"
@@ -1135,6 +1151,8 @@ spec:
           if (target) void runAction(target.payload)
         }}
       />
+      {importDisk && <KubevirtDiskImport namespace={namespace === 'all' ? undefined : namespace} context={context || undefined} onClose={() => setImportDisk(false)} />}
+      {manageVm && <KubevirtManage {...manageVm} context={context || undefined} onClose={() => setManageVm(null)} />}
     </PageLayout>
   )
 }
