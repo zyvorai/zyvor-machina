@@ -4243,6 +4243,7 @@ pub fn k8s_routes() -> Router<LibvirtManager> {
 
     Router::new()
         .merge(apply)
+        .merge(super::kubevirt_config::routes())
         .route("/k8s/overview", get(k8s_overview))
         .route("/k8s/environment", get(k8s_environment))
         .route("/k8s/contexts", get(k8s_contexts_list))

@@ -19,6 +19,7 @@ mod host_network;
 mod integrations;
 mod jobs;
 mod k8s;
+mod kubevirt_config;
 mod kubevirt_ops;
 mod kubevirt;
 mod metrics;

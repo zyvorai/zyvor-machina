@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { GlassModal } from '../glass/GlassModal'
 import ConfirmDialog from '../ConfirmDialog'
+import KubevirtConfig from './KubevirtConfig'
 import { getK8sKubevirtGuest, postK8sKubevirtAction, type KubevirtAction, type KubevirtGuest } from '../../api/k8s'
 import { useToastContext } from '../../contexts/ToastContext'
 import { formatUserError } from '../../utils/apiError'
@@ -106,6 +107,8 @@ export default function KubevirtManage({ namespace, name, context, onClose }: Pr
           <input className="input-field flex-1" aria-label="New VM name" placeholder="New VM name" value={cloneName} onChange={(e) => setCloneName(e.target.value)} />
           <button type="submit" className="btn-secondary text-xs" disabled={busy || !cloneName.trim()}>Clone</button>
         </form>
+
+        <KubevirtConfig namespace={namespace} name={name} context={context} />
       </div>
       <ConfirmDialog open={ask !== null} title={ask?.title ?? ''} message={ask?.message ?? ''} confirmLabel={ask?.title ?? 'OK'} onCancel={() => setAsk(null)} onConfirm={() => { const go = ask?.run; setAsk(null); go?.() }} />
     </GlassModal>
