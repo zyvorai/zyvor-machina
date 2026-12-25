@@ -126,12 +126,12 @@ export default function VmWizardReadinessBanner({
       )}
       {!readiness.ready && !readiness.auto_fetch && (
         <p className="text-xs mt-2 opacity-90">
-          This template has no public download URL. Copy the golden image to the path above on an online host (SSH/SCP), or upload via Content Library.
+          This template has no public download URL. Copy the golden image to the path above on an online host (SSH/SCP), or upload it in Images &amp; ISOs.
         </p>
       )}
       {!readiness.ready && !readiness.auto_fetch && (
         <Link to="/platform/content" className={`text-xs hover:underline mt-2 inline-block ${hubLinkClasses()}`}>
-          Content Library →
+          Images &amp; ISOs →
         </Link>
       )}
     </div>

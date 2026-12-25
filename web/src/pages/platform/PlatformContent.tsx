@@ -249,7 +249,7 @@ export default function PlatformContent() {
       error={error}
       onErrorRetry={() => void load()}
       className="platform-readable apple-page--hero hub-page images-page"
-      title="Content Library"
+      title="Images & ISOs"
       subtitle={
         <span className="flex flex-col gap-1">
           <span className="text-[var(--text-muted)]">ISO library with approval inbox — upload golden images for templates.</span>

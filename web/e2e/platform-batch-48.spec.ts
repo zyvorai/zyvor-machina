@@ -43,7 +43,7 @@ test.describe.serial('template readiness', () => {
     await page.getByRole('button', { name: 'Deploy', exact: true }).first().click()
     await expect(page.getByText('Missing disk image')).toBeVisible({ timeout: 20_000 })
     await expect(page.getByText(/Upload the golden image/i)).toBeVisible()
-    await expect(page.getByRole('link', { name: /Content Library/i })).toBeVisible()
+    await expect(page.getByRole('link', { name: /Images & ISOs/i })).toBeVisible()
   })
 })
 
