@@ -112,6 +112,8 @@ pub mod vm_overlay;
 pub mod vm_schedule_runner;
 pub mod time_travel;
 pub mod vm_sleep;
+pub mod vm_diagnose;
+pub mod vm_undo;
 pub mod webhook_worker;
 pub mod webhooks;
 pub mod zeus_firewall;

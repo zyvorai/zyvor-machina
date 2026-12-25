@@ -22,6 +22,7 @@ import PageLayout from '../components/PageLayout'
 import PageSkeleton from '../components/PageSkeleton'
 import ConfirmDialog from '../components/ConfirmDialog'
 import InstanceIsolation from '../components/flow/InstanceIsolation'
+import VmAssist from '../components/flow/VmAssist'
 import InstanceSleep from '../components/flow/InstanceSleep'
 import InstanceTimeTravel from '../components/flow/InstanceTimeTravel'
 import TagEditor from '../components/platform/TagEditor'
@@ -134,6 +135,7 @@ function FleetCloudInstanceDetailContent() {
         )}
       </dl>
 
+      <VmAssist vmId={vm.id} onChanged={() => void load()} />
       <InstanceSleep vmId={vm.id} onChanged={() => void load()} />
 
       <InstanceTimeTravel

@@ -11,7 +11,7 @@ use uuid::Uuid;
 
 use crate::agent_client;
 use crate::config::ControllerConfig;
-use crate::engine::{time_travel, vm_lifecycle};
+use crate::engine::{time_travel, vm_lifecycle, vm_undo};
 use crate::state::AppState;
 use crate::tasks::enqueue::enqueue_task;
 use crate::tasks::TaskMessage;
@@ -189,6 +189,7 @@ async fn process_one(state: &AppState, msg: &TaskMessage) -> anyhow::Result<()> 
         "vm.nic.detach" => vm_nic_detach(state, msg).await?,
         "vm.autostart" => vm_autostart(state, msg).await?,
         "vm.resize" => vm_resize(state, msg).await?,
+        "vm.undo" => vm_undo::task_undo(state, msg).await?,
         "vm.change_type" => vm_change_type(state, msg).await?,
         "vm.guest_tools.install" => vm_guest_tools_install(state, msg).await?,
         "vm.install" => vm_install(state, msg).await?,
@@ -1940,6 +1941,7 @@ async fn vm_snapshot_revert(state: &AppState, msg: &TaskMessage) -> anyhow::Resu
     let host_id = row
         .1
         .ok_or_else(|| anyhow::anyhow!("vm {} has no host", vm_id))?;
+    vm_undo::snapshot_first(state, vm_id, &row.0, host_id, "vm.snapshot.revert", &format!("Reverted to snapshot {snap_name}")).await;
     let agent_addr = host_agent_addr(&state.pool, host_id).await?;
     let mut client = agent_client::connect(&agent_addr).await?;
     let resp = agent_client::revert_snapshot(&mut client, &row.0, &snap_name).await?;
@@ -2909,7 +2911,21 @@ async fn vm_disk_detach(state: &AppState, msg: &TaskMessage) -> anyhow::Result<(
     let (name, host_id) = vm_host_row(&state.pool, vm_id).await?;
     let agent_addr = host_agent_addr(&state.pool, host_id).await?;
     let mut client = agent_client::connect(&agent_addr).await?;
+    // Read the path before it is gone; without it there is nothing to reattach.
+    let path = agent_client::get_vm_details(&mut client, &name)
+        .await
+        .ok()
+        .and_then(|d| d.disks.into_iter().find(|d| d.target == target_dev))
+        .map(|d| d.source)
+        .filter(|p| p.starts_with('/'));
     agent_client::detach_disk(&mut client, &name, &target_dev).await?;
+    if vm_undo::applies(&state.pool, vm_id).await {
+        let step = match path {
+            Some(path) => vm_undo::Step::Attach { path, target: target_dev.clone() },
+            None => vm_undo::Step::None { reason: "the disk is not a local file".into() },
+        };
+        vm_undo::record(&state.pool, vm_id, "vm.disk.detach", &format!("Detached disk {target_dev}"), &step).await;
+    }
     state.emit_event(
         "vm.disk.detach",
         format!("Detached disk {target_dev} from {name}"),
@@ -2931,6 +2947,7 @@ async fn vm_disk_resize(state: &AppState, msg: &TaskMessage) -> anyhow::Result<(
         .as_u64()
         .ok_or_else(|| anyhow::anyhow!("size_gb missing"))?;
     let (name, host_id) = vm_host_row(&state.pool, vm_id).await?;
+    vm_undo::snapshot_first(state, vm_id, &name, host_id, "vm.disk.resize", &format!("Grew disk {target_dev} to {size_gb} GiB")).await;
     let agent_addr = host_agent_addr(&state.pool, host_id).await?;
     let mut client = agent_client::connect(&agent_addr).await?;
     agent_client::resize_disk(&mut client, &name, &target_dev, size_gb).await?;
@@ -3017,6 +3034,11 @@ async fn vm_resize(state: &AppState, msg: &TaskMessage) -> anyhow::Result<()> {
     let (name, host_id) = vm_host_row(&state.pool, vm_id).await?;
     let agent_addr = host_agent_addr(&state.pool, host_id).await?;
     let mut client = agent_client::connect(&agent_addr).await?;
+    let before: (i64, i64) = crate::db::query_as("SELECT vcpus, memory_mib FROM vms WHERE id = ?")
+        .bind(vm_id)
+        .fetch_one(&state.pool)
+        .await?;
+    let undoable = vm_undo::applies(&state.pool, vm_id).await;
     match kind {
         "vcpus" => {
             let count = msg.payload["count"]
@@ -3029,6 +3051,10 @@ async fn vm_resize(state: &AppState, msg: &TaskMessage) -> anyhow::Result<()> {
                 .execute(&state.pool)
                 .await?;
             state.emit_event("vm.resize", format!("Set {name} vCPUs to {count}"));
+            if undoable && before.0 != i64::from(count) {
+                let step = vm_undo::Step::Size { vcpus: Some(before.0 as u32), memory_mib: None };
+                vm_undo::record(&state.pool, vm_id, "vm.resize", &format!("vCPUs {} → {count}", before.0), &step).await;
+            }
         }
         "memory" => {
             let memory_mb = msg.payload["memory_mb"]
@@ -3041,6 +3067,10 @@ async fn vm_resize(state: &AppState, msg: &TaskMessage) -> anyhow::Result<()> {
                 .execute(&state.pool)
                 .await?;
             state.emit_event("vm.resize", format!("Set {name} memory to {memory_mb} MiB"));
+            if undoable && before.1 != memory_mb as i64 {
+                let step = vm_undo::Step::Size { vcpus: None, memory_mib: Some(before.1 as u64) };
+                vm_undo::record(&state.pool, vm_id, "vm.resize", &format!("Memory {} → {memory_mb} MiB", before.1), &step).await;
+            }
         }
         other => anyhow::bail!("unknown resize kind: {other}"),
     }
