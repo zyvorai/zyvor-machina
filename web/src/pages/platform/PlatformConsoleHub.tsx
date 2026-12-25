@@ -3,6 +3,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
+import { useWakeOnOpen } from '../../hooks/useWakeOnOpen'
 import {
   createConsoleHubSession,
   getConsoleHubPlan,
@@ -42,6 +43,7 @@ export default function PlatformConsoleHub() {
   const navigate = useNavigate()
   const location = useLocation()
   const { id } = useParams<{ id: string }>()
+  useWakeOnOpen(id)
   const protocolFromUrl = new URLSearchParams(location.search).get('protocol')
   const isPopout = isCenterPopoutMode(location.search)
   const experienceMode = resolveConsoleMode(location.search, id)

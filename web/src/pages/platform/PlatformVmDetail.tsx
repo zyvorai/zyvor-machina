@@ -35,6 +35,8 @@ import VmOverviewStats from '../../components/platform/vmdetail/VmOverviewStats'
 import VmPerfPanel from '../../components/platform/vmdetail/VmPerfPanel'
 import VmFixItList from '../../components/platform/fleet/VmFixItList'
 import BootDoctorCard from '../../components/platform/vmdetail/BootDoctorCard'
+import VmAssist from '../../components/flow/VmAssist'
+import InstanceSleep from '../../components/flow/InstanceSleep'
 import BackupHealthChip from '../../components/platform/BackupHealthChip'
 import GuestDriftCard from '../../components/platform/vmdetail/GuestDriftCard'
 import GuestAgentSetupDialog from '../../components/platform/fleet/GuestAgentSetupDialog'
@@ -1239,6 +1241,13 @@ export default function PlatformVmDetail() {
 
           {tab === 'overview' && vm && health && (health.issues?.length ?? 0) > 0 && vm.observed_state === 'running' && (
             <VmFixItList vm={vm} issues={health.issues} onDone={() => void load()} onOpenTab={(t) => setTab(t as typeof tab)} />
+          )}
+
+          {tab === 'overview' && id && vm && vm.inventory_source !== 'kubevirt' && (
+            <div className="space-y-3">
+              <VmAssist vmId={id} onChanged={() => void load()} />
+              <InstanceSleep vmId={id} onChanged={() => void load()} />
+            </div>
           )}
 
           {tab === 'overview' && id && vm && (

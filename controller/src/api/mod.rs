@@ -96,6 +96,7 @@ mod upgrade;
 mod users;
 mod vm_libvirt;
 pub(crate) mod vm_network_policies;
+mod vm_assist;
 mod vm_row;
 mod vm_schedules;
 mod time_travel;
@@ -1385,6 +1386,9 @@ pub fn router(state: AppState) -> Router {
         .route("/api/v1/vms/{id}/shutdown", post(vms::shutdown_vm))
         .route("/api/v1/vms/{id}/pause", post(vms::pause_vm))
         .route("/api/v1/vms/{id}/resume", post(vms::resume_vm))
+        .route("/api/v1/vms/{id}/undo", get(vm_assist::list_undo))
+        .route("/api/v1/vms/{id}/undo/{entry_id}", post(vm_assist::undo))
+        .route("/api/v1/vms/{id}/why-unhealthy", post(vm_assist::diagnose))
         .route("/api/v1/vms/{id}/sleep", post(vms::sleep_vm))
         .route("/api/v1/vms/{id}/wake", post(vms::wake_vm))
         .route(

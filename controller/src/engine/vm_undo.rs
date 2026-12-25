@@ -1,0 +1,272 @@
+// Copyright 2026 Zyvor AI Labs · https://zyvor.dev
+// SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
+
+//! Undo. Before a risky change to a libvirt VM the worker records how to put it
+//! back: the old CPU/memory values, the detached disk's path, or — where the
+//! data itself changes (disk grow, snapshot revert) — a safety snapshot.
+
+use serde::{Deserialize, Serialize};
+use serde_json::{json, Value};
+use uuid::Uuid;
+
+use crate::agent_client;
+use crate::db::DbPool;
+use crate::engine::vm_lifecycle;
+use crate::state::AppState;
+use crate::tasks::enqueue::enqueue_task;
+use crate::tasks::worker::{host_agent_addr, update_task_progress};
+use crate::tasks::TaskMessage;
+
+/// Safety snapshots kept per VM; older ones are deleted.
+pub const KEEP_SNAPSHOTS: i64 = 3;
+const SNAPSHOT_PREFIX: &str = "undo-";
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum Step {
+    /// Put the old CPU count and/or memory size back.
+    Size { vcpus: Option<u32>, memory_mib: Option<u64> },
+    /// Reattach a detached disk.
+    Attach { path: String, target: String },
+    /// Revert to the safety snapshot taken before the change.
+    Snapshot { name: String },
+    /// Nothing can be restored; `reason` says why.
+    None { reason: String },
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct Entry {
+    pub id: Uuid,
+    pub action: String,
+    pub summary: String,
+    pub created_at: String,
+    pub used_at: Option<String>,
+    pub undoable: bool,
+    /// Going back discards what the guest wrote since.
+    pub discards_data: bool,
+    pub reason: Option<String>,
+}
+
+/// Only plain libvirt VMs: KubeVirt, FluxVM and Atlas-backed disks have their own paths.
+pub async fn applies(pool: &DbPool, vm_id: Uuid) -> bool {
+    let source: Option<String> =
+        crate::db::query_scalar("SELECT COALESCE(inventory_source, 'libvirt') FROM vms WHERE id = ?")
+            .bind(vm_id)
+            .fetch_optional(pool)
+            .await
+            .ok()
+            .flatten();
+    source.as_deref() == Some("libvirt") && !crate::engine::atlas_vm::vm_is_atlas_backed(pool, vm_id).await
+}
+
+pub async fn record(pool: &DbPool, vm_id: Uuid, action: &str, summary: &str, step: &Step) {
+    let detail = serde_json::to_string(step).unwrap_or_default();
+    if let Err(e) = crate::db::query(
+        "INSERT INTO vm_undo_entries (id, vm_id, action, summary, detail) VALUES (?, ?, ?, ?, ?)",
+    )
+    .bind(Uuid::new_v4())
+    .bind(vm_id)
+    .bind(action)
+    .bind(summary)
+    .bind(detail)
+    .execute(pool)
+    .await
+    {
+        tracing::warn!(vm = %vm_id, "undo entry not recorded: {e}");
+    }
+}
+
+/// Take a safety snapshot and record it. A failed snapshot does not block the
+/// change; the entry says why there is nothing to go back to.
+pub async fn snapshot_first(state: &AppState, vm_id: Uuid, vm: &str, host: Uuid, action: &str, summary: &str) {
+    if !applies(&state.pool, vm_id).await {
+        return;
+    }
+    let name = format!("{SNAPSHOT_PREFIX}{}", &Uuid::new_v4().simple().to_string()[..8]);
+    let step = match take_snapshot(state, vm, host, &name, summary).await {
+        Ok((message, path)) => {
+            let _ = crate::db::query(
+                "INSERT INTO snapshot_records (id, vm_id, name, status, message, snapshot_path)
+                 VALUES (?, ?, ?, 'completed', ?, ?)",
+            )
+            .bind(Uuid::new_v4())
+            .bind(vm_id)
+            .bind(&name)
+            .bind(message)
+            .bind(path)
+            .execute(&state.pool)
+            .await;
+            Step::Snapshot { name }
+        }
+        Err(e) => Step::None { reason: format!("the safety snapshot failed: {e:#}") },
+    };
+    record(&state.pool, vm_id, action, summary, &step).await;
+    prune(state, vm_id, host).await;
+}
+
+async fn take_snapshot(state: &AppState, vm: &str, host: Uuid, name: &str, description: &str) -> anyhow::Result<(String, String)> {
+    let mut client = agent_client::connect(&host_agent_addr(&state.pool, host).await?).await?;
+    let resp = agent_client::create_snapshot(&mut client, vm, name, description, false, false, "").await?;
+    anyhow::ensure!(resp.ok, "{}", resp.message);
+    Ok((resp.message, resp.disk_path))
+}
+
+async fn prune(state: &AppState, vm_id: Uuid, host: Uuid) {
+    let entries: Vec<(Uuid, String)> = crate::db::query_as(
+        "SELECT id, detail FROM vm_undo_entries WHERE vm_id = ? AND detail LIKE '%\"kind\":\"snapshot\"%'
+         ORDER BY created_at DESC, id DESC",
+    )
+    .bind(vm_id)
+    .fetch_all(&state.pool)
+    .await
+    .unwrap_or_default();
+    for (id, detail) in entries.into_iter().skip(KEEP_SNAPSHOTS as usize) {
+        if let Ok(Step::Snapshot { name }) = serde_json::from_str(&detail) {
+            let queued = enqueue_task(
+                state,
+                "vm.snapshot.delete",
+                json!({ "vm_id": vm_id.to_string(), "snapshot_name": name }),
+                Some("vm"),
+                Some(vm_id),
+                Some(host),
+            )
+            .await;
+            if queued.is_ok() {
+                let _ = crate::db::query("DELETE FROM vm_undo_entries WHERE id = ?")
+                    .bind(id)
+                    .execute(&state.pool)
+                    .await;
+            }
+        }
+    }
+}
+
+pub async fn list(pool: &DbPool, vm_id: Uuid) -> anyhow::Result<Vec<Entry>> {
+    let rows: Vec<(Uuid, String, String, String, String, Option<String>)> = crate::db::query_as(
+        "SELECT id, action, summary, detail, created_at, used_at FROM vm_undo_entries
+         WHERE vm_id = ? ORDER BY created_at DESC, id DESC LIMIT 10",
+    )
+    .bind(vm_id)
+    .fetch_all(pool)
+    .await?;
+    Ok(rows
+        .into_iter()
+        .map(|(id, action, summary, detail, created_at, used_at)| {
+            let step: Step = serde_json::from_str(&detail)
+                .unwrap_or(Step::None { reason: "unreadable entry".into() });
+            let reason = match &step {
+                Step::None { reason } => Some(reason.clone()),
+                _ => None,
+            };
+            Entry {
+                id,
+                action,
+                summary,
+                created_at,
+                undoable: used_at.is_none() && reason.is_none(),
+                discards_data: matches!(step, Step::Snapshot { .. }),
+                used_at,
+                reason,
+            }
+        })
+        .collect())
+}
+
+/// The stored step of an entry that has not been used yet.
+pub async fn pending_step(pool: &DbPool, vm_id: Uuid, entry: Uuid) -> anyhow::Result<Option<Step>> {
+    let detail: Option<String> = crate::db::query_scalar(
+        "SELECT detail FROM vm_undo_entries WHERE id = ? AND vm_id = ? AND used_at IS NULL",
+    )
+    .bind(entry)
+    .bind(vm_id)
+    .fetch_optional(pool)
+    .await?;
+    Ok(detail.and_then(|d| serde_json::from_str(&d).ok()))
+}
+
+fn payload_id(payload: &Value, key: &str) -> anyhow::Result<Uuid> {
+    payload[key]
+        .as_str()
+        .and_then(|s| Uuid::parse_str(s).ok())
+        .ok_or_else(|| anyhow::anyhow!("{key} missing"))
+}
+
+pub async fn task_undo(state: &AppState, msg: &TaskMessage) -> anyhow::Result<()> {
+    let vm_id = payload_id(&msg.payload, "vm_id")?;
+    let entry = payload_id(&msg.payload, "entry_id")?;
+    let step = pending_step(&state.pool, vm_id, entry)
+        .await?
+        .ok_or_else(|| anyhow::anyhow!("nothing to undo: the entry is gone or already used"))?;
+    let (name, host): (String, Option<Uuid>) = crate::db::query_as("SELECT name, host_id FROM vms WHERE id = ?")
+        .bind(vm_id)
+        .fetch_one(&state.pool)
+        .await?;
+    let host = host.ok_or_else(|| anyhow::anyhow!("{name} has no host"))?;
+    let mut client = agent_client::connect(&host_agent_addr(&state.pool, host).await?).await?;
+    match &step {
+        Step::Size { vcpus, memory_mib } => {
+            if let Some(v) = vcpus {
+                agent_client::set_vcpus(&mut client, &name, *v).await?;
+                crate::db::query("UPDATE vms SET vcpus = ? WHERE id = ?")
+                    .bind(i64::from(*v))
+                    .bind(vm_id)
+                    .execute(&state.pool)
+                    .await?;
+            }
+            if let Some(m) = memory_mib {
+                agent_client::set_memory(&mut client, &name, *m).await?;
+                crate::db::query("UPDATE vms SET memory_mib = ? WHERE id = ?")
+                    .bind(*m as i64)
+                    .bind(vm_id)
+                    .execute(&state.pool)
+                    .await?;
+            }
+        }
+        Step::Attach { path, target } => {
+            agent_client::attach_disk(&mut client, &name, path, target).await?;
+        }
+        Step::Snapshot { name: snapshot } => {
+            let resp = agent_client::revert_snapshot(&mut client, &name, snapshot).await?;
+            anyhow::ensure!(resp.ok, "revert failed: {}", resp.message);
+        }
+        Step::None { reason } => anyhow::bail!("nothing to undo: {reason}"),
+    }
+    crate::db::query("UPDATE vm_undo_entries SET used_at = datetime('now') WHERE id = ?")
+        .bind(entry)
+        .execute(&state.pool)
+        .await?;
+    let _ = vm_lifecycle::sync_phase_from_observed(&state.pool, vm_id).await;
+    state.emit_event("vm.undo", format!("Undid a change on {name}"));
+    update_task_progress(&state.pool, msg.task_id, 100, "undone").await?;
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::engine::test_support::{seed_host, test_state};
+
+    #[tokio::test]
+    async fn entries_round_trip_and_are_used_once() {
+        let (state, _rx) = test_state().await;
+        let host = seed_host(&state.pool, Uuid::new_v4()).await;
+        let vm = Uuid::new_v4();
+        crate::db::query("INSERT INTO vms (id, host_id, name) VALUES (?, ?, 'a')")
+            .bind(vm)
+            .bind(host)
+            .execute(&state.pool)
+            .await
+            .unwrap();
+        assert!(applies(&state.pool, vm).await);
+        let step = Step::Size { vcpus: Some(2), memory_mib: None };
+        record(&state.pool, vm, "vm.resize", "vCPUs 2 → 4", &step).await;
+        record(&state.pool, vm, "vm.disk.resize", "grew vda", &Step::None { reason: "no".into() }).await;
+        let entries = list(&state.pool, vm).await.unwrap();
+        assert_eq!(entries.len(), 2);
+        let size = entries.iter().find(|e| e.action == "vm.resize").unwrap();
+        assert!(size.undoable && !size.discards_data);
+        assert!(!entries.iter().find(|e| e.action == "vm.disk.resize").unwrap().undoable);
+        assert_eq!(pending_step(&state.pool, vm, size.id).await.unwrap(), Some(step));
+        assert_eq!(pending_step(&state.pool, Uuid::new_v4(), size.id).await.unwrap(), None);
+    }
+}
