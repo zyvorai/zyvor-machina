@@ -383,7 +383,7 @@ function EnterpriseCta() {
             Ready to run <span className="mx-gradient">your own cloud?</span>
           </Heading>
           <p className={styles.ctaLede}>
-            A 30-day trial is available on request. Production runs on an annual enterprise subscription with updates, upgrades and
+            Evaluation is free for 60 days and up to 3 nodes are free under the Free Use Addendum. Beyond that, production runs on an annual enterprise subscription with updates, upgrades and
             the support level you choose.
           </p>
           <div className={styles.heroCtas} style={{justifyContent: 'center'}}>
