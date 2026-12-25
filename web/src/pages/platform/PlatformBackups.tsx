@@ -215,7 +215,7 @@ export default function PlatformBackups() {
 
   return (
     <PlatformStandardView
-      className="space-y-6"
+      className="platform-readable apple-page--hero hub-page backups-page"
       title="Backups"
       description="Fleet backup timeline, S3/MinIO destinations, and scheduled snapshots."
       icon={Archive}
@@ -232,7 +232,7 @@ export default function PlatformBackups() {
           : undefined
       }
     >
-      <p className="text-xs text-[var(--text-muted)] flex flex-wrap gap-3">
+      <p className="text-sm text-[var(--text-muted)] flex flex-wrap justify-center gap-3">
         <Link to="/platform/fleet-snapshots" className={`inline-flex items-center gap-1 ${hubLinkClasses()}`}>
           <Camera className="w-3.5 h-3.5" /> Fleet snapshot schedules
         </Link>
