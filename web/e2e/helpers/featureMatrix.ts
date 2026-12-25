@@ -29,7 +29,7 @@ export async function openAccessTab(page: Page) {
 }
 
 export async function openPowerOverflow(page: Page) {
-  await page.getByRole('button', { name: /Power & more/i }).click()
+  await page.getByRole('button', { name: /More actions/i }).click()
   await expect(page.getByRole('menu')).toBeVisible()
 }
 

@@ -287,7 +287,7 @@ export default function PlatformHostDetailPage() {
 
   return (
     <PageLayout
-      compact
+      className="apple-page--hero"
       contentLoading={loading && !host}
       prepend={
         <Link to="/platform/hosts" className={`text-sm inline-flex items-center gap-1 min-h-9 ${hubLinkClasses()}`}>
@@ -349,7 +349,6 @@ export default function PlatformHostDetailPage() {
           />
             {section === 'general' && (
               <>
-              <MachinaExplainObjectPanel kind="host" id={id!} name={host.hostname} hideWhenClear />
               <section className="nl-machine" aria-label="Load">
                 <div className="nl-machine-gauges">
                   <RingGauge
@@ -363,6 +362,7 @@ export default function PlatformHostDetailPage() {
                   />
                 </div>
               </section>
+              <MachinaExplainObjectPanel kind="host" id={id!} name={host.hostname} hideWhenClear />
               <MacGlassPanel title="General">
               <div className="space-y-6 xl:space-y-0 xl:columns-2 xl:gap-6 [&>*]:break-inside-avoid xl:[&>*]:mb-6">
                 {(host.validation_report?.length ?? 0) > 0 && (
