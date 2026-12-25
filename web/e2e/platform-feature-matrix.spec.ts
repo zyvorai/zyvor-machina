@@ -41,7 +41,9 @@ test('F02 — action bar exposes Cinema, SSH, and power overflow', async ({ page
   const bar = page.getByTestId('vm-detail-action-bar')
   await expect(bar).toBeVisible({ timeout: 15_000 })
   await expect(bar.getByRole('link', { name: /Open Cinema/i })).toBeVisible()
+  await bar.getByRole('button', { name: 'More actions' }).click()
   await expect(bar.getByRole('button', { name: 'SSH' })).toBeVisible()
+  await bar.getByRole('button', { name: 'More actions' }).click()
   await openPowerOverflow(page)
   await expect(page.getByTestId('vm-force-reboot-button')).toBeVisible()
   // SideNav also has its own "Cloud-Init" link, which substring-matches an unscoped "Studio" query.
@@ -79,6 +81,7 @@ test('F05 — Access tab shows full NAT panel and export section', async ({ page
 
 test('F06 — SSH connect dialog shows NAT banner and expose action', async ({ page }) => {
   await openMockVmDetail(page)
+  await page.getByRole('button', { name: 'More actions' }).click()
   await page.getByTestId('vm-detail-action-bar').getByRole('button', { name: 'SSH' }).click()
   await expect(page.getByTestId('vm-ssh-connect-dialog')).toBeVisible()
   await expect(page.getByTestId('vm-ssh-nat-banner')).toBeVisible()
@@ -96,9 +99,9 @@ test('F07 — NAT expose SSH preset creates port-forward rule', async ({ page })
   expect(req.postDataJSON()).toMatchObject({ host_port: 2222, vm_port: 22, protocol: 'tcp' })
 })
 
-test('F08 — Overview slim body shows usage bars and doctor one-liner', async ({ page }) => {
+test('F08 — Overview slim body shows live stats and doctor one-liner', async ({ page }) => {
   await openMockVmDetail(page)
-  await expect(page.getByTestId('vm-usage-bars')).toBeVisible({ timeout: 15_000 })
+  await expect(page.getByTestId('vm-overview-stats')).toBeVisible({ timeout: 15_000 })
   await expect(page.getByText(/Doctor:/i)).toBeVisible()
   await expect(page.getByRole('button', { name: 'Full report →' })).toBeVisible()
 })
@@ -158,7 +161,7 @@ test('F13 — Overview command center opens SSH dialog', async ({ page }) => {
 test('F14 — Compute panel opens CPU and memory modals', async ({ page }) => {
   await openMockVmDetail(page)
   await expect(page.getByRole('heading', { name: 'Compute' })).toBeVisible({ timeout: 15_000 })
-  await expect(page.getByTestId('vm-usage-bars')).toBeVisible()
+  await expect(page.getByTestId('vm-overview-stats')).toBeVisible()
   await page.getByRole('button', { name: 'Edit CPU' }).click()
   await expect(page.getByText(/CPU topology — vm-1/i)).toBeVisible()
   await expect(page.getByText('Active vCPUs:')).toBeVisible()

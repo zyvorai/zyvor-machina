@@ -258,6 +258,9 @@ test.describe('Platform ConsoleHub', () => {
     // Two "Open Cinema" links coexist by design here: the kubevirt header action and
     // VmConsoleHeroPreview's own CTA (rendered on the overview tab for every VM).
     await expect(page.getByRole('link', { name: /Open Cinema/i }).first()).toBeVisible({ timeout: 15_000 })
+    if (!(await page.getByTestId('vm-detail-hardware').isVisible())) {
+      await page.getByRole('button', { name: 'More actions' }).click({ timeout: 20_000 }).catch(() => {})
+    }
     await expect(page.getByTestId('vm-detail-hardware')).toBeVisible()
     await page.getByRole('tab', { name: 'Hardware' }).click()
     await expect(page.getByTestId('vm-hardware-tab')).toBeVisible({ timeout: 15_000 })
@@ -281,6 +284,9 @@ test.describe('Platform ConsoleHub', () => {
 
   test('VM detail Hardware tab and action bar button', async ({ page }) => {
     await page.goto('/platform/vms/00000000-0000-4000-8000-0000000000a1')
+    if (!(await page.getByTestId('vm-detail-hardware').isVisible())) {
+      await page.getByRole('button', { name: 'More actions' }).click({ timeout: 20_000 }).catch(() => {})
+    }
     await expect(page.getByTestId('vm-detail-hardware')).toBeVisible({ timeout: 20_000 })
     await page.getByRole('tab', { name: 'Hardware' }).click()
     await expect(page.getByTestId('vm-hardware-tab')).toBeVisible({ timeout: 15_000 })
