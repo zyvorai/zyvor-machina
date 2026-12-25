@@ -12,7 +12,7 @@ import Reveal from '@site/src/components/Reveal';
 import Counter from '@site/src/components/Counter';
 import BrowserFrame from '@site/src/components/BrowserFrame';
 import CopyCommand from '@site/src/components/CopyCommand';
-import {DEMO_URL, FEATURES, INSTALL, POC_URL, REPO, SHOTS, WHATS_NEW, WHY} from '@site/src/data/product';
+import {FEATURES, INSTALL, REPO, SHOTS, WHATS_NEW, WHY} from '@site/src/data/product';
 
 import styles from './index.module.css';
 
@@ -41,9 +41,6 @@ function Hero() {
           <div className={styles.heroCtas}>
             <Link className="mx-btn mx-btn--primary" to="https://github.com/zyvorai/zyvor-machina/blob/main/docs/install.md">
               Get started
-            </Link>
-            <Link className="mx-btn mx-btn--light" href={DEMO_URL}>
-              Book a demo
             </Link>
             <Link className="mx-btn mx-btn--ghost" href={REPO}>
               GitHub
@@ -390,12 +387,6 @@ function EnterpriseCta() {
             the support level you choose.
           </p>
           <div className={styles.heroCtas} style={{justifyContent: 'center'}}>
-            <Link className="mx-btn mx-btn--primary" href={DEMO_URL}>
-              Book a demo
-            </Link>
-            <Link className="mx-btn mx-btn--light" href={POC_URL}>
-              Start a 30-day PoC
-            </Link>
             <Link className="mx-btn mx-btn--ghost" href="mailto:sales@zyvor.dev">
               sales@zyvor.dev
             </Link>

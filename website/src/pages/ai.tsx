@@ -8,7 +8,7 @@ import Layout from '@theme/Layout';
 import Heading from '@theme/Heading';
 import Reveal from '@site/src/components/Reveal';
 import BrowserFrame from '@site/src/components/BrowserFrame';
-import {DEMO_URL, REPO} from '@site/src/data/product';
+import {REPO} from '@site/src/data/product';
 import styles from './ai.module.css';
 
 type Feature = {name: string; tag: string; text: string; how: string; doc: string};
@@ -86,7 +86,6 @@ export default function AiPage(): ReactNode {
             Bring your own model, or run the keyless local one. Nothing leaves your hosts unless you point it somewhere.
           </p>
           <div className={styles.ctas}>
-            <Link className="mx-btn mx-btn--primary" href={DEMO_URL}>Book a demo</Link>
             <Link className="mx-btn mx-btn--ghost-dark" to="https://github.com/zyvorai/zyvor-machina/blob/main/docs/README.md">Read the guide</Link>
           </div>
         </div>

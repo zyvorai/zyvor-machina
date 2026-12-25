@@ -21,23 +21,6 @@
   --mx-soft: #a1a1a6;
 }
 
-/* Navbar call to action */
-.navbar-cta {
-  margin-left: 0.5rem;
-  padding: 0.35rem 0.95rem !important;
-  border-radius: 980px;
-  background: var(--mx-blue);
-  color: #fff !important;
-  font-weight: 600;
-}
-.navbar-cta:hover {
-  background: #0077ed;
-  text-decoration: none;
-}
-.navbar-cta svg {
-  display: none;
-}
-
 /* Gradient type */
 .mx-gradient {
   background: linear-gradient(90deg, var(--mx-blue-bright), var(--mx-violet-bright));

@@ -7,7 +7,7 @@ import Link from '@docusaurus/Link';
 import Layout from '@theme/Layout';
 import Heading from '@theme/Heading';
 import Reveal from '@site/src/components/Reveal';
-import {DEMO_URL, REPO} from '@site/src/data/product';
+import {REPO} from '@site/src/data/product';
 import type {Comparison} from '@site/src/data/comparisons';
 import styles from '@site/src/pages/subpage.module.css';
 
@@ -74,7 +74,6 @@ export default function ComparisonPage({c}: {c: Comparison}): ReactNode {
               <p>The 30-day evaluation runs on one host and is the only comparison that counts.</p>
             </div>
             <div className={styles.calloutCtas}>
-              <Link className="mx-btn mx-btn--primary" href={DEMO_URL}>Book a demo</Link>
               <Link className="mx-btn mx-btn--ghost-dark" href={REPO}>Read the source</Link>
             </div>
           </div>
