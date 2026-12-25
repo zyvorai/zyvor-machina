@@ -1,6 +1,7 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
+import { platformStatSubtitle } from '../components/platform/PlatformPageChrome'
 import { useEffect, useState, useCallback } from 'react'
 import { listAllSnapshots, deleteSnapshot, revertSnapshot, SnapshotInfo } from '../api/snapshot'
 import { useToastContext } from '../contexts/ToastContext'
@@ -70,9 +71,20 @@ export default function SnapshotsPage() {
     <PageLayout
       eyebrow="Hypervisor"
       title="Snapshots"
+      className="apple-page--hero hub-page"
+      subtitle={
+        <span className="flex flex-col gap-1">
+          <span className="text-[var(--text-muted)]">Saved states of the virtual machines on this host.</span>
+          {snapshots.length > 0 && platformStatSubtitle([
+            { label: 'Snapshots', value: snapshots.length },
+            { label: 'Virtual machines', value: new Set(snapshots.map((x) => x.vm_name)).size },
+            { label: 'Current', value: snapshots.filter((x) => x.is_current).length },
+          ])}
+        </span>
+      }
       icon={<Camera className="w-6 h-6" />}
       actions={
-        <button onClick={load} className="p-2 hover:bg-[var(--surface-hover)] rounded transition" title="Refresh" aria-label="Refresh">
+        <button onClick={load} className="btn-secondary text-xs" title="Refresh" aria-label="Refresh">
           <RefreshCw className="w-4 h-4" />
         </button>
       }
