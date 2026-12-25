@@ -106,7 +106,9 @@ pub async fn snapshot_first(state: &AppState, vm_id: Uuid, vm: &str, host: Uuid,
 
 async fn take_snapshot(state: &AppState, vm: &str, host: Uuid, name: &str, description: &str) -> anyhow::Result<(String, String)> {
     let mut client = agent_client::connect(&host_agent_addr(&state.pool, host).await?).await?;
-    let resp = agent_client::create_snapshot(&mut client, vm, name, description, false, false, "").await?;
+    // Internal, not the host's default: an external snapshot cannot be deleted while
+    // the VM runs, so old safety snapshots could never be pruned.
+    let resp = agent_client::create_snapshot(&mut client, vm, name, description, false, false, "internal").await?;
     anyhow::ensure!(resp.ok, "{}", resp.message);
     Ok((resp.message, resp.disk_path))
 }

@@ -131,7 +131,7 @@ function Undo({ vmId, onChanged }: { vmId: string; onChanged?: () => void }) {
           asking
             ? asking.discards_data
               ? `Undo "${asking.summary}"? The VM goes back to the safety snapshot taken just before it. Anything written since then is lost.`
-              : `Undo "${asking.summary}"?`
+              : `Undo "${asking.summary}"?${asking.action === 'vm.resize' ? ' If the running guest cannot release CPUs or memory, this takes effect at its next restart.' : ''}`
             : ''
         }
         confirmLabel="Undo"

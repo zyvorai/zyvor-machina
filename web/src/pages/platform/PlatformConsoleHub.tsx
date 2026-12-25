@@ -43,7 +43,6 @@ export default function PlatformConsoleHub() {
   const navigate = useNavigate()
   const location = useLocation()
   const { id } = useParams<{ id: string }>()
-  useWakeOnOpen(id)
   const protocolFromUrl = new URLSearchParams(location.search).get('protocol')
   const isPopout = isCenterPopoutMode(location.search)
   const experienceMode = resolveConsoleMode(location.search, id)
@@ -218,6 +217,8 @@ export default function PlatformConsoleHub() {
 
   // When the plan first loads and the VM has no display device, exit Cinema mode (requires a display).
   // Runs once per plan load — does NOT re-run when the user manually changes experienceMode.
+  useWakeOnOpen(id, load)
+
   useEffect(() => {
     if (!plan) return
     if (getDefaultProtocol(plan) === 'serial' && experienceMode === 'cinema') {
