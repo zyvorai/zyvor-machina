@@ -107,13 +107,22 @@ pub fn diagnose(e: &Evidence) -> Diagnosis {
                 "Open the console or serial log for the crash message, then restart the VM.",
                 vec!["State: crashed".into()],
             ));
-        } else if e.observed == "paused" && !meant_off {
+        } else if e.observed == "paused" && e.desired == "running" {
             causes.push(cause(
                 "critical",
                 "The VM is paused unexpectedly",
                 "Libvirt pauses a guest on its own when its disk returns errors, most often because the storage is full.",
                 "Check free space on the storage pool holding its disks, then resume.",
                 vec!["State: paused, but it should be running".into()],
+            ));
+        } else if !meant_off && e.desired != "running" {
+            // Adopted VMs carry no intended state; do not claim they ought to be up.
+            causes.push(cause(
+                "warning",
+                "The VM is off",
+                "Machina has no record of whether it is meant to be running.",
+                "Start it if you need it.",
+                vec![format!("State: {}", e.observed)],
             ));
         } else if !meant_off {
             causes.push(cause(
@@ -387,6 +396,14 @@ mod tests {
         assert!(e.host_heartbeat_age_secs.unwrap() > HOST_STALE_SECS);
         assert_eq!(diagnose(&e).verdict, "problem");
         assert!(gather(&state.pool, Uuid::new_v4()).await.unwrap().is_none());
+    }
+
+    #[test]
+    fn unknown_intent_is_not_called_a_fault_of_machina() {
+        let e = Evidence { observed: "shutoff".into(), desired: "unknown".into(), ..running() };
+        let d = diagnose(&e);
+        assert_eq!(d.headline, "The VM is off");
+        assert_eq!(d.causes[0].severity, "warning");
     }
 
     #[test]
