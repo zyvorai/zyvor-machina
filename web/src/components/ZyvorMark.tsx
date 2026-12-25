@@ -2,12 +2,10 @@
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
 //
-// Site-matching Zyvor lockup (orange swoosh + lowercase wordmark) for app chrome.
+// Site-matching Zyvor lockup (Zyvor mark + lowercase wordmark) for app chrome.
 // Matches zyvor.dev gnav Mark — not the unused hex ZyvorAiLogo.
 
 import { Link } from 'react-router'
-
-const ACCENT = '#ff5a15'
 
 const SIZES = {
   sm: { svg: 16, word: 'text-[13px]', gap: 'gap-1.5' },
@@ -34,15 +32,10 @@ type ZyvorMarkProps = {
 
 function Swoosh({ sizePx }: { sizePx: number }) {
   return (
-    <svg width={sizePx} height={sizePx} viewBox="0 0 18 18" aria-hidden className="shrink-0">
-      <path
-        d="M2 2h14L6.6 16H16"
-        fill="none"
-        stroke={ACCENT}
-        strokeWidth="2.6"
-        strokeLinejoin="round"
-        strokeLinecap="round"
-      />
+    <svg width={sizePx} height={sizePx} viewBox="0 0 112 112" aria-hidden className="shrink-0">
+      <rect width="112" height="112" rx="25" fill="#0b0f19" />
+      <path d="M27 29h56v14L47 69h36v14H25V69l36-26H27z" fill="#fff" />
+      <rect x="77" y="22" width="15" height="15" rx="3" fill="#ff6a1a" />
     </svg>
   )
 }
@@ -53,7 +46,7 @@ function wordColor(tone: ZyvorMarkProps['tone']): string {
   return 'text-[var(--text-primary,#f5f5f7)]'
 }
 
-/** Zyvor brand lockup — orange swoosh + lowercase `zyvor`, matching zyvor.dev. */
+/** Zyvor brand lockup — Zyvor mark + lowercase `zyvor`, matching zyvor.dev. */
 export function ZyvorMark({
   to = '/',
   size = 'md',
