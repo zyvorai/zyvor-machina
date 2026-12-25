@@ -24,7 +24,9 @@ function Why({ vmId }: { vmId: string }) {
   const run = async () => {
     setBusy(true)
     try {
-      setResult(await diagnoseVm(vmId))
+      const d = await diagnoseVm(vmId)
+      if (!Array.isArray(d?.causes)) throw new Error('The server did not return a diagnosis')
+      setResult(d)
     } catch (e: unknown) {
       toast.error(formatUserError(e))
     } finally {
@@ -74,7 +76,8 @@ function Undo({ vmId, onChanged }: { vmId: string; onChanged?: () => void }) {
   const load = useCallback(async () => {
     try {
       const rows = await listUndo(vmId)
-      setEntries(Array.isArray(rows) ? rows : [])
+      // Anything that is not an undo entry is dropped rather than rendered.
+      setEntries((Array.isArray(rows) ? rows : []).filter((r) => typeof r?.summary === 'string' && typeof r?.created_at === 'string'))
     } catch {
       setEntries([])
     }

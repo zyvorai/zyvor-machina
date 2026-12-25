@@ -40,7 +40,7 @@ export default function InstanceSleep({ vmId, onChanged }: { vmId: string; onCha
 
   useEffect(() => { void load() }, [load])
 
-  if (!policy) return null
+  if (typeof policy?.effective_minutes !== 'number') return null
   const sleeping = policy.desired_state === 'sleeping'
   const running = policy.observed_state === 'running'
   const selected = policy.sleep_after_minutes == null ? 'inherit' : String(policy.sleep_after_minutes)
