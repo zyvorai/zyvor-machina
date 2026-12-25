@@ -19,10 +19,10 @@ export default function AttentionRail({
 }) {
   if (items.length === 0) return null
   return (
-    <section aria-label="Needs attention" data-testid="attention-rail" className="rounded-2xl border border-[var(--nl-status-warn-border)] bg-[var(--nl-status-warn-bg)] p-4">
-      <h2 className="m-0 mb-2 text-sm font-semibold text-[var(--text-primary)] flex items-center gap-2">
-        <AlertTriangle className="w-4 h-4 text-[var(--nl-status-warn-text)]" /> Needs attention
-        <span className="text-xs font-normal text-[var(--text-muted)]">{items.length} item{items.length === 1 ? '' : 's'}</span>
+    <section aria-label="Needs attention" data-testid="attention-rail" className="vm-card">
+      <h2 className="m-0 mb-3 flex items-center gap-2">
+        <AlertTriangle className="w-5 h-5 text-[var(--nl-status-warn-text)]" /> Needs attention
+        <span className="text-sm font-normal text-[var(--text-muted)]">{items.length} item{items.length === 1 ? '' : 's'}</span>
       </h2>
       <ul className="m-0 p-0 list-none flex flex-col gap-1.5">
         {items.map((a) => (

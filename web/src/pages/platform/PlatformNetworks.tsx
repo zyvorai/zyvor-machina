@@ -277,6 +277,7 @@ export default function PlatformNetworks() {
       eyebrow="Platform"
       error={error}
       onErrorRetry={() => void load(false)}
+      className="platform-readable apple-page--hero hub-page"
       title="Networks"
       subtitle={
         <span className="flex flex-col gap-1">

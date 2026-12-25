@@ -76,3 +76,51 @@ html .dash-page .btn-primary, html .dash-page .btn-secondary { border-radius: 99
 .dash-page .clean-search { margin-left: 0; flex: 1 1 16rem; border-radius: 999px; }
 .dash-page .clean-row { padding-block: 1.125rem; }
 .dash-page .clean-name { font-size: 1.0625rem; }
+
+/* Advanced view: the same rhythm, still a working view. */
+html .apple-page.adv-page { max-width: 75rem; margin-inline: auto; }
+.adv-actions { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.75rem; width: min(100%, 40rem); margin-top: 0.5rem; }
+.adv-folders { grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); }
+.adv-segment { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.25rem; padding: 0.25rem; border-radius: 999px; background: var(--apple-surface); }
+.adv-segment button { min-height: 2.25rem; padding: 0 1rem; border-radius: 999px; font-size: 0.875rem; color: var(--text-muted); }
+.adv-segment button[aria-pressed='true'] { background: var(--surface-2); color: var(--text-primary); font-weight: 600; }
+.adv-page .apple-table th, .adv-page .apple-table td { padding-block: 1rem; }
+html .adv-page .machine-finder-filters { display: flex; flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 0.75rem; }
+html .adv-page .machine-finder-filters { flex: none; height: auto; }
+.adv-folders { flex: none; grid-auto-rows: max-content; align-content: start; align-items: start; }
+.adv-folders .dash-stat { height: auto; min-height: 0; padding: 1.25rem 1.5rem; }
+.adv-folders .dash-stat b { font-size: 2.25rem; }
+html .adv-page .adv-folders { display: flex; flex-wrap: wrap; }
+.adv-folders .dash-stat { flex: 1 1 10rem; }
+
+/* Hosts: same rhythm as the VM page. */
+.hosts-page .fleet-stats > div { padding: 1.5rem 1.75rem; }
+.hosts-page .fleet-stats p:last-child { font-size: 2.5rem; letter-spacing: -0.03em; line-height: 1.1; }
+.hosts-page [role='tablist'] { flex: none; margin-inline: auto; gap: 0.25rem; padding: 0.25rem; border-radius: 999px; background: var(--apple-surface); }
+.hosts-page [role='tablist'] [role='tab'] { min-height: 2.25rem; border-radius: 999px; }
+.hosts-page [role='tablist'] [role='tab']::after { display: none; }
+.hosts-page [role='tablist'] [role='tab'][aria-selected='true'] { background: var(--surface-2); }
+.hosts-page div:has(> [role='tablist']) { border: 0; }
+.hosts-page .input-field { border-radius: 999px; }
+.host-grid { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); }
+html .hosts-page .host-grid .mc-host-fleet-card { border-radius: 1.5rem; padding: 2rem; background: var(--apple-surface) !important; }
+html .hosts-page .host-grid .mc-host-fleet-card[aria-selected] { border-color: var(--accent-text); }
+.hosts-page .mc-host-fleet-card h2 { font-size: 1.5rem; letter-spacing: -0.02em; }
+
+/* Storage and Networks: large numbers, a rounded tab switcher, roomy tables. */
+.hub-page .page-lede > span { align-items: center; }
+html .hub-page .nl-stat-strip { justify-content: center; gap: 1.25rem; margin-top: 1.5rem; width: 100%; }
+html .hub-page .nl-stat { flex: 1 1 14rem; text-align: left; align-items: flex-start; border-radius: 1.5rem; padding: 1.5rem 1.75rem; }
+html .hub-page .nl-stat b { font-size: 2.5rem; letter-spacing: -0.03em; }
+html .hub-page #platform-detail-tabs { display: flex; justify-content: center; border: 0; background: none; }
+html .hub-page #platform-detail-tabs [role='tablist'] { display: flex; gap: 0.25rem; }
+html .hub-page #platform-detail-tabs > div { display: flex; flex: none; width: auto; gap: 0.25rem; padding: 0.25rem; border: 0; border-radius: 999px; background: var(--apple-surface); }
+html .hub-page #platform-detail-tabs [role='tab'] { min-height: 2.25rem; border-radius: 999px; }
+html .hub-page #platform-detail-tabs [role='tab']::after { display: none; }
+html .hub-page #platform-detail-tabs [role='tab'][aria-selected='true'] { background: var(--surface-2); }
+.hub-page .apple-table th, .hub-page .apple-table td { padding-block: 1rem; }
+html .hub-page .page-lede { max-width: none; width: 100%; }
+html .hub-page .nl-stat { flex-basis: 12rem; }
+html .hub-page #platform-detail-tabs *:not([role='tab']) { border-bottom: 0; }
+html .hub-page .apple-page-header > div:first-child { max-width: none; width: 100%; }
+html .hub-page #platform-detail-tabs { border-bottom: 0 !important; }

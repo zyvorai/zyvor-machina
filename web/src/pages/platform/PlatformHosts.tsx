@@ -164,7 +164,7 @@ export default function PlatformHosts() {
         </section>
       )}
       {display === 'cards' && (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 w-full nl-stagger" data-testid="host-fleet-panels">
+        <div className="host-grid w-full nl-stagger" data-testid="host-fleet-panels">
           {hostList.shown.map((h) => (
             <HostFleetCard key={h.id} host={h} linux={linuxByHost[h.id]} selected={selectedId === h.id} onSelect={() => setSelectedId(h.id)} now={now} />
           ))}
@@ -179,7 +179,7 @@ export default function PlatformHosts() {
 
   return (
     <PageLayout
-      compact
+      className="apple-page--hero hosts-page"
       error={error}
       loading={loading && hosts.length === 0}
       title={filterOffline ? 'Offline hosts' : 'Hosts'}

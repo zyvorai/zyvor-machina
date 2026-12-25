@@ -22,7 +22,7 @@ test('mission control card opens command center', async ({ page }) => {
   // "machine-finder-command-center". The Virtual Machines list fixture names this VM "web-01" (id v1).
   await mockPlatformApi(page, { tier: 'normal' })
   await page.goto('/platform/vms?lens=table')
-  await page.getByText('web-01').first().click({ timeout: 15_000 })
+  await page.getByRole('row', { name: /web-01/ }).getByText('host-1').click({ timeout: 15_000 })
   await expect(page.getByTestId('machine-finder-command-center')).toBeVisible()
 })
 

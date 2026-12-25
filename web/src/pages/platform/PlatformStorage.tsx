@@ -290,7 +290,7 @@ export default function PlatformStorage() {
       eyebrow="Platform"
       error={error}
       onErrorRetry={() => void load(false)}
-      className="platform-readable"
+      className="platform-readable apple-page--hero hub-page"
       title="Storage"
       subtitle={
         <span className="flex flex-col gap-1">
