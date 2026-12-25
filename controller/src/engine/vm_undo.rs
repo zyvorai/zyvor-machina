@@ -6,14 +6,13 @@
 //! data itself changes (disk grow, snapshot revert) — a safety snapshot.
 
 use serde::{Deserialize, Serialize};
-use serde_json::{json, Value};
+use serde_json::Value;
 use uuid::Uuid;
 
 use crate::agent_client;
 use crate::db::DbPool;
 use crate::engine::vm_lifecycle;
 use crate::state::AppState;
-use crate::tasks::enqueue::enqueue_task;
 use crate::tasks::worker::{host_agent_addr, update_task_progress};
 use crate::tasks::TaskMessage;
 
@@ -77,8 +76,9 @@ pub async fn record(pool: &DbPool, vm_id: Uuid, action: &str, summary: &str, ste
 }
 
 /// Take a safety snapshot and record it. A failed snapshot does not block the
-/// change; the entry says why there is nothing to go back to.
-pub async fn snapshot_first(state: &AppState, vm_id: Uuid, vm: &str, host: Uuid, action: &str, summary: &str) {
+/// change; the entry says why there is nothing to go back to. `keep` names a
+/// snapshot that pruning must leave alone (the one about to be reverted to).
+pub async fn snapshot_first(state: &AppState, vm_id: Uuid, vm: &str, host: Uuid, action: &str, summary: &str, keep: Option<&str>) {
     if !applies(&state.pool, vm_id).await {
         return;
     }
@@ -101,7 +101,7 @@ pub async fn snapshot_first(state: &AppState, vm_id: Uuid, vm: &str, host: Uuid,
         Err(e) => Step::None { reason: format!("the safety snapshot failed: {e:#}") },
     };
     record(&state.pool, vm_id, action, summary, &step).await;
-    prune(state, vm_id, host).await;
+    prune(state, vm_id, vm, host, keep).await;
 }
 
 async fn take_snapshot(state: &AppState, vm: &str, host: Uuid, name: &str, description: &str) -> anyhow::Result<(String, String)> {
@@ -113,32 +113,54 @@ async fn take_snapshot(state: &AppState, vm: &str, host: Uuid, name: &str, descr
     Ok((resp.message, resp.disk_path))
 }
 
-async fn prune(state: &AppState, vm_id: Uuid, host: Uuid) {
+/// Safety snapshots beyond the newest `KEEP_SNAPSHOTS`, as (entry id, name).
+async fn excess(pool: &DbPool, vm_id: Uuid, keep: Option<&str>) -> Vec<(Uuid, String)> {
     let entries: Vec<(Uuid, String)> = crate::db::query_as(
         "SELECT id, detail FROM vm_undo_entries WHERE vm_id = ? AND detail LIKE '%\"kind\":\"snapshot\"%'
          ORDER BY created_at DESC, id DESC",
     )
     .bind(vm_id)
-    .fetch_all(&state.pool)
+    .fetch_all(pool)
     .await
     .unwrap_or_default();
-    for (id, detail) in entries.into_iter().skip(KEEP_SNAPSHOTS as usize) {
-        if let Ok(Step::Snapshot { name }) = serde_json::from_str(&detail) {
-            let queued = enqueue_task(
-                state,
-                "vm.snapshot.delete",
-                json!({ "vm_id": vm_id.to_string(), "snapshot_name": name }),
-                Some("vm"),
-                Some(vm_id),
-                Some(host),
-            )
-            .await;
-            if queued.is_ok() {
+    entries
+        .into_iter()
+        .skip(KEEP_SNAPSHOTS as usize)
+        .filter_map(|(id, detail)| match serde_json::from_str(&detail) {
+            Ok(Step::Snapshot { name }) if Some(name.as_str()) != keep => Some((id, name)),
+            _ => None,
+        })
+        .collect()
+}
+
+/// Delete old safety snapshots here rather than through a task: libvirt refuses
+/// while the user's own disk snapshot sits on top of them. That is not a fault of
+/// the VM, so the entry stays listed (still undoable) and the next prune retries.
+async fn prune(state: &AppState, vm_id: Uuid, vm: &str, host: Uuid, keep: Option<&str>) {
+    let old = excess(&state.pool, vm_id, keep).await;
+    if old.is_empty() {
+        return;
+    }
+    let client = match host_agent_addr(&state.pool, host).await {
+        Ok(addr) => agent_client::connect(&addr).await,
+        Err(e) => Err(e),
+    };
+    let Ok(mut client) = client else { return };
+    for (id, name) in old {
+        match agent_client::delete_snapshot(&mut client, vm, &name).await {
+            Ok(r) if r.deleted => {
                 let _ = crate::db::query("DELETE FROM vm_undo_entries WHERE id = ?")
                     .bind(id)
                     .execute(&state.pool)
                     .await;
+                let _ = crate::db::query("DELETE FROM snapshot_records WHERE vm_id = ? AND name = ?")
+                    .bind(vm_id)
+                    .bind(&name)
+                    .execute(&state.pool)
+                    .await;
             }
+            Ok(_) => tracing::info!(vm = %vm, "safety snapshot {name} kept for now"),
+            Err(e) => tracing::info!(vm = %vm, "safety snapshot {name} kept for now: {e:#}"),
         }
     }
 }
@@ -247,6 +269,29 @@ pub async fn task_undo(state: &AppState, msg: &TaskMessage) -> anyhow::Result<()
 mod tests {
     use super::*;
     use crate::engine::test_support::{seed_host, test_state};
+
+    #[tokio::test]
+    async fn pruning_spares_the_newest_three_and_the_revert_target() {
+        let (state, _rx) = test_state().await;
+        let vm = Uuid::new_v4();
+        crate::db::query("INSERT INTO vms (id, name) VALUES (?, 'a')")
+            .bind(vm)
+            .execute(&state.pool)
+            .await
+            .unwrap();
+        for i in 1..=5 {
+            record(&state.pool, vm, "vm.disk.resize", "x", &Step::Snapshot { name: format!("undo-{i}") }).await;
+            crate::db::query("UPDATE vm_undo_entries SET created_at = ? WHERE created_at > '2000-01-02' AND vm_id = ?")
+                .bind(format!("2000-01-01 00:00:0{i}"))
+                .bind(vm)
+                .execute(&state.pool)
+                .await
+                .unwrap();
+        }
+        let names = |v: Vec<(Uuid, String)>| v.into_iter().map(|(_, n)| n).collect::<Vec<_>>();
+        assert_eq!(names(excess(&state.pool, vm, None).await), ["undo-2", "undo-1"]);
+        assert_eq!(names(excess(&state.pool, vm, Some("undo-1")).await), ["undo-2"]);
+    }
 
     #[tokio::test]
     async fn entries_round_trip_and_are_used_once() {

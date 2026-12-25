@@ -309,8 +309,7 @@ export default function VNCViewer({
         // early runs novnc-core's setter synchronously, which calls _refreshCursor() ->
         // Cursor.change()/clear() -> `this._target.style` while the cursor's `_target` is
         // still null (attach() hasn't run yet) — throwing "Cannot read properties of null
-        // (reading 'style')" and knocking this whole bundled-RFB path into the system
-        // noVNC fallback on every single connect. Re-applying it once 'connect' fires is
+        // (reading 'style')" and failing every single connect. Re-applying it once 'connect' fires is
         // safe: attach() always runs (during _connect()) before the connect event fires.
         rfb.addEventListener('connect', () => {
           if (!cancelled) {
@@ -412,24 +411,18 @@ export default function VNCViewer({
         wireCommon(rfb)
       }
 
-      // Prefer the noVNC the daemon serves at /novnc/ (newer than the bundled build);
-      // the bundled novnc-core copy covers hosts that have no system noVNC.
+      // The bundled copy only: the page's Content-Security-Policy has no 'unsafe-eval',
+      // so a system noVNC served at /novnc/ cannot be imported at run time.
       setStatus('connecting')
       try {
-        const loadRfb = new Function('return import("/novnc/core/rfb.js")')
-        open(((await loadRfb()) as { default: RfbCtor }).default)
-      } catch (systemError) {
-        console.warn('System noVNC unavailable, using the bundled copy:', systemError)
-        try {
-          const mod = (await import('novnc-core/lib/rfb')) as { default: unknown }
-          // Babel CJS build: RFB is either `default` or one level deeper, depending on interop.
-          const RFB = (typeof mod.default === 'function' ? mod.default : (mod.default as { default?: unknown })?.default) as RfbCtor | undefined
-          if (typeof RFB !== 'function') throw new TypeError('RFB constructor not found in novnc-core')
-          open(RFB)
-        } catch (e) {
-          console.error('Failed to load noVNC:', e)
-          if (!cancelled) setStatus('disconnected')
-        }
+        const mod = (await import('novnc-core/lib/rfb')) as { default: unknown }
+        // Babel CJS build: RFB is either `default` or one level deeper, depending on interop.
+        const RFB = (typeof mod.default === 'function' ? mod.default : (mod.default as { default?: unknown })?.default) as RfbCtor | undefined
+        if (typeof RFB !== 'function') throw new TypeError('RFB constructor not found in novnc-core')
+        open(RFB)
+      } catch (e) {
+        console.error('Failed to load noVNC:', e)
+        if (!cancelled) setStatus('disconnected')
       }
     }
 
