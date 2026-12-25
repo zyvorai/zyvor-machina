@@ -8,6 +8,7 @@ import { GitBranch, Loader2, Package, Plus, Star, Upload } from 'lucide-react'
 import { readSshPubkeyFile } from '../../utils/sshPubkeyImport'
 import DetailTabs from '../../components/platform/DetailTabs'
 import PlatformPageChrome, { PlatformBackLink, PlatformRefreshButton, platformStatSubtitle } from '../../components/platform/PlatformPageChrome'
+import OverflowMenu from '../../components/clean/OverflowMenu'
 import { TahoeListEmpty, TahoeTableWrap, TahoeToolbar } from '../../components/platform/tahoe/TahoeListKit'
 import { usePlatformTabState } from '../../hooks/usePlatformTabState'
 import type { TemplateReadiness } from '../../api/platform'
@@ -290,53 +291,47 @@ export default function PlatformTemplates() {
       loading={loading && rows.length === 0}
       title="Templates"
       subtitle={
-        <span className="flex flex-col gap-1">
-          <span className="text-[var(--text-muted)]">Golden image templates and platform integration plugins.</span>
-          {rows.length > 0 && platformStatSubtitle([
-            { label: 'Templates', value: rows.length },
-            { label: 'Featured', value: rows.filter((t) => t.featured).length },
-            { label: 'Plugins', value: plugins.length },
-          ])}
-        </span>
+        rows.length > 0 ? platformStatSubtitle([
+          { label: 'Templates', value: rows.length },
+          { label: 'Featured', value: rows.filter((t) => t.featured).length },
+          { label: 'Plugins', value: plugins.length },
+        ]) : undefined
       }
       icon={<Package className="w-6 h-6 text-[var(--text-muted)]" />}
       actions={
         <>
           {tab === 'templates' && (
             <>
-              <button type="button" className="btn-secondary text-sm" onClick={() => void seedDefaultTemplates().then((r) => { setRows(r.templates); toast.success(`Catalog: ${r.templates.length} templates`) }).catch((e) => toast.error(formatUserError(e)))}>
-                Restore defaults
-              </button>
-              <button
-                type="button"
-                className="btn-secondary text-sm flex items-center gap-1.5"
-                title="Pull templates from the configured git repository"
-                onClick={() =>
-                  void syncGitTemplates()
-                    .then((r) => toast.success(`Synced ${r.synced} template(s) from git`))
-                    .catch((e) => toast.error(formatUserError(e)))
-                }
-              >
-                <GitBranch className="w-4 h-4" /> Sync git
-              </button>
-              <button
-                type="button"
-                className="btn-secondary text-sm flex items-center gap-1.5"
-                title="Run the same sync your CI webhook triggers"
-                onClick={() =>
-                  void syncGitTemplatesWebhook()
-                    .then((r) => toast.success(`Webhook sync: ${r.synced} template(s)${r.source ? ` (${r.source})` : ''}`))
-                    .catch((e) => toast.error(formatUserError(e)))
-                }
-              >
-                <Upload className="w-4 h-4" /> Webhook sync
-              </button>
-              <Link to="/platform/cloud-init" className="btn-secondary text-sm">
-                Cloud-Init
-              </Link>
               <button type="button" className="btn-primary text-sm flex items-center gap-1.5" onClick={() => setPublishOpen(true)}>
                 <Plus className="w-4 h-4" /> Publish
               </button>
+              <OverflowMenu label="More template actions">
+                <button type="button" onClick={() => void seedDefaultTemplates().then((r) => { setRows(r.templates); toast.success(`Catalog: ${r.templates.length} templates`) }).catch((e) => toast.error(formatUserError(e)))}>
+                  Restore defaults
+                </button>
+                <button
+                  type="button"
+                  title="Pull templates from the configured git repository"
+                  onClick={() =>
+                    void syncGitTemplates()
+                      .then((r) => toast.success(`Synced ${r.synced} template(s) from git`))
+                      .catch((e) => toast.error(formatUserError(e)))
+                  }
+                >
+                  <GitBranch className="w-4 h-4" /> Sync git
+                </button>
+                <button
+                  type="button"
+                  title="Run the same sync your CI webhook triggers"
+                  onClick={() =>
+                    void syncGitTemplatesWebhook()
+                      .then((r) => toast.success(`Webhook sync: ${r.synced} template(s)${r.source ? ` (${r.source})` : ''}`))
+                      .catch((e) => toast.error(formatUserError(e)))
+                  }
+                >
+                  <Upload className="w-4 h-4" /> Webhook sync
+                </button>
+              </OverflowMenu>
             </>
           )}
           <PlatformRefreshButton onClick={() => void (tab === 'plugins' ? loadPlugins() : load(false))} />
@@ -434,14 +429,14 @@ export default function PlatformTemplates() {
                           {t.auto_fetch && <span className="text-[10px] text-emerald-600 ml-1">Auto-fetch</span>}
                         </td>
                         <td className="text-right">
-                          <div className="flex flex-wrap justify-end gap-1">
-                            {approval === 'pending' && (
-                              <>
-                                <button type="button" className="btn-secondary text-xs" onClick={() => void approvePlatformTemplate(t.name, t.version, 'approved').then(() => load(false)).catch((e) => toast.error(formatUserError(e)))}>Approve</button>
-                                <button type="button" className="btn-secondary text-xs" onClick={() => void approvePlatformTemplate(t.name, t.version, 'rejected').then(() => load(false)).catch((e) => toast.error(formatUserError(e)))}>Reject</button>
-                              </>
-                            )}
+                          <div className="flex justify-end gap-1">
                             <button type="button" className="btn-primary text-xs" onClick={() => { setDeployName(`${t.name.split('-')[0]}-01`); setDeploySheet(t) }}>Deploy</button>
+                            {approval === 'pending' && (
+                              <OverflowMenu label={`Review ${t.name}`}>
+                                <button type="button" onClick={() => void approvePlatformTemplate(t.name, t.version, 'approved').then(() => load(false)).catch((e) => toast.error(formatUserError(e)))}>Approve</button>
+                                <button type="button" onClick={() => void approvePlatformTemplate(t.name, t.version, 'rejected').then(() => load(false)).catch((e) => toast.error(formatUserError(e)))}>Reject</button>
+                              </OverflowMenu>
+                            )}
                           </div>
                         </td>
                       </tr>

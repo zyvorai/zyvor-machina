@@ -15,7 +15,6 @@ import PlatformEmptyState from '../../components/platform/PlatformEmptyState'
 import PlatformPageChrome, { PlatformBackLink, PlatformRefreshButton } from '../../components/platform/PlatformPageChrome'
 import PageSkeleton from '../../components/PageSkeleton'
 import { usePlatformTabState } from '../../hooks/usePlatformTabState'
-import PlatformZyraHubLaunchpad from '../../components/platform/tahoe/PlatformZyraHubLaunchpad'
 import MachinaInfraGraphBrain from '../../components/ai/MachinaInfraGraphBrain'
 import MachinaInfrastructureMemory from '../../components/ai/MachinaInfrastructureMemory'
 import ZyraAutonomousRunPanel from '../../components/ai/ZyraAutonomousRunPanel'
@@ -272,7 +271,6 @@ export default function PlatformZyraOs() {
       actions={
         <>
           <PlatformRefreshButton onClick={() => void load()} />
-          <Link to="/mission-control" className="btn-secondary text-sm">Overview</Link>
         </>
       }
       contentClassName="space-y-4"
@@ -290,7 +288,6 @@ export default function PlatformZyraOs() {
           )}
         </MacGlassPanel>
       )}
-      <PlatformZyraHubLaunchpad activeTab={tab} />
       <DetailTabs primary={ZEUS_TABS} active={tab} onChange={setTab} />
 
       {tabContentLoading && <PageSkeleton />}
@@ -411,19 +408,6 @@ export default function PlatformZyraOs() {
 
       {tab === 'security' && !tabContentLoading && (
         <div className="space-y-4">
-          <MacGlassPanel title="Security hubs" subtitle="Threat intelligence and host firewall — open a hub for full detail">
-            <div className="flex flex-wrap gap-3">
-              <Link to="/platform/zeus/security" className="btn-secondary text-sm">
-                Security Center
-              </Link>
-              <Link to="/platform/zeus/security/firewall" className="btn-secondary text-sm">
-                Firewall
-              </Link>
-            </div>
-            <p className="text-xs text-[var(--text-muted)] mt-3">
-              Threat hunting, runtime enforcement, ports, policies, and cloud rules live inside these hubs.
-            </p>
-          </MacGlassPanel>
           <MacGlassPanel title="Attack path discovery" subtitle="Example: attacker → db-prod">
             <p className="text-sm text-[var(--text-secondary)]">{attackSummary ?? 'Loading…'}</p>
             <p className="text-xs text-[var(--text-muted)] mt-2">Use Spotlight: &quot;show attack path to database VM&quot;</p>
@@ -538,9 +522,6 @@ export default function PlatformZyraOs() {
                 />
               )}
             </div>
-            <Link to="/platform/zeus/security/firewall" className={`text-xs mt-3 inline-block ${hubLinkClasses()}`}>
-              Open Firewall fleet →
-            </Link>
           </MacGlassPanel>
           <MacGlassPanel title="AI capacity planner" subtitle="How many servers for N engineers?">
             <button

@@ -3,7 +3,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
-import { Settings, Shield, Users, HardDrive, Network, RefreshCw, Key, LayoutGrid, Lock, FileBarChart, Terminal, Plug, Workflow, Sparkles } from 'lucide-react'
+import { Settings, Shield, Users, Network, RefreshCw, Key, LayoutGrid, Lock, FileBarChart, Terminal, Plug, Workflow, Sparkles } from 'lucide-react'
 import PlatformPageChrome from '../../components/platform/PlatformPageChrome'
 import PlatformSettings from './PlatformSettings'
 import PlatformAiProviders from './PlatformAiProviders'
@@ -72,7 +72,6 @@ type SettingsSection =
   | 'webhooks'
   | 'reports'
   | 'console'
-  | 'resources'
   | 'integrations'
   | 'support'
 
@@ -91,7 +90,6 @@ const SETTINGS_SECTIONS: SettingsSection[] = [
   'webhooks',
   'reports',
   'console',
-  'resources',
   'updates',
   'integrations',
   'support',
@@ -125,13 +123,12 @@ const SECTIONS: Array<{ id: SettingsSection; label: string; icon: React.ReactNod
   { id: 'webhooks', label: 'Webhooks', icon: <Workflow className="w-4 h-4" />, fullPath: '/platform/webhooks' },
   { id: 'reports', label: 'Reports', icon: <FileBarChart className="w-4 h-4" />, fullPath: '/platform/reports' },
   { id: 'console', label: 'Console', icon: <Terminal className="w-4 h-4" />, fullPath: '/platform/events' },
-  { id: 'resources', label: 'Infrastructure', icon: <HardDrive className="w-4 h-4" />, fullPath: '/platform/infrastructure' },
   { id: 'updates', label: 'Updates', icon: <RefreshCw className="w-4 h-4" /> },
   { id: 'integrations', label: 'Apps & Integrations', icon: <Plug className="w-4 h-4" />, fullPath: '/platform/settings?section=integrations' },
   // Support / About are top menubar Help items — not Settings side-rail entries.
 ]
 
-const SECTION_GROUPS: Record<string, string> = {"general": "Workspace", "zyra": "Workspace", "stage-manager": "Workspace", "console": "Workspace", "identity": "Access", "users": "Access", "keychain": "Access", "api-keys": "Access", "security": "Security", "policy": "Security", "network": "Security", "ai-providers": "Integrations", "webhooks": "Integrations", "integrations": "Integrations", "reports": "System", "resources": "System", "updates": "System"}
+const SECTION_GROUPS: Record<string, string> = {"general": "Workspace", "zyra": "Workspace", "stage-manager": "Workspace", "console": "Workspace", "identity": "Access", "users": "Access", "keychain": "Access", "api-keys": "Access", "security": "Security", "policy": "Security", "network": "Security", "ai-providers": "Integrations", "webhooks": "Integrations", "integrations": "Integrations", "reports": "System", "updates": "System"}
 const SECTION_GROUP_ORDER = ['Workspace', 'Access', 'Security', 'Integrations', 'System']
 
 export default function PlatformSettingsHub() {
@@ -198,6 +195,10 @@ export default function PlatformSettingsHub() {
       setSection('general')
       return
     }
+    if (raw === 'resources') {
+      navigate('/platform/infrastructure', { replace: true })
+      return
+    }
     if (raw === 'support') {
       navigate('/platform/support', { replace: true })
       return
@@ -259,7 +260,6 @@ export default function PlatformSettingsHub() {
       eyebrow="Platform"
       title="Settings"
       icon={<Settings className="w-6 h-6 text-[var(--text-muted)]" />}
-      actions={<Link to="/settings" className="btn-secondary text-sm">Host settings</Link>}
       contentClassName="space-y-0"
     >
     <MacSettingsPane
@@ -275,7 +275,7 @@ export default function PlatformSettingsHub() {
           <PlatformSettings embedded />
           <MacSettingsGroup title="Classic daemon automation">
             <MacSettingsGroupBody>
-              <p className="text-xs text-[var(--text-muted)] leading-relaxed">Single-host alerts and API tokens from the libvirt daemon — mirror of Settings → Automation in classic UI.</p>
+              <p className="text-xs text-[var(--text-muted)] leading-relaxed">Single-host alerts and API tokens from the libvirt daemon.</p>
               <p className="text-sm text-[var(--text-primary)]">{daemonAlerts} active alert(s) · {daemonTokens} API token(s)</p>
               <Link to="/settings?tab=automation" className={`text-sm inline-block ${hubLinkClasses()}`}>Open classic automation →</Link>
             </MacSettingsGroupBody>
@@ -297,9 +297,6 @@ export default function PlatformSettingsHub() {
       {section === 'security' && (
         <div className="space-y-6">
           <MacSettingsGroup title="Security">
-            <MacSettingsGroupBody className="pb-0">
-              <BrowserSessionInfo />
-            </MacSettingsGroupBody>
             <MacToggle
               label="Require confirmation for production VM deletion"
               description="Deletes queue for approval when enabled cluster-wide."
@@ -311,13 +308,6 @@ export default function PlatformSettingsHub() {
               <p className="text-xs text-[var(--text-muted)]">Audit logging is always enabled for platform operations.</p>
             </MacSettingsGroupBody>
           </MacSettingsGroup>
-
-          {enterprise && (
-            <MacSettingsGroup title="Key Inventory">
-              <p className="text-xs text-[var(--text-muted)] mb-2">Fleet secrets inventory — API keys, air-gap bundles.</p>
-              <Link to="/platform/enterprise?tab=keychain" className={`text-sm ${hubLinkClasses()}`}>Open Key Inventory →</Link>
-            </MacSettingsGroup>
-          )}
 
           {enterprise && (
             <MacSettingsGroup title="Enterprise security">
@@ -458,9 +448,8 @@ export default function PlatformSettingsHub() {
           )}
 
           <MacSettingsGroup title="Network Analysis">
-            <p className="text-sm text-[var(--text-muted)] mb-2">macOS-style reachability explain — why can&apos;t VM A reach VM B?</p>
+            <p className="text-sm text-[var(--text-muted)] mb-2">Why can&apos;t VM A reach VM B?</p>
             <Link to="/platform/networks?tab=lens" className={`text-sm block ${hubLinkClasses()}`}>Open Network Analysis →</Link>
-            <Link to="/platform/topology" className={`text-sm block mt-1 ${hubLinkClasses()}`}>Topology & digital twin →</Link>
           </MacSettingsGroup>
 
           <MacSettingsGroup title="Overlay segments">
@@ -478,14 +467,6 @@ export default function PlatformSettingsHub() {
               ))
             )}
             <Link to="/platform/networks" className={`text-sm inline-block mt-2 ${hubLinkClasses()}`}>Manage networks →</Link>
-          </MacSettingsGroup>
-
-          <MacSettingsGroup title="Hypervisor networking">
-            <MacListRow title="Host systemd network" subtitle="networkd + resolved per hypervisor" href="/platform/hosts" />
-          </MacSettingsGroup>
-
-          <MacSettingsGroup title="Networks">
-            <MacListRow title="Virtual networks" subtitle="Bridges, VLANs, and IP pools" href="/platform/networks" />
           </MacSettingsGroup>
 
           <MacSettingsGroup title="Firewall">
@@ -519,9 +500,6 @@ export default function PlatformSettingsHub() {
             <button type="button" className="btn-secondary text-xs" disabled={saving} onClick={() => void saveApprovalSla()}>
               Save SLA
             </button>
-            <Link to="/platform/zeus/security/firewall" className={`text-sm block mt-3 ${hubLinkClasses()}`}>
-              Open Firewall hub →
-            </Link>
           </MacSettingsGroup>
         </div>
       )}
@@ -542,7 +520,6 @@ export default function PlatformSettingsHub() {
 
       {section === 'stage-manager' && (
         <div>
-          <SettingsWorkspaceLink to="/platform/projects" label="Open Projects" />
           <PlatformProjects embedded />
         </div>
       )}
@@ -556,14 +533,12 @@ export default function PlatformSettingsHub() {
 
       {section === 'policy' && (
         <div>
-          <SettingsWorkspaceLink to="/platform/policy" label="Open full Policy workspace" />
           <PlatformPolicy embedded />
         </div>
       )}
 
       {section === 'api-keys' && (
         <div>
-          <SettingsWorkspaceLink to="/platform/api-keys" label="Open full API Keys workspace" />
           <PlatformApiKeys embedded />
         </div>
       )}
@@ -577,21 +552,13 @@ export default function PlatformSettingsHub() {
 
       {section === 'reports' && (
         <div>
-          <SettingsWorkspaceLink to="/platform/reports" label="Open full Reports workspace" />
           <PlatformReports embedded />
         </div>
       )}
 
       {section === 'console' && (
         <div>
-          <SettingsWorkspaceLink to="/platform/events" label="Open full Console workspace" />
           <PlatformEvents embedded />
-        </div>
-      )}
-
-      {section === 'resources' && (
-        <div>
-          <SettingsWorkspaceLink to="/platform/storage" label="Open Infrastructure" />
         </div>
       )}
 

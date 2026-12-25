@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import {
   Box,
+  ChevronDown,
   Play,
   Plus,
   RefreshCw,
@@ -32,11 +33,18 @@ import { useToastContext } from '../contexts/ToastContext'
 import { formatUserError } from '../utils/apiError'
 import { useFocusTrap } from '../hooks/useFocusTrap'
 import PageLayout from '../components/PageLayout'
+import OverflowMenu from '../components/clean/OverflowMenu'
 import EmptyState from '../components/EmptyState'
 import ConfirmDialog from '../components/ConfirmDialog'
 import { TahoeTableWrap, TahoeToolbar } from '../components/platform/tahoe/TahoeListKit'
 import { statusBadgeClasses, statusToneClass } from '../utils/semanticColors'
 import { platformStatSubtitle } from '../components/platform/PlatformPageChrome'
+
+const WINDOWS_GUESTS = [
+  { guest: 'win11', label: 'Windows 11', title: 'Start dockurr/windows in Podman or Docker (uses golden qcow2 when present)' },
+  { guest: 'windows-server-2022', label: 'Server 2022', title: 'Windows Server 2022 via dockur' },
+  { guest: 'windows-server-2025', label: 'Server 2025', title: 'Windows Server 2025 via dockur' },
+] as const
 
 function statusTone(status: string): 'ok' | 'warn' | 'error' | 'neutral' | 'info' {
   const s = status.toLowerCase()
@@ -184,7 +192,7 @@ export default function ContainersPage() {
     <PageLayout
       eyebrow="Vessel"
       title="Containers"
-      subtitle={<>{platformStatSubtitle([{ label: 'Containers', value: items.length }, { label: 'Running', value: runningCount }, { label: 'Stopped', value: items.length - runningCount }])}<span className="mt-2 block">Local Podman / Docker containers on this host (Vessel). Windows 10/11 run via dockur with KVM.</span></>}
+      subtitle={platformStatSubtitle([{ label: 'Containers', value: items.length }, { label: 'Running', value: runningCount }, { label: 'Stopped', value: items.length - runningCount }])}
       icon={<Box className="w-5 h-5" />}
       loading={loading && items.length === 0 && !error}
       error={error}
@@ -205,48 +213,22 @@ export default function ContainersPage() {
               <Layers className="w-3.5 h-3.5" /> Pods
             </Link>
           )}
-          <button
-            type="button"
+          <OverflowMenu
+            label="Run Windows"
             disabled={!status?.connected || windowsBusy !== null}
-            onClick={() => void onRunWindows('win11')}
-            className="inline-flex items-center gap-1.5 btn-secondary text-sm disabled:opacity-40"
-            title="Start dockurr/windows in Podman or Docker (uses golden qcow2 when present)"
+            text={
+              <>
+                {windowsBusy ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Play className="w-3.5 h-3.5" />}
+                Windows <ChevronDown className="w-3.5 h-3.5" />
+              </>
+            }
           >
-            {windowsBusy === 'win11' ? (
-              <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-            ) : (
-              <Play className="w-3.5 h-3.5" />
-            )}
-            Win 11
-          </button>
-          <button
-            type="button"
-            disabled={!status?.connected || windowsBusy !== null}
-            onClick={() => void onRunWindows('windows-server-2022')}
-            className="inline-flex items-center gap-1.5 btn-secondary text-sm disabled:opacity-40"
-            title="Windows Server 2022 via dockur"
-          >
-            {windowsBusy === 'windows-server-2022' ? (
-              <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-            ) : (
-              <Play className="w-3.5 h-3.5" />
-            )}
-            Server 2022
-          </button>
-          <button
-            type="button"
-            disabled={!status?.connected || windowsBusy !== null}
-            onClick={() => void onRunWindows('windows-server-2025')}
-            className="inline-flex items-center gap-1.5 btn-secondary text-sm disabled:opacity-40"
-            title="Windows Server 2025 via dockur"
-          >
-            {windowsBusy === 'windows-server-2025' ? (
-              <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-            ) : (
-              <Play className="w-3.5 h-3.5" />
-            )}
-            Server 2025
-          </button>
+            {WINDOWS_GUESTS.map((w) => (
+              <button key={w.guest} type="button" title={w.title} onClick={() => void onRunWindows(w.guest)}>
+                {w.label}
+              </button>
+            ))}
+          </OverflowMenu>
           <button
             type="button"
             disabled={!status?.connected}
@@ -269,7 +251,7 @@ export default function ContainersPage() {
           <button
             type="button"
             onClick={() => void load()}
-            className="btn-primary text-sm"
+            className="btn-secondary text-sm"
           >
             <RefreshCw className="w-3.5 h-3.5" /> Refresh
           </button>
@@ -295,7 +277,7 @@ export default function ContainersPage() {
         <EmptyState
           icon={<Box className="w-8 h-8" />}
           title="No containers"
-          description="Run a Linux image, or start Windows 11 via dockur (Podman preferred, Docker fallback). Golden disks from Golden Forge are reused when present."
+          description="Run a Linux image, or start Windows 11."
           primaryAction={
             <div className="flex flex-wrap gap-2">
               <button type="button" onClick={() => void onRunWindows('win11')} className="btn-primary text-sm">

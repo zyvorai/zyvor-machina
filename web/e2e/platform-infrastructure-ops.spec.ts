@@ -17,6 +17,7 @@ test('networks page patches bridge and VLAN', async ({ page }) => {
 test('templates page shows webhook sync', async ({ page }) => {
   await mockPlatformApi(page, { tier: 'power' })
   await page.goto('/platform/templates')
+  await page.getByRole('button', { name: 'More template actions' }).click()
   await page.getByRole('button', { name: 'Webhook sync' }).click()
   await expect(page.getByText('Webhook sync: 2 template(s) (webhook)')).toBeVisible({ timeout: 10_000 })
 })
