@@ -33,7 +33,7 @@ test('F01 — live VM detail hero and action surfaces', async ({ page }) => {
   const live = liveBaseUrl()
   await ensureLoggedIn(page, live, { tier: 'power' })
   await openLiveVmDetailById(page, live, liveVm!.id)
-  await expect(page.getByTestId('vm-detail-hero')).toBeVisible({ timeout: 20_000 })
+  await expect(page.getByTestId('vm-console-hero-preview')).toBeVisible({ timeout: 20_000 })
   await expect(page.getByTestId('vm-detail-action-bar')).toBeVisible()
 })
 

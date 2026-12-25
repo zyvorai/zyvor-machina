@@ -30,10 +30,9 @@ import ExplainButton from '../../components/ai/ExplainButton'
 import OsDiagnosePanel from '../../components/platform/OsDiagnosePanel'
 import VmDetailTabs, { type VmDetailTab, isGuestRelatedTab } from '../../components/platform/VmDetailTabs'
 import { MacGlassPanel, MacListRow } from '../../components/platform/mac/PlatformMacUi'
-import VmUsageBars from '../../components/platform/VmUsageBars'
 import VmOverviewStats from '../../components/platform/vmdetail/VmOverviewStats'
 import VmPerfPanel from '../../components/platform/vmdetail/VmPerfPanel'
-import VmFixItList from '../../components/platform/fleet/VmFixItList'
+import VmFixItList, { effectiveFix } from '../../components/platform/fleet/VmFixItList'
 import BootDoctorCard from '../../components/platform/vmdetail/BootDoctorCard'
 import VmAssist from '../../components/flow/VmAssist'
 import InstanceSleep from '../../components/flow/InstanceSleep'
@@ -971,7 +970,7 @@ export default function PlatformVmDetail() {
 
   return (
     <PageLayout
-      compact
+      className="apple-page--hero"
       prepend={!isPopout ? (
         <Link to="/platform/vms" className={`text-sm inline-flex items-center gap-1 min-h-9 ${hubLinkClasses()}`}>
           <ArrowLeft className="w-4 h-4" /> Virtual Machines
@@ -993,15 +992,6 @@ export default function PlatformVmDetail() {
             </>
           )}
           <GuestAgentHeaderPill report={guestHealth} onClick={() => setTab('guestHealth')} />
-          {guestHealth && !qgaHealthy(guestHealth) && vm.observed_state === 'running' && (
-            <button
-              type="button"
-              className={statusPillClasses(installStateTone(guestHealth.install_state, guestHealth.agent_ping))}
-              onClick={() => setTab('guestHealth')}
-            >
-              Guest agent
-            </button>
-          )}
           {vm.ha_enabled && <span className={statusPillClasses('info')}>HA</span>}
         </span>
       ) : undefined}
@@ -1142,16 +1132,17 @@ export default function PlatformVmDetail() {
             </MacGlassPanel>
           )}
           {vm.managed === false && (
-            <MacGlassPanel title="Discovered VM">
-              <div className="flex items-center justify-between gap-3">
-                <p className={`text-sm ${statusToneClass('warn')}`}>
+            <section className="vm-card flex flex-wrap items-center justify-between gap-4" aria-label="Discovered VM">
+              <div className="min-w-0 flex-1 basis-80">
+                <h2>Adopt this machine.</h2>
+                <p className="mt-2 text-[var(--text-muted)]">
                   {vm.inventory_source === 'kubevirt'
                     ? 'Discovered KubeVirt VM — adopt to track it in platform inventory.'
                     : 'Discovered on a host — adopt to manage lifecycle from the platform.'}
                 </p>
-                <button type="button" className="btn-primary text-sm" onClick={() => void act('VM adopted', () => adoptPlatformVm(id))}>Adopt VM</button>
               </div>
-            </MacGlassPanel>
+              <button type="button" className="btn-primary text-sm" onClick={() => void act('VM adopted', () => adoptPlatformVm(id))}>Adopt VM</button>
+            </section>
           )}
           {vm.last_error && (
             <StructuredErrorBanner error={vmErrorPresentation(vm.last_error)} />
@@ -1175,7 +1166,7 @@ export default function PlatformVmDetail() {
             />
           )}
 
-          {vm.inventory_source !== 'kubevirt' && (
+          {vm.inventory_source !== 'kubevirt' && tab !== 'overview' && (
             <VmDetailHero
               observedState={vm.observed_state}
               guestIp={guestIp}
@@ -1189,6 +1180,15 @@ export default function PlatformVmDetail() {
           )}
 
           <VmDetailTabs active={tab} onChange={setTab} />
+
+          {tab === 'overview' && id && vm && (
+            <VmConsoleHeroPreview
+              vmName={vm.name}
+              vmState={vm.observed_state}
+              consoleHref={cinemaHubPath(id)}
+              platformVmId={id}
+            />
+          )}
 
           {isGuestRelatedTab(tab) && tab !== 'overview' && tab !== 'access' && (
             <GuestToolsStrip
@@ -1239,8 +1239,8 @@ export default function PlatformVmDetail() {
 
           {tab === 'overview' && vm && vm.inventory_source !== 'kubevirt' && vm.observed_state !== 'running' && <GuestDriftCard vm={vm} />}
 
-          {tab === 'overview' && vm && health && (health.issues?.length ?? 0) > 0 && vm.observed_state === 'running' && (
-            <VmFixItList vm={vm} issues={health.issues} onDone={() => void load()} onOpenTab={(t) => setTab(t as typeof tab)} />
+          {tab === 'overview' && vm && health && health.issues?.some((i) => !(vm.managed === false && i.fix_action === 'adopt_vm') && effectiveFix(i)?.action !== 'setup_agent') && vm.observed_state === 'running' && (
+            <VmFixItList vm={vm} issues={health.issues.filter((i) => !(vm.managed === false && i.fix_action === 'adopt_vm') && !(guestHealth && !qgaHealthy(guestHealth) && effectiveFix(i)?.action === 'setup_agent'))} onDone={() => void load()} onOpenTab={(t) => setTab(t as typeof tab)} />
           )}
 
           {tab === 'overview' && id && vm && vm.inventory_source !== 'kubevirt' && (
@@ -1248,15 +1248,6 @@ export default function PlatformVmDetail() {
               <VmAssist vmId={id} onChanged={() => void load()} />
               <InstanceSleep vmId={id} onChanged={() => void load()} />
             </div>
-          )}
-
-          {tab === 'overview' && id && vm && (
-            <VmConsoleHeroPreview
-              vmName={vm.name}
-              vmState={vm.observed_state}
-              consoleHref={cinemaHubPath(id)}
-              platformVmId={id}
-            />
           )}
 
           {tab === 'overview' && connectHubProps && (
@@ -1359,24 +1350,19 @@ export default function PlatformVmDetail() {
           )}
 
           {tab === 'overview' && (
-            <div className="space-y-4 animate-fade-in">
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 text-sm">
-                <InfoCard label="Desired state" value={vm.desired_state} />
-                <InfoCard label="Lifecycle" value={vm.lifecycle_phase || 'idle'} />
-                <InfoCard label="Project" value={project || 'default'} />
-                <InfoCard label="Backup" value={backups.some((b) => b.status === 'completed') ? 'Protected' : 'Not configured'} />
-              </div>
-              {metrics && (
-                <MacGlassPanel title="Live usage" subtitle="Cockpit-style CPU and memory bars">
-                  <VmUsageBars
-                    cpuPercent={metrics.cpu_percent}
-                    memoryUsedMib={metrics.memory_used_mib}
-                    memoryTotalMib={vm.memory_mib ?? undefined}
-                    vcpuCount={vm.vcpus ?? undefined}
-                  />
-                  <button type="button" className={`text-xs mt-3 ${hubLinkClasses()}`} onClick={() => setTab('performance')}>Performance details →</button>
-                </MacGlassPanel>
-              )}
+            <div className="space-y-5 animate-fade-in">
+              <section className="vm-card" aria-label="Details">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <h2>Details</h2>
+                  <button type="button" className={`text-sm ${hubLinkClasses()}`} onClick={() => setTab('performance')}>Performance details →</button>
+                </div>
+                <dl className="vm-rows mt-2 text-sm">
+                  <div><dt>Desired state</dt><dd>{vm.desired_state}</dd></div>
+                  <div><dt>Lifecycle</dt><dd>{vm.lifecycle_phase || 'idle'}</dd></div>
+                  <div><dt>Project</dt><dd>{project || 'default'}</dd></div>
+                  <div><dt>Backup</dt><dd>{backups.some((b) => b.status === 'completed') ? 'Protected' : 'Not configured'}</dd></div>
+                </dl>
+              </section>
               {vm.inventory_source !== 'kubevirt' && (
                 <MacGlassPanel
                   title="Compute"

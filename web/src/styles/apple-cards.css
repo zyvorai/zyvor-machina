@@ -1,0 +1,42 @@
+/* Copyright 2026 Zyvor AI Labs · https://zyvor.dev
+   SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0 */
+
+/* The shared look of every page: large titles, soft borderless cards, pill buttons. */
+html .apple-page .page-title { font-size: clamp(2rem, 4vw, 3rem); font-weight: 600; letter-spacing: -0.03em; line-height: 1.08; }
+html .apple-page .apple-page-body { gap: 1.25rem; }
+html .apple-page--hero .apple-page-body { display: flex; flex-direction: column; }
+html .apple-page--hero .apple-page-body > * { margin-block: 0; }
+
+html .apple-page .platform-mac-panel,
+html .apple-page .rounded-2xl.border {
+  border-radius: 1.5rem;
+  border-color: transparent;
+}
+html .apple-page .platform-mac-panel > header { border-bottom: 0; padding: 1.5rem 1.75rem 0; }
+html .apple-page .platform-mac-panel > header h2 { font-size: 1.3125rem; letter-spacing: -0.015em; }
+html .apple-page .platform-mac-panel > header p { font-size: 0.875rem; }
+html .apple-page .platform-mac-panel > header + div,
+html .apple-page .platform-mac-panel > div:only-child { padding: 1.25rem 1.75rem 1.75rem; }
+
+html .apple-page .btn-primary,
+html .apple-page .btn-secondary,
+html .apple-page .btn-destructive { border-radius: 999px; }
+
+/* Hero pages: one thing, centred, then a single readable column. */
+html .apple-page.apple-page--hero { max-width: 65rem; margin-inline: auto; gap: 1.25rem; }
+html .apple-page.apple-page--hero .apple-page-header { flex-direction: column; align-items: center !important; text-align: center; gap: 1.25rem; padding: 2.5rem 0 0.5rem; }
+html .apple-page--hero .apple-page-header > :first-child { flex: 0 0 auto; max-width: 100%; }
+html .apple-page--hero .apple-page-header > .apple-page-actions { margin: 0; justify-content: center; }
+html .apple-page--hero .page-title { font-size: clamp(2.25rem, 6vw, 4rem); overflow-wrap: anywhere; }
+html .apple-page--hero .page-lede > span { justify-content: center; margin-top: 0.75rem; }
+
+.vm-card { border-radius: 1.5rem; background: var(--apple-surface); padding: 1.75rem; }
+.vm-card h2 { font-size: 1.5rem; font-weight: 600; letter-spacing: -0.02em; color: var(--text-primary); }
+.vm-rows > div { display: flex; justify-content: space-between; gap: 1.5rem; padding: 0.875rem 0; border-bottom: 1px solid var(--apple-hairline); }
+.vm-rows > div:last-child { border-bottom: 0; }
+.vm-rows dt { color: var(--text-muted); }
+.vm-rows dd { color: var(--text-primary); text-align: right; }
+
+html .apple-page .nl-pulse-grid.vm-stats { gap: 1.25rem; background: none; border: 0; padding: 0; }
+.vm-stats .nl-pulse-figure { border-radius: 1.5rem; background: var(--apple-surface); padding: 1.75rem; }
+.vm-stats .nl-pulse-value { font-size: clamp(2.25rem, 4vw, 3.25rem); letter-spacing: -0.03em; }
