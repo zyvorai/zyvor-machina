@@ -141,10 +141,10 @@ export default function PlatformIsoCreate() {
       {!loading && approved.length === 0 ? (
         <PlatformEmptyState
           title="No approved ISOs"
-          subtitle="Upload and approve an ISO in the Content Library first."
+          subtitle="Upload and approve an ISO in Images & ISOs first."
           action={
             <Link to="/platform/content" className="btn-primary text-sm">
-              Open Content Library
+              Open Images &amp; ISOs
             </Link>
           }
         />

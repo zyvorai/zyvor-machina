@@ -2735,7 +2735,7 @@ export async function mockPlatformApi(page: Page, opts?: {
             cloud_init: true,
             ready: false,
             auto_fetch: false,
-            remediation: 'Upload the golden image to Content Library.',
+            remediation: 'Upload the golden image in Images & ISOs.',
             source_disk: sampleTemplate.source_disk,
           },
         })
