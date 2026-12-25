@@ -79,5 +79,5 @@ The daemon alone is a complete single-host manager. Add the controller and an ag
 **Free, with no order** ([Machina Free Use Addendum](FREE-USE-ADDENDUM.md)): evaluate on any number of nodes for 60 days (no production use), or run up to 3 nodes, production included. This applies where other text here says a paid order is needed.
 
 Machina is source-available under the [Zyvor Production Licence v2.0](LICENSE) (SPDX `LicenseRef-Zyvor-Production-2.0`).
-A 30-day trial is available on request from sales@zyvor.dev; production use needs a paid subscription. Plans and terms are in
+A 30-day trial is available on request from sales@zyvor.dev; production use needs a paid subscription beyond the free grants of the [Free Use Addendum](FREE-USE-ADDENDUM.md). Plans and terms are in
 [legal/LICENSING-MODEL.md](legal/LICENSING-MODEL.md). Contributions are accepted under the same license.
