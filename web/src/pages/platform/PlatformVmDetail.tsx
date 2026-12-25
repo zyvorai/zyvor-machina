@@ -1124,6 +1124,18 @@ export default function PlatformVmDetail() {
             </MacGlassPanel>
           )}
 
+          <VmDetailTabs active={tab} onChange={setTab} />
+
+          {tab === 'overview' && id && vm && (
+            <VmConsoleHeroPreview
+              vmName={vm.name}
+              vmState={vm.observed_state}
+              consoleHref={cinemaHubPath(id)}
+              platformVmId={id}
+              bare
+            />
+          )}
+
           {vm.observed_state === 'missing' && (
             <MacGlassPanel title="Missing from inventory">
               <p className={`text-sm ${statusToneClass('warn')}`}>
@@ -1179,16 +1191,7 @@ export default function PlatformVmDetail() {
             />
           )}
 
-          <VmDetailTabs active={tab} onChange={setTab} />
 
-          {tab === 'overview' && id && vm && (
-            <VmConsoleHeroPreview
-              vmName={vm.name}
-              vmState={vm.observed_state}
-              consoleHref={cinemaHubPath(id)}
-              platformVmId={id}
-            />
-          )}
 
           {isGuestRelatedTab(tab) && tab !== 'overview' && tab !== 'access' && (
             <GuestToolsStrip
@@ -1250,9 +1253,17 @@ export default function PlatformVmDetail() {
             </div>
           )}
 
-          {tab === 'overview' && connectHubProps && (
+          {tab === 'overview' && connectHubProps && (guestIp || guestPorts?.ports?.length || portForwardRules.length > 0 ? (
             <VmConnectHub {...connectHubProps} natExpanded={false} />
-          )}
+          ) : (
+            <section className="vm-card flex flex-wrap items-center justify-between gap-3" aria-label="Connect">
+              <div>
+                <h2>Connect</h2>
+                <p className="mt-1 text-sm text-[var(--text-muted)]">No guest address yet. The console works without one.</p>
+              </div>
+              <button type="button" className="btn-secondary text-sm" onClick={() => setTab('access')}>SSH and ports</button>
+            </section>
+          ))}
 
           {tab === 'access' && connectHubProps && (
             <div className="space-y-4 pt-2">

@@ -84,8 +84,8 @@ test('VM detail header uses action bar with power overflow', async ({ page }) =>
   await page.goto('/platform/vms/00000000-0000-4000-8000-0000000000a1')
   await expect(page.getByTestId('vm-detail-action-bar')).toBeVisible({ timeout: 15_000 })
   await expect(page.getByTestId('vm-detail-action-bar').getByRole('link', { name: /Open Cinema/i })).toBeVisible()
+  await page.getByRole('button', { name: /More actions/i }).click()
   await expect(page.getByTestId('vm-detail-action-bar').getByRole('button', { name: 'SSH' })).toBeVisible()
-  await expect(page.getByRole('button', { name: /Power & more/i })).toBeVisible()
 })
 
 test('Access tab shows expanded connect hub and NAT panel', async ({ page }) => {

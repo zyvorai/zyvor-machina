@@ -23,6 +23,8 @@ type Props = {
   libvirtConnection?: string | null
   /** When set, prefer platform console hub + WS token. */
   platformVmId?: string | null
+  /** The page header already offers the console: show only the screen. */
+  bare?: boolean
 }
 
 function classicWsUrl(pathTemplate: string, token: string): string {
@@ -40,6 +42,7 @@ export default function VmConsoleHeroPreview({
   consoleHref,
   libvirtConnection,
   platformVmId,
+  bare,
 }: Props) {
   const [wsUrl, setWsUrl] = useState<string | null>(null)
   const [connectKey, setConnectKey] = useState(0)
@@ -118,6 +121,7 @@ export default function VmConsoleHeroPreview({
   return (
     <section data-testid="vm-console-hero-preview">
       {/* The page header already names the VM and its state; this is only the display. */}
+      {bare ? null : (
       <div className="flex flex-wrap items-center justify-between gap-2 pb-2">
         <p className="text-sm text-[var(--text-secondary)]">{lede}</p>
         {running ? (
@@ -126,6 +130,7 @@ export default function VmConsoleHeroPreview({
           </Link>
         ) : null}
       </div>
+      )}
 
       <div
         className={`relative w-full overflow-hidden rounded-xl bg-[#000] ${

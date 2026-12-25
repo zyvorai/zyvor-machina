@@ -25,7 +25,7 @@ test('vm detail shows lifecycle power actions and SSH when guest IP present', as
   // Shutdown is the primary power button (always visible for running VMs)
   await expect(page.getByRole('button', { name: 'Shutdown' })).toBeVisible()
   // Pause and Force stop live in the "Power & more" dropdown
-  await page.getByRole('button', { name: 'Power & more' }).click()
+  await page.getByRole('button', { name: 'More actions' }).click()
   await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Force stop' })).toBeVisible()
   await page.keyboard.press('Escape')
@@ -153,7 +153,7 @@ test('delete vm returns to list without page crash', async ({ page }) => {
     (r) => r.url().includes('/vms/00000000-0000-4000-8000-0000000000a1/delete') && r.request().method() === 'POST',
   )
   // Delete VM is in the "Power & more" dropdown
-  await page.getByRole('button', { name: 'Power & more' }).click()
+  await page.getByRole('button', { name: 'More actions' }).click()
   await page.getByRole('button', { name: 'Delete VM' }).click()
   // React ConfirmDialog — click the dialog's confirm button
   await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click()

@@ -154,34 +154,30 @@ export default function VmDetailActionBar({
       <Link to={cinemaHubPath(vmId)} className="btn-primary text-sm inline-flex items-center gap-1 vm-cinema-cta">
         <Monitor className="w-4 h-4" /> Open Cinema
       </Link>
-      {onOpenHardware ? (
-        <button type="button" className="btn-secondary text-sm inline-flex items-center gap-1" onClick={onOpenHardware} data-testid="vm-detail-hardware">
-          <Cpu className="w-4 h-4" /> Hardware
-        </button>
-      ) : null}
-      {!isKubevirt && (
-        <button type="button" className="btn-secondary text-sm inline-flex items-center gap-1" onClick={onSsh}>
-          <Terminal className="w-4 h-4" /> SSH
-        </button>
-      )}
       {primaryPower}
 
-      {!isKubevirt && !isMissing && (
-        <div className="relative" ref={menuRef}>
+      <div className="relative" ref={menuRef}>
           <button
             type="button"
             className="btn-secondary text-sm inline-flex items-center gap-1"
             aria-expanded={menuOpen}
             aria-haspopup="menu"
+            aria-label="More actions"
             onClick={() => setMenuOpen((o) => !o)}
           >
-            <MoreHorizontal className="w-4 h-4" /> Power &amp; more
+            <MoreHorizontal className="w-4 h-4" /> More
           </button>
           {menuOpen ? (
             <div
               className="absolute right-0 top-full z-50 mt-1 min-w-[12rem] rounded-lg border border-white/10 bg-[var(--apple-surface-elevated)] shadow-xl py-1 vm-detail-action-menu"
               role="menu"
             >
+              {!isKubevirt ? menuItem('SSH', onSsh) : null}
+              {onOpenHardware ? menuItem('Hardware', onOpenHardware, { testId: 'vm-detail-hardware' }) : null}
+              {!isPopout ? <SpotlightPageAction prefill={spotlightPrefill} label="Ask AI" /> : null}
+              {!isKubevirt && !isMissing ? (
+              <>
+              <div className="my-1 border-t border-white/10" />
               {isRunning && power.onPause ? menuItem('Pause', power.onPause) : null}
               {isRunning && agentOk && power.onGracefulReboot
                 ? menuItem('Graceful reboot', power.onGracefulReboot)
@@ -215,12 +211,11 @@ export default function VmDetailActionBar({
               {!isPopout && onPopout ? menuItem('Pop out', onPopout) : null}
               <div className="my-1 border-t border-white/10" />
               {menuItem('Delete VM', onDelete, { destructive: true })}
+              </>
+              ) : null}
             </div>
           ) : null}
-        </div>
-      )}
-
-      {!isPopout ? <SpotlightPageAction prefill={spotlightPrefill} label="Ask AI" /> : null}
+      </div>
     </div>
   )
 }

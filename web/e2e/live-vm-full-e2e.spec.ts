@@ -93,7 +93,7 @@ test('W07 — Topology tab renders VM topology panel', async ({ page }) => {
 
 test('W08 — Power overflow menu shows Pause and Force stop', async ({ page }) => {
   await openLiveVmDetail(page)
-  await page.getByRole('button', { name: 'Power & more' }).click()
+  await page.getByRole('button', { name: 'More actions' }).click()
   await expect(page.getByRole('button', { name: 'Pause', exact: true })).toBeVisible({ timeout: 10_000 })
   await expect(page.getByRole('button', { name: 'Force stop', exact: true })).toBeVisible()
   await page.keyboard.press('Escape')
@@ -130,7 +130,7 @@ test('W10 — Start VM — state reaches running', async ({ page }) => {
 
 test('W11 — Pause VM — state reaches paused', async ({ page }) => {
   await openLiveVmDetail(page)
-  await page.getByRole('button', { name: 'Power & more' }).click()
+  await page.getByRole('button', { name: 'More actions' }).click()
   await page.getByRole('button', { name: 'Pause', exact: true }).click()
   await waitForVmState(page, 'paused', 30_000)
 })
@@ -143,7 +143,7 @@ test('W12 — Resume VM — state returns to running', async ({ page }) => {
 
 test('W13 — Reboot VM — state returns to running', async ({ page }) => {
   await openLiveVmDetail(page)
-  await page.getByRole('button', { name: 'Power & more' }).click()
+  await page.getByRole('button', { name: 'More actions' }).click()
   // Graceful reboot shown when guest agent is available, plain Reboot otherwise
   const gracefulReboot = page.getByRole('button', { name: 'Graceful reboot', exact: true })
   const basicReboot = page.getByRole('button', { name: 'Reboot', exact: true })
