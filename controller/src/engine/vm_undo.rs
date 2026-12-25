@@ -113,8 +113,8 @@ async fn take_snapshot(state: &AppState, vm: &str, host: Uuid, name: &str, descr
     Ok((resp.message, resp.disk_path))
 }
 
-/// Safety snapshots beyond the newest `KEEP_SNAPSHOTS`, as (entry id, name).
-async fn excess(pool: &DbPool, vm_id: Uuid, keep: Option<&str>) -> Vec<(Uuid, String)> {
+/// (entry id, snapshot name) of every entry backed by a safety snapshot, newest first.
+async fn snapshot_entries(pool: &DbPool, vm_id: Uuid) -> Vec<(Uuid, String)> {
     let entries: Vec<(Uuid, String)> = crate::db::query_as(
         "SELECT id, detail FROM vm_undo_entries WHERE vm_id = ? AND detail LIKE '%\"kind\":\"snapshot\"%'
          ORDER BY created_at DESC, id DESC",
@@ -125,20 +125,33 @@ async fn excess(pool: &DbPool, vm_id: Uuid, keep: Option<&str>) -> Vec<(Uuid, St
     .unwrap_or_default();
     entries
         .into_iter()
-        .skip(KEEP_SNAPSHOTS as usize)
         .filter_map(|(id, detail)| match serde_json::from_str(&detail) {
-            Ok(Step::Snapshot { name }) if Some(name.as_str()) != keep => Some((id, name)),
+            Ok(Step::Snapshot { name }) => Some((id, name)),
             _ => None,
         })
         .collect()
 }
 
-/// Delete old safety snapshots here rather than through a task: libvirt refuses
-/// while the user's own disk snapshot sits on top of them. That is not a fault of
-/// the VM, so the entry stays listed (still undoable) and the next prune retries.
+/// Safety snapshots beyond the newest `KEEP_SNAPSHOTS`, never the one in `keep`.
+async fn excess(pool: &DbPool, vm_id: Uuid, keep: Option<&str>) -> Vec<(Uuid, String)> {
+    snapshot_entries(pool, vm_id)
+        .await
+        .into_iter()
+        .skip(KEEP_SNAPSHOTS as usize)
+        .filter(|(_, name)| Some(name.as_str()) != keep)
+        .collect()
+}
+
+/// Delete here rather than through a task: a refusal is not a fault of the VM,
+/// so the entry stays as it is and a later prune retries.
 async fn prune(state: &AppState, vm_id: Uuid, vm: &str, host: Uuid, keep: Option<&str>) {
     let old = excess(&state.pool, vm_id, keep).await;
-    if old.is_empty() {
+    delete_snapshots(state, vm_id, vm, host, old, false).await;
+}
+
+/// `listed` keeps the entry, marked as no longer undoable, instead of dropping it.
+async fn delete_snapshots(state: &AppState, vm_id: Uuid, vm: &str, host: Uuid, which: Vec<(Uuid, String)>, listed: bool) {
+    if which.is_empty() {
         return;
     }
     let client = match host_agent_addr(&state.pool, host).await {
@@ -146,13 +159,17 @@ async fn prune(state: &AppState, vm_id: Uuid, vm: &str, host: Uuid, keep: Option
         Err(e) => Err(e),
     };
     let Ok(mut client) = client else { return };
-    for (id, name) in old {
+    for (id, name) in which {
         match agent_client::delete_snapshot(&mut client, vm, &name).await {
             Ok(r) if r.deleted => {
-                let _ = crate::db::query("DELETE FROM vm_undo_entries WHERE id = ?")
-                    .bind(id)
-                    .execute(&state.pool)
-                    .await;
+                if listed {
+                    expire(&state.pool, id).await;
+                } else {
+                    let _ = crate::db::query("DELETE FROM vm_undo_entries WHERE id = ?")
+                        .bind(id)
+                        .execute(&state.pool)
+                        .await;
+                }
                 let _ = crate::db::query("DELETE FROM snapshot_records WHERE vm_id = ? AND name = ?")
                     .bind(vm_id)
                     .bind(&name)
@@ -163,6 +180,37 @@ async fn prune(state: &AppState, vm_id: Uuid, vm: &str, host: Uuid, keep: Option
             Err(e) => tracing::info!(vm = %vm, "safety snapshot {name} kept for now: {e:#}"),
         }
     }
+}
+
+/// Whether a snapshot name is one of the safety snapshots.
+pub fn is_safety(name: &str) -> bool {
+    name.starts_with(SNAPSHOT_PREFIX)
+}
+
+/// libvirt will not delete a snapshot of the user's whose neighbour is one of
+/// ours, nor ours once theirs sits on top. So the safety snapshots go just before
+/// the user takes or deletes one; their entries stay, saying why.
+pub async fn release(state: &AppState, vm_id: Uuid, vm: &str, host: Uuid) {
+    let all = snapshot_entries(&state.pool, vm_id).await;
+    delete_snapshots(state, vm_id, vm, host, all, true).await;
+}
+
+/// A safety snapshot is gone: its entry can no longer be undone.
+pub async fn forget(pool: &DbPool, vm_id: Uuid, snapshot: &str) {
+    for (id, name) in snapshot_entries(pool, vm_id).await {
+        if name == snapshot {
+            expire(pool, id).await;
+        }
+    }
+}
+
+async fn expire(pool: &DbPool, entry: Uuid) {
+    let step = Step::None { reason: "its safety snapshot was removed to keep your own snapshots manageable".into() };
+    let _ = crate::db::query("UPDATE vm_undo_entries SET detail = ? WHERE id = ?")
+        .bind(serde_json::to_string(&step).unwrap_or_default())
+        .bind(entry)
+        .execute(pool)
+        .await;
 }
 
 pub async fn list(pool: &DbPool, vm_id: Uuid) -> anyhow::Result<Vec<Entry>> {
@@ -291,6 +339,22 @@ mod tests {
         let names = |v: Vec<(Uuid, String)>| v.into_iter().map(|(_, n)| n).collect::<Vec<_>>();
         assert_eq!(names(excess(&state.pool, vm, None).await), ["undo-2", "undo-1"]);
         assert_eq!(names(excess(&state.pool, vm, Some("undo-1")).await), ["undo-2"]);
+    }
+
+    #[tokio::test]
+    async fn a_removed_safety_snapshot_stays_listed_but_cannot_be_undone() {
+        let (state, _rx) = test_state().await;
+        let vm = Uuid::new_v4();
+        crate::db::query("INSERT INTO vms (id, name) VALUES (?, 'a')")
+            .bind(vm)
+            .execute(&state.pool)
+            .await
+            .unwrap();
+        record(&state.pool, vm, "vm.disk.resize", "grew", &Step::Snapshot { name: "undo-1".into() }).await;
+        forget(&state.pool, vm, "undo-1").await;
+        let e = &list(&state.pool, vm).await.unwrap()[0];
+        assert!(!e.undoable && e.reason.is_some());
+        assert!(is_safety("undo-1") && !is_safety("mine"));
     }
 
     #[tokio::test]

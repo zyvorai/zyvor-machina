@@ -1580,6 +1580,10 @@ async fn vm_snapshot(state: &AppState, msg: &TaskMessage) -> anyhow::Result<()> 
         .as_str()
         .unwrap_or("")
         .to_string();
+    // A disk snapshot on top of our safety snapshots would leave neither deletable.
+    if storage_mode != "internal" {
+        crate::engine::vm_undo::release(state, vm_id, &row.0, host_id).await;
+    }
     let resp = agent_client::create_snapshot(
         &mut client,
         &row.0,
@@ -1669,6 +1673,10 @@ async fn vm_snapshot_delete(state: &AppState, msg: &TaskMessage) -> anyhow::Resu
         .ok_or_else(|| anyhow::anyhow!("vm {} has no host", vm_id))?;
     let agent_addr = host_agent_addr(&state.pool, host_id).await?;
     let mut client = agent_client::connect(&agent_addr).await?;
+    // libvirt refuses to delete a snapshot that has a safety snapshot as parent.
+    if !crate::engine::vm_undo::is_safety(&snap_name) {
+        crate::engine::vm_undo::release(state, vm_id, &row.0, host_id).await;
+    }
     match agent_client::delete_snapshot(&mut client, &row.0, &snap_name).await {
         Ok(_) => {}
         Err(e) => {
@@ -1686,6 +1694,7 @@ async fn vm_snapshot_delete(state: &AppState, msg: &TaskMessage) -> anyhow::Resu
         .bind(&snap_name)
         .execute(&state.pool)
         .await?;
+    crate::engine::vm_undo::forget(&state.pool, vm_id, &snap_name).await;
     update_task_progress(&state.pool, msg.task_id, 100, "snapshot deleted").await?;
     Ok(())
 }
