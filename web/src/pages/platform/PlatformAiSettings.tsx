@@ -11,26 +11,26 @@ import {
   createAiPrompt,
   deleteAiPrompt,
   getMemorySettings,
-  getZyraEnterpriseOverview,
+  getAiEnterpriseOverview,
   installAgentMarketplace,
   listAgentMarketplace,
   listAiPrompts,
   patchAiPrompt,
   patchMemorySettings,
-  patchZyraEnterprise,
+  patchAiEnterprise,
   purgeMemory,
   uninstallAgentMarketplace,
   type AgentPluginRow,
   type AiPromptRow,
   type MemorySettings,
-  type ZyraEnterpriseOverview,
+  type AiEnterpriseOverview,
 } from '../../api/ai'
 import { useToastContext } from '../../contexts/ToastContext'
 import { formatUserError } from '../../utils/apiError'
 import { hubLinkClasses, statusToneClass } from '../../utils/semanticColors'
 import DraftNumberInput from '../../components/DraftNumberInput'
 
-export default function PlatformZyraSettings({ embedded }: { embedded?: boolean } = {}) {
+export default function PlatformAiSettings({ embedded }: { embedded?: boolean } = {}) {
   const toast = useToastContext()
   const [prompts, setPrompts] = useState<AiPromptRow[]>([])
   const [agents, setAgents] = useState<AgentPluginRow[]>([])
@@ -40,7 +40,7 @@ export default function PlatformZyraSettings({ embedded }: { embedded?: boolean 
     project_scope: true,
     retention_days: 90,
   })
-  const [enterprise, setEnterprise] = useState<ZyraEnterpriseOverview | null>(null)
+  const [enterprise, setEnterprise] = useState<AiEnterpriseOverview | null>(null)
   const [title, setTitle] = useState('')
   const [body, setBody] = useState('')
   const [editingId, setEditingId] = useState<string | null>(null)
@@ -58,7 +58,7 @@ export default function PlatformZyraSettings({ embedded }: { embedded?: boolean 
       listAiPrompts().catch(() => []),
       listAgentMarketplace().catch(() => []),
       getMemorySettings().catch(() => null),
-      getZyraEnterpriseOverview().catch(() => null),
+      getAiEnterpriseOverview().catch(() => null),
     ])
     setPrompts(prompts)
     setAgents(agents)
@@ -88,22 +88,22 @@ export default function PlatformZyraSettings({ embedded }: { embedded?: boolean 
       contentClassName="space-y-4"
     >
       <p className="text-sm text-[var(--text-muted)]">
-        <Link to="/platform/zyra/approvals" className={hubLinkClasses()}>AI approvals queue →</Link>
+        <Link to="/platform/ai/approvals" className={hubLinkClasses()}>AI approvals queue →</Link>
         {' '}Review pending AI actions before they run on the fleet.
       </p>
 
       {enterprise && (
         <MacGlassPanel title="Enterprise AI posture" subtitle="RBAC, air-gap LLM, and audit activity">
           <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4 text-sm">
-            <p className="text-[var(--text-secondary)]">Admin: <span className={enterprise.zyra_admin_role ? 'text-emerald-400' : 'text-[var(--text-muted)]'}>{enterprise.zyra_admin_role ? 'yes' : 'no'}</span></p>
-            <p className="text-[var(--text-secondary)]">Execute: <span className={enterprise.zyra_execute_role ? 'text-emerald-400' : 'text-[var(--text-muted)]'}>{enterprise.zyra_execute_role ? 'yes' : 'no'}</span></p>
-            <p className="text-[var(--text-secondary)]">Read: <span className="text-emerald-400">{enterprise.zyra_read_role ? 'yes' : 'no'}</span></p>
+            <p className="text-[var(--text-secondary)]">Admin: <span className={enterprise.ai_admin_role ? 'text-emerald-400' : 'text-[var(--text-muted)]'}>{enterprise.ai_admin_role ? 'yes' : 'no'}</span></p>
+            <p className="text-[var(--text-secondary)]">Execute: <span className={enterprise.ai_execute_role ? 'text-emerald-400' : 'text-[var(--text-muted)]'}>{enterprise.ai_execute_role ? 'yes' : 'no'}</span></p>
+            <p className="text-[var(--text-secondary)]">Read: <span className="text-emerald-400">{enterprise.ai_read_role ? 'yes' : 'no'}</span></p>
             <p className="text-[var(--text-secondary)]">Audit 24h: <span className="text-[var(--text-primary)]">{enterprise.audit_events_24h}</span></p>
           </div>
           <p className="text-xs text-[var(--text-muted)] mt-2">
             SCIM {enterprise.scim_enabled ? 'on' : 'off'} · SSO {enterprise.sso_configured ? 'configured' : 'not configured'}
           </p>
-          {enterprise.zyra_admin_role && (
+          {enterprise.ai_admin_role && (
             <label className="flex items-center gap-2 text-sm mt-3">
               <input
                 type="checkbox"
@@ -113,13 +113,13 @@ export default function PlatformZyraSettings({ embedded }: { embedded?: boolean 
               Air-gap LLM (local providers only)
             </label>
           )}
-          {enterprise.zyra_admin_role && (
+          {enterprise.ai_admin_role && (
             <button
               type="button"
               className="btn-secondary text-xs mt-2"
               onClick={async () => {
                 try {
-                  setEnterprise(await patchZyraEnterprise({ air_gap_llm: enterprise.air_gap_llm }))
+                  setEnterprise(await patchAiEnterprise({ air_gap_llm: enterprise.air_gap_llm }))
                   toast.success('Enterprise AI settings saved')
                 } catch (e: unknown) { toast.error(formatUserError(e)) }
               }}

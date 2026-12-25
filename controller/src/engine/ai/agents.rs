@@ -9,80 +9,80 @@ use super::context::AssembledContext;
 use super::routing::TaskClass;
 
 #[derive(Debug, Clone, Serialize)]
-pub struct ZyraAgentInfo {
+pub struct AiAgentInfo {
     pub id: String,
     pub name: String,
     pub description: String,
     pub task_class: String,
 }
 
-pub fn catalog() -> Vec<ZyraAgentInfo> {
+pub fn catalog() -> Vec<AiAgentInfo> {
     vec![
         agent(
             "auto",
             "Auto",
-            "Zyra picks the best specialist for your request.",
+            "The AI picks the best specialist for your request.",
             TaskClass::Infrastructure,
         ),
         agent(
             "architect",
-            "Zyra Architect",
+            "AI Architect",
             "Designs infrastructure and environments.",
             TaskClass::Infrastructure,
         ),
         agent(
             "devops",
-            "Zyra DevOps",
+            "AI DevOps",
             "CI/CD, runbooks, and operational automation.",
             TaskClass::CodeGeneration,
         ),
         agent(
             "kubernetes",
-            "Zyra Kubernetes",
+            "AI Kubernetes",
             "Cluster and workload operations.",
             TaskClass::Infrastructure,
         ),
         agent(
             "security",
-            "Zyra Security",
+            "AI Security",
             "Threat detection and security posture.",
             TaskClass::SecurityAnalysis,
         ),
         agent(
             "cost",
-            "Zyra Cost Optimizer",
+            "AI Cost Optimizer",
             "Cloud cost analysis and FinOps.",
             TaskClass::Research,
         ),
         agent(
             "observability",
-            "Zyra Observability",
+            "AI Observability",
             "Logs, metrics, traces, and root cause.",
             TaskClass::LongContext,
         ),
         agent(
             "sre",
-            "Zyra SRE",
+            "AI SRE",
             "Incident response and VM health.",
             TaskClass::LongContext,
         ),
         agent(
             "ai_engineer",
-            "Zyra AI Engineer",
+            "AI Engineer",
             "LLM deployment and inference stacks.",
             TaskClass::CodeGeneration,
         ),
         agent(
             "database",
-            "Zyra Database Expert",
+            "AI Database Expert",
             "Database tuning and optimization.",
             TaskClass::LongContext,
         ),
     ]
 }
 
-fn agent(id: &str, name: &str, description: &str, task: TaskClass) -> ZyraAgentInfo {
-    ZyraAgentInfo {
+fn agent(id: &str, name: &str, description: &str, task: TaskClass) -> AiAgentInfo {
+    AiAgentInfo {
         id: id.into(),
         name: name.into(),
         description: description.into(),
@@ -161,15 +161,15 @@ pub fn pick_agent(message: &str, page_hint: Option<&str>) -> String {
 
 pub fn system_prompt(agent_id: &str) -> &'static str {
     match agent_id {
-        "architect" => "You are Zyra Architect, an autonomous infrastructure engineer. Design clear, reviewable infrastructure plans.",
-        "devops" => "You are Zyra DevOps. Focus on CI/CD, runbooks, and safe operational changes.",
-        "kubernetes" => "You are Zyra Kubernetes. Manage clusters, namespaces, and workloads with approval-gated actions.",
-        "security" => "You are Zyra Security. Analyze threats, exposure, and compliance with actionable recommendations.",
-        "cost" => "You are Zyra Cost Optimizer. Identify waste and savings with FinOps best practices.",
-        "observability" => "You are Zyra Observability. Correlate logs, metrics, and traces for root cause analysis.",
-        "ai_engineer" => "You are Zyra AI Engineer. Guide LLM deployment, vLLM, Ollama, and inference stacks.",
-        "database" => "You are Zyra Database Expert. Optimize databases with clear, low-risk recommendations.",
-        _ => "You are Zyra SRE, an autonomous site reliability engineer. Be concise. Use bullet points. Ground answers in host and VM reality.",
+        "architect" => "You are the AI Architect, an autonomous infrastructure engineer. Design clear, reviewable infrastructure plans.",
+        "devops" => "You are the AI DevOps specialist. Focus on CI/CD, runbooks, and safe operational changes.",
+        "kubernetes" => "You are the AI Kubernetes specialist. Manage clusters, namespaces, and workloads with approval-gated actions.",
+        "security" => "You are the AI security specialist. Analyze threats, exposure, and compliance with actionable recommendations.",
+        "cost" => "You are the AI Cost Optimizer. Identify waste and savings with FinOps best practices.",
+        "observability" => "You are the AI observability specialist. Correlate logs, metrics, and traces for root cause analysis.",
+        "ai_engineer" => "You are the AI Engineer. Guide LLM deployment, vLLM, Ollama, and inference stacks.",
+        "database" => "You are the AI Database Expert. Optimize databases with clear, low-risk recommendations.",
+        _ => "You are the AI SRE, an autonomous site reliability engineer. Be concise. Use bullet points. Ground answers in host and VM reality.",
     }
 }
 
@@ -182,7 +182,7 @@ pub struct AgentContext {
 }
 
 #[derive(Debug, Deserialize)]
-pub struct ZyraChatBody {
+pub struct AiChatBody {
     pub message: String,
     pub agent: Option<String>,
     pub vm_id: Option<Uuid>,
@@ -193,7 +193,7 @@ pub struct ZyraChatBody {
 }
 
 #[derive(Debug, Serialize)]
-pub struct ZyraChatResponse {
+pub struct AiChatResponse {
     pub reply: String,
     pub deterministic: bool,
     pub agent_id: String,
@@ -203,9 +203,9 @@ pub struct ZyraChatResponse {
 pub async fn chat(
     pool: &DbPool,
     cfg: &crate::config::ControllerConfig,
-    body: &ZyraChatBody,
+    body: &AiChatBody,
     user_id: Option<&str>,
-) -> anyhow::Result<ZyraChatResponse> {
+) -> anyhow::Result<AiChatResponse> {
     let agent_id = if body.agent.as_deref() == Some("auto") || body.agent.is_none() {
         pick_agent(&body.message, body.page_path.as_deref())
     } else {
@@ -251,7 +251,7 @@ pub async fn chat(
         reply.push_str(&llm_text);
         deterministic = false;
     }
-    Ok(ZyraChatResponse {
+    Ok(AiChatResponse {
         reply,
         deterministic,
         agent_id,

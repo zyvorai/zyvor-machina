@@ -9,12 +9,12 @@ import {
   aiCopilotStream,
   executeAutopilotAction,
   getAutopilotProposal,
-  listZyraAgents,
+  listAiAgents,
   runNlOps,
-  zyraChat,
+  aiChat,
   type NlOpsPlan,
   type ProposedAction,
-  type ZyraAgentInfo,
+  type AiAgentInfo,
 } from '../../api/ai'
 import { usePlatformInfo } from '../../contexts/PlatformInfoContext'
 import { useToastContext } from '../../contexts/ToastContext'
@@ -34,7 +34,7 @@ function guestContextActive(summary: string | null, vmIds: string[]): boolean {
   return s.includes('qga') || s.includes('guest') || s.includes('agent') || s.includes('ubuntu')
 }
 
-export default function ZyraAssistant() {
+export default function AiAssistant() {
   const {
     copilotOpen,
     closeCopilot,
@@ -59,14 +59,14 @@ export default function ZyraAssistant() {
   const [proposals, setProposals] = useState<ProposedAction[]>([])
   const [nlOpsPlan, setNlOpsPlan] = useState<NlOpsPlan | null>(null)
   const [executingId, setExecutingId] = useState<string | null>(null)
-  const [agents, setAgents] = useState<ZyraAgentInfo[]>([])
+  const [agents, setAgents] = useState<AiAgentInfo[]>([])
   const [confirmAction, setConfirmAction] = useState<ProposedAction | null>(null)
 
   const showGuestPrompts = guestContextActive(contextSummary, contextVmIds)
 
   useEffect(() => {
     if (!platform) return
-    void listZyraAgents().then(setAgents).catch(() => setAgents([]))
+    void listAiAgents().then(setAgents).catch(() => setAgents([]))
   }, [platform])
 
   const loadProposals = useCallback(async () => {
@@ -144,7 +144,7 @@ export default function ZyraAssistant() {
         setStreaming(false)
       }
       if (streamFailed || !streamed.trim()) {
-        const zyra = await zyraChat({
+        const res = await aiChat({
           message: text,
           agent: selectedAgent,
           vm_id: contextVmId ?? undefined,
@@ -154,7 +154,7 @@ export default function ZyraAssistant() {
         })
         setMessages((m) => {
           const next = [...m]
-          next[assistantIdx] = { role: 'assistant', text: zyra.reply }
+          next[assistantIdx] = { role: 'assistant', text: res.reply }
           return next
         })
       }

@@ -12,7 +12,7 @@ const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'
 
 /**
  * Send the fleet digest on a schedule. Off by default. It goes to the webhooks and notification channels that
- * subscribe to `zyra.digest` (or `zyra.*` / `*`). Changing it and sending now need the admin role.
+ * subscribe to `ai.digest` (or `ai.*` / `*`). Changing it and sending now need the admin role.
  */
 export default function DigestScheduleControls() {
   const [saved, setSaved] = useState<DigestSchedule | null>(null)
@@ -90,7 +90,7 @@ export default function DigestScheduleControls() {
         </button>
       </div>
       <p className="mt-2 text-[var(--text-muted)]">
-        Goes to notification channels and webhooks subscribed to <code>zyra.digest</code>, <code>zyra.*</code> or <code>*</code>.
+        Goes to notification channels and webhooks subscribed to <code>ai.digest</code>, <code>ai.*</code> or <code>*</code>.
         A new channel only receives <code>alert.*</code> until you add one of those.
         {saved?.last_sent_at ? ` Last sent ${saved.last_sent_at} UTC.` : ' Not sent yet.'}
       </p>

@@ -419,7 +419,7 @@ export const getComplianceRemediate = () =>
     '/api/v1/ai/compliance/remediate',
   )
 
-export const getZyraSummary = () =>
+export const getAiSummary = () =>
   platformFetch<{
     status: string
     tagline: string
@@ -433,7 +433,7 @@ export const getZyraSummary = () =>
     baremetal_critical_count?: number
     exposure_waste_usd?: number
     highlights: string[]
-  }>('/api/v1/ai/zyra/summary')
+  }>('/api/v1/ai/summary')
 
 export const getFleetPowerOptimize = () =>
   platformFetch<{ summary: string; total_savings_usd_month: number; optimizations: Array<{ host: string; action: string; reason: string }> }>(
@@ -474,7 +474,7 @@ interface FleetClusterSlice {
   security_risk_level: string
 }
 
-interface FleetZyraSummary {
+interface FleetAiSummary {
   clusters: FleetClusterSlice[]
   aggregate_monthly_usd: number
   aggregate_vm_count: number
@@ -483,7 +483,7 @@ interface FleetZyraSummary {
 }
 
 export const getFleetSummary = () =>
-  platformFetch<FleetZyraSummary>('/api/v1/ai/fleet/summary')
+  platformFetch<FleetAiSummary>('/api/v1/ai/fleet/summary')
 
 export const getFleetLocal = () =>
   platformFetch<FleetClusterSlice>('/api/v1/ai/fleet/local')
@@ -616,7 +616,7 @@ export const diagnoseFleet = (query: string) =>
   platformFetch<{
     query: string
     summary: string
-    zyra_status: string
+    ai_status: string
     linux_summary: string
     hypotheses: Array<{ title: string; confidence: number; evidence: string; action: string }>
   }>('/api/v1/ai/fleet/diagnose', { method: 'POST', body: JSON.stringify({ query }) })
@@ -757,14 +757,14 @@ export interface AiModelRow {
   enabled: boolean
 }
 
-export interface ZyraAgentInfo {
+export interface AiAgentInfo {
   id: string
   name: string
   description: string
   task_class: string
 }
 
-interface ZyraChatResponse {
+interface AiChatResponse {
   reply: string
   deterministic: boolean
   agent_id: string
@@ -787,7 +787,7 @@ export interface MemorySettings {
   retention_days: number
 }
 
-export interface ZyraActionRow {
+export interface AiActionRow {
   id: string
   source: string
   action_type: string
@@ -861,28 +861,28 @@ export const patchAiRoutingRule = (
     body: JSON.stringify(body),
   })
 
-export interface ZyraEnterpriseOverview {
-  zyra_admin_role: boolean
-  zyra_execute_role: boolean
-  zyra_read_role: boolean
+export interface AiEnterpriseOverview {
+  ai_admin_role: boolean
+  ai_execute_role: boolean
+  ai_read_role: boolean
   air_gap_llm: boolean
   audit_events_24h: number
   scim_enabled: boolean
   sso_configured: boolean
 }
 
-export const getZyraEnterpriseOverview = () =>
-  platformFetch<ZyraEnterpriseOverview>('/api/v1/ai/enterprise/zyra')
+export const getAiEnterpriseOverview = () =>
+  platformFetch<AiEnterpriseOverview>('/api/v1/ai/enterprise')
 
-export const patchZyraEnterprise = (body: { air_gap_llm?: boolean }) =>
-  platformFetch<ZyraEnterpriseOverview>('/api/v1/ai/enterprise/zyra', {
+export const patchAiEnterprise = (body: { air_gap_llm?: boolean }) =>
+  platformFetch<AiEnterpriseOverview>('/api/v1/ai/enterprise', {
     method: 'PATCH',
     body: JSON.stringify(body),
   })
 
-export const listZyraAgents = () => platformFetch<ZyraAgentInfo[]>('/api/v1/ai/agents')
+export const listAiAgents = () => platformFetch<AiAgentInfo[]>('/api/v1/ai/agents')
 
-export const zyraChat = (body: {
+export const aiChat = (body: {
   message: string
   agent?: string
   vm_id?: string
@@ -890,7 +890,7 @@ export const zyraChat = (body: {
   vm_ids?: string[]
   page_path?: string
 }) =>
-  platformFetch<ZyraChatResponse>('/api/v1/ai/zyra/chat', { method: 'POST', body: JSON.stringify(body) })
+  platformFetch<AiChatResponse>('/api/v1/ai/chat', { method: 'POST', body: JSON.stringify(body) })
 
 export const listAiPrompts = () => platformFetch<AiPromptRow[]>('/api/v1/ai/prompts')
 export const createAiPrompt = (body: Record<string, unknown>) =>
@@ -909,7 +909,7 @@ export const patchMemorySettings = (body: Partial<MemorySettings>) =>
 export const purgeMemory = (scope: 'all' | 'user' = 'all') =>
   platformFetch<{ deleted: number }>(`/api/v1/ai/memory?scope=${encodeURIComponent(scope)}`, { method: 'DELETE' })
 
-export const createZyraAction = (body: {
+export const createAiAction = (body: {
   action_type: string
   label: string
   review?: string
@@ -917,16 +917,16 @@ export const createZyraAction = (body: {
   object_ref?: Record<string, unknown>
   source?: string
 }) =>
-  platformFetch<ZyraActionRow>('/api/v1/ai/actions', { method: 'POST', body: JSON.stringify(body) })
+  platformFetch<AiActionRow>('/api/v1/ai/actions', { method: 'POST', body: JSON.stringify(body) })
 
-export const getZyraApprovalHub = () =>
-  platformFetch<{ zyra_actions: ZyraActionRow[]; total_pending: number; firewall_pending: number }>(
+export const getAiApprovalHub = () =>
+  platformFetch<{ ai_actions: AiActionRow[]; total_pending: number; firewall_pending: number }>(
     '/api/v1/ai/actions/hub',
   )
 
-export const executeZyraAction = (id: string) =>
+export const executeAiAction = (id: string) =>
   platformFetch<{ message?: string }>(`/api/v1/ai/actions/${encodeURIComponent(id)}/execute`, { method: 'POST' })
-export const rejectZyraAction = (id: string) =>
+export const rejectAiAction = (id: string) =>
   platformFetch<{ rejected: boolean }>(`/api/v1/ai/actions/${encodeURIComponent(id)}/reject`, { method: 'POST' })
 
 export interface FleetDigest {
@@ -965,7 +965,7 @@ export const setDigestSchedule = (s: Omit<DigestSchedule, 'last_sent_at'>) =>
   })
 export const sendDigestNow = () => platformFetch<FleetDigest>('/api/v1/ai/digest/send', { method: 'POST' })
 
-export interface ZyraChangeReview {
+export interface AiChangeReview {
   action_id: string
   action_type: string
   risk: 'low' | 'medium' | 'high'
@@ -977,31 +977,31 @@ export interface ZyraChangeReview {
   checks: string[]
   approved_streak: number
 }
-export const getZyraChangeReview = (id: string) =>
-  platformFetch<ZyraChangeReview>(`/api/v1/ai/actions/${encodeURIComponent(id)}/review`)
+export const getAiChangeReview = (id: string) =>
+  platformFetch<AiChangeReview>(`/api/v1/ai/actions/${encodeURIComponent(id)}/review`)
 
-export interface ZyraAgentStep {
+export interface AiAgentStep {
   kind: 'tool_call' | 'tool_result' | 'note'
   tool?: string | null
   detail: string
 }
-export interface ZyraAgentRun {
+export interface AiAgentRun {
   answer: string
-  steps: ZyraAgentStep[]
+  steps: AiAgentStep[]
   proposed_action_ids: string[]
   provider: string
 }
 
 /** Run the tool-calling AI agent. It can look at the fleet and queue proposals; it never executes a change. */
-export const runZyraAgent = (prompt: string) =>
-  platformFetch<ZyraAgentRun>('/api/v1/ai/agent/run', { method: 'POST', body: JSON.stringify({ prompt }) })
+export const runAiAgent = (prompt: string) =>
+  platformFetch<AiAgentRun>('/api/v1/ai/agent/run', { method: 'POST', body: JSON.stringify({ prompt }) })
 
 /**
- * Same as {@link runZyraAgent} but reports each step the moment it happens. Resolves with the final run.
+ * Same as {@link runAiAgent} but reports each step the moment it happens. Resolves with the final run.
  * Throws `AgentStreamUnsupported` when the controller has no stream route (older build) so callers can fall back.
  */
 export class AgentStreamUnsupported extends Error {}
-export async function streamZyraAgent(prompt: string, onStep: (s: ZyraAgentStep) => void): Promise<ZyraAgentRun> {
+export async function streamAiAgent(prompt: string, onStep: (s: AiAgentStep) => void): Promise<AiAgentRun> {
   const res = await fetch(`${getControllerBase()}/api/v1/ai/agent/stream`, {
     method: 'POST',
     credentials: 'same-origin',
@@ -1018,7 +1018,7 @@ export async function streamZyraAgent(prompt: string, onStep: (s: ZyraAgentStep)
   const reader = res.body.getReader()
   const decoder = new TextDecoder()
   let buffer = ''
-  let final: ZyraAgentRun | null = null
+  let final: AiAgentRun | null = null
   for (;;) {
     const { done, value } = await reader.read()
     if (done) break
@@ -1028,9 +1028,9 @@ export async function streamZyraAgent(prompt: string, onStep: (s: ZyraAgentStep)
     for (const frame of frames) {
       for (const line of frame.split('\n')) {
         if (!line.startsWith('data: ')) continue
-        let ev: { type?: string; message?: string; run?: ZyraAgentRun } & Partial<ZyraAgentStep>
+        let ev: { type?: string; message?: string; run?: AiAgentRun } & Partial<AiAgentStep>
         try { ev = JSON.parse(line.slice(6)) } catch { continue }
-        if (ev.type === 'step') onStep({ kind: ev.kind as ZyraAgentStep['kind'], tool: ev.tool, detail: ev.detail ?? '' })
+        if (ev.type === 'step') onStep({ kind: ev.kind as AiAgentStep['kind'], tool: ev.tool, detail: ev.detail ?? '' })
         else if (ev.type === 'done' && ev.run) final = ev.run
         else if (ev.type === 'error') throw new Error(ev.message || 'AI agent failed')
       }
@@ -1041,7 +1041,7 @@ export async function streamZyraAgent(prompt: string, onStep: (s: ZyraAgentStep)
 }
 
 /** An executed or failed AI action with its verification and undo state. */
-export interface ZyraActionHistoryRow {
+export interface AiActionHistoryRow {
   id: string
   action_type: string
   label: string
@@ -1056,14 +1056,14 @@ export interface ZyraActionHistoryRow {
   undone_at?: string | null
 }
 
-export const listZyraActionHistory = () => platformFetch<ZyraActionHistoryRow[]>('/api/v1/ai/actions/history')
-export const verifyZyraAction = (id: string) =>
+export const listAiActionHistory = () => platformFetch<AiActionHistoryRow[]>('/api/v1/ai/actions/history')
+export const verifyAiAction = (id: string) =>
   platformFetch<{ status: string; detail: string }>(`/api/v1/ai/actions/${encodeURIComponent(id)}/verify`, { method: 'POST' })
-export const undoZyraAction = (id: string) =>
+export const undoAiAction = (id: string) =>
   platformFetch<{ message?: string }>(`/api/v1/ai/actions/${encodeURIComponent(id)}/undo`, { method: 'POST' })
 
 /** Trust ladder: per action class, ask a person every time or let autopilot run queued proposals itself. */
-export interface ZyraTrustClass {
+export interface AiTrustClass {
   action_type: string
   level: 'ask' | 'auto'
   max_per_run: number
@@ -1074,9 +1074,9 @@ export interface ZyraTrustClass {
   offer: boolean
 }
 
-export const listZyraTrust = () => platformFetch<ZyraTrustClass[]>('/api/v1/ai/trust')
-export const setZyraTrust = (actionType: string, level: 'ask' | 'auto', maxPerRun?: number) =>
-  platformFetch<ZyraTrustClass[]>(`/api/v1/ai/trust/${encodeURIComponent(actionType)}`, {
+export const listAiTrust = () => platformFetch<AiTrustClass[]>('/api/v1/ai/trust')
+export const setAiTrust = (actionType: string, level: 'ask' | 'auto', maxPerRun?: number) =>
+  platformFetch<AiTrustClass[]>(`/api/v1/ai/trust/${encodeURIComponent(actionType)}`, {
     method: 'PUT',
     body: JSON.stringify({ level, max_per_run: maxPerRun }),
   })
@@ -1087,14 +1087,14 @@ export const installAgentMarketplace = (slug: string) =>
 export const uninstallAgentMarketplace = (slug: string) =>
   platformFetch<AgentPluginRow>(`/api/v1/ai/marketplace/agents/${encodeURIComponent(slug)}/uninstall`, { method: 'POST' })
 
-export const zyraAutonomousPlan = (goal: string, simulate = true, agent?: string) =>
+export const aiAutonomousPlan = (goal: string, simulate = true, agent?: string) =>
   platformFetch<{ goal: string; agent_id: string; steps: Array<{ title: string; detail: string }> }>(
-    '/api/v1/ai/zyra/plan',
+    '/api/v1/ai/plan',
     { method: 'POST', body: JSON.stringify({ goal, simulate, agent }) },
   )
 
-export const zyraAutonomousExecute = (goal: string, agent?: string) =>
-  platformFetch<{ message: string }>('/api/v1/ai/zyra/execute', {
+export const aiAutonomousExecute = (goal: string, agent?: string) =>
+  platformFetch<{ message: string }>('/api/v1/ai/execute', {
     method: 'POST',
     body: JSON.stringify({ goal, agent }),
   })

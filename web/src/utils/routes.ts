@@ -84,7 +84,7 @@ export function navItemActive(
   if (path.startsWith('/fleet-cloud/')) {
     return pathname === path || pathname.startsWith(`${path}/`)
   }
-  if (path.startsWith('/platform/zyra/')) {
+  if (path.startsWith('/platform/ai/')) {
     return pathname === path || pathname.startsWith(`${path}/`)
   }
   return pathname === path
@@ -191,10 +191,10 @@ const rawNavGroups: NavGroup[] = [
       {
         label: 'Security',
         items: [
-          { to: '/platform/zyra', icon: React.createElement(Sparkles, { className: 'w-4 h-4' }), label: 'AI' },
-          { to: '/platform/zyra/configure', icon: React.createElement(SlidersHorizontal, { className: 'w-4 h-4' }), label: 'Configure AI' },
+          { to: '/platform/ai', icon: React.createElement(Sparkles, { className: 'w-4 h-4' }), label: 'AI' },
+          { to: '/platform/ai/configure', icon: React.createElement(SlidersHorizontal, { className: 'w-4 h-4' }), label: 'Configure AI' },
           { to: '/platform/zeus/security', icon: React.createElement(ShieldCheck, { className: 'w-4 h-4' }), label: 'Security Center' },
-          { to: '/platform/zyra/security/network-policies', icon: React.createElement(Shield, { className: 'w-4 h-4' }), label: 'VM Network Policies' },
+          { to: '/platform/ai/security/network-policies', icon: React.createElement(Shield, { className: 'w-4 h-4' }), label: 'VM Network Policies' },
           { to: '/platform/soc', icon: React.createElement(Radar, { className: 'w-4 h-4' }), label: 'Security Operations' },
           { to: '/platform/policy', icon: React.createElement(Lock, { className: 'w-4 h-4' }), label: 'Policy' },
         ],
@@ -212,8 +212,8 @@ const rawNavGroups: NavGroup[] = [
           { to: '/platform/placement', icon: React.createElement(Globe, { className: 'w-4 h-4' }), label: 'Disaster Recovery' },
           { to: '/platform/ha', icon: React.createElement(ShieldCheck, { className: 'w-4 h-4' }), label: 'High Availability' },
           { to: '/platform/upgrade', icon: React.createElement(ArrowUpCircle, { className: 'w-4 h-4' }), label: 'Agent Upgrades' },
-          { to: '/platform/zyra/incidents', icon: React.createElement(AlertTriangle, { className: 'w-4 h-4' }), label: 'Incidents' },
-          { to: '/platform/zyra/approvals', icon: React.createElement(CheckCircle2, { className: 'w-4 h-4' }), label: 'Approvals' },
+          { to: '/platform/ai/incidents', icon: React.createElement(AlertTriangle, { className: 'w-4 h-4' }), label: 'Incidents' },
+          { to: '/platform/ai/approvals', icon: React.createElement(CheckCircle2, { className: 'w-4 h-4' }), label: 'Approvals' },
           { to: '/platform/maintenance', icon: React.createElement(Wrench, { className: 'w-4 h-4' }), label: 'Maintenance' },
           { to: '/platform/recommendations', icon: React.createElement(Sparkles, { className: 'w-4 h-4' }), label: 'Recommendations' },
           { to: '/platform/notifications', icon: React.createElement(Bell, { className: 'w-4 h-4' }), label: 'Alerts' },
@@ -227,7 +227,7 @@ const rawNavGroups: NavGroup[] = [
           { to: '/platform/observability', icon: React.createElement(BarChart2, { className: 'w-4 h-4' }), label: 'Observability' },
           { to: '/platform/activity', icon: React.createElement(Activity, { className: 'w-4 h-4' }), label: 'Monitoring' },
           { to: '/platform/topology', icon: React.createElement(Share2, { className: 'w-4 h-4' }), label: 'Topology' },
-          { to: '/platform/zyra/rightsizing', icon: React.createElement(TrendingDown, { className: 'w-4 h-4' }), label: 'Rightsizing' },
+          { to: '/platform/ai/rightsizing', icon: React.createElement(TrendingDown, { className: 'w-4 h-4' }), label: 'Rightsizing' },
           { to: '/platform/reports', icon: React.createElement(FileText, { className: 'w-4 h-4' }), label: 'Reports' },
           { to: '/platform/gpu', icon: React.createElement(Microchip, { className: 'w-4 h-4' }), label: 'GPUs' },
         ],
@@ -507,23 +507,23 @@ const rawRouteLabels: Record<string, string> = {
   '/platform/enterprise': 'Enterprise Features',
   '/platform/datacenter': 'Datacenter View',
   '/platform/ai-providers': 'AI Providers',
-  '/platform/zyra/configure': 'Configure AI',
+  '/platform/ai/configure': 'Configure AI',
   '/platform/ha': 'High Availability',
   '/platform/baremetal': 'Bare Metal',
   '/platform/storage-tiers': 'Storage Tiers',
   '/platform/marketplace': 'Marketplace',
   '/platform/upgrade': 'Agent Upgrades',
   '/fleet': 'Fleet',
-  '/platform/zyra': 'AI Assistant',
+  '/platform/ai': 'AI Assistant',
   '/platform/zeus/security': 'Security Center',
-  '/platform/zyra/rightsizing': 'Rightsizing',
-  '/platform/zyra/incidents': 'Incidents',
-  '/platform/zyra/approvals': 'Approvals',
+  '/platform/ai/rightsizing': 'Rightsizing',
+  '/platform/ai/incidents': 'Incidents',
+  '/platform/ai/approvals': 'Approvals',
   '/platform/zeus/security/firewall': 'Firewall',
-  '/platform/zyra/security/hunt': 'Threat Hunting',
-  '/platform/zyra/security/enforcement': 'Runtime Enforcement',
-  '/platform/zyra/security/native-bpf': 'Native eBPF',
-  '/platform/zyra/security/network-policies': 'VM Network Policies',
+  '/platform/ai/security/hunt': 'Threat Hunting',
+  '/platform/ai/security/enforcement': 'Runtime Enforcement',
+  '/platform/ai/security/native-bpf': 'Native eBPF',
+  '/platform/ai/security/network-policies': 'VM Network Policies',
   '/platform/zeus/security/k8s': 'Kubernetes Security',
   '/platform/zeus/security/cloud': 'Cloud Security',
   '/platform/zeus/security/connectivity': 'Connectivity',
@@ -543,7 +543,7 @@ const rawRouteLabels: Record<string, string> = {
   '/platform/vms/:id': 'Virtual Machine',
   '/platform/vms/:id/consolehub': 'Console Hub',
   '/platform/vms/:id/console': 'Console',
-  '/platform/zyra/machines/:hostId': 'Host',
+  '/platform/ai/machines/:hostId': 'Host',
   '/platform/zeus/security/firewall/:id': 'Firewall',
 }
 

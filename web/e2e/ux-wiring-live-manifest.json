@@ -1464,7 +1464,7 @@
         },
         {
           "kind": "tab",
-          "label": "Zyra"
+          "label": "AI"
         },
         {
           "kind": "tab",
@@ -1540,7 +1540,7 @@
         },
         {
           "kind": "settingsSection",
-          "label": "Zyra"
+          "label": "AI"
         },
         {
           "kind": "settingsSection",
@@ -1950,9 +1950,9 @@
       "resolve": null
     },
     {
-      "id": "platform:/platform/settings?tab=zyra",
+      "id": "platform:/platform/settings?tab=ai",
       "shell": "platform",
-      "path": "/platform/settings?tab=zyra",
+      "path": "/platform/settings?tab=ai",
       "tier": "normal",
       "headingPattern": "Settings|General",
       "requires": null,
@@ -2700,9 +2700,9 @@
       "resolve": null
     },
     {
-      "id": "platform:/platform/zyra",
+      "id": "platform:/platform/ai",
       "shell": "platform",
-      "path": "/platform/zyra",
+      "path": "/platform/ai",
       "tier": "normal",
       "headingPattern": ".+",
       "requires": null,
@@ -2739,9 +2739,9 @@
       "resolve": null
     },
     {
-      "id": "platform:/platform/zyra?tab=baremetal",
+      "id": "platform:/platform/ai?tab=baremetal",
       "shell": "platform",
-      "path": "/platform/zyra?tab=baremetal",
+      "path": "/platform/ai?tab=baremetal",
       "tier": "normal",
       "headingPattern": ".+",
       "requires": null,
@@ -2749,9 +2749,9 @@
       "resolve": null
     },
     {
-      "id": "platform:/platform/zyra?tab=brain",
+      "id": "platform:/platform/ai?tab=brain",
       "shell": "platform",
-      "path": "/platform/zyra?tab=brain",
+      "path": "/platform/ai?tab=brain",
       "tier": "normal",
       "headingPattern": ".+",
       "requires": null,
@@ -2759,9 +2759,9 @@
       "resolve": null
     },
     {
-      "id": "platform:/platform/zyra?tab=knowledge",
+      "id": "platform:/platform/ai?tab=knowledge",
       "shell": "platform",
-      "path": "/platform/zyra?tab=knowledge",
+      "path": "/platform/ai?tab=knowledge",
       "tier": "normal",
       "headingPattern": ".+",
       "requires": null,
@@ -2769,9 +2769,9 @@
       "resolve": null
     },
     {
-      "id": "platform:/platform/zyra?tab=memory",
+      "id": "platform:/platform/ai?tab=memory",
       "shell": "platform",
-      "path": "/platform/zyra?tab=memory",
+      "path": "/platform/ai?tab=memory",
       "tier": "normal",
       "headingPattern": ".+",
       "requires": null,
@@ -2779,9 +2779,9 @@
       "resolve": null
     },
     {
-      "id": "platform:/platform/zyra?tab=security",
+      "id": "platform:/platform/ai?tab=security",
       "shell": "platform",
-      "path": "/platform/zyra?tab=security",
+      "path": "/platform/ai?tab=security",
       "tier": "normal",
       "headingPattern": ".+",
       "requires": null,
@@ -2789,9 +2789,9 @@
       "resolve": null
     },
     {
-      "id": "platform:/platform/zyra?tab=services",
+      "id": "platform:/platform/ai?tab=services",
       "shell": "platform",
-      "path": "/platform/zyra?tab=services",
+      "path": "/platform/ai?tab=services",
       "tier": "normal",
       "headingPattern": ".+",
       "requires": null,
@@ -2799,9 +2799,9 @@
       "resolve": null
     },
     {
-      "id": "platform:/platform/zyra/approvals",
+      "id": "platform:/platform/ai/approvals",
       "shell": "platform",
-      "path": "/platform/zyra/approvals",
+      "path": "/platform/ai/approvals",
       "tier": "normal",
       "headingPattern": ".+",
       "requires": null,
@@ -2809,9 +2809,9 @@
       "resolve": null
     },
     {
-      "id": "platform:/platform/zyra/configure",
+      "id": "platform:/platform/ai/configure",
       "shell": "platform",
-      "path": "/platform/zyra/configure",
+      "path": "/platform/ai/configure",
       "tier": "normal",
       "headingPattern": ".+",
       "requires": null,
@@ -2819,9 +2819,9 @@
       "resolve": null
     },
     {
-      "id": "platform:/platform/zyra/incidents",
+      "id": "platform:/platform/ai/incidents",
       "shell": "platform",
-      "path": "/platform/zyra/incidents",
+      "path": "/platform/ai/incidents",
       "tier": "normal",
       "headingPattern": ".+",
       "requires": null,
@@ -2829,9 +2829,9 @@
       "resolve": null
     },
     {
-      "id": "platform:/platform/zyra/machines/:hostId",
+      "id": "platform:/platform/ai/machines/:hostId",
       "shell": "platform",
-      "path": "/platform/zyra/machines/:hostId",
+      "path": "/platform/ai/machines/:hostId",
       "tier": "normal",
       "headingPattern": ".+",
       "requires": null,
@@ -2880,9 +2880,9 @@
       "resolve": null
     },
     {
-      "id": "platform:/platform/zyra/machines/:hostId?tab=connections",
+      "id": "platform:/platform/ai/machines/:hostId?tab=connections",
       "shell": "platform",
-      "path": "/platform/zyra/machines/:hostId?tab=connections",
+      "path": "/platform/ai/machines/:hostId?tab=connections",
       "tier": "normal",
       "headingPattern": ".+",
       "requires": null,
@@ -2890,9 +2890,9 @@
       "resolve": null
     },
     {
-      "id": "platform:/platform/zyra/machines/:hostId?tab=containers",
+      "id": "platform:/platform/ai/machines/:hostId?tab=containers",
       "shell": "platform",
-      "path": "/platform/zyra/machines/:hostId?tab=containers",
+      "path": "/platform/ai/machines/:hostId?tab=containers",
       "tier": "normal",
       "headingPattern": ".+",
       "requires": null,
@@ -2900,9 +2900,9 @@
       "resolve": null
     },
     {
-      "id": "platform:/platform/zyra/machines/:hostId?tab=dns",
+      "id": "platform:/platform/ai/machines/:hostId?tab=dns",
       "shell": "platform",
-      "path": "/platform/zyra/machines/:hostId?tab=dns",
+      "path": "/platform/ai/machines/:hostId?tab=dns",
       "tier": "normal",
       "headingPattern": ".+",
       "requires": null,
@@ -2910,9 +2910,9 @@
       "resolve": null
     },
     {
-      "id": "platform:/platform/zyra/machines/:hostId?tab=enforcement",
+      "id": "platform:/platform/ai/machines/:hostId?tab=enforcement",
       "shell": "platform",
-      "path": "/platform/zyra/machines/:hostId?tab=enforcement",
+      "path": "/platform/ai/machines/:hostId?tab=enforcement",
       "tier": "normal",
       "headingPattern": ".+",
       "requires": null,
@@ -2920,9 +2920,9 @@
       "resolve": null
     },
     {
-      "id": "platform:/platform/zyra/machines/:hostId?tab=events",
+      "id": "platform:/platform/ai/machines/:hostId?tab=events",
       "shell": "platform",
-      "path": "/platform/zyra/machines/:hostId?tab=events",
+      "path": "/platform/ai/machines/:hostId?tab=events",
       "tier": "normal",
       "headingPattern": ".+",
       "requires": null,
@@ -2930,9 +2930,9 @@
       "resolve": null
     },
     {
-      "id": "platform:/platform/zyra/machines/:hostId?tab=files",
+      "id": "platform:/platform/ai/machines/:hostId?tab=files",
       "shell": "platform",
-      "path": "/platform/zyra/machines/:hostId?tab=files",
+      "path": "/platform/ai/machines/:hostId?tab=files",
       "tier": "normal",
       "headingPattern": ".+",
       "requires": null,
@@ -2940,9 +2940,9 @@
       "resolve": null
     },
     {
-      "id": "platform:/platform/zyra/machines/:hostId?tab=graph",
+      "id": "platform:/platform/ai/machines/:hostId?tab=graph",
       "shell": "platform",
-      "path": "/platform/zyra/machines/:hostId?tab=graph",
+      "path": "/platform/ai/machines/:hostId?tab=graph",
       "tier": "normal",
       "headingPattern": ".+",
       "requires": null,
@@ -2950,9 +2950,9 @@
       "resolve": null
     },
     {
-      "id": "platform:/platform/zyra/machines/:hostId?tab=ports",
+      "id": "platform:/platform/ai/machines/:hostId?tab=ports",
       "shell": "platform",
-      "path": "/platform/zyra/machines/:hostId?tab=ports",
+      "path": "/platform/ai/machines/:hostId?tab=ports",
       "tier": "normal",
       "headingPattern": ".+",
       "requires": null,
@@ -2960,9 +2960,9 @@
       "resolve": null
     },
     {
-      "id": "platform:/platform/zyra/machines/:hostId?tab=users",
+      "id": "platform:/platform/ai/machines/:hostId?tab=users",
       "shell": "platform",
-      "path": "/platform/zyra/machines/:hostId?tab=users",
+      "path": "/platform/ai/machines/:hostId?tab=users",
       "tier": "normal",
       "headingPattern": ".+",
       "requires": null,
@@ -2970,9 +2970,9 @@
       "resolve": null
     },
     {
-      "id": "platform:/platform/zyra/rightsizing",
+      "id": "platform:/platform/ai/rightsizing",
       "shell": "platform",
-      "path": "/platform/zyra/rightsizing",
+      "path": "/platform/ai/rightsizing",
       "tier": "normal",
       "headingPattern": ".+",
       "requires": null,
@@ -2980,9 +2980,9 @@
       "resolve": null
     },
     {
-      "id": "platform:/platform/zyra/security",
+      "id": "platform:/platform/ai/security",
       "shell": "platform",
-      "path": "/platform/zyra/security",
+      "path": "/platform/ai/security",
       "tier": "normal",
       "headingPattern": ".+",
       "requires": null,
@@ -2990,9 +2990,9 @@
       "resolve": null
     },
     {
-      "id": "platform:/platform/zyra/security/enforcement",
+      "id": "platform:/platform/ai/security/enforcement",
       "shell": "platform",
-      "path": "/platform/zyra/security/enforcement",
+      "path": "/platform/ai/security/enforcement",
       "tier": "normal",
       "headingPattern": ".+",
       "requires": null,
@@ -3033,9 +3033,9 @@
       "resolve": null
     },
     {
-      "id": "platform:/platform/zyra/security/enforcement?tab=deny_cap",
+      "id": "platform:/platform/ai/security/enforcement?tab=deny_cap",
       "shell": "platform",
-      "path": "/platform/zyra/security/enforcement?tab=deny_cap",
+      "path": "/platform/ai/security/enforcement?tab=deny_cap",
       "tier": "normal",
       "headingPattern": ".+",
       "requires": null,
@@ -3043,9 +3043,9 @@
       "resolve": null
     },
     {
-      "id": "platform:/platform/zyra/security/enforcement?tab=deny_dns",
+      "id": "platform:/platform/ai/security/enforcement?tab=deny_dns",
       "shell": "platform",
-      "path": "/platform/zyra/security/enforcement?tab=deny_dns",
+      "path": "/platform/ai/security/enforcement?tab=deny_dns",
       "tier": "normal",
       "headingPattern": ".+",
       "requires": null,
@@ -3053,9 +3053,9 @@
       "resolve": null
     },
     {
-      "id": "platform:/platform/zyra/security/enforcement?tab=deny_file",
+      "id": "platform:/platform/ai/security/enforcement?tab=deny_file",
       "shell": "platform",
-      "path": "/platform/zyra/security/enforcement?tab=deny_file",
+      "path": "/platform/ai/security/enforcement?tab=deny_file",
       "tier": "normal",
       "headingPattern": ".+",
       "requires": null,
@@ -3063,9 +3063,9 @@
       "resolve": null
     },
     {
-      "id": "platform:/platform/zyra/security/enforcement?tab=deny_ip",
+      "id": "platform:/platform/ai/security/enforcement?tab=deny_ip",
       "shell": "platform",
-      "path": "/platform/zyra/security/enforcement?tab=deny_ip",
+      "path": "/platform/ai/security/enforcement?tab=deny_ip",
       "tier": "normal",
       "headingPattern": ".+",
       "requires": null,
@@ -3073,9 +3073,9 @@
       "resolve": null
     },
     {
-      "id": "platform:/platform/zyra/security/enforcement?tab=deny_namespace",
+      "id": "platform:/platform/ai/security/enforcement?tab=deny_namespace",
       "shell": "platform",
-      "path": "/platform/zyra/security/enforcement?tab=deny_namespace",
+      "path": "/platform/ai/security/enforcement?tab=deny_namespace",
       "tier": "normal",
       "headingPattern": ".+",
       "requires": null,
@@ -3083,9 +3083,9 @@
       "resolve": null
     },
     {
-      "id": "platform:/platform/zyra/security/enforcement?tab=deny_port",
+      "id": "platform:/platform/ai/security/enforcement?tab=deny_port",
       "shell": "platform",
-      "path": "/platform/zyra/security/enforcement?tab=deny_port",
+      "path": "/platform/ai/security/enforcement?tab=deny_port",
       "tier": "normal",
       "headingPattern": ".+",
       "requires": null,
@@ -3093,9 +3093,9 @@
       "resolve": null
     },
     {
-      "id": "platform:/platform/zyra/security/enforcement?tab=tc_allow",
+      "id": "platform:/platform/ai/security/enforcement?tab=tc_allow",
       "shell": "platform",
-      "path": "/platform/zyra/security/enforcement?tab=tc_allow",
+      "path": "/platform/ai/security/enforcement?tab=tc_allow",
       "tier": "normal",
       "headingPattern": ".+",
       "requires": null,
@@ -3103,9 +3103,9 @@
       "resolve": null
     },
     {
-      "id": "platform:/platform/zyra/security/hunt",
+      "id": "platform:/platform/ai/security/hunt",
       "shell": "platform",
-      "path": "/platform/zyra/security/hunt",
+      "path": "/platform/ai/security/hunt",
       "tier": "normal",
       "headingPattern": ".+",
       "requires": null,

@@ -38,9 +38,9 @@ import { useToastContext } from '../../contexts/ToastContext'
 const SECURITY_DESTINATIONS = [
   { to: '/platform/zeus/security/firewall', title: 'Firewall', subtitle: 'Host firewall profiles, ports, lockdown', icon: <Shield className="w-5 h-5" /> },
   { to: '/platform/soc', title: 'SOC', subtitle: 'Security operations center and alert triage', icon: <Radar className="w-5 h-5" /> },
-  { to: '/platform/zyra/security/hunt', title: 'Threat hunting', subtitle: 'Interactive hunt workspace', icon: <Search className="w-5 h-5" /> },
-  { to: '/platform/zyra/security/enforcement', title: 'Runtime enforcement', subtitle: 'Fleet eBPF deny / allow rules', icon: <Lock className="w-5 h-5" /> },
-  { to: '/platform/zyra/security/native-bpf', title: 'Native eBPF', subtitle: 'Flows, live events, captures and QoS on this host', icon: <Radar className="w-5 h-5" /> },
+  { to: '/platform/ai/security/hunt', title: 'Threat hunting', subtitle: 'Interactive hunt workspace', icon: <Search className="w-5 h-5" /> },
+  { to: '/platform/ai/security/enforcement', title: 'Runtime enforcement', subtitle: 'Fleet eBPF deny / allow rules', icon: <Lock className="w-5 h-5" /> },
+  { to: '/platform/ai/security/native-bpf', title: 'Native eBPF', subtitle: 'Flows, live events, captures and QoS on this host', icon: <Radar className="w-5 h-5" /> },
   { to: '/platform/zeus/security/activity', title: 'Firewall activity', subtitle: 'Blocked and allowed connections', icon: <Activity className="w-5 h-5" /> },
   { to: '/platform/zeus/security/ports', title: 'Open ports', subtitle: 'Exposure scanner with process metadata', icon: <AlertTriangle className="w-5 h-5" /> },
 ]
@@ -180,7 +180,7 @@ export default function PlatformSecurityCenter() {
           title="machina-bpfd unreachable"
           subtitle={status.native_bpf.summary}
           action={
-            <Link to="/platform/zyra/security/native-bpf" className="btn-primary text-sm">Open Native eBPF</Link>
+            <Link to="/platform/ai/security/native-bpf" className="btn-primary text-sm">Open Native eBPF</Link>
           }
         />
       )}
@@ -194,11 +194,11 @@ export default function PlatformSecurityCenter() {
                 {issue.host_id ? (
                   <>
                     {' '}
-                    <Link to={`/platform/zyra/machines/${issue.host_id}`} className={`text-xs ${hubLinkClasses()}`}>
+                    <Link to={`/platform/ai/machines/${issue.host_id}`} className={`text-xs ${hubLinkClasses()}`}>
                       {issue.host_id}
                     </Link>
                     {' · '}
-                    <Link to="/platform/zyra/security/enforcement" className={`text-xs ${hubLinkClasses()}`}>
+                    <Link to="/platform/ai/security/enforcement" className={`text-xs ${hubLinkClasses()}`}>
                       enforcement
                     </Link>
                   </>
@@ -234,7 +234,7 @@ export default function PlatformSecurityCenter() {
                       </span>
                       <span className="text-[var(--text-muted)] text-xs ml-2">{row.host_state}</span>
                     </span>
-                    <Link to={`/platform/zyra/machines/${row.host_id}`} className={`text-xs ${hubLinkClasses()}`}>
+                    <Link to={`/platform/ai/machines/${row.host_id}`} className={`text-xs ${hubLinkClasses()}`}>
                       Machine security
                     </Link>
                   </li>

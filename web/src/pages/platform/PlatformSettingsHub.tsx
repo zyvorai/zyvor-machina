@@ -7,7 +7,7 @@ import { Settings, Shield, Users, Network, RefreshCw, Key, LayoutGrid, Lock, Fil
 import PlatformPageChrome from '../../components/platform/PlatformPageChrome'
 import PlatformSettings from './PlatformSettings'
 import PlatformAiProviders from './PlatformAiProviders'
-import PlatformZyraSettings from './PlatformZyraSettings'
+import PlatformAiSettings from './PlatformAiSettings'
 import PlatformAppearanceSettings from '../../components/platform/PlatformAppearanceSettings'
 import PlatformUsers from './PlatformUsers'
 import PlatformPolicy from './PlatformPolicy'
@@ -58,7 +58,7 @@ function BrowserSessionInfo() {
 type SettingsSection =
   | 'general'
   | 'identity'
-  | 'zyra'
+  | 'ai'
   | 'ai-providers'
   | 'security'
   | 'network'
@@ -78,7 +78,7 @@ type SettingsSection =
 const SETTINGS_SECTIONS: SettingsSection[] = [
   'general',
   'identity',
-  'zyra',
+  'ai',
   'ai-providers',
   'security',
   'network',
@@ -111,7 +111,7 @@ function SettingsWorkspaceLink({ to, label }: { to: string; label: string }) {
 const SECTIONS: Array<{ id: SettingsSection; label: string; icon: React.ReactNode; fullPath?: string }> = [
   { id: 'general', label: 'General', icon: <Settings className="w-4 h-4" /> },
   { id: 'identity', label: 'Identity & SSO', icon: <Shield className="w-4 h-4" /> },
-  { id: 'zyra', label: 'AI', icon: <Sparkles className="w-4 h-4" /> },
+  { id: 'ai', label: 'AI', icon: <Sparkles className="w-4 h-4" /> },
   { id: 'ai-providers', label: 'AI Providers', icon: <Plug className="w-4 h-4" /> },
   { id: 'security', label: 'Security', icon: <Shield className="w-4 h-4" /> },
   { id: 'network', label: 'Network', icon: <Network className="w-4 h-4" /> },
@@ -128,7 +128,7 @@ const SECTIONS: Array<{ id: SettingsSection; label: string; icon: React.ReactNod
   // Support / About are top menubar Help items — not Settings side-rail entries.
 ]
 
-const SECTION_GROUPS: Record<string, string> = {"general": "Workspace", "zyra": "Workspace", "stage-manager": "Workspace", "console": "Workspace", "identity": "Access", "users": "Access", "keychain": "Access", "api-keys": "Access", "security": "Security", "policy": "Security", "network": "Security", "ai-providers": "Integrations", "webhooks": "Integrations", "integrations": "Integrations", "reports": "System", "updates": "System"}
+const SECTION_GROUPS: Record<string, string> = {"general": "Workspace", "ai": "Workspace", "stage-manager": "Workspace", "console": "Workspace", "identity": "Access", "users": "Access", "keychain": "Access", "api-keys": "Access", "security": "Security", "policy": "Security", "network": "Security", "ai-providers": "Integrations", "webhooks": "Integrations", "integrations": "Integrations", "reports": "System", "updates": "System"}
 const SECTION_GROUP_ORDER = ['Workspace', 'Access', 'Security', 'Integrations', 'System']
 
 export default function PlatformSettingsHub() {
@@ -290,7 +290,7 @@ export default function PlatformSettingsHub() {
         </div>
       )}
 
-      {section === 'zyra' && <PlatformZyraSettings embedded />}
+      {section === 'ai' && <PlatformAiSettings embedded />}
 
       {section === 'ai-providers' && <PlatformAiProviders embedded />}
 

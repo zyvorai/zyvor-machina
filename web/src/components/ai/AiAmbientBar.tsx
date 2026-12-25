@@ -6,7 +6,7 @@ import { usePlatformInfo } from '../../contexts/PlatformInfoContext'
 import { useAi } from '../../contexts/AiContext'
 
 /** Floating AI pill — superseded by Navbar (classic) and Dynamic Island (platform). */
-export default function ZyraAmbientBar() {
+export default function AiAmbientBar() {
   const location = useLocation()
   const { info } = usePlatformInfo()
   const { mode } = useAi()

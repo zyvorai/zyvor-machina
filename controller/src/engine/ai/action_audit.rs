@@ -7,7 +7,7 @@
 use serde::Serialize;
 use uuid::Uuid;
 
-use super::actions::{get_action, ZyraActionRow};
+use super::actions::{get_action, AiActionRow};
 use crate::state::AppState;
 
 /// One executed (or failed) action with its verification and undo state, for the history view.
@@ -85,7 +85,7 @@ pub fn undo_kind(action_type: &str, before: &serde_json::Value) -> Option<&'stat
 }
 
 /// Snapshot the machine just before an action runs. Best effort: never blocks the action.
-pub async fn record_before(state: &AppState, action: &ZyraActionRow) {
+pub async fn record_before(state: &AppState, action: &AiActionRow) {
     if action.action_type == crate::engine::rightsizing::RESIZE_ACTION {
         let snapshot = crate::engine::rightsizing::before(state, &action.object_ref).await;
         let _ = crate::db::query("UPDATE ai_actions SET before_state = ? WHERE id = ?")
@@ -198,7 +198,7 @@ pub async fn history(state: &AppState, limit: i64) -> anyhow::Result<Vec<ActionH
 }
 
 /// What the world looks like now compared with what the action promised: (status, detail).
-async fn check(state: &AppState, action: &ZyraActionRow) -> (&'static str, String) {
+async fn check(state: &AppState, action: &AiActionRow) -> (&'static str, String) {
     if action.action_type == crate::api::stacks::DEPLOY_ACTION {
         return crate::api::stacks::deploy_check(state, &action.object_ref).await;
     }
@@ -437,14 +437,14 @@ pub async fn undo(
     )
     .bind(Uuid::new_v4())
     .bind(&actor.username)
-    .bind("zyra.action.undo")
-    .bind("zyra")
+    .bind("ai.action.undo")
+    .bind("ai")
     .bind(id)
     .bind(serde_json::json!({ "action_type": action.action_type, "undo": kind }))
     .execute(&mut *tx)
     .await?;
     tx.commit().await?;
-    state.emit_event("audit", format!("{} zyra.action.undo", actor.username));
+    state.emit_event("audit", format!("{} ai.action.undo", actor.username));
     Ok(serde_json::json!({ "message": message, "undo": kind }))
 }
 

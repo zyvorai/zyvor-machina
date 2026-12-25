@@ -203,7 +203,7 @@ pub async fn copilot_stream(
                 }
 
                 let system = format!(
-                    "You are Zyra, an autonomous infrastructure engineer and cloud architect. Be concise. Use bullet points. {}",
+                    "You are the Machina AI assistant, an autonomous infrastructure engineer and cloud architect. Be concise. Use bullet points. {}",
                     ai::guest_tools::tools_system_prompt()
                 );
                 let mut deterministic = true;
@@ -664,7 +664,7 @@ pub async fn cost_export_csv(
 pub async fn fleet_summary(
     State(state): State<AppState>,
     Extension(actor): Extension<AuthUser>,
-) -> Result<Json<ai::fleet_summary::FleetZyraSummary>, ApiError> {
+) -> Result<Json<ai::fleet_summary::FleetAiSummary>, ApiError> {
     require_operator(&actor)?;
     ai::fleet_summary::summarize(&state.pool)
         .await
@@ -831,12 +831,12 @@ pub async fn compliance_remediate(
         .map(Json)
 }
 
-pub async fn zyra_summary(
+pub async fn ai_summary(
     State(state): State<AppState>,
     Extension(actor): Extension<AuthUser>,
-) -> Result<Json<ai::zyra_summary::ZyraOsSummary>, ApiError> {
+) -> Result<Json<ai::ai_summary::AiOsSummary>, ApiError> {
     require_operator(&actor)?;
-    ai::zyra_summary::summarize(&state.pool)
+    ai::ai_summary::summarize(&state.pool)
         .await
         .map_err(|e| ApiError::internal(e.to_string()))
         .map(Json)
@@ -1217,7 +1217,7 @@ pub async fn mission_stack_status(
         .map(Json)
 }
 
-// --- Zyra AI redesign APIs ---
+// --- AI redesign APIs ---
 
 pub async fn list_ai_providers(
     State(state): State<AppState>,
@@ -1334,19 +1334,19 @@ pub async fn patch_routing_rule(
         .map(Json)
 }
 
-pub async fn list_zyra_agents(
+pub async fn list_ai_agents(
     State(_state): State<AppState>,
     Extension(actor): Extension<AuthUser>,
-) -> Result<Json<Vec<ai::agents::ZyraAgentInfo>>, ApiError> {
+) -> Result<Json<Vec<ai::agents::AiAgentInfo>>, ApiError> {
     require_operator(&actor)?;
     Ok(Json(ai::agents::catalog()))
 }
 
-pub async fn zyra_chat(
+pub async fn ai_chat(
     State(state): State<AppState>,
     Extension(actor): Extension<AuthUser>,
-    Json(body): Json<ai::agents::ZyraChatBody>,
-) -> Result<Json<ai::agents::ZyraChatResponse>, ApiError> {
+    Json(body): Json<ai::agents::AiChatBody>,
+) -> Result<Json<ai::agents::AiChatResponse>, ApiError> {
     require_operator(&actor)?;
     ai::agents::chat(&state.pool, &state.config, &body, Some(&actor.username))
         .await
@@ -1472,7 +1472,7 @@ pub async fn migration_readiness_report(
         .map(Json)
 }
 
-pub async fn zyra_approval_hub(
+pub async fn ai_approval_hub(
     State(state): State<AppState>,
     Extension(actor): Extension<AuthUser>,
 ) -> Result<Json<serde_json::Value>, ApiError> {
@@ -1484,7 +1484,7 @@ pub async fn zyra_approval_hub(
 }
 
 /// "What happens if I approve this?" for a pending action. Read-only.
-pub async fn review_zyra_action(
+pub async fn review_ai_action(
     State(state): State<AppState>,
     Extension(actor): Extension<AuthUser>,
     axum::extract::Path(id): axum::extract::Path<Uuid>,
@@ -1497,11 +1497,11 @@ pub async fn review_zyra_action(
         .map(Json)
 }
 
-pub async fn create_zyra_action(
+pub async fn create_ai_action(
     State(state): State<AppState>,
     Extension(actor): Extension<AuthUser>,
     Json(body): Json<ai::actions::CreateActionBody>,
-) -> Result<Json<ai::actions::ZyraActionRow>, ApiError> {
+) -> Result<Json<ai::actions::AiActionRow>, ApiError> {
     require_operator(&actor)?;
     ai::actions::create_action(&state.pool, &body, &actor.username)
         .await
@@ -1509,7 +1509,7 @@ pub async fn create_zyra_action(
         .map(Json)
 }
 
-pub async fn execute_zyra_action(
+pub async fn execute_ai_action(
     State(state): State<AppState>,
     Extension(actor): Extension<AuthUser>,
     axum::extract::Path(id): axum::extract::Path<Uuid>,
@@ -1526,9 +1526,9 @@ pub struct AgentRunBody {
     pub prompt: String,
 }
 
-/// Run the tool-calling Zyra agent. It can look at the fleet and queue proposals for approval; it can
+/// Run the tool-calling AI agent. It can look at the fleet and queue proposals for approval; it can
 /// never execute a change itself.
-pub async fn run_zyra_agent(
+pub async fn run_ai_agent(
     State(state): State<AppState>,
     Extension(actor): Extension<AuthUser>,
     Json(body): Json<AgentRunBody>,
@@ -1548,9 +1548,9 @@ pub async fn run_zyra_agent(
     .map(Json)
 }
 
-/// Like `run_zyra_agent`, but streams each step as it happens (server-sent events): `{"type":"step",...}` per
+/// Like `run_ai_agent`, but streams each step as it happens (server-sent events): `{"type":"step",...}` per
 /// tool call/result, then `{"type":"done","run":{...}}` or `{"type":"error","message":"..."}`.
-pub async fn run_zyra_agent_stream(
+pub async fn run_ai_agent_stream(
     State(state): State<AppState>,
     Extension(actor): Extension<AuthUser>,
     Json(body): Json<AgentRunBody>,
@@ -1587,7 +1587,7 @@ pub async fn run_zyra_agent_stream(
         .keep_alive(KeepAlive::new().interval(Duration::from_secs(15))))
 }
 
-pub async fn zyra_action_history(
+pub async fn ai_action_history(
     State(state): State<AppState>,
     Extension(actor): Extension<AuthUser>,
 ) -> Result<Json<Vec<ai::action_audit::ActionHistoryRow>>, ApiError> {
@@ -1598,7 +1598,7 @@ pub async fn zyra_action_history(
         .map(Json)
 }
 
-pub async fn verify_zyra_action(
+pub async fn verify_ai_action(
     State(state): State<AppState>,
     Extension(actor): Extension<AuthUser>,
     axum::extract::Path(id): axum::extract::Path<Uuid>,
@@ -1610,7 +1610,7 @@ pub async fn verify_zyra_action(
         .map(Json)
 }
 
-pub async fn undo_zyra_action(
+pub async fn undo_ai_action(
     State(state): State<AppState>,
     Extension(actor): Extension<AuthUser>,
     axum::extract::Path(id): axum::extract::Path<Uuid>,
@@ -1622,7 +1622,7 @@ pub async fn undo_zyra_action(
         .map(Json)
 }
 
-pub async fn reject_zyra_action(
+pub async fn reject_ai_action(
     State(state): State<AppState>,
     Extension(actor): Extension<AuthUser>,
     axum::extract::Path(id): axum::extract::Path<Uuid>,
@@ -1669,34 +1669,34 @@ pub async fn uninstall_agent_marketplace(
         .map(Json)
 }
 
-pub async fn zyra_enterprise_overview(
+pub async fn ai_enterprise_overview(
     State(state): State<AppState>,
     Extension(actor): Extension<AuthUser>,
-) -> Result<Json<ai::enterprise_zyra::ZyraEnterpriseOverview>, ApiError> {
+) -> Result<Json<ai::enterprise_ai::AiEnterpriseOverview>, ApiError> {
     require_operator(&actor)?;
-    ai::enterprise_zyra::overview(&state.pool, &actor.username)
+    ai::enterprise_ai::overview(&state.pool, &actor.username)
         .await
         .map_err(|e| ApiError::internal(e.to_string()))
         .map(Json)
 }
 
-pub async fn patch_zyra_enterprise_overview(
+pub async fn patch_ai_enterprise_overview(
     State(state): State<AppState>,
     Extension(actor): Extension<AuthUser>,
-    Json(body): Json<ai::enterprise_zyra::ZyraEnterprisePatch>,
-) -> Result<Json<ai::enterprise_zyra::ZyraEnterpriseOverview>, ApiError> {
+    Json(body): Json<ai::enterprise_ai::AiEnterprisePatch>,
+) -> Result<Json<ai::enterprise_ai::AiEnterpriseOverview>, ApiError> {
     require_admin(&actor)?;
-    ai::enterprise_zyra::require_zyra_admin(&actor)?;
-    ai::enterprise_zyra::patch(&state.pool, &body)
+    ai::enterprise_ai::require_ai_admin(&actor)?;
+    ai::enterprise_ai::patch(&state.pool, &body)
         .await
         .map_err(|e| ApiError::internal(e.to_string()))?;
-    ai::enterprise_zyra::overview(&state.pool, &actor.username)
+    ai::enterprise_ai::overview(&state.pool, &actor.username)
         .await
         .map_err(|e| ApiError::internal(e.to_string()))
         .map(Json)
 }
 
-pub async fn zyra_autonomous_plan(
+pub async fn ai_autonomous_plan(
     State(state): State<AppState>,
     Extension(actor): Extension<AuthUser>,
     Json(body): Json<ai::autonomous::AutonomousPlanBody>,
@@ -1708,7 +1708,7 @@ pub async fn zyra_autonomous_plan(
         .map(Json)
 }
 
-pub async fn zyra_autonomous_execute(
+pub async fn ai_autonomous_execute(
     State(state): State<AppState>,
     Extension(actor): Extension<AuthUser>,
     Json(body): Json<ai::autonomous::AutonomousExecuteBody>,
@@ -2026,7 +2026,7 @@ pub async fn digest_schedule(
 }
 
 /// Turn the scheduled digest on or off, or change when it goes out. It sends to the webhooks and notification
-/// channels subscribed to `zyra.digest`, so changing it needs the admin role.
+/// channels subscribed to `ai.digest`, so changing it needs the admin role.
 pub async fn set_digest_schedule(
     State(state): State<AppState>,
     Extension(actor): Extension<AuthUser>,
@@ -2137,7 +2137,7 @@ pub async fn memory_changes_before(
         .map(Json)
 }
 
-pub async fn zyra_trust_list(
+pub async fn ai_trust_list(
     State(state): State<AppState>,
     Extension(actor): Extension<AuthUser>,
 ) -> Result<Json<Vec<ai::trust::TrustClass>>, ApiError> {
@@ -2155,7 +2155,7 @@ pub struct TrustBody {
     pub max_per_run: Option<i64>,
 }
 
-pub async fn zyra_trust_set(
+pub async fn ai_trust_set(
     State(state): State<AppState>,
     Extension(actor): Extension<AuthUser>,
     axum::extract::Path(action_type): axum::extract::Path<String>,

@@ -73,7 +73,7 @@ export default function PlatformVmBuilder() {
           Generate plan
         </button>
         <p className="text-xs text-[var(--text-muted)] mt-2">
-          Multi-VM environments: <Link to="/platform/zyra" className={hubLinkClasses()}>AI Assistant → Environment intent</Link>
+          Multi-VM environments: <Link to="/platform/ai" className={hubLinkClasses()}>AI Assistant → Environment intent</Link>
         </p>
       </MacGlassPanel>
 

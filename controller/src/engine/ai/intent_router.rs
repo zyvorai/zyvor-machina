@@ -517,7 +517,7 @@ pub fn route_spotlight(query: &str, online_hosts: i64, vm_hits: Vec<SearchHit>) 
     }
     if ql.contains("firewall settings") || ql.contains("firewall preference") {
         intents.push(intent(
-            "zyra-fw-settings",
+            "ai-fw-settings",
             "Firewall settings",
             "System Settings → Network → Firewall fleet summary and SLA.",
             "navigate",
@@ -528,7 +528,7 @@ pub fn route_spotlight(query: &str, online_hosts: i64, vm_hits: Vec<SearchHit>) 
     }
     if ql.contains("block incoming") || ql.contains("block all incoming") {
         intents.push(intent(
-            "zyra-block-incoming",
+            "ai-block-incoming",
             "Block incoming connections",
             "Apply strict firewall profile or stealth mode on a machine.",
             "navigate",
@@ -539,7 +539,7 @@ pub fn route_spotlight(query: &str, online_hosts: i64, vm_hits: Vec<SearchHit>) 
     }
     if ql.contains("open ports") || ql.contains("open port") {
         intents.push(intent(
-            "zyra-open-ports",
+            "ai-open-ports",
             "Open ports",
             "Review fleet port exposure and allowed services.",
             "navigate",
@@ -564,18 +564,18 @@ pub fn route_spotlight(query: &str, online_hosts: i64, vm_hits: Vec<SearchHit>) 
     }
     if ql.contains("pxe isolation") || ql.contains("provisioning network") {
         intents.push(intent(
-            "zyra-pxe-isolation",
+            "ai-pxe-isolation",
             "PXE isolation",
             "Apply BareMetalPxe profile on provisioning network.",
             "navigate",
             None,
-            Some("/platform/zyra?tab=baremetal".into()),
+            Some("/platform/ai?tab=baremetal".into()),
             None,
         ));
     }
     if ql.contains("dr firewall") || ql.contains("multi-site") || ql.contains("multisite") {
         intents.push(intent(
-            "zyra-multisite",
+            "ai-multisite",
             "Multi-site DR firewall",
             "Federated policy export and cross-site profile sync.",
             "navigate",
@@ -589,7 +589,7 @@ pub fn route_spotlight(query: &str, online_hosts: i64, vm_hits: Vec<SearchHit>) 
         || ql.contains("ai operator")
     {
         intents.push(intent(
-            "zyra-operator",
+            "ai-operator",
             "AI operator secure plan",
             "Guardrailed fleet secure-machine preview and approval gate.",
             "navigate",
@@ -733,7 +733,7 @@ pub fn route_spotlight(query: &str, online_hosts: i64, vm_hits: Vec<SearchHit>) 
         || ql.contains("lockdown")
     {
         intents.push(intent(
-            "zyra-secure",
+            "ai-secure",
             "Secure this machine",
             "AI firewall plan with safe defaults and rollback.",
             "navigate",
@@ -747,7 +747,7 @@ pub fn route_spotlight(query: &str, online_hosts: i64, vm_hits: Vec<SearchHit>) 
         || (ql.contains("database") && ql.contains("public"))
     {
         intents.push(intent(
-            "zyra-exposure",
+            "ai-exposure",
             "Open port exposure",
             "Scan fleet for critical database and SSH exposure.",
             "navigate",
@@ -761,7 +761,7 @@ pub fn route_spotlight(query: &str, online_hosts: i64, vm_hits: Vec<SearchHit>) 
         || ql.contains("approve firewall")
     {
         intents.push(intent(
-            "zyra-fw-approval",
+            "ai-fw-approval",
             "Firewall approvals",
             "Review pending risky firewall profile changes.",
             "navigate",
@@ -772,7 +772,7 @@ pub fn route_spotlight(query: &str, online_hosts: i64, vm_hits: Vec<SearchHit>) 
     }
     if ql.contains("gitops") && ql.contains("firewall") {
         intents.push(intent(
-            "zyra-fw-gitops",
+            "ai-fw-gitops",
             "Firewall GitOps",
             "Export or sync MachineFirewallPolicy bundles.",
             "navigate",
@@ -888,14 +888,14 @@ pub fn route_spotlight(query: &str, online_hosts: i64, vm_hits: Vec<SearchHit>) 
         ));
     }
 
-    if ql.contains("zyra") && (ql.contains("summary") || ql.contains("status")) {
+    if ql.split(|c: char| !c.is_alphanumeric()).any(|w| w == "ai") && (ql.contains("summary") || ql.contains("status")) {
         intents.push(intent(
-            "zyra-summary",
-            "Zyra Assistant summary",
+            "ai-summary",
+            "AI Assistant summary",
             "Unified infrastructure OS health strip.",
             "navigate",
             None,
-            Some("/platform/zyra".into()),
+            Some("/platform/ai".into()),
             None,
         ));
     }
@@ -909,7 +909,7 @@ pub fn route_spotlight(query: &str, online_hosts: i64, vm_hits: Vec<SearchHit>) 
             "Consolidate cold hosts and reduce power waste.",
             "navigate",
             None,
-            Some("/platform/zyra".into()),
+            Some("/platform/ai".into()),
             None,
         ));
     }
@@ -990,7 +990,7 @@ pub fn route_spotlight(query: &str, online_hosts: i64, vm_hits: Vec<SearchHit>) 
             "Unified SRE, compliance, and fleet power actions.",
             "navigate",
             None,
-            Some("/platform/zyra".into()),
+            Some("/platform/ai".into()),
             None,
         ));
     }
@@ -1005,7 +1005,7 @@ pub fn route_spotlight(query: &str, online_hosts: i64, vm_hits: Vec<SearchHit>) 
             "Diagnose query and generate operator runbook steps.",
             "navigate",
             None,
-            Some("/platform/zyra".into()),
+            Some("/platform/ai".into()),
             None,
         ));
     }
@@ -1076,7 +1076,7 @@ pub fn route_spotlight(query: &str, online_hosts: i64, vm_hits: Vec<SearchHit>) 
             "Preview AI-driven live migrations to relieve hotspots.",
             "navigate",
             None,
-            Some("/platform/zyra".into()),
+            Some("/platform/ai".into()),
             None,
         ));
     }
@@ -1093,7 +1093,7 @@ pub fn route_spotlight(query: &str, online_hosts: i64, vm_hits: Vec<SearchHit>) 
             "Map cluster posture to CIS, PCI, SOC2, and HIPAA controls.",
             "navigate",
             None,
-            Some("/platform/zyra".into()),
+            Some("/platform/ai".into()),
             None,
         ));
     }
@@ -1128,7 +1128,7 @@ pub fn route_spotlight(query: &str, online_hosts: i64, vm_hits: Vec<SearchHit>) 
             "NL root-cause hints from VMs, tasks, and metrics.",
             "navigate",
             None,
-            Some("/platform/zyra".into()),
+            Some("/platform/ai".into()),
             Some(serde_json::json!({ "query": q })),
         ));
     }
@@ -1140,7 +1140,7 @@ pub fn route_spotlight(query: &str, online_hosts: i64, vm_hits: Vec<SearchHit>) 
             "Rank hosts for GPU / inference workloads.",
             "navigate",
             None,
-            Some("/platform/zyra".into()),
+            Some("/platform/ai".into()),
             None,
         ));
     }
@@ -1154,7 +1154,7 @@ pub fn route_spotlight(query: &str, online_hosts: i64, vm_hits: Vec<SearchHit>) 
             "Simulate impact if an application service fails.",
             "navigate",
             None,
-            Some("/platform/zyra".into()),
+            Some("/platform/ai".into()),
             None,
         ));
     }
@@ -1245,7 +1245,7 @@ pub fn route_spotlight(query: &str, online_hosts: i64, vm_hits: Vec<SearchHit>) 
             "Analyze how an attacker could reach a workload VM.",
             "navigate",
             None,
-            Some("/platform/zyra".into()),
+            Some("/platform/ai".into()),
             None,
         ));
     }
@@ -1260,7 +1260,7 @@ pub fn route_spotlight(query: &str, online_hosts: i64, vm_hits: Vec<SearchHit>) 
             "Unified VM, network, and firewall path analysis.",
             "navigate",
             None,
-            Some("/platform/zyra?tab=brain".into()),
+            Some("/platform/ai?tab=brain".into()),
             None,
         ));
     }
@@ -1274,7 +1274,7 @@ pub fn route_spotlight(query: &str, online_hosts: i64, vm_hits: Vec<SearchHit>) 
             "FinOps recommendations from fleet metrics.",
             "navigate",
             None,
-            Some("/platform/zyra/rightsizing".into()),
+            Some("/platform/ai/rightsizing".into()),
             None,
         ));
     }
@@ -1285,7 +1285,7 @@ pub fn route_spotlight(query: &str, online_hosts: i64, vm_hits: Vec<SearchHit>) 
             "Correlated war room for active outages.",
             "navigate",
             None,
-            Some("/platform/zyra/incidents".into()),
+            Some("/platform/ai/incidents".into()),
             None,
         ));
     }
@@ -1417,12 +1417,12 @@ pub fn jarvis_landing_intents(
             None,
         ),
         intent(
-            "jarvis-zyra",
-            "Zyra Assistant",
+            "jarvis-ai",
+            "AI Assistant",
             "Cloud layer — K8s, firewall, bare metal, and AI workloads.",
             "navigate",
             None,
-            Some("/platform/zyra".into()),
+            Some("/platform/ai".into()),
             None,
         ),
         intent(

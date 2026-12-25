@@ -89,10 +89,10 @@ const SECURITY_ITEMS: ContextNavItem[] = relabel([
   { to: '/platform/zeus/security/cloud', label: 'Cloud SGs' },
   { to: '/platform/zeus/security/connectivity', label: 'Connectivity' },
   { to: '/platform/zeus/security/policies', label: 'Policy Studio' },
-  { to: '/platform/zyra/security/hunt', label: 'Threat Hunting' },
-  { to: '/platform/zyra/security/enforcement', label: 'Enforcement' },
-  { to: '/platform/zyra/security/native-bpf', label: 'Native eBPF' },
-  { to: '/platform/zyra/security/network-policies', label: 'VM Network Policies' },
+  { to: '/platform/ai/security/hunt', label: 'Threat Hunting' },
+  { to: '/platform/ai/security/enforcement', label: 'Enforcement' },
+  { to: '/platform/ai/security/native-bpf', label: 'Native eBPF' },
+  { to: '/platform/ai/security/network-policies', label: 'VM Network Policies' },
 ])
 
 const INFRASTRUCTURE_ITEMS: ContextNavItem[] = relabel([
@@ -145,12 +145,12 @@ const OPERATIONS_ITEMS: ContextNavItem[] = relabel([
 ])
 
 const ZEUS_ITEMS: ContextNavItem[] = relabel([
-  { to: '/platform/zyra', label: 'Overview' },
-  { to: '/platform/zyra?tab=fleet', label: 'Fleet AI' },
-  { to: '/platform/zyra?tab=services', label: 'Services' },
-  { to: '/platform/zyra?tab=security', label: 'Attack paths' },
-  { to: '/platform/zyra?tab=knowledge', label: 'Knowledge' },
-  { to: '/platform/zyra?tab=baremetal', label: 'Bare Metal' },
+  { to: '/platform/ai', label: 'Overview' },
+  { to: '/platform/ai?tab=fleet', label: 'Fleet AI' },
+  { to: '/platform/ai?tab=services', label: 'Services' },
+  { to: '/platform/ai?tab=security', label: 'Attack paths' },
+  { to: '/platform/ai?tab=knowledge', label: 'Knowledge' },
+  { to: '/platform/ai?tab=baremetal', label: 'Bare Metal' },
   { to: '/platform/zeus/security', label: 'Security Center' },
 ])
 
@@ -204,11 +204,11 @@ const HUB_DEFINITIONS: ContextDefinition[] = [
     spotlightZone: 'Security',
   },
   {
-    id: 'zyra',
-    match: (p) => p === '/platform/zyra' || p.startsWith('/platform/zyra/'),
+    id: 'ai',
+    match: (p) => p === '/platform/ai' || p.startsWith('/platform/ai/'),
     appLabel: 'AI Assistant',
     appIcon: Cpu,
-    hubPath: '/platform/zyra',
+    hubPath: '/platform/ai',
     items: ZEUS_ITEMS,
     spotlightZone: 'AI',
   },
@@ -375,7 +375,7 @@ export function securityNavItemsForTier(tier: PlatformDesktopTier): ContextNavIt
   return filterItems(SECURITY_ITEMS, tier)
 }
 
-export function zyraNavItemsForTier(tier: PlatformDesktopTier): ContextNavItem[] {
+export function aiNavItemsForTier(tier: PlatformDesktopTier): ContextNavItem[] {
   return filterItems(ZEUS_ITEMS, tier)
 }
 
@@ -391,7 +391,7 @@ export function hubTileById(id: DesktopHubId): DesktopHubTile | undefined {
 const DETAIL_TABS_EXACT = new Set([
   '/platform/storage',
   '/platform/networks',
-  '/platform/zyra',
+  '/platform/ai',
   '/platform/maintenance',
   '/platform/templates',
   '/platform/blueprints',
@@ -415,7 +415,7 @@ export function suppressContextBar(pathname: string): boolean {
   if (DETAIL_TABS_EXACT.has(pathname)) return true
   if (/^\/platform\/vms\/[^/]+$/.test(pathname)) return true
   if (/^\/platform\/hosts\/[^/]+$/.test(pathname)) return true
-  if (/^\/platform\/zyra\/machines\/[^/]+$/.test(pathname)) return true
+  if (/^\/platform\/ai\/machines\/[^/]+$/.test(pathname)) return true
   return false
 }
 
@@ -495,7 +495,7 @@ export function isContextNavActive(pathname: string, search: string, item: Conte
     '/platform/workloads',
     '/platform/administration',
     '/platform/settings',
-    '/platform/zyra',
+    '/platform/ai',
   ]
   if (exactHubPaths.includes(itemPath)) {
     return pathname === itemPath
@@ -563,7 +563,7 @@ const SPOTLIGHT_HUB_ZONES: Array<{
   { zone: 'Operations', itemsForTier: operationsNavItemsForTier, description: 'Operations workspace' },
   { zone: 'Administration', itemsForTier: administrationNavItemsForTier, description: 'Administration workspace' },
   { zone: 'Security', itemsForTier: securityNavItemsForTier, description: 'Security workspace' },
-  { zone: 'AI', itemsForTier: zyraNavItemsForTier, description: 'AI workspace' },
+  { zone: 'AI', itemsForTier: aiNavItemsForTier, description: 'AI workspace' },
 ]
 
 /** Spotlight / Command palette entries grouped by sidebar zone. */

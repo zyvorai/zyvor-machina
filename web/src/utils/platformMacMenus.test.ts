@@ -38,13 +38,13 @@ describe('menubarProductGroupsForTier', () => {
     expect(groups.find((g) => g.id === 'more')).toBeUndefined()
     const pathsOf = (id: string) => groups.find((g) => g.id === id)!.sections.flatMap((s) => s.items.map((i) => i.to))
     expect(pathsOf('cloud')).toEqual(expect.arrayContaining(['/fleet-cloud', '/fleet-cloud/instances', '/fleet-cloud/volumes']))
-    expect(pathsOf('zyra')).toEqual(expect.arrayContaining(['/platform/zyra', '/platform/zyra/configure', '/platform/ai-providers']))
+    expect(pathsOf('ai')).toEqual(expect.arrayContaining(['/platform/ai', '/platform/ai/configure', '/platform/ai-providers']))
     expect(pathsOf('host')).toEqual(expect.arrayContaining(['/', '/node', '/logs', '/audit']))
   })
 
   it('lists the pages that used to be reachable only from hub pages', () => {
     const paths = menubarProductGroupsForTier('normal').flatMap((g) => g.sections.flatMap((s) => s.items.map((i) => i.to)))
-    for (const p of ['/platform/ha', '/platform/k8s-clusters', '/platform/desktop-pools', '/platform/backup-replication', '/platform/zyra/incidents', '/platform/marketplace']) {
+    for (const p of ['/platform/ha', '/platform/k8s-clusters', '/platform/desktop-pools', '/platform/backup-replication', '/platform/ai/incidents', '/platform/marketplace']) {
       expect(paths, p).toContain(p)
     }
   })

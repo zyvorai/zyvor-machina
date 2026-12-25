@@ -3,7 +3,7 @@
 
 //! Trust ladder: each action class is `ask` (a person approves every one) or `auto` (autopilot mode may approve
 //! queued proposals of that class itself, capped per run). Only low-blast-radius, reversible classes can climb;
-//! network policy, JIT access and anything two-person is never trustable. Zyra offers `auto` after a streak of
+//! network policy, JIT access and anything two-person is never trustable. The AI offers `auto` after a streak of
 //! approvals but never switches it on by itself.
 
 use serde::Serialize;
@@ -19,7 +19,7 @@ pub const TRUSTABLE: &[&str] = &[
     "install_guest_tools",
     "start_vm",
 ];
-/// Consecutive approvals (with no rejection in between) before Zyra offers to make a class automatic.
+/// Consecutive approvals (with no rejection in between) before the AI offers to make a class automatic.
 pub const OFFER_STREAK: usize = 5;
 const DEFAULT_MAX_PER_RUN: i64 = 3;
 
@@ -31,7 +31,7 @@ pub struct TrustClass {
     pub approved_streak: usize,
     pub total_approved: usize,
     pub total_rejected: usize,
-    /// True when the streak is long enough that Zyra suggests making this automatic.
+    /// True when the streak is long enough that the AI suggests making this automatic.
     pub offer: bool,
 }
 

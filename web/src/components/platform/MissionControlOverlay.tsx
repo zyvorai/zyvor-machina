@@ -17,7 +17,7 @@ import {
   type PlatformTask,
   type PlatformVm,
 } from '../../api/platform'
-import { getAiCapacity, getAiCompliance, getAiCost, getSreForecast, getZyraSummary, type CapacityPlan, type ComplianceReport, type CostAnalysis, type SreForecast } from '../../api/ai'
+import { getAiCapacity, getAiCompliance, getAiCost, getSreForecast, getAiSummary, type CapacityPlan, type ComplianceReport, type CostAnalysis, type SreForecast } from '../../api/ai'
 import MachinaEnvironmentPlanner from '../ai/MachinaEnvironmentPlanner'
 import MachinaInfrastructureTimeline from '../ai/MachinaInfrastructureTimeline'
 import MachinaMissionStack from '../ai/MachinaMissionStack'
@@ -48,7 +48,7 @@ export default function MissionControlOverlay() {
   const [aiCap, setAiCap] = useState<CapacityPlan | null>(null)
   const [aiComp, setAiComp] = useState<ComplianceReport | null>(null)
   const [sreForecasts, setSreForecasts] = useState<SreForecast[]>([])
-  const [zyraStatus, setZyraStatus] = useState<string | null>(null)
+  const [aiStatus, setAiStatus] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const { desktop, linuxHealth } = useFleetDesktop(open, 120_000)
   const [tier] = usePlatformDesktopTier()
@@ -60,7 +60,7 @@ export default function MissionControlOverlay() {
   const load = useCallback(async () => {
     setError(null)
     try {
-      const [h, v, t, c, m, n, cost, cap, comp, sre, zyra] = await Promise.all([
+      const [h, v, t, c, m, n, cost, cap, comp, sre, aiSum] = await Promise.all([
         listPlatformHosts().catch(() => []),
         listPlatformVms().catch(() => []),
         listPlatformTasks().catch(() => []),
@@ -71,7 +71,7 @@ export default function MissionControlOverlay() {
         getAiCapacity().catch(() => null),
         getAiCompliance().catch(() => null),
         getSreForecast().catch(() => ({ forecasts: [] })),
-        getZyraSummary().catch(() => null),
+        getAiSummary().catch(() => null),
       ])
       setHosts(h)
       setVms(v)
@@ -83,7 +83,7 @@ export default function MissionControlOverlay() {
       setAiCap(cap)
       setAiComp(comp)
       setSreForecasts(sre.forecasts ?? [])
-      setZyraStatus(zyra ? `${zyra.status} · ${zyra.highlights?.[0] ?? zyra.tagline}` : null)
+      setAiStatus(aiSum ? `${aiSum.status} · ${aiSum.highlights?.[0] ?? aiSum.tagline}` : null)
     } catch (e: unknown) {
       setError(formatUserError(e))
     }
@@ -189,9 +189,9 @@ export default function MissionControlOverlay() {
           </div>
         )}
 
-        {zyraStatus && (
+        {aiStatus && (
           <div className="px-6 pb-2">
-            <Link to="/platform/zyra" className="text-xs text-orange-600/90 hover:underline" onClick={closeMissionControl}>{zyraStatus}</Link>
+            <Link to="/platform/ai" className="text-xs text-orange-600/90 hover:underline" onClick={closeMissionControl}>{aiStatus}</Link>
           </div>
         )}
 

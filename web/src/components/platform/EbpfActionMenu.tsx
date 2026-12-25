@@ -21,7 +21,7 @@ function enforcementHref(props: EbpfActionMenuProps): string {
   if (props.suggestedMatch) params.set('match', props.suggestedMatch)
   if (props.policyName) params.set('name', props.policyName)
   const q = params.toString()
-  return `/platform/zyra/security/enforcement${q ? `?${q}` : ''}`
+  return `/platform/ai/security/enforcement${q ? `?${q}` : ''}`
 }
 
 export default function EbpfActionMenu({
@@ -49,7 +49,7 @@ export default function EbpfActionMenu({
       )}
       {huntQueryId && (
         <Link
-          to={`/platform/zyra/security/hunt?query=${encodeURIComponent(huntQueryId)}${hostId ? `&host=${encodeURIComponent(hostId)}` : ''}`}
+          to={`/platform/ai/security/hunt?query=${encodeURIComponent(huntQueryId)}${hostId ? `&host=${encodeURIComponent(hostId)}` : ''}`}
           className={`${btn} inline-flex items-center gap-1 ${hubLinkClasses()}`}
         >
           <Search className="w-3 h-3" aria-hidden />
@@ -58,7 +58,7 @@ export default function EbpfActionMenu({
       )}
       {hostId && (
         <Link
-          to={`/platform/zyra/machines/${hostId}`}
+          to={`/platform/ai/machines/${hostId}`}
           className={`${btn} inline-flex items-center gap-1 ${hubLinkClasses()}`}
         >
           <Radar className="w-3 h-3" aria-hidden />
@@ -66,7 +66,7 @@ export default function EbpfActionMenu({
         </Link>
       )}
       {!suggestedKind && !huntQueryId && !hostId && (
-        <Link to="/platform/zyra/security/enforcement" className={`${btn} inline-flex items-center gap-1 ${hubLinkClasses()}`}>
+        <Link to="/platform/ai/security/enforcement" className={`${btn} inline-flex items-center gap-1 ${hubLinkClasses()}`}>
           <Shield className="w-3 h-3" aria-hidden />
           Enforcement
         </Link>

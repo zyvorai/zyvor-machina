@@ -3,7 +3,7 @@
 
 //! Machina as an MCP server (streamable-HTTP transport, JSON responses): `POST /api/v1/mcp` takes one JSON-RPC 2.0
 //! message. Any MCP client (Claude Desktop/Code, an IDE, another agent) can look at the fleet and *propose*
-//! changes. It uses the same tool registry as Zyra's built-in agent, so the safety model is identical: reads are
+//! changes. It uses the same tool registry as the AI assistant's built-in agent, so the safety model is identical: reads are
 //! live, and the only write is a proposal queued in the approvals queue for a human. Authenticated like every
 //! other controller route (operator role or above).
 
@@ -51,7 +51,7 @@ pub async fn handle_message(state: &AppState, actor: &str, msg: &Value) -> Optio
                     "protocolVersion": proto,
                     "capabilities": {"tools": {"listChanged": false}},
                     "serverInfo": {"name": "machina", "version": env!("CARGO_PKG_VERSION")},
-                    "instructions": "Look at Machina's machines and hosts. propose_action only queues a change; a person approves it in Zyra approvals."
+                    "instructions": "Look at Machina's machines and hosts. propose_action only queues a change; a person approves it in AI approvals."
                 }),
             )
         }

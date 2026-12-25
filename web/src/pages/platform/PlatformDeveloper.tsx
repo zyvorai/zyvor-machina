@@ -29,7 +29,7 @@ export default function PlatformDeveloper() {
   const [schemas, setSchemas] = useState<TerraformResourceSchema[]>([])
   const [error, setError] = useState<string | null>(null)
   const [guestkitDaemon, setGuestkitDaemon] = useState<GuestkitStatus | null>(null)
-  const [zyraDaemon, setZyraDaemon] = useState<Record<string, unknown> | null>(null)
+  const [aiDaemon, setAiDaemon] = useState<Record<string, unknown> | null>(null)
 
   const load = useCallback(async () => {
     setError(null)
@@ -43,7 +43,7 @@ export default function PlatformDeveloper() {
       setOverview(o)
       setSchemas(s)
       setGuestkitDaemon(gk)
-      setZyraDaemon(zf?.zeus_firewall ?? null)
+      setAiDaemon(zf?.zeus_firewall ?? null)
     } catch (e: unknown) {
       setError(formatUserError(e))
     }
@@ -70,7 +70,7 @@ export default function PlatformDeveloper() {
       actions={<PlatformRefreshButton onClick={() => void load()} />}
       contentClassName="space-y-4"
     >
-      {(guestkitDaemon || zyraDaemon) && (
+      {(guestkitDaemon || aiDaemon) && (
         <MacGlassPanel title="Daemon health" subtitle="Co-located machina-daemon services (GET /api/v1/guestkit/status, /zeus-firewall/status)">
           <div className="apple-metric-band">
             {guestkitDaemon && (
@@ -79,9 +79,9 @@ export default function PlatformDeveloper() {
                 <div className="apple-metric-label">GuestKit</div>
               </div>
             )}
-            {zyraDaemon && (
+            {aiDaemon && (
               <div className="min-w-0">
-                <div className="apple-metric-value">{zyraDaemon.enabled === false ? 'Disabled' : 'Active'}</div>
+                <div className="apple-metric-value">{aiDaemon.enabled === false ? 'Disabled' : 'Active'}</div>
                 <div className="apple-metric-label">Firewall</div>
               </div>
             )}

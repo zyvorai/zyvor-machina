@@ -23,7 +23,7 @@ const shots = [
   { name: 'machina-vm-detail', path: `/vms/${vm}`, settle: 6000 },
   { name: 'machina-fleet', path: '/platform/ha' },
   { name: 'machina-fleet-cloud', path: '/fleet-cloud' },
-  { name: 'machina-zyra', path: '/platform/zyra' },
+  { name: 'machina-ai', path: '/platform/ai' },
 ]
 
 const only = process.argv.slice(2)

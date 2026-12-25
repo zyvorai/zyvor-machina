@@ -22,7 +22,7 @@ test('snapshots quiesce shows fs-freeze polling banner', async ({ page }) => {
 
 test('machine security enforcement tab shows host policies', async ({ page }) => {
   await mockPlatformApi(page, { tier: 'power' })
-  await page.goto('/platform/zyra/machines/h1')
+  await page.goto('/platform/ai/machines/h1')
   await expect(page.getByRole('heading', { name: 'Machine security' })).toBeVisible({ timeout: 15_000 })
   // The "More" overflow button is a sibling of the tab strip's role="tablist", not a descendant of
   // it (DetailTabs.tsx) — scope to the sticky tab-strip container instead.
@@ -35,7 +35,7 @@ test('machine security enforcement tab shows host policies', async ({ page }) =>
 
 test('runtime enforcement lists new policy kinds', async ({ page }) => {
   await mockPlatformApi(page, { tier: 'power' })
-  await page.goto('/platform/zyra/security/enforcement')
+  await page.goto('/platform/ai/security/enforcement')
   await expect(page.getByText('Block shadow file read')).toBeVisible({ timeout: 15_000 })
   await expect(page.getByText('Block raw socket capability')).toBeVisible()
 })

@@ -45,10 +45,10 @@ describe('spotlightNavForTier', () => {
     expect(security.some((entry) => entry.label === 'Policy Studio')).toBe(true)
   })
 
-  it('includes zyra workspaces on power tier', () => {
+  it('includes ai workspaces on power tier', () => {
     const entries = spotlightNavForTier('power')
-    const zyra = entries.filter((entry) => entry.zone === 'AI')
-    expect(zyra.some((entry) => entry.label === 'Knowledge')).toBe(true)
-    expect(zyra.some((entry) => entry.path.includes('tab=knowledge'))).toBe(true)
+    const aiEntries = entries.filter((entry) => entry.zone === 'AI')
+    expect(aiEntries.some((entry) => entry.label === 'Knowledge')).toBe(true)
+    expect(aiEntries.some((entry) => entry.path.includes('tab=knowledge'))).toBe(true)
   })
 })

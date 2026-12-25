@@ -7,7 +7,7 @@ use serde::Serialize;
 use crate::db::DbPool;
 
 use crate::config::ControllerConfig;
-use crate::engine::ai::zyra_summary;
+use crate::engine::ai::ai_summary;
 use crate::engine::fleet_linux;
 use crate::engine::fleet_linux::FleetLinuxHealthOverview;
 use crate::engine::observability;
@@ -15,7 +15,7 @@ use crate::engine::observability;
 #[derive(Debug, Clone, Serialize)]
 pub struct FleetDesktopOverview {
     pub summary: String,
-    pub zyra_status: String,
+    pub ai_status: String,
     pub zeus_highlights: Vec<String>,
     pub slo_count: usize,
     pub slo_breach_count: usize,
@@ -34,7 +34,7 @@ pub async fn overview(
     pool: &DbPool,
     cfg: &ControllerConfig,
 ) -> anyhow::Result<FleetDesktopOverview> {
-    let zeus = zyra_summary::summarize(pool).await?;
+    let zeus = ai_summary::summarize(pool).await?;
     let obs = observability::overview(pool).await?;
     let linux =
         fleet_linux::overview(pool, cfg)
@@ -66,7 +66,7 @@ pub async fn overview(
     let slo_breach_count = obs.slos.iter().filter(|s| s.status == "breach").count();
     Ok(FleetDesktopOverview {
         summary: format!(
-            "Zyra {} · {} SLO(s) · {} hosts · {} VMs · {} active tasks · {}",
+            "AI {} · {} SLO(s) · {} hosts · {} VMs · {} active tasks · {}",
             zeus.status,
             obs.slos.len(),
             zeus.hosts_online,
@@ -74,7 +74,7 @@ pub async fn overview(
             active_tasks,
             linux.summary
         ),
-        zyra_status: zeus.status,
+        ai_status: zeus.status,
         zeus_highlights: zeus.highlights,
         slo_count: obs.slos.len(),
         slo_breach_count,

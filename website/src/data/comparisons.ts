@@ -52,7 +52,7 @@ export const AZURE_LOCAL: Comparison = {
     {topic: 'Backup and disaster recovery', status: 'Partial', machina: 'Scheduled backups with verification and targets; Atlas two-way RBD mirroring with failback and async cross-cluster replication; backups can also be copied to S3-compatible storage at another site and size-verified, with a manual restore runbook (C64). No orchestrated failover', other: 'Azure Backup / Site Recovery through Azure'},
     {topic: 'Management across hypervisors and clouds', status: 'Partial', machina: 'Transiva discovers and moves VMs across ten platforms; Veyron is the console for Kairon/FluxVM; no Arc-style attachment of foreign estates for policy and monitoring', other: 'Azure Arc governs Azure Local, vSphere, Hyper-V, Nutanix, Proxmox, AWS, GCP and Kubernetes'},
     {topic: 'Image marketplace', status: 'Yes', machina: 'Marketplace and template catalog; Zorvia ships 43 OS templates for KubeVirt', other: 'Azure Marketplace and image gallery'},
-    {topic: 'Operations AI', status: 'Yes', machina: 'Zyra AI diagnostics, root cause and approvals, with a local LLM option', other: 'Azure Monitor, Defender for Cloud and Azure Policy via Arc'},
+    {topic: 'Operations AI', status: 'Yes', machina: 'AI diagnostics, root cause and approvals, with a local LLM option', other: 'Azure Monitor, Defender for Cloud and Azure Policy via Arc'},
     {topic: 'Cost model', status: 'Yes', machina: 'Per-host subscription (see subscription model); no per-core cloud fee', other: 'Per physical core host fee plus Windows licensing; cloud-connected'},
   ],
   machinaWhen: [

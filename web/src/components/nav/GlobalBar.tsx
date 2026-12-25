@@ -8,7 +8,7 @@ import { useAuth } from '../../contexts/AuthContext'
 import { useAi } from '../../contexts/AiContext'
 import { useTheme } from '../../contexts/ThemeContext'
 import { usePlatformInfo } from '../../contexts/PlatformInfoContext'
-import { ASK_ZYRA_LABEL } from '../../config/aiBrand'
+import { ASK_AI_LABEL } from '../../config/aiBrand'
 import { useFleetDesktop } from '../../hooks/useFleetDesktop'
 import { usePlatformDesktopTier } from '../../hooks/usePlatformDesktopTier'
 import PlatformControlCenter from '../platform/PlatformControlCenter'
@@ -96,7 +96,7 @@ export default function GlobalBar({ onBurger, needsAttention = 0 }: { onBurger: 
 
   // Five entries in the bar. AI has its own button, and administration plus this host sit under Account.
   const barGroups = ['workloads', 'infra', 'cloud', 'secure', 'ops'].flatMap((id) => groups.filter((g) => g.id === id))
-  const aiGroup = groups.find((g) => g.id === 'zyra')
+  const aiGroup = groups.find((g) => g.id === 'ai')
   const account: MenubarProductGroup = {
     id: 'account',
     compact: 'Account',
@@ -107,8 +107,8 @@ export default function GlobalBar({ onBurger, needsAttention = 0 }: { onBurger: 
 
   const done = (run: () => void) => () => { setOpenGroup(null); run() }
   const actions: FlyoutAction[] =
-    openGroup === 'zyra'
-      ? [{ label: ASK_ZYRA_LABEL, run: done(openCopilot) }]
+    openGroup === 'ai'
+      ? [{ label: ASK_AI_LABEL, run: done(openCopilot) }]
       : openGroup === 'account'
         ? [
             { label: 'Platform guide…', run: done(() => dispatchOpenHelp('platform')) },
@@ -193,7 +193,7 @@ export default function GlobalBar({ onBurger, needsAttention = 0 }: { onBurger: 
               <Search size={17} />
             </button>
             <PlatformControlCenter />
-            <button type="button" ref={(el) => { triggerEls.current.zyra = el }} className="gnb-text-btn" aria-haspopup="true" aria-expanded={openGroup === 'zyra'} onClick={() => (aiGroup ? enter('zyra') : openCopilot())}>
+            <button type="button" ref={(el) => { triggerEls.current.ai = el }} className="gnb-text-btn" aria-haspopup="true" aria-expanded={openGroup === 'ai'} onClick={() => (aiGroup ? enter('ai') : openCopilot())}>
               <Sparkles size={15} aria-hidden />AI
             </button>
             <button type="button" className="gnb-text-btn" onClick={cycleTheme}>

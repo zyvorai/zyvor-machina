@@ -449,7 +449,7 @@ pub async fn append_firewall_edges(
             nodes.push(GraphNode {
                 kind: "firewall_target".into(),
                 id: ft_id.clone(),
-                name: format!("Zyra FW {hostname}"),
+                name: format!("AI FW {hostname}"),
                 state: Some("active".into()),
                 health_score: None,
             });

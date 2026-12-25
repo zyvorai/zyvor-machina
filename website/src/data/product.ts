@@ -14,12 +14,12 @@ export const SHOTS: Shot[] = [
   {src: '/machina-dashboard-dark.png', title: 'Overview', caption: 'Fleet status, live chips and a guided Get started checklist on the home page.', url: 'https://machina:5092/platform'},
   {src: '/machina-create-dark.png', title: 'Create a VM', caption: 'Install from media or clone a golden image, with a live summary rail.', url: 'https://machina:5092/create'},
   {src: '/machina-fleet-cloud-dark.png', title: 'Fleet Cloud', caption: 'Self-service instances, images, volumes, flavors and more, all native.', url: 'https://machina:5092/fleet-cloud'},
-  {src: '/machina-zyra-dark.png', title: 'Zyra AI', caption: 'Remediation hub, fleet intelligence, security graph and knowledge in one place.', url: 'https://machina:5092/platform/zyra'},
-  {src: '/machina-native-ebpf-dark.png', title: 'Native eBPF', caption: 'machina-bpfd datapath: flows, L7, DNS, captures and lease-gated enforcement.', url: 'https://machina:5092/platform/zyra/security/native-bpf'},
+  {src: '/machina-ai-dark.png', title: 'AI', caption: 'Remediation hub, fleet intelligence, security graph and knowledge in one place.', url: 'https://machina:5092/platform/ai'},
+  {src: '/machina-native-ebpf-dark.png', title: 'Native eBPF', caption: 'machina-bpfd datapath: flows, L7, DNS, captures and lease-gated enforcement.', url: 'https://machina:5092/platform/ai/security/native-bpf'},
   {src: '/machina-security-dark.png', title: 'Security Center', caption: 'Firewall, SOC, threat hunting, runtime enforcement and the eBPF sensor matrix.', url: 'https://machina:5092/platform/zeus/security'},
-  {src: '/zyra-change-review.jpg', title: 'Change review', caption: '"What happens if I approve?": risk, reach, reversibility and rollback on every pending Zyra action.', url: 'https://machina:5092/platform/zyra/approvals'},
-  {src: '/zyra-fleet-digest.jpg', title: 'Fleet digest', caption: 'What happened, what Zyra did and undid, and what needs a person, for the last day or week.', url: 'https://machina:5092/platform/zyra/approvals'},
-  {src: '/zyra-postmortem.jpg', title: 'Draft postmortem', caption: 'One click on an incident drafts a Markdown postmortem from its room and the actions in its window.', url: 'https://machina:5092/platform/zyra/incidents'},
+  {src: '/ai-change-review.jpg', title: 'Change review', caption: '"What happens if I approve?": risk, reach, reversibility and rollback on every pending AI action.', url: 'https://machina:5092/platform/ai/approvals'},
+  {src: '/ai-fleet-digest.jpg', title: 'Fleet digest', caption: 'What happened, what the AI did and undid, and what needs a person, for the last day or week.', url: 'https://machina:5092/platform/ai/approvals'},
+  {src: '/ai-postmortem.jpg', title: 'Draft postmortem', caption: 'One click on an incident drafts a Markdown postmortem from its room and the actions in its window.', url: 'https://machina:5092/platform/ai/incidents'},
 ];
 
 export type Feature = {
@@ -82,7 +82,7 @@ export const FEATURES: Feature[] = [
   },
   {
     eyebrow: 'Operate',
-    title: 'Zyra AI: an operator that asks first.',
+    title: 'AI: an operator that asks first.',
     body: 'Autonomous diagnostics, incident correlation, rightsizing and natural-language operations, with an approval queue in front of every change.',
     bullets: ['Human approval before actions', 'Verifies every fix, one-click undo', 'Bring your own LLM; keys encrypted at rest'],
     shot: SHOTS[3],
@@ -95,7 +95,7 @@ export const WHY = [
   {problem: 'VMware renewal quotes keep climbing.', answer: 'Open KVM/libvirt underneath, with HA failover, DRS and live migration on top.'},
   {problem: 'libvirt ops live in a pile of virsh scripts.', answer: 'One dashboard, a REST API, a CLI and a Terraform provider over the same model.'},
   {problem: 'Every console needs its own gateway.', answer: 'noVNC, SPICE, serial and SSH built into the daemon, with RBAC and audit.'},
-  {problem: 'On-call triages the same incidents at 3 a.m.', answer: 'Zyra AI diagnoses and proposes the fix, then waits for a human approval.'},
+  {problem: 'On-call triages the same incidents at 3 a.m.', answer: 'AI diagnoses and proposes the fix, then waits for a human approval.'},
   {problem: 'Network and storage live in other silos.', answer: 'Native eBPF does load balancing, CNI and isolation with leases that fail open; Atlas puts disks on Ceph, NFS or ZFS.'},
 ];
 
@@ -103,7 +103,7 @@ export type News = {title: string; body: string};
 
 export const WHATS_NEW: News[] = [
   {title: 'FluxVM day two (v0.3.2)', body: 'Same UI as libvirt: browser VNC, data disks, clone/rename, Secure Boot/TPM, snapshots and backups on FluxVM QEMU — plus a hands-on tutorial.'},
-  {title: 'Zyra decision tools', body: 'Change review, scheduled fleet digest, postmortem and a migration order advisor that uses the convergence oracle.'},
+  {title: 'AI decision tools', body: 'Change review, scheduled fleet digest, postmortem and a migration order advisor that uses the convergence oracle.'},
   {title: 'VPC forwarding and ACLs', body: 'Peering, internet-gateway and blackhole routes and stateless network ACLs are enforced on the hosts, over the WireGuard overlay between them.'},
   {title: 'Production profile', body: 'A strict, opt-in startup check, key rollover for JWT and master keys, audit retention and a mandatory eBPF datapath.'},
   {title: 'ARM64 packages', body: 'DEB, RPM and tar bundles for amd64 and arm64, built and tested on native runners.'},
@@ -113,5 +113,5 @@ export const WHATS_NEW: News[] = [
   {title: 'Boot Doctor', body: "A VM that won't boot is diagnosed and repaired offline through GuestKit, after a backup."},
   {title: 'VM quarantine', body: 'Isolate a suspect VM in the eBPF datapath under a lease that lapses on its own.'},
   {title: 'Just-in-time access', body: 'Open a VM for a set time, with two-person approval and automatic expiry.'},
-  {title: 'Zyra verify and undo', body: 'Every AI action is checked afterwards and can be rolled back in one click.'},
+  {title: 'AI verify and undo', body: 'Every AI action is checked afterwards and can be rolled back in one click.'},
 ];

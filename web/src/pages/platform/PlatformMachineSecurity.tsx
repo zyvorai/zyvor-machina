@@ -37,7 +37,7 @@ import {
 import { formatUserError } from '../../utils/apiError'
 import { useToastContext } from '../../contexts/ToastContext'
 import { useBreadcrumbName } from '../../contexts/BreadcrumbNameContext'
-import AskZyraButton from '../../components/ai/AskZyraButton'
+import AskAiButton from '../../components/ai/AskAiButton'
 import DetailTabs from '../../components/platform/DetailTabs'
 import { statusPillClasses, hubLinkClasses } from '../../utils/semanticColors'
 import EbpfActionMenu from '../../components/platform/EbpfActionMenu'
@@ -208,7 +208,7 @@ export default function PlatformMachineSecurity() {
           >
             Attack chain
           </button>
-          <AskZyraButton />
+          <AskAiButton />
         </div>
       }
       contentClassName="space-y-4"
@@ -287,7 +287,7 @@ export default function PlatformMachineSecurity() {
                     </button>
                   </div>
                 ))}
-                <Link to="/platform/zyra/security/enforcement" className={`text-xs inline-flex items-center gap-1 ${hubLinkClasses()}`}>
+                <Link to="/platform/ai/security/enforcement" className={`text-xs inline-flex items-center gap-1 ${hubLinkClasses()}`}>
                   <Shield className="w-3 h-3" /> Runtime enforcement workspace
                 </Link>
               </div>

@@ -16,12 +16,12 @@ const { tryLogin } = createApi(cfg);
 const log = createLogger(cfg.resultsDir, 'ui-graphx');
 
 const PATHS = [
-  '/platform/zyra',
-  '/platform/zyra/approvals',
-  '/platform/zyra/incidents',
+  '/platform/ai',
+  '/platform/ai/approvals',
+  '/platform/ai/incidents',
   '/platform/zeus/security',
-  '/platform/zyra/security/hunt',
-  '/platform/zyra/security/enforcement',
+  '/platform/ai/security/hunt',
+  '/platform/ai/security/enforcement',
   '/platform/zeus/security/firewall',
   '/platform/topology',
   '/platform/hosts/finder',

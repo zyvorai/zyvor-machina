@@ -44,7 +44,7 @@ pub async fn recall(pool: &DbPool, limit: i64) -> anyhow::Result<InfrastructureM
             } else {
                 format!("{title}: {summary}")
             },
-            actor: "zyra".into(),
+            actor: "ai".into(),
             lesson: "Structured incident from Infrastructure Memory.".into(),
         });
     }
@@ -92,7 +92,7 @@ pub async fn recall(pool: &DbPool, limit: i64) -> anyhow::Result<InfrastructureM
     let runbook_hints = vec![
         "Storage full → expand pool, prune snapshots, migrate VMs off hot host.".into(),
         "Network change → run Network Analysis reachability before closing incident.".into(),
-        "VM restart loop → Zyra SRE score + guest tools health.".into(),
+        "VM restart loop → AI SRE score + guest tools health.".into(),
     ];
 
     Ok(InfrastructureMemory {

@@ -636,7 +636,7 @@ html.dark .gnb-tasks {
   }
 }
 @media (max-width: 340px) {
-  /* 320px phones: Ask Zyra is reachable from the sheet and Spotlight. */
+  /* 320px phones: Ask AI is reachable from the sheet and Spotlight. */
   .gnb-icon-btn[aria-label^='Ask'] {
     display: none;
   }

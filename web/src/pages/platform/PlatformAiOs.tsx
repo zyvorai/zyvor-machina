@@ -17,7 +17,7 @@ import PageSkeleton from '../../components/PageSkeleton'
 import { usePlatformTabState } from '../../hooks/usePlatformTabState'
 import MachinaInfraGraphBrain from '../../components/ai/MachinaInfraGraphBrain'
 import MachinaInfrastructureMemory from '../../components/ai/MachinaInfrastructureMemory'
-import ZyraAutonomousRunPanel from '../../components/ai/ZyraAutonomousRunPanel'
+import AiAutonomousRunPanel from '../../components/ai/AiAutonomousRunPanel'
 import { formatUserError } from '../../utils/apiError'
 import { hubLinkClasses, statusToneClass } from '../../utils/semanticColors'
 import { getFleetLinuxHealth, type FleetLinuxHealthOverview } from '../../api/platform'
@@ -32,7 +32,7 @@ import {
   getFleetHeatmap,
   getFleetSummary,
   getFleetLocal,
-  getZyraSummary,
+  getAiSummary,
   getRemediateHub,
   getKnowledgeRunbook,
   simulateServiceImpact,
@@ -64,7 +64,7 @@ const ZEUS_TABS: Array<{ id: Tab; label: string }> = [
   { id: 'baremetal', label: 'Bare Metal' },
 ]
 
-export default function PlatformZyraOs() {
+export default function PlatformAiOs() {
   const toast = useToastContext()
   const [tier] = usePlatformDesktopTier()
   const [tab, setTab] = usePlatformTabState<Tab>(ZEUS_TABS.map((t) => t.id), { defaultTab: 'fleet' })
@@ -93,7 +93,7 @@ export default function PlatformZyraOs() {
   const [diagnosisSummary, setDiagnosisSummary] = useState<string | null>(null)
   const [serviceImpact, setServiceImpact] = useState<string | null>(null)
   const [powerSummary, setPowerSummary] = useState<string | null>(null)
-  const [zeusSummary, setZyraSummary] = useState<string | null>(null)
+  const [zeusSummary, setAiSummary] = useState<string | null>(null)
   const [hubSummary, setHubSummary] = useState<string | null>(null)
   const [hubItems, setHubItems] = useState<Array<{ id: string; source: string; label: string; review: string }>>([])
   const [runbookSummary, setRunbookSummary] = useState<string | null>(null)
@@ -198,7 +198,7 @@ export default function PlatformZyraOs() {
   }, [])
 
   useEffect(() => {
-    void getZyraSummary().then((z) => setZyraSummary(`${z.status} · ${z.highlights?.[0] ?? z.tagline}`)).catch(() => {})
+    void getAiSummary().then((z) => setAiSummary(`${z.status} · ${z.highlights?.[0] ?? z.tagline}`)).catch(() => {})
     void getRemediateHub().then((h) => {
       setHubSummary(h.summary)
       setHubItems((h.items ?? []).slice(0, 6))
@@ -404,7 +404,7 @@ export default function PlatformZyraOs() {
           )}
         </div>
       )}
-      {tab === 'fleet' && !tabContentLoading && <ZyraAutonomousRunPanel />}
+      {tab === 'fleet' && !tabContentLoading && <AiAutonomousRunPanel />}
 
       {tab === 'security' && !tabContentLoading && (
         <div className="space-y-4">

@@ -24,7 +24,7 @@ const PATHS = [
   '/platform/support',
   '/platform/recommendations',
   '/platform/observability',
-  '/platform/zyra/incidents',
+  '/platform/ai/incidents',
   '/platform/activity',
   '/platform/events',
   '/platform/upgrade',

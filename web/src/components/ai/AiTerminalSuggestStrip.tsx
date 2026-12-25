@@ -93,7 +93,7 @@ export default function AiTerminalSuggestStrip({
     >
       {error && <p className="text-sm text-red-400">{error}</p>}
       {!suggest && !busy && !error && (
-        <p className="text-sm text-[var(--text-muted)]">Load Zyra-suggested commands for this VM or SSH session.</p>
+        <p className="text-sm text-[var(--text-muted)]">Load AI-suggested commands for this VM or SSH session.</p>
       )}
       {body}
     </MacGlassPanel>

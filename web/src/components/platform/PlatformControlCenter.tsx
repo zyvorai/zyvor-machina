@@ -38,9 +38,9 @@ import {
   type PlatformHost,
   type PlatformTask,
 } from '../../api/platform'
-import { getZyraSummary } from '../../api/ai'
+import { getAiSummary } from '../../api/ai'
 import { getOperatorSecurePlan } from '../../api/zeusFirewall'
-import { ZYRA_ASSISTANT_NAME } from '../../config/aiBrand'
+import { AI_ASSISTANT_NAME } from '../../config/aiBrand'
 import { useAi } from '../../contexts/AiContext'
 import { useFleetDesktop } from '../../hooks/useFleetDesktop'
 import { useToastContext } from '../../contexts/ToastContext'
@@ -72,7 +72,7 @@ export default function PlatformControlCenter() {
   const [cluster, setCluster] = useState<ClusterSummary | null>(null)
   const [capacity, setCapacity] = useState<CapacityReport | null>(null)
   const [noticeAlerts, setNoticeAlerts] = useState(0)
-  const [zyra, setZyra] = useState<{ firewall_critical_hosts?: number; firewall_drift_hosts?: number; baremetal_critical_count?: number } | null>(null)
+  const [aiSummary, setAiSummary] = useState<{ firewall_critical_hosts?: number; firewall_drift_hosts?: number; baremetal_critical_count?: number } | null>(null)
   const [operatorSummary, setOperatorSummary] = useState<string | null>(null)
   const [segmentCount, setSegmentCount] = useState(0)
   const [storageTierCount, setStorageTierCount] = useState(0)
@@ -89,7 +89,7 @@ export default function PlatformControlCenter() {
         getClusterSummary(),
         getCapacityReport().catch(() => null),
         listNotifications(true).catch(() => []),
-        getZyraSummary().catch(() => null),
+        getAiSummary().catch(() => null),
         getOperatorSecurePlan().catch(() => null),
         getNetworkSegmentsOverview().catch(() => ({ segments: [] })),
         getStorageTiersOverview().catch(() => ({ tiers: [], summary: '' })),
@@ -104,7 +104,7 @@ export default function PlatformControlCenter() {
       setCluster(c)
       setCapacity(cap)
       setNoticeAlerts(countAlertNotices(alerts))
-      setZyra(zs)
+      setAiSummary(zs)
       setOperatorSummary(op?.summary ?? null)
       setSegmentCount(segs.segments?.length ?? 0)
       setStorageTierCount(storageTiers.tiers?.length ?? 0)
@@ -149,9 +149,9 @@ export default function PlatformControlCenter() {
   const memPct = capacity && capacity.memory_total_mib > 0
     ? Math.round((capacity.memory_used_mib / capacity.memory_total_mib) * 100)
     : null
-  const fwCritical = zyra?.firewall_critical_hosts ?? 0
-  const fwDrift = zyra?.firewall_drift_hosts ?? 0
-  const metalCritical = zyra?.baremetal_critical_count ?? 0
+  const fwCritical = aiSummary?.firewall_critical_hosts ?? 0
+  const fwDrift = aiSummary?.firewall_drift_hosts ?? 0
+  const metalCritical = aiSummary?.baremetal_critical_count ?? 0
   const showPower = tierAtLeast(tier, 'power')
   const hubTiles = hubTilesForTier(tier)
   const closePanel = () => setOpen(false)
@@ -292,7 +292,7 @@ export default function PlatformControlCenter() {
                 {showPower && (
                   <ModuleTile
                     icon={<Bot className="w-4 h-4 text-[var(--accent)]" />}
-                    label={ZYRA_ASSISTANT_NAME}
+                    label={AI_ASSISTANT_NAME}
                     value={mode === 'off' ? 'Off' : mode === 'autopilot' ? 'Autopilot' : 'Advisor'}
                     onClick={() => { openCopilot(); setOpen(false) }}
                   />

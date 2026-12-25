@@ -163,18 +163,18 @@ test('developer route renders in place at power tier', async ({ page }) => {
   await expect(page).toHaveURL(/\/platform\/developer/)
 })
 
-test('zyra fleet tab loads without JS crash', async ({ page }) => {
+test('ai fleet tab loads without JS crash', async ({ page }) => {
   // The earlier reported hang here was a misdiagnosis: this test used `/platform/zeus?tab=fleet`,
-  // which doesn't route anywhere (the Zeus OS AI hub is `/platform/zyra` — `/platform/zeus` is only
+  // which doesn't route anywhere (the Zeus OS AI hub is `/platform/ai` — `/platform/zeus` is only
   // a live prefix for `/platform/zeus/security*`), so it 404'd to PlatformNotFound, not the fleet
   // tab. On the *correct* URL the tab renders fine. Investigating did surface one real bug, fixed
-  // separately: PlatformZyraOs.tsx's loadFleet threw on a summary response with a non-numeric
+  // separately: PlatformAiOs.tsx's loadFleet threw on a summary response with a non-numeric
   // aggregate_monthly_usd (e.g. this mock's empty-array fallback for the unmocked endpoint),
   // silently swallowing the successfully-loaded heatmap/rebalance data behind a cryptic JS error.
   const errors: string[] = []
   page.on('pageerror', (err) => errors.push(err.message))
   await mockPlatformApi(page, { tier: 'power' })
-  await page.goto('/platform/zyra?tab=fleet')
+  await page.goto('/platform/ai?tab=fleet')
   await expect(page.getByRole('heading', { name: 'AI Assistant' })).toBeVisible({ timeout: 20_000 })
   await expect(page.getByText('Fleet Linux health')).toBeVisible({ timeout: 15_000 })
   expect(errors.filter((e) => !e.includes('ResizeObserver'))).toEqual([])

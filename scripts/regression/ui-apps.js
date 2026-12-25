@@ -24,8 +24,8 @@ const PATHS = [
   '/platform/fleet-snapshots',
   '/platform/network-canvas',
   '/platform/soc',
-  '/platform/zyra',
-  '/platform/zyra/approvals',
+  '/platform/ai',
+  '/platform/ai/approvals',
   '/platform/enterprise',
   '/platform/hosts',
 ];

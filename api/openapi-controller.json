@@ -858,9 +858,9 @@
         }
       }
     },
-    "/api/v1/ai/enterprise/zyra": {
+    "/api/v1/ai/enterprise": {
       "get": {
-        "summary": "GET /api/v1/ai/enterprise/zyra",
+        "summary": "GET /api/v1/ai/enterprise",
         "tags": [
           "ai"
         ],
@@ -3107,9 +3107,9 @@
         }
       }
     },
-    "/api/v1/ai/zyra/chat": {
+    "/api/v1/ai/chat": {
       "post": {
-        "summary": "POST /api/v1/ai/zyra/chat",
+        "summary": "POST /api/v1/ai/chat",
         "tags": [
           "ai"
         ],
@@ -3136,9 +3136,9 @@
         }
       }
     },
-    "/api/v1/ai/zyra/execute": {
+    "/api/v1/ai/execute": {
       "post": {
-        "summary": "POST /api/v1/ai/zyra/execute",
+        "summary": "POST /api/v1/ai/execute",
         "tags": [
           "ai"
         ],
@@ -3165,9 +3165,9 @@
         }
       }
     },
-    "/api/v1/ai/zyra/plan": {
+    "/api/v1/ai/plan": {
       "post": {
-        "summary": "POST /api/v1/ai/zyra/plan",
+        "summary": "POST /api/v1/ai/plan",
         "tags": [
           "ai"
         ],
@@ -3194,9 +3194,9 @@
         }
       }
     },
-    "/api/v1/ai/zyra/summary": {
+    "/api/v1/ai/summary": {
       "get": {
-        "summary": "GET /api/v1/ai/zyra/summary",
+        "summary": "GET /api/v1/ai/summary",
         "tags": [
           "ai"
         ],

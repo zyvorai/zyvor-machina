@@ -77,9 +77,9 @@ describe('one name per destination', () => {
   })
 
   it('does not apply a page label to a tab of that page', () => {
-    expect(navLabel('/platform/zyra?tab=fleet', 'Fleet AI')).toBe('Fleet AI')
-    expect(navLabel('/platform/zyra?tab=nothing', 'x')).toBe('x')
-    expect(navLabel('/platform/zyra', 'x')).toBe('AI Assistant')
+    expect(navLabel('/platform/ai?tab=fleet', 'Fleet AI')).toBe('Fleet AI')
+    expect(navLabel('/platform/ai?tab=nothing', 'x')).toBe('x')
+    expect(navLabel('/platform/ai', 'x')).toBe('AI Assistant')
   })
 })
 

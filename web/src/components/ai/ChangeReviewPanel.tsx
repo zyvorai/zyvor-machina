@@ -3,10 +3,10 @@
 
 import { useState } from 'react'
 import { ChevronDown, ChevronRight, ShieldQuestion } from 'lucide-react'
-import { getZyraChangeReview, type ZyraChangeReview } from '../../api/ai'
+import { getAiChangeReview, type AiChangeReview } from '../../api/ai'
 import { formatUserError } from '../../utils/apiError'
 
-const VERDICT: Record<ZyraChangeReview['verdict'], { label: string; cls: string }> = {
+const VERDICT: Record<AiChangeReview['verdict'], { label: string; cls: string }> = {
   approve: { label: 'Safe to approve', cls: 'text-emerald-500' },
   approve_with_care: { label: 'Approve with care', cls: 'text-amber-500' },
   hold: { label: 'Hold for review', cls: 'text-red-500' },
@@ -15,7 +15,7 @@ const VERDICT: Record<ZyraChangeReview['verdict'], { label: string; cls: string 
 /** "What happens if I approve?" — loaded on demand so the queue stays fast. */
 export default function ChangeReviewPanel({ actionId }: { actionId: string }) {
   const [open, setOpen] = useState(false)
-  const [review, setReview] = useState<ZyraChangeReview | null>(null)
+  const [review, setReview] = useState<AiChangeReview | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
 
@@ -26,7 +26,7 @@ export default function ChangeReviewPanel({ actionId }: { actionId: string }) {
       setLoading(true)
       setError(null)
       try {
-        setReview(await getZyraChangeReview(actionId))
+        setReview(await getAiChangeReview(actionId))
       } catch (e: unknown) {
         setError(formatUserError(e))
       } finally {

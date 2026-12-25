@@ -11,7 +11,7 @@ use uuid::Uuid;
 
 use crate::api::ApiError;
 use crate::auth::{require_operator, AuthUser};
-use crate::engine::ai::actions::{create_action, CreateActionBody, ZyraActionRow};
+use crate::engine::ai::actions::{create_action, CreateActionBody, AiActionRow};
 use crate::engine::{consolidation, rightsizing};
 use crate::state::AppState;
 
@@ -49,7 +49,7 @@ pub async fn propose_resize(
     State(state): State<AppState>,
     Extension(actor): Extension<AuthUser>,
     Json(body): Json<ResizeBody>,
-) -> Result<Json<ZyraActionRow>, ApiError> {
+) -> Result<Json<AiActionRow>, ApiError> {
     require_operator(&actor)?;
     crate::project_rbac::require_change(&state, &actor, body.vm_id).await?;
     let (vcpus, memory_mib, why) = match (body.vcpus, body.memory_mib) {
@@ -126,7 +126,7 @@ pub async fn consolidation(
 pub async fn propose_consolidation(
     State(state): State<AppState>,
     Extension(actor): Extension<AuthUser>,
-) -> Result<Json<ZyraActionRow>, ApiError> {
+) -> Result<Json<AiActionRow>, ApiError> {
     require_operator(&actor)?;
     let plan = consolidation::current(&state.pool)
         .await

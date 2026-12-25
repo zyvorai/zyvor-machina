@@ -3,7 +3,7 @@
 
 import { useState } from 'react'
 import { Loader2, Sparkles, Wrench } from 'lucide-react'
-import { AgentStreamUnsupported, runZyraAgent, streamZyraAgent, type ZyraAgentRun, type ZyraAgentStep } from '../../api/ai'
+import { AgentStreamUnsupported, runAiAgent, streamAiAgent, type AiAgentRun, type AiAgentStep } from '../../api/ai'
 import { formatUserError } from '../../utils/apiError'
 
 const SUGGESTIONS = [
@@ -26,12 +26,12 @@ const TOOL_LABELS: Record<string, string> = {
  * Ask AI in plain words. It looks at the real fleet and can queue proposals — it never changes anything
  * itself; every proposal waits in the approvals queue for a human.
  */
-export default function ZyraAgentPanel({ onProposed }: { onProposed?: () => void }) {
+export default function AiAgentPanel({ onProposed }: { onProposed?: () => void }) {
   const [prompt, setPrompt] = useState('')
   const [busy, setBusy] = useState(false)
-  const [run, setRun] = useState<ZyraAgentRun | null>(null)
+  const [run, setRun] = useState<AiAgentRun | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const [live, setLive] = useState<ZyraAgentStep[]>([])
+  const [live, setLive] = useState<AiAgentStep[]>([])
 
   const go = async (text: string) => {
     const q = text.trim()
@@ -41,12 +41,12 @@ export default function ZyraAgentPanel({ onProposed }: { onProposed?: () => void
     setRun(null)
     setLive([])
     try {
-      let r: ZyraAgentRun
+      let r: AiAgentRun
       try {
-        r = await streamZyraAgent(q, (st) => setLive((prev) => [...prev, st]))
+        r = await streamAiAgent(q, (st) => setLive((prev) => [...prev, st]))
       } catch (e) {
         if (!(e instanceof AgentStreamUnsupported)) throw e
-        r = await runZyraAgent(q) // older controller: no live steps, same answer
+        r = await runAiAgent(q) // older controller: no live steps, same answer
       }
       setRun(r)
       if (r.proposed_action_ids.length > 0) onProposed?.()
@@ -58,7 +58,7 @@ export default function ZyraAgentPanel({ onProposed }: { onProposed?: () => void
   }
 
   return (
-    <section className="rounded-2xl border border-[color-mix(in_srgb,#0a84ff_30%,transparent)] bg-[linear-gradient(135deg,color-mix(in_srgb,#0a84ff_7%,transparent),color-mix(in_srgb,#bf5af2_5%,transparent))] p-4" data-testid="zyra-agent-panel">
+    <section className="rounded-2xl border border-[color-mix(in_srgb,#0a84ff_30%,transparent)] bg-[linear-gradient(135deg,color-mix(in_srgb,#0a84ff_7%,transparent),color-mix(in_srgb,#bf5af2_5%,transparent))] p-4" data-testid="ai-agent-panel">
       <p className="flex items-center gap-2 font-medium text-[var(--text-primary)]"><Sparkles className="h-4 w-4 text-[#0a84ff]" /> Ask AI to take care of something</p>
       <p className="mt-1 text-xs text-[var(--text-secondary)]">AI looks at your real machines and hosts, then queues what it recommends below. It never changes anything on its own.</p>
 
@@ -80,7 +80,7 @@ export default function ZyraAgentPanel({ onProposed }: { onProposed?: () => void
       </div>
 
       {busy ? (
-        <div className="mt-3 space-y-1" data-testid="zyra-agent-live" aria-live="polite">
+        <div className="mt-3 space-y-1" data-testid="ai-agent-live" aria-live="polite">
           <p className="flex items-center gap-2 text-sm text-[var(--text-secondary)]"><Loader2 className="h-4 w-4 animate-spin" /> {live.length === 0 ? 'Looking at your fleet…' : 'Working on it…'}</p>
           {live.filter((s) => s.kind === 'tool_call').map((s, i) => (
             <p key={i} className="flex items-start gap-1.5 pl-6 text-xs text-[var(--text-muted)]"><Wrench className="mt-0.5 h-3 w-3 shrink-0" aria-hidden /> {TOOL_LABELS[s.tool ?? ''] ?? s.tool}</p>
@@ -90,7 +90,7 @@ export default function ZyraAgentPanel({ onProposed }: { onProposed?: () => void
       {error ? <p className="mt-3 text-xs text-red-500" role="alert">{error}</p> : null}
 
       {run ? (
-        <div className="mt-3 space-y-3" data-testid="zyra-agent-result">
+        <div className="mt-3 space-y-3" data-testid="ai-agent-result">
           <p className="whitespace-pre-wrap text-sm text-[var(--text-primary)]">{run.answer}</p>
           {run.proposed_action_ids.length > 0 ? (
             <p className="text-xs text-emerald-600">{run.proposed_action_ids.length} proposal{run.proposed_action_ids.length === 1 ? '' : 's'} added to the queue below — review and approve what you agree with.</p>

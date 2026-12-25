@@ -5,7 +5,7 @@ use serde::Serialize;
 use crate::db::DbPool;
 
 #[derive(Debug, Serialize)]
-pub struct ZyraOsSummary {
+pub struct AiOsSummary {
     pub status: String,
     pub tagline: String,
     pub hosts_online: i64,
@@ -22,7 +22,7 @@ pub struct ZyraOsSummary {
     pub highlights: Vec<String>,
 }
 
-pub async fn summarize(pool: &DbPool) -> anyhow::Result<ZyraOsSummary> {
+pub async fn summarize(pool: &DbPool) -> anyhow::Result<AiOsSummary> {
     let hosts_online: i64 = crate::db::query_scalar("SELECT COUNT(*) FROM hosts WHERE state = 'online'")
         .fetch_one(pool)
         .await?;
@@ -124,9 +124,9 @@ pub async fn summarize(pool: &DbPool) -> anyhow::Result<ZyraOsSummary> {
         highlights.push("Autonomous datacenter operating within guardrails.".into());
     }
 
-    Ok(ZyraOsSummary {
+    Ok(AiOsSummary {
         status: status.into(),
-        tagline: "Zyra Assistant for your infrastructure".into(),
+        tagline: "AI Assistant for your infrastructure".into(),
         hosts_online,
         vm_count,
         monthly_cost_usd: cost.estimated_monthly_usd,

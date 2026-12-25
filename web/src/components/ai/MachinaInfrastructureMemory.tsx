@@ -112,7 +112,7 @@ export default function MachinaInfrastructureMemory() {
             <li className="text-[var(--text-muted)]">No incidents in memory yet — POST RCA analysis to persist.</li>
           )}
         </ul>
-        <Link to="/platform/zyra/incidents" className={`text-xs mt-3 inline-block ${hubLinkClasses()}`}>
+        <Link to="/platform/ai/incidents" className={`text-xs mt-3 inline-block ${hubLinkClasses()}`}>
           Open Incidents →
         </Link>
       </MacGlassPanel>

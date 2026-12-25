@@ -32,7 +32,7 @@ const PATHS = [
   '/platform/notifications',
   '/platform/zeus/security/compliance',
   '/platform/zeus/security/connectivity',
-  '/platform/zyra/security/hunt',
+  '/platform/ai/security/hunt',
   '/host-ssh',
   '/ssh',
 ];

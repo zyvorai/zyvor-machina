@@ -40,7 +40,7 @@ export const ZEUS_OS_HELP: ProductHelpMeta = {
   name: 'AI',
   tagline: 'The enterprise virtualization operating system',
   version: '1.0',
-  productUrl: 'https://zyvor.dev/zyra',
+  productUrl: 'https://zyvor.dev/machina',
 };
 
 export const ZYVOR_PLATFORM_HELP: ProductHelpMeta = {

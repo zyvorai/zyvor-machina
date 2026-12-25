@@ -251,7 +251,7 @@
       "surface": "page"
     },
     {
-      "path": "/api/v1/ai/enterprise/zyra",
+      "path": "/api/v1/ai/enterprise",
       "methods": [
         "GET"
       ],
@@ -891,7 +891,7 @@
       "surface": "console"
     },
     {
-      "path": "/api/v1/ai/zyra/chat",
+      "path": "/api/v1/ai/chat",
       "methods": [
         "POST"
       ],
@@ -899,7 +899,7 @@
       "surface": "page"
     },
     {
-      "path": "/api/v1/ai/zyra/execute",
+      "path": "/api/v1/ai/execute",
       "methods": [
         "POST"
       ],
@@ -907,7 +907,7 @@
       "surface": "page"
     },
     {
-      "path": "/api/v1/ai/zyra/plan",
+      "path": "/api/v1/ai/plan",
       "methods": [
         "POST"
       ],
@@ -915,7 +915,7 @@
       "surface": "page"
     },
     {
-      "path": "/api/v1/ai/zyra/summary",
+      "path": "/api/v1/ai/summary",
       "methods": [
         "GET"
       ],

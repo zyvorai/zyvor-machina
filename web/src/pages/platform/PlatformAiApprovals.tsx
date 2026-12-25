@@ -7,48 +7,48 @@ import ConfirmDialog from '../../components/ConfirmDialog'
 import PlatformPageChrome, { PlatformRefreshButton } from '../../components/platform/PlatformPageChrome'
 import PlatformEmptyState from '../../components/platform/PlatformEmptyState'
 import { MacGlassPanel } from '../../components/platform/mac/PlatformMacUi'
-import ZyraInsightCard from '../../components/ai/ZyraInsightCard'
-import ZyraAgentPanel from '../../components/ai/ZyraAgentPanel'
-import ZyraTrustLadder from '../../components/ai/ZyraTrustLadder'
+import AiInsightCard from '../../components/ai/AiInsightCard'
+import AiAgentPanel from '../../components/ai/AiAgentPanel'
+import AiTrustLadder from '../../components/ai/AiTrustLadder'
 import FleetDigestPanel from '../../components/ai/FleetDigestPanel'
 import ChangeReviewPanel from '../../components/ai/ChangeReviewPanel'
 import {
-  executeZyraAction,
-  getZyraApprovalHub,
-  listZyraActionHistory,
-  rejectZyraAction,
-  undoZyraAction,
-  verifyZyraAction,
-  type ZyraActionHistoryRow,
-  type ZyraActionRow,
+  executeAiAction,
+  getAiApprovalHub,
+  listAiActionHistory,
+  rejectAiAction,
+  undoAiAction,
+  verifyAiAction,
+  type AiActionHistoryRow,
+  type AiActionRow,
 } from '../../api/ai'
 import { useToastContext } from '../../contexts/ToastContext'
 import { formatUserError } from '../../utils/apiError'
 
-export default function PlatformZyraApprovals() {
+export default function PlatformAiApprovals() {
   const toast = useToastContext()
-  const [actions, setActions] = useState<ZyraActionRow[]>([])
+  const [actions, setActions] = useState<AiActionRow[]>([])
   const [totalPending, setTotalPending] = useState(0)
   const [firewallPending, setFirewallPending] = useState(0)
   const [busy, setBusy] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [rejectTargetId, setRejectTargetId] = useState<string | null>(null)
-  const [confirmExecute, setConfirmExecute] = useState<ZyraActionRow | null>(null)
-  const [history, setHistory] = useState<ZyraActionHistoryRow[]>([])
-  const [undoTarget, setUndoTarget] = useState<ZyraActionHistoryRow | null>(null)
+  const [confirmExecute, setConfirmExecute] = useState<AiActionRow | null>(null)
+  const [history, setHistory] = useState<AiActionHistoryRow[]>([])
+  const [undoTarget, setUndoTarget] = useState<AiActionHistoryRow | null>(null)
 
   // `quiet` refreshes in place (no full-page spinner) so panels with local state keep what they show.
   const load = useCallback(async (quiet = false) => {
     if (!quiet) setLoading(true)
     setError(null)
     try {
-      const hub = await getZyraApprovalHub()
-      setActions(hub.zyra_actions ?? [])
+      const hub = await getAiApprovalHub()
+      setActions(hub.ai_actions ?? [])
       setTotalPending(hub.total_pending)
       setFirewallPending(hub.firewall_pending)
       // History is a nice-to-have: an older controller without the route must not break the queue.
-      setHistory(await listZyraActionHistory().catch(() => []))
+      setHistory(await listAiActionHistory().catch(() => []))
     } catch (e: unknown) {
       setError(formatUserError(e))
       setActions([])
@@ -64,7 +64,7 @@ export default function PlatformZyraApprovals() {
   const execute = async (id: string) => {
     setBusy(id)
     try {
-      const r = await executeZyraAction(id)
+      const r = await executeAiAction(id)
       toast.success(String(r.message ?? 'Executed'))
       await load()
     } catch (e: unknown) {
@@ -78,7 +78,7 @@ export default function PlatformZyraApprovals() {
     setRejectTargetId(null)
     setBusy(id)
     try {
-      await rejectZyraAction(id)
+      await rejectAiAction(id)
       toast.success('Action rejected')
       await load()
     } catch (e: unknown) {
@@ -91,7 +91,7 @@ export default function PlatformZyraApprovals() {
   const verify = async (id: string) => {
     setBusy(id)
     try {
-      const r = await verifyZyraAction(id)
+      const r = await verifyAiAction(id)
       toast.success(r.detail || `Check: ${r.status}`)
       await load()
     } catch (e: unknown) {
@@ -105,7 +105,7 @@ export default function PlatformZyraApprovals() {
     setUndoTarget(null)
     setBusy(id)
     try {
-      const r = await undoZyraAction(id)
+      const r = await undoAiAction(id)
       toast.success(r.message ?? 'Undone')
       await load()
     } catch (e: unknown) {
@@ -126,7 +126,7 @@ export default function PlatformZyraApprovals() {
       actions={<PlatformRefreshButton onClick={() => void load()} />}
       contentClassName="space-y-4"
     >
-      <ZyraAgentPanel onProposed={() => void load(true)} />
+      <AiAgentPanel onProposed={() => void load(true)} />
 
       <MacGlassPanel
         title="Pending queue"
@@ -141,7 +141,7 @@ export default function PlatformZyraApprovals() {
         <div className="space-y-2">
           {actions.map((a) => (
             <div key={a.id}>
-              <ZyraInsightCard
+              <AiInsightCard
                 title={a.label}
                 detail={`${a.review} · Risk: ${a.risk} · ${a.source}`}
                 onApprove={busy === a.id ? undefined : () => setConfirmExecute(a)}
@@ -155,11 +155,11 @@ export default function PlatformZyraApprovals() {
 
       <FleetDigestPanel />
 
-      <ZyraTrustLadder />
+      <AiTrustLadder />
 
       {history.length > 0 && (
         <MacGlassPanel title="Recent actions" subtitle="What AI and your team executed — check it worked, or undo it when it is reversible">
-          <ul className="divide-y divide-[var(--apple-hairline)]" data-testid="zyra-action-history">
+          <ul className="divide-y divide-[var(--apple-hairline)]" data-testid="ai-action-history">
             {history.map((h) => {
               const v = h.verify?.status
               return (
