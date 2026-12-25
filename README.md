@@ -10,6 +10,8 @@
 
 </div>
 
+**One command to a private cloud on the Linux box you already have.**
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/ux/machina-dashboard-dark.png">
   <img alt="Machina overview page with sample data: one card per host, with CPU, memory and its VMs." src="assets/ux/machina-dashboard.png">
@@ -40,18 +42,67 @@ fleet are covered in the [install guide](docs/install.md).
 
 ## What you get
 
-| Feature | What it does |
-|---|---|
-| **Virtual machines** | Create, clone, snapshot, back up and migrate, with VNC, SPICE, serial and SSH consoles in the browser. [Tutorial](docs/tutorial.md) |
-| **A fleet** | A controller and an agent per host, with high availability, scheduling and live migration. |
-| **Fleet Cloud** | Instances, volumes, networks, security groups, load balancers and an EC2-compatible API served by the controller. |
-| **Networking and security** | An eBPF datapath (`machina-bpfd`) and VM network policy. |
-| **AI assistant** | Proposes operational changes and waits for approval before making them. |
-| **API and CLI** | A REST API with generated OpenAPI documents, and `machinactl`; `./machinactl help` lists every command. [API](docs/api.md) |
+<table>
+<tr>
+<td width="33%" valign="top">
+
+**Virtual machines**
+
+Create, clone, snapshot, back up and migrate, with VNC, SPICE, serial and SSH consoles in the browser. [Tutorial](docs/tutorial.md)
+
+</td>
+<td width="33%" valign="top">
+
+**A fleet**
+
+A controller and an agent per host, with high availability, scheduling and live migration.
+
+</td>
+<td width="33%" valign="top">
+
+**Fleet Cloud**
+
+Instances, volumes, networks, security groups, load balancers and an EC2-compatible API served by the controller.
+
+</td>
+</tr>
+<tr>
+<td width="33%" valign="top">
+
+**Networking and security**
+
+An eBPF datapath (`machina-bpfd`) and VM network policy.
+
+</td>
+<td width="33%" valign="top">
+
+**AI assistant**
+
+Proposes operational changes and waits for approval before making them.
+
+</td>
+<td width="33%" valign="top">
+
+**API and CLI**
+
+A REST API with generated OpenAPI documents, and `machinactl`; `./machinactl help` lists every command. [API](docs/api.md)
+
+</td>
+</tr>
+</table>
 
 <a id="components"></a>
 
 ## How it works
+
+```mermaid
+flowchart LR
+  U([Web console · REST API · machinactl]) --> D[machina-daemon :5092<br/>single host]
+  U --> C[machina-controller :5093<br/>fleet, HA, scheduling]
+  C -- gRPC --> A[machina-agent<br/>one per host]
+  D --> K[libvirt + KVM]
+  A --> K
+```
 
 | Component | Port | Role |
 |---|---|---|
