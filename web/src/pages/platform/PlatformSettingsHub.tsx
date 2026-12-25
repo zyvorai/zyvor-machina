@@ -259,6 +259,8 @@ export default function PlatformSettingsHub() {
     <PlatformPageChrome
       eyebrow="Platform"
       title="Settings"
+      className="apple-page--hero hub-page settings-page"
+      subtitle={<span className="text-[var(--text-muted)]">Appearance, access, security and integrations for this platform.</span>}
       icon={<Settings className="w-6 h-6 text-[var(--text-muted)]" />}
       contentClassName="space-y-0"
     >

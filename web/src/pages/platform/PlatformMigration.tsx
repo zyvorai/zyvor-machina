@@ -81,7 +81,8 @@ export default function PlatformMigration() {
       eyebrow="Platform"
       title="Migration Radar"
       icon={<ArrowRightLeft className="w-6 h-6 text-[var(--text-muted)]" />}
-      className="w-full max-w-none"
+      className="apple-page--hero hub-page"
+      subtitle={<span className="text-[var(--text-muted)]">Bring virtual machines in from other platforms, and plan how to move them.</span>}
       contentClassName="space-y-4"
     >
       <DetailTabs primary={MIGRATION_TABS} active={tab} onChange={setTab} />
@@ -153,11 +154,11 @@ export default function PlatformMigration() {
       {tab === 'radar' && (
       <>
       {guestkit && gkStatus && (
-        <div className="rounded-xl border border-[var(--apple-hairline)] bg-orange-500/10 p-4 text-sm text-orange-800 space-y-2">
+        <div className="rounded-2xl border bg-[var(--apple-surface)] p-7 text-sm text-[var(--text-primary)] space-y-3">
           <p>GuestKit {gkStatus.library_version ?? 'linked'} — {gkStatus.summary}</p>
           <div className="flex flex-wrap gap-2 items-end">
             <label className="block flex-1 min-w-[14rem]">
-              <span className="text-xs text-orange-700/70">Offline disk path (qcow2/vmdk)</span>
+              <span className="text-xs text-[var(--text-muted)]">Offline disk path (qcow2/vmdk)</span>
               <input className="input text-sm mt-1 w-full" placeholder="/var/lib/libvirt/images/vm.qcow2" value={diskPath} onChange={(e) => setDiskPath(e.target.value)} />
             </label>
             <button
@@ -176,27 +177,27 @@ export default function PlatformMigration() {
               GuestKit doctor
             </button>
           </div>
-          {gkSummary && <p className="text-xs text-orange-700/80">{gkSummary}</p>}
+          {gkSummary && <p className="text-xs text-[var(--text-muted)]">{gkSummary}</p>}
         </div>
       )}
 
       <section>
-        <h2 className="text-sm font-semibold text-[var(--text-secondary)] mb-3">Where is your VM coming from?</h2>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <h2 className="hub-heading mb-4 text-center">Where is your VM coming from?</h2>
+        <div className="grid gap-5 sm:grid-cols-3">
           {SOURCES.map((s) => (
             <button
               key={s.id}
               type="button"
               onClick={() => navigate('/import')}
-              className="text-left p-4 rounded-2xl border border-white/[0.08] bg-[var(--apple-surface)] hover:border-white/14 hover:bg-[var(--apple-surface)]/70 transition"
+              className="text-left p-7 rounded-2xl border bg-[var(--apple-surface)] hover:bg-[var(--surface-hover)] transition"
             >
-              <p className="font-semibold text-[var(--text-primary)]">{s.label}</p>
-              <p className="text-xs text-[var(--text-muted)] mt-1">{s.desc}</p>
+              <p className="text-lg font-semibold text-[var(--text-primary)]">{s.label}</p>
+              <p className="text-sm text-[var(--text-muted)] mt-2">{s.desc}</p>
             </button>
           ))}
         </div>
         {!guestkit && (
-          <p className="mt-3 text-xs text-[var(--text-muted)]">
+          <p className="mt-4 text-center text-sm text-[var(--text-muted)]">
             GuestKit is not enabled. Use OVF/OVA or cloud image import, or enable GuestKit under{' '}
             <Link to={INTEGRATIONS_ROUTE} className={hubLinkClasses()}>Integrations</Link>.
           </p>
