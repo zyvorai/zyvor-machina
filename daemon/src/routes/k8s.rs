@@ -4295,6 +4295,11 @@ pub fn k8s_routes() -> Router<LibvirtManager> {
             post(super::kubevirt_ops::kubevirt_vm_action),
         )
         .route(
+            "/k8s/kubevirt/virtualmachines/{namespace}/{name}/hardware",
+            get(super::kubevirt_hotplug::kubevirt_vm_hardware)
+                .post(super::kubevirt_hotplug::kubevirt_vm_hardware_change),
+        )
+        .route(
             "/k8s/kubevirt/virtualmachines/{namespace}/{name}/guest",
             get(super::kubevirt_ops::kubevirt_vm_guest),
         )
