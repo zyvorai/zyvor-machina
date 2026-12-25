@@ -22,15 +22,15 @@ let HID = process.env.MACHINA_HOST_ID || process.env.MACHINA_PLATFORM_HOST_ID ||
 
 const PATHS = [
   '/platform/zeus/security',
-  '/platform/zyra/security/hunt',
-  '/platform/zyra/security/enforcement',
-  `/platform/zyra/machines/${HID}`,
+  '/platform/ai/security/hunt',
+  '/platform/ai/security/enforcement',
+  `/platform/ai/machines/${HID}`,
   '/platform/zeus/security/k8s',
   '/platform/zeus/security/cloud',
   '/platform/zeus/security/connectivity',
   '/platform/zeus/security/firewall',
-  '/platform/zyra/configure',
-  '/platform/zyra/approvals',
+  '/platform/ai/configure',
+  '/platform/ai/approvals',
 ];
 
 async function loadPath(cdp, path) {

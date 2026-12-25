@@ -17,7 +17,7 @@ const NEW: Feature[] = [
   {
     name: 'Change Review',
     tag: 'New',
-    text: 'Before you approve anything, ask "what happens if I do?". Zyra shows the machines, hosts and application groups in reach, whether it can be undone, and a plain verdict.',
+    text: 'Before you approve anything, ask "what happens if I do?". The AI shows the machines, hosts and application groups in reach, whether it can be undone, and a plain verdict.',
     how: 'GET /api/v1/ai/actions/{id}/review',
     doc: 'https://github.com/zyvorai/zyvor-machina/blob/main/docs/README.md',
   },
@@ -31,7 +31,7 @@ const NEW: Feature[] = [
   {
     name: 'Fleet Digest',
     tag: 'New',
-    text: 'A briefing for the last day or week: what is down, what needs a person, what Zyra did, what it undid, and where the budget stands. Same text with or without an LLM.',
+    text: 'A briefing for the last day or week: what is down, what needs a person, what the AI did, what it undid, and where the budget stands. Same text with or without an LLM.',
     how: 'GET /api/v1/ai/digest?hours=24',
     doc: 'https://github.com/zyvorai/zyvor-machina/blob/main/docs/README.md',
   },
@@ -45,17 +45,17 @@ const NEW: Feature[] = [
 ];
 
 const EXISTING: Feature[] = [
-  {name: 'Incidents', tag: 'Ships', text: 'Correlates failures into one incident with a timeline and runbook steps.', how: '/platform/zyra/incidents', doc: 'https://github.com/zyvorai/zyvor-machina/blob/main/docs/README.md'},
+  {name: 'Incidents', tag: 'Ships', text: 'Correlates failures into one incident with a timeline and runbook steps.', how: '/platform/ai/incidents', doc: 'https://github.com/zyvorai/zyvor-machina/blob/main/docs/README.md'},
   {name: 'Black Box root cause', tag: 'Ships', text: 'Freezes a per-VM flight recording on a trigger and ranks likely causes with evidence.', how: '/api/v1/ai/incidents/blackbox', doc: 'https://github.com/zyvorai/zyvor-machina/blob/main/docs/README.md'},
   {name: 'Performance autopilot', tag: 'Ships', text: 'One ranked, evidence-backed optimisation plan per VM.', how: '/api/v1/ai/performance-autopilot', doc: 'https://github.com/zyvorai/zyvor-machina/blob/main/docs/README.md'},
-  {name: 'Verify and undo', tag: 'Ships', text: 'Every executed action is checked afterwards and, when the reverse is exact, undone in one click.', how: '/platform/zyra/approvals', doc: 'https://github.com/zyvorai/zyvor-machina/blob/main/docs/README.md'},
+  {name: 'Verify and undo', tag: 'Ships', text: 'Every executed action is checked afterwards and, when the reverse is exact, undone in one click.', how: '/platform/ai/approvals', doc: 'https://github.com/zyvorai/zyvor-machina/blob/main/docs/README.md'},
 ];
 
 const STEPS = [
-  {n: '1', t: 'Detect', d: 'Zyra correlates events and proposes a fix.'},
+  {n: '1', t: 'Detect', d: 'The AI correlates events and proposes a fix.'},
   {n: '2', t: 'Review', d: 'See the blast radius and the rollback first.'},
   {n: '3', t: 'Approve', d: 'A person decides. Risky classes can never go automatic.'},
-  {n: '4', t: 'Verify', d: 'Zyra checks the result and offers undo.'},
+  {n: '4', t: 'Verify', d: 'The AI checks the result and offers undo.'},
 ];
 
 function Card({f}: {f: Feature}): ReactNode {
@@ -73,16 +73,16 @@ function Card({f}: {f: Feature}): ReactNode {
 export default function AiPage(): ReactNode {
   return (
     <Layout
-      title="Zyra AI"
+      title="AI"
       description="AI operations that ask before they act: change review, postmortems, fleet digests and migration planning for your own KVM fleet.">
       <header className={styles.hero}>
         <div className="container">
-          <div className="mx-eyebrow">Zyra AI</div>
+          <div className="mx-eyebrow">AI</div>
           <Heading as="h1" className={styles.title}>
             An operator that <span className="mx-gradient">asks first</span>.
           </Heading>
           <p className={styles.lede}>
-            Zyra finds the problem, shows you what approving would do, waits for a person, then checks its own work.
+            The AI finds the problem, shows you what approving would do, waits for a person, then checks its own work.
             Bring your own model, or run the keyless local one. Nothing leaves your hosts unless you point it somewhere.
           </p>
           <div className={styles.ctas}>
@@ -94,7 +94,7 @@ export default function AiPage(): ReactNode {
 
       <main className="container mx-section">
         <Reveal>
-          <ol className={styles.flow} aria-label="How an action moves through Zyra">
+          <ol className={styles.flow} aria-label="How an action moves through the AI assistant">
             {STEPS.map((s, i) => (
               <li key={s.n} className={styles.step} style={{animationDelay: `${i * 0.35}s`}}>
                 <span className={styles.num}>{s.n}</span>
@@ -120,9 +120,9 @@ export default function AiPage(): ReactNode {
         <Reveal>
           <div className={styles.shot}>
             <BrowserFrame
-              src="/zyra-change-review.jpg"
+              src="/ai-change-review.jpg"
               alt="Approval queue with the expanded 'What happens if I approve?' review: a safe low-risk start and a held, irreversible delete"
-              url="https://machina:5092/platform/zyra/approvals"
+              url="https://machina:5092/platform/ai/approvals"
             />
           </div>
         </Reveal>
@@ -130,16 +130,16 @@ export default function AiPage(): ReactNode {
         <div className={styles.shots2}>
           <Reveal>
             <BrowserFrame
-              src="/zyra-fleet-digest.jpg"
-              alt="Fleet digest: hosts not online, open incidents, pending approvals and what Zyra did"
-              url="https://machina:5092/platform/zyra/approvals"
+              src="/ai-fleet-digest.jpg"
+              alt="Fleet digest: hosts not online, open incidents, pending approvals and what the AI did"
+              url="https://machina:5092/platform/ai/approvals"
             />
           </Reveal>
           <Reveal delay={80}>
             <BrowserFrame
-              src="/zyra-postmortem.jpg"
+              src="/ai-postmortem.jpg"
               alt="The Incidents page with a Draft postmortem button on an open incident"
-              url="https://machina:5092/platform/zyra/incidents"
+              url="https://machina:5092/platform/ai/incidents"
             />
           </Reveal>
         </div>

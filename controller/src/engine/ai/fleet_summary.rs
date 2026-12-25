@@ -17,7 +17,7 @@ pub struct FleetClusterSlice {
 }
 
 #[derive(Debug, Serialize)]
-pub struct FleetZyraSummary {
+pub struct FleetAiSummary {
     pub clusters: Vec<FleetClusterSlice>,
     pub aggregate_monthly_usd: f64,
     pub aggregate_vm_count: i64,
@@ -25,7 +25,7 @@ pub struct FleetZyraSummary {
     pub reachable_peers: usize,
 }
 
-pub async fn summarize(pool: &DbPool) -> anyhow::Result<FleetZyraSummary> {
+pub async fn summarize(pool: &DbPool) -> anyhow::Result<FleetAiSummary> {
     let mut clusters = vec![local_slice(pool).await?];
     let peer_urls = super::settings::get_fleet_peer_urls(pool).await?;
     let mut reachable_peers = 0usize;
@@ -41,7 +41,7 @@ pub async fn summarize(pool: &DbPool) -> anyhow::Result<FleetZyraSummary> {
     let aggregate_monthly_usd = clusters.iter().map(|c| c.estimated_monthly_usd).sum();
     let aggregate_vm_count = clusters.iter().map(|c| c.vm_count).sum();
 
-    Ok(FleetZyraSummary {
+    Ok(FleetAiSummary {
         peer_count: peer_urls.len(),
         reachable_peers,
         aggregate_monthly_usd,

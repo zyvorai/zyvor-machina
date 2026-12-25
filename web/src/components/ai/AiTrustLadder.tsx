@@ -3,7 +3,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { ShieldCheck } from 'lucide-react'
-import { listZyraTrust, setZyraTrust, type ZyraTrustClass } from '../../api/ai'
+import { listAiTrust, setAiTrust, type AiTrustClass } from '../../api/ai'
 import { formatUserError } from '../../utils/apiError'
 
 const NAMES: Record<string, { name: string; what: string }> = {
@@ -17,19 +17,19 @@ const NAMES: Record<string, { name: string; what: string }> = {
  * Trust ladder. Every action class starts at "ask me". After a run of approvals AI offers to do that class by
  * itself — never on its own, and only in autopilot mode, a few per run, all audited and undoable.
  */
-export default function ZyraTrustLadder({ canEdit = true }: { canEdit?: boolean }) {
-  const [rows, setRows] = useState<ZyraTrustClass[] | null | undefined>(undefined)
+export default function AiTrustLadder({ canEdit = true }: { canEdit?: boolean }) {
+  const [rows, setRows] = useState<AiTrustClass[] | null | undefined>(undefined)
   const [busy, setBusy] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 
-  const load = useCallback(() => listZyraTrust().then((r) => setRows(Array.isArray(r) ? r : null)).catch(() => setRows(null)), [])
+  const load = useCallback(() => listAiTrust().then((r) => setRows(Array.isArray(r) ? r : null)).catch(() => setRows(null)), [])
   useEffect(() => { void load() }, [load])
 
-  const change = async (c: ZyraTrustClass, level: 'ask' | 'auto') => {
+  const change = async (c: AiTrustClass, level: 'ask' | 'auto') => {
     setBusy(c.action_type)
     setError(null)
     try {
-      const next = await setZyraTrust(c.action_type, level, c.max_per_run)
+      const next = await setAiTrust(c.action_type, level, c.max_per_run)
       if (Array.isArray(next)) setRows(next)
     } catch (e: unknown) {
       setError(formatUserError(e))
@@ -42,7 +42,7 @@ export default function ZyraTrustLadder({ canEdit = true }: { canEdit?: boolean 
   if (!Array.isArray(rows)) return null
 
   return (
-    <section className="rounded-2xl border border-[var(--apple-hairline)] bg-[var(--apple-surface)] p-4" data-testid="zyra-trust-ladder">
+    <section className="rounded-2xl border border-[var(--apple-hairline)] bg-[var(--apple-surface)] p-4" data-testid="ai-trust-ladder">
       <p className="flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]"><ShieldCheck className="h-4 w-4 text-[#0071e3]" /> What AI may do on its own</p>
       <p className="mt-1 text-xs text-[var(--text-secondary)]">
         Everything starts at “ask me”. Switch a kind of action to automatic and AI will approve those proposals itself when autopilot is on

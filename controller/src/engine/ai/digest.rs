@@ -69,7 +69,7 @@ pub fn compose(d: &mut Digest) {
         "- Open incidents: {}\n- Pending approvals: {}\n",
         d.open_incidents, d.pending_approvals
     ));
-    md.push_str("\n## What Zyra did\n\n");
+    md.push_str("\n## What the AI did\n\n");
     md.push_str(&format!(
         "- Executed: {}\n- Failed: {}\n- Rejected by a person: {}\n- Undone: {}\n",
         d.actions_executed, d.actions_failed, d.actions_rejected, d.actions_undone

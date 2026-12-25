@@ -1,6 +1,9 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
+import { rowAction } from '../utils/rowAction'
+import { Plus, Loader2, RefreshCw } from 'lucide-react'
+import { GlassModal } from '../components/glass/GlassModal'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import {
@@ -20,12 +23,9 @@ import {
 import ConfirmDialog from '../components/ConfirmDialog'
 import { useToastContext } from '../contexts/ToastContext'
 import PageLayout from '../components/PageLayout'
-import FleetCloudSubNav from '../components/FleetCloudSubNav'
 import { TahoeTableWrap, TahoeToolbar } from '../components/platform/tahoe/TahoeListKit'
 import { formatUserError } from '../utils/apiError'
 import { statusActionLinkClasses } from '../utils/semanticColors'
-import { Loader2, RefreshCw, Shield } from 'lucide-react'
-import { rowAction } from '../utils/rowAction'
 
 // Native security groups — this feature is libvirt/SQLite-native and does not
 // depend on a wired external cloud (there's no old external-cloud gate
@@ -48,6 +48,7 @@ function FleetCloudSecurityGroupsContent() {
   const [deletingGroup, setDeletingGroup] = useState(false)
   const [newSgName, setNewSgName] = useState('')
   const [creatingSg, setCreatingSg] = useState(false)
+  const [creatingOpen, setCreatingOpen] = useState(false)
   const [search, setSearch] = useState('')
   const [armEnforce, setArmEnforce] = useState(false)
   const [enforcePreview, setEnforcePreview] = useState<EnforcePreview | null>(null)
@@ -117,9 +118,19 @@ function FleetCloudSecurityGroupsContent() {
 
   return (
     <PageLayout
-      hideHeader
-      className="w-full max-w-none"
-      prepend={<><FleetCloudSubNav /></>}
+      contentClassName="flex flex-col gap-4 [&>a]:self-start [&>button]:self-start"
+      title="Security groups"
+      subtitle="Advisory until switched to Enforce. Attach groups from an instance page."
+      actions={
+        <>
+          <button type="button" onClick={() => void load()} className="btn-secondary text-sm inline-flex items-center gap-1">
+            <RefreshCw className="w-4 h-4" /> Refresh
+          </button>
+          <button type="button" className="btn-primary text-sm inline-flex items-center gap-1" onClick={() => setCreatingOpen(true)}>
+            <Plus className="w-4 h-4" /> New security group
+          </button>
+        </>
+      }
       error={loadError}
       errorTitle="Failed to load"
       technicalDetail={loadError}
@@ -127,51 +138,6 @@ function FleetCloudSecurityGroupsContent() {
       onErrorRetry={() => void load()}
       onErrorDismiss={() => setLoadError(null)}
     >
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="apple-eyebrow">Fleet Cloud</p>
-      <h1 className="page-title flex items-center gap-3">
-          <Shield className="w-7 h-7 text-[var(--accent)]" />
-          Security groups
-        </h1>
-        <button
-          type="button"
-          onClick={() => void load()}
-          className="btn-secondary text-sm inline-flex items-center gap-2"
-        >
-          <RefreshCw className="w-4 h-4" />
-          Refresh
-        </button>
-      </div>
-      <p className="text-xs text-[var(--text-muted)] -mt-2">
-        Groups are advisory until you switch them to Enforce; the badge shows what each host&apos;s VM edge reports.
-      </p>
-
-      <div className="rounded-2xl border border-[var(--apple-hairline)] bg-[var(--apple-surface)] p-4 flex flex-wrap gap-2 items-end text-sm">
-        <input id="new-sg-name" placeholder="New group name" aria-label="New security group name"
-          value={newSgName} onChange={(e) => setNewSgName(e.target.value)}
-          className="input-field" />
-        <button type="button" disabled={creatingSg || !newSgName.trim()}
-          className="btn-primary text-sm disabled:opacity-40 disabled:cursor-not-allowed"
-          onClick={async () => {
-            const name = newSgName.trim()
-            if (!name || creatingSg) return
-            setCreatingSg(true)
-            try {
-              await createSecurityGroup({ name })
-              toast.success('Security group created')
-              setNewSgName('')
-              void load()
-            } catch (e: unknown) {
-              toast.error(formatUserError(e))
-            } finally {
-              setCreatingSg(false)
-            }
-          }}>{creatingSg ? 'Creating…' : 'Create group'}</button>
-        <Link to="/fleet-cloud/instances" className="text-[var(--accent)] hover:underline ml-auto text-xs">
-          Attach on instance detail
-        </Link>
-      </div>
-
       {loading ? (
         <div className="py-12 text-center text-[var(--text-muted)] flex flex-col items-center gap-3">
           <Loader2 className="w-8 h-8 animate-spin text-[var(--accent)]" />
@@ -371,6 +337,31 @@ function FleetCloudSecurityGroupsContent() {
       )}
 
 
+      <GlassModal open={creatingOpen} onClose={() => setCreatingOpen(false)} title="New security group">
+        <div className="flex flex-wrap gap-2 items-end">
+        <input id="new-sg-name" placeholder="New group name" aria-label="New security group name"
+          value={newSgName} onChange={(e) => setNewSgName(e.target.value)}
+          className="input-field" />
+        <button type="button" disabled={creatingSg || !newSgName.trim()}
+          className="btn-primary text-sm disabled:opacity-40 disabled:cursor-not-allowed"
+          onClick={async () => {
+            const name = newSgName.trim()
+            if (!name || creatingSg) return
+            setCreatingSg(true)
+            try {
+              await createSecurityGroup({ name })
+              toast.success('Security group created')
+              setCreatingOpen(false)
+              setNewSgName('')
+              void load()
+            } catch (e: unknown) {
+              toast.error(formatUserError(e))
+            } finally {
+              setCreatingSg(false)
+            }
+          }}>{creatingSg ? 'Creating…' : 'Create group'}</button>
+        </div>
+      </GlassModal>
       <ConfirmDialog
         open={!!deleteGroupTarget}
         title="Delete security group"

@@ -11,7 +11,7 @@
 // controller). There is no free-form resource-type system.
 
 import { platformFetch } from './platform'
-import type { ZyraActionRow } from './ai'
+import type { AiActionRow } from './ai'
 
 interface StackSecurityGroupRule {
   direction?: string
@@ -164,7 +164,7 @@ export const planStack = (body: { name: string; template: StackTemplate; stack_i
   post<StackPlan>(`${base}/plan`, body)
 
 export const proposeStack = (body: { name: string; template: StackTemplate; stack_id?: string; prompt?: string }) =>
-  post<ZyraActionRow>(`${base}/propose`, body)
+  post<AiActionRow>(`${base}/propose`, body)
 
 export const updateStack = (id: string, template: StackTemplate) =>
   post<NativeStack>(one(id), { template }, 'PUT')

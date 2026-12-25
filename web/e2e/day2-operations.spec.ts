@@ -233,7 +233,7 @@ test('Runtime enforcement: a rejected policy (HTTP 400) shows an error toast, no
     // to mockPlatformApi's own handler — answer the GET/list directly instead.
     return route.fulfill({ json: { policies: [] } })
   })
-  await page.goto('/platform/zyra/security/enforcement')
+  await page.goto('/platform/ai/security/enforcement')
   await expect(page.getByRole('heading', { name: 'Runtime enforcement' })).toBeVisible({ timeout: 15_000 })
   await page.getByLabel('Policy name').fill('bad-rule')
   await page.getByLabel('Match pattern').fill('*')

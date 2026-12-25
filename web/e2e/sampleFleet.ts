@@ -157,7 +157,7 @@ export function sampleRoutes(path: string): unknown {
     case '/api/v1/fleet/desktop':
       return {
         summary: 'All hosts online',
-        zyra_status: 'healthy',
+        ai_status: 'healthy',
         zeus_highlights: [],
         slo_count: 4,
         slo_breach_count: 0,
@@ -227,7 +227,7 @@ export function sampleRoutes(path: string): unknown {
           { name: 'capacity', state: 'active', path: '/srv/capacity', capacity_gb: 9600, allocation_gb: 3180, available_gb: 6420, autostart: true },
         ],
       }
-    case '/api/v1/ai/zyra/summary':
+    case '/api/v1/ai/summary':
       return {
         status: 'healthy',
         tagline: 'Three hosts, no open incidents',

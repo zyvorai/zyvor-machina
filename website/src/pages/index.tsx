@@ -288,7 +288,7 @@ function Architecture() {
   const card = useBaseUrl('/readme-architecture.jpg');
   const parts = [
     {name: 'machina-daemon', port: ':5092', body: 'Single-host REST + WebSocket API, auth, RBAC and console proxies. Serves the web UI.'},
-    {name: 'machina-controller', port: ':5093', body: 'Fleet, HA, DRS, Fleet Cloud and Zyra AI. Embedded SQLite or PostgreSQL, optional NATS.'},
+    {name: 'machina-controller', port: ':5093', body: 'Fleet, HA, DRS, Fleet Cloud and AI. Embedded SQLite or PostgreSQL, optional NATS.'},
     {name: 'machina-agent', port: ':50051', body: 'gRPC over TLS on every hypervisor. Executes libvirt and eBPF operations for the fleet.'},
     {name: 'machina-bpfd', port: 'unix socket', body: 'Root eBPF service on every host: load balancing, CNI datapath, shield, isolation and telemetry.'},
   ];
@@ -410,7 +410,7 @@ export default function Home(): ReactNode {
   return (
     <Layout
       title="Machina — private cloud on KVM"
-      description="VMs, browser consoles, fleet HA/DRS, Fleet Cloud, a native eBPF datapath and Zyra AI operations from a handful of Rust services. An OpenStack alternative you can install in one command.">
+      description="VMs, browser consoles, fleet HA/DRS, Fleet Cloud, a native eBPF datapath and AI operations from a handful of Rust services. An OpenStack alternative you can install in one command.">
       <Hero />
       <main>
         <Stats />

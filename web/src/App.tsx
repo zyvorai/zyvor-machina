@@ -16,9 +16,9 @@ import { PlatformInfoProvider } from './contexts/PlatformInfoContext'
 import NotFound from './pages/NotFound'
 import LoginPage from './pages/Login'
 import CommandPalette from './components/CommandPalette'
-import ZyraSpotlight from './components/ai/ZyraSpotlight'
-import ZyraAssistant from './components/ai/ZyraAssistant'
-import ZyraAmbientBar from './components/ai/ZyraAmbientBar'
+import AiSpotlight from './components/ai/AiSpotlight'
+import AiAssistant from './components/ai/AiAssistant'
+import AiAmbientBar from './components/ai/AiAmbientBar'
 import { BreadcrumbNameProvider } from './contexts/BreadcrumbNameContext'
 import HelpDialog, { type HelpTab } from './components/HelpDialog'
 import { OPEN_HELP_EVENT } from './utils/openHelp'
@@ -66,6 +66,7 @@ const K8sWorkloads = lazyWithRetry(() => import('./pages/K8sWorkloads'))
 const KataContainers = lazyWithRetry(() => import('./pages/KataContainers'))
 const Containers = lazyWithRetry(() => import('./pages/Containers'))
 const ContainerPods = lazyWithRetry(() => import('./pages/ContainerPods'))
+const FleetCloudLayout = lazyWithRetry(() => import('./components/FleetCloudLayout'))
 const FleetCloudOverview = lazyWithRetry(() => import('./pages/FleetCloudOverview'))
 const FleetCloudInstances = lazyWithRetry(() => import('./pages/FleetCloudInstances'))
 const FleetCloudInstanceDetail = lazyWithRetry(() => import('./pages/FleetCloudInstanceDetail'))
@@ -156,8 +157,8 @@ const PlatformRecommendations = lazyWithRetry(() => import('./pages/platform/Pla
 const PlatformApplications = lazyWithRetry(() => import('./pages/platform/PlatformApplications'))
 const PlatformBackups = lazyWithRetry(() => import('./pages/platform/PlatformBackups'))
 const PlatformTopology = lazyWithRetry(() => import('./pages/platform/PlatformTopology'))
-const PlatformZyraOs = lazyWithRetry(() => import('./pages/platform/PlatformZyraOs'))
-const PlatformZyraSettings = lazyWithRetry(() => import('./pages/platform/PlatformZyraSettings'))
+const PlatformAiOs = lazyWithRetry(() => import('./pages/platform/PlatformAiOs'))
+const PlatformAiSettings = lazyWithRetry(() => import('./pages/platform/PlatformAiSettings'))
 const PlatformAiProviders = lazyWithRetry(() => import('./pages/platform/PlatformAiProviders'))
 const PlatformHa = lazyWithRetry(() => import('./pages/platform/PlatformHa'))
 const PlatformBareMetal = lazyWithRetry(() => import('./pages/platform/PlatformBareMetal'))
@@ -166,7 +167,7 @@ const PlatformMarketplace = lazyWithRetry(() => import('./pages/platform/Platfor
 const PlatformUpgrade = lazyWithRetry(() => import('./pages/platform/PlatformUpgrade'))
 const PlatformRightsizing = lazyWithRetry(() => import('./pages/platform/PlatformRightsizing'))
 const PlatformIncidentCommander = lazyWithRetry(() => import('./pages/platform/PlatformIncidentCommander'))
-const PlatformZyraApprovals = lazyWithRetry(() => import('./pages/platform/PlatformZyraApprovals'))
+const PlatformAiApprovals = lazyWithRetry(() => import('./pages/platform/PlatformAiApprovals'))
 const PlatformSecurityCenter = lazyWithRetry(() => import('./pages/platform/PlatformSecurityCenter'))
 const PlatformSoc = lazyWithRetry(() => import('./pages/platform/PlatformSoc'))
 const PlatformMachineSecurity = lazyWithRetry(() => import('./pages/platform/PlatformMachineSecurity'))
@@ -372,9 +373,9 @@ function AuthenticatedShellRoutes() {
             >
               Skip to main content
             </a>
-            <ZyraSpotlight onOpenHelp={openHelp} />
-            <ZyraAssistant />
-            <ZyraAmbientBar />
+            <AiSpotlight onOpenHelp={openHelp} />
+            <AiAssistant />
+            <AiAmbientBar />
             <GlobalShortcuts
               helpOpen={helpOpen}
               helpTab={helpTab}
@@ -438,24 +439,24 @@ function AuthenticatedShellRoutes() {
                   <Route path="developer" element={<PlatformDeveloper />} />
                   <Route path="observability" element={<PlatformObservability />} />
                   <Route path="enterprise" element={<PlatformEnterprise />} />
-                  <Route path="zyra" element={<PlatformZyraOs />} />
-                  <Route path="zyra/configure" element={<PlatformZyraSettings />} />
+                  <Route path="ai" element={<PlatformAiOs />} />
+                  <Route path="ai/configure" element={<PlatformAiSettings />} />
                   <Route path="ai-providers" element={<PlatformAiProviders />} />
                   <Route path="ha" element={<PlatformHa />} />
                   <Route path="baremetal" element={<PlatformBareMetal />} />
                   <Route path="storage-tiers" element={<PlatformStorageTiers />} />
                   <Route path="marketplace" element={<PlatformMarketplace />} />
                   <Route path="upgrade" element={<PlatformUpgrade />} />
-                  <Route path="zyra/rightsizing" element={<PlatformRightsizing />} />
-                  <Route path="zyra/incidents" element={<PlatformIncidentCommander />} />
-                  <Route path="zyra/approvals" element={<PlatformZyraApprovals />} />
-                  <Route path="zyra/security/hunt" element={<PlatformThreatHunting />} />
-                  <Route path="zyra/security/enforcement" element={<PlatformRuntimeEnforcement />} />
-                  <Route path="zyra/security/native-bpf" element={<PlatformNativeBpf />} />
-                  <Route path="zyra/security/network-policies" element={<PlatformVmNetworkPolicies />} />
+                  <Route path="ai/rightsizing" element={<PlatformRightsizing />} />
+                  <Route path="ai/incidents" element={<PlatformIncidentCommander />} />
+                  <Route path="ai/approvals" element={<PlatformAiApprovals />} />
+                  <Route path="ai/security/hunt" element={<PlatformThreatHunting />} />
+                  <Route path="ai/security/enforcement" element={<PlatformRuntimeEnforcement />} />
+                  <Route path="ai/security/native-bpf" element={<PlatformNativeBpf />} />
+                  <Route path="ai/security/network-policies" element={<PlatformVmNetworkPolicies />} />
                   <Route path="soc" element={<PlatformSoc />} />
                   <Route path="zeus/security" element={<PlatformSecurityCenter />} />
-                  <Route path="zyra/machines/:hostId" element={<PlatformMachineSecurity />} />
+                  <Route path="ai/machines/:hostId" element={<PlatformMachineSecurity />} />
                   <Route path="zeus/security/firewall" element={<PlatformFirewallOverview />} />
                   <Route path="zeus/security/firewall/:id" element={<PlatformFirewallTargetDetail />} />
                   <Route path="zeus/security/ports" element={<PlatformFirewallPorts />} />
@@ -473,7 +474,6 @@ function AuthenticatedShellRoutes() {
                       menu names, so typed or bookmarked guesses land on the page. */}
                   <Route path="security" element={<Navigate to="/platform/zeus/security" replace />} />
                   <Route path="firewall" element={<Navigate to="/platform/zeus/security/firewall" replace />} />
-                  <Route path="ai" element={<Navigate to="/platform/zyra" replace />} />
                   <Route path="cloud" element={<Navigate to="/fleet-cloud" replace />} />
                   <Route path="updates" element={<Navigate to="/platform/maintenance" replace />} />
                   <Route path="finder" element={<Navigate to="/platform/vms" replace />} />
@@ -508,39 +508,41 @@ function AuthenticatedShellRoutes() {
                 <Route path="/k8s/kata" element={<KataContainers />} />
                 <Route path="/containers" element={<Containers />} />
                 <Route path="/containers/pods" element={<ContainerPods />} />
-                <Route path="/fleet-cloud" element={<FleetCloudOverview />} />
-                <Route path="/fleet-cloud/instances" element={<FleetCloudInstances />} />
-                <Route path="/fleet-cloud/instances/:id" element={<FleetCloudInstanceDetail />} />
-                <Route path="/fleet-cloud/instances/:id/interfaces" element={<FleetCloudInstanceInterfaces />} />
-                <Route path="/fleet-cloud/create" element={<FleetCloudCreateInstance />} />
-                <Route path="/fleet-cloud/images" element={<FleetCloudImages />} />
-                <Route path="/fleet-cloud/images/:id" element={<FleetCloudImageDetail />} />
-                <Route path="/fleet-cloud/security-groups" element={<FleetCloudSecurityGroups />} />
-                <Route path="/fleet-cloud/security-groups/:id" element={<FleetCloudSecurityGroupDetail />} />
-                <Route path="/fleet-cloud/volumes" element={<FleetCloudVolumes />} />
-                <Route path="/fleet-cloud/volumes/:id" element={<FleetCloudVolumeDetail />} />
-                <Route path="/fleet-cloud/floating-ips" element={<FleetCloudFloatingIps />} />
-                <Route path="/fleet-cloud/vpcs" element={<FleetCloudVpc />} />
-                <Route path="/fleet-cloud/autopilot" element={<FleetCloudAutopilot />} />
-                <Route path="/fleet-cloud/chaos" element={<FleetCloudChaos />} />
-                <Route path="/fleet-cloud/preemptible" element={<FleetCloudPreemptible />} />
-                <Route path="/fleet-cloud/networking" element={<FleetCloudNetworking />} />
-                <Route path="/fleet-cloud/keypairs" element={<FleetCloudKeypairs />} />
-                <Route path="/fleet-cloud/flavors" element={<FleetCloudFlavors />} />
-                <Route path="/fleet-cloud/flavors/:id" element={<FleetCloudFlavorDetail />} />
-                <Route path="/fleet-cloud/qos" element={<FleetCloudQos />} />
-                <Route path="/fleet-cloud/server-groups" element={<FleetCloudServerGroups />} />
-                <Route path="/fleet-cloud/server-groups/:id" element={<FleetCloudServerGroupDetail />} />
-                <Route path="/fleet-cloud/networks/:id" element={<FleetCloudNetworkDetail />} />
-                <Route path="/fleet-cloud/volume-snapshots" element={<FleetCloudVolumeSnapshots />} />
-                <Route path="/fleet-cloud/volume-snapshots/:id" element={<FleetCloudVolumeSnapshotDetail />} />
-                <Route path="/fleet-cloud/heat" element={<FleetCloudHeat />} />
-                <Route path="/fleet-cloud/heat/:name/:id" element={<FleetCloudHeatDetail />} />
-                <Route path="/fleet-cloud/load-balancers" element={<FleetCloudLoadBalancers />} />
-                <Route path="/fleet-cloud/load-balancers/:id" element={<FleetCloudLoadBalancerDetail />} />
-                <Route path="/fleet-cloud/identity" element={<FleetCloudIdentity />} />
-                <Route path="/fleet-cloud/identity/projects/:id" element={<FleetCloudIdentityProjectDetail />} />
-                <Route path="/fleet-cloud/topology" element={<FleetCloudTopology />} />
+                <Route element={<FleetCloudLayout />}>
+                  <Route path="/fleet-cloud" element={<FleetCloudOverview />} />
+                  <Route path="/fleet-cloud/instances" element={<FleetCloudInstances />} />
+                  <Route path="/fleet-cloud/instances/:id" element={<FleetCloudInstanceDetail />} />
+                  <Route path="/fleet-cloud/instances/:id/interfaces" element={<FleetCloudInstanceInterfaces />} />
+                  <Route path="/fleet-cloud/create" element={<FleetCloudCreateInstance />} />
+                  <Route path="/fleet-cloud/images" element={<FleetCloudImages />} />
+                  <Route path="/fleet-cloud/images/:id" element={<FleetCloudImageDetail />} />
+                  <Route path="/fleet-cloud/security-groups" element={<FleetCloudSecurityGroups />} />
+                  <Route path="/fleet-cloud/security-groups/:id" element={<FleetCloudSecurityGroupDetail />} />
+                  <Route path="/fleet-cloud/volumes" element={<FleetCloudVolumes />} />
+                  <Route path="/fleet-cloud/volumes/:id" element={<FleetCloudVolumeDetail />} />
+                  <Route path="/fleet-cloud/floating-ips" element={<FleetCloudFloatingIps />} />
+                  <Route path="/fleet-cloud/vpcs" element={<FleetCloudVpc />} />
+                  <Route path="/fleet-cloud/autopilot" element={<FleetCloudAutopilot />} />
+                  <Route path="/fleet-cloud/chaos" element={<FleetCloudChaos />} />
+                  <Route path="/fleet-cloud/preemptible" element={<FleetCloudPreemptible />} />
+                  <Route path="/fleet-cloud/networking" element={<FleetCloudNetworking />} />
+                  <Route path="/fleet-cloud/keypairs" element={<FleetCloudKeypairs />} />
+                  <Route path="/fleet-cloud/flavors" element={<FleetCloudFlavors />} />
+                  <Route path="/fleet-cloud/flavors/:id" element={<FleetCloudFlavorDetail />} />
+                  <Route path="/fleet-cloud/qos" element={<FleetCloudQos />} />
+                  <Route path="/fleet-cloud/server-groups" element={<FleetCloudServerGroups />} />
+                  <Route path="/fleet-cloud/server-groups/:id" element={<FleetCloudServerGroupDetail />} />
+                  <Route path="/fleet-cloud/networks/:id" element={<FleetCloudNetworkDetail />} />
+                  <Route path="/fleet-cloud/volume-snapshots" element={<FleetCloudVolumeSnapshots />} />
+                  <Route path="/fleet-cloud/volume-snapshots/:id" element={<FleetCloudVolumeSnapshotDetail />} />
+                  <Route path="/fleet-cloud/heat" element={<FleetCloudHeat />} />
+                  <Route path="/fleet-cloud/heat/:name/:id" element={<FleetCloudHeatDetail />} />
+                  <Route path="/fleet-cloud/load-balancers" element={<FleetCloudLoadBalancers />} />
+                  <Route path="/fleet-cloud/load-balancers/:id" element={<FleetCloudLoadBalancerDetail />} />
+                  <Route path="/fleet-cloud/identity" element={<FleetCloudIdentity />} />
+                  <Route path="/fleet-cloud/identity/projects/:id" element={<FleetCloudIdentityProjectDetail />} />
+                  <Route path="/fleet-cloud/topology" element={<FleetCloudTopology />} />
+                </Route>
                 <Route path="/fleet-cloud/instances/:id/console" element={<FleetCloudConsole />} />
                 <Route path="/networks" element={<Networks />} />
                 <Route path="/storage" element={<Storage />} />

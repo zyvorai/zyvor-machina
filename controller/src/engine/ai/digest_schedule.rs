@@ -1,11 +1,11 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
-//! Scheduled delivery of the Zyra fleet digest.
+//! Scheduled delivery of the AI fleet digest.
 //!
 //! One row in `ai_digest_schedule`, off by default. When it is due, the digest is built (no LLM, same as the
-//! on-demand one) and handed to `webhooks::dispatch_webhooks` as event `zyra.digest`, so it reaches whatever
-//! webhooks and notification channels already subscribe to `zyra.digest`, `zyra.*` or `*`. Only the leader
+//! on-demand one) and handed to `webhooks::dispatch_webhooks` as event `ai.digest`, so it reaches whatever
+//! webhooks and notification channels already subscribe to `ai.digest`, `ai.*` or `*`. Only the leader
 //! controller sends, so a cluster sends once. Nothing is sent for a slot that passed before it was switched on.
 
 use chrono::{DateTime, Datelike, Duration, NaiveDateTime, TimeZone, Utc};
@@ -161,7 +161,7 @@ pub async fn deliver(pool: &DbPool) -> anyhow::Result<digest::Digest> {
     let d = digest::build(pool, window_hours(&s.frequency)).await?;
     crate::engine::webhooks::dispatch_webhooks(
         pool,
-        "zyra.digest",
+        "ai.digest",
         serde_json::json!({
             "message": d.markdown,
             "headline": d.headline,
@@ -188,11 +188,11 @@ pub fn spawn(state: crate::state::AppState) {
             }
             match get(&state.pool).await {
                 Ok(s) if is_due(&s, Utc::now()) => match deliver(&state.pool).await {
-                    Ok(d) => tracing::info!(headline = %d.headline, "zyra fleet digest sent"),
-                    Err(e) => tracing::warn!("zyra fleet digest: {e:#}"),
+                    Ok(d) => tracing::info!(headline = %d.headline, "ai fleet digest sent"),
+                    Err(e) => tracing::warn!("ai fleet digest: {e:#}"),
                 },
                 Ok(_) => {}
-                Err(e) => tracing::warn!("zyra fleet digest schedule: {e:#}"),
+                Err(e) => tracing::warn!("ai fleet digest schedule: {e:#}"),
             }
         }
     });
@@ -360,7 +360,7 @@ mod tests {
         let chan = uuid::Uuid::new_v4();
         crate::db::query(
             "INSERT INTO notification_channels (id, name, kind, target, events, enabled)
-             VALUES (?, 'test', 'webhook', 'http://127.0.0.1:9/x', '[\"zyra.*\"]', TRUE)",
+             VALUES (?, 'test', 'webhook', 'http://127.0.0.1:9/x', '[\"ai.*\"]', TRUE)",
         )
         .bind(chan)
         .execute(&pool)
@@ -369,7 +369,7 @@ mod tests {
         let d = deliver(&pool).await.unwrap();
         assert!(!d.markdown.is_empty());
         let n: i64 = crate::db::query_scalar(
-            "SELECT COUNT(*) FROM channel_deliveries WHERE event_kind = 'zyra.digest'",
+            "SELECT COUNT(*) FROM channel_deliveries WHERE event_kind = 'ai.digest'",
         )
         .fetch_one(&pool)
         .await

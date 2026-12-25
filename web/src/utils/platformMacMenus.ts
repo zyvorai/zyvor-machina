@@ -124,13 +124,13 @@ export function menubarProductGroupsForTier(
     { entries: ['/platform/zeus/security', '/platform/zeus/security/firewall', '/platform/soc'] },
     { label: 'Protect', entries: [
       '/platform/zeus/security/policies',
-      '/platform/zyra/security/network-policies',
-      '/platform/zyra/security/enforcement',
-      '/platform/zyra/security/native-bpf',
+      '/platform/ai/security/network-policies',
+      '/platform/ai/security/enforcement',
+      '/platform/ai/security/native-bpf',
       '/platform/zeus/security/ports',
       '/platform/zeus/security/services',
     ] },
-    { label: 'Investigate', entries: ['/platform/zyra/security/hunt', '/platform/zeus/security/activity', '/platform/zeus/security/compliance', '/platform/zeus/security/connectivity'] },
+    { label: 'Investigate', entries: ['/platform/ai/security/hunt', '/platform/zeus/security/activity', '/platform/zeus/security/compliance', '/platform/zeus/security/connectivity'] },
     { label: 'Environments', entries: ['/platform/zeus/security/k8s', '/platform/zeus/security/cloud'] },
   ], tier, covered))
 
@@ -141,10 +141,10 @@ export function menubarProductGroupsForTier(
     { label: 'Protect', entries: ['/platform/backup-replication'] },
   ], tier, covered))
 
-  add(buildGroup('zyra', 'AI', [
-    { entries: ['/platform/zyra', '/platform/zyra/approvals', '/platform/zyra/incidents'] },
-    { label: 'Insights', entries: [['/platform/zyra?tab=fleet', 'Fleet'], ['/platform/zyra?tab=services', 'Services'], ['/platform/zyra?tab=security', 'Attack Paths'], ['/platform/zyra?tab=knowledge', 'Knowledge'], '/platform/zyra/rightsizing'] },
-    { label: 'Set up', entries: ['/platform/ai-providers', '/platform/zyra/configure', ['/platform/zyra?tab=baremetal', 'Bare Metal Setup']] },
+  add(buildGroup('ai', 'AI', [
+    { entries: ['/platform/ai', '/platform/ai/approvals', '/platform/ai/incidents'] },
+    { label: 'Insights', entries: [['/platform/ai?tab=fleet', 'Fleet'], ['/platform/ai?tab=services', 'Services'], ['/platform/ai?tab=security', 'Attack Paths'], ['/platform/ai?tab=knowledge', 'Knowledge'], '/platform/ai/rightsizing'] },
+    { label: 'Set up', entries: ['/platform/ai-providers', '/platform/ai/configure', ['/platform/ai?tab=baremetal', 'Bare Metal Setup']] },
   ], tier, covered))
 
   const integrations = integrationItems.map((item) => ({ to: item.to, label: item.label }))

@@ -67,7 +67,7 @@ export default function KubevirtStorage({ namespace, name, context }: Props) {
   return (
     <div className="space-y-5" data-testid="kubevirt-storage">
       <section>
-        <h3 className="font-semibold mb-1">Disks</h3>
+        <h3 className="font-semibold mb-1">Persistent disks</h3>
         {data.disks.length === 0 ? <p className="clean-dim">No persistent disks.</p> : (
           <ul>
             {data.disks.map((d) => (

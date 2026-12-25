@@ -8,8 +8,8 @@
  * here matches it.
  *
  * Keys are a path, or a path with a query for destinations that are a tab of a page. A path with a
- * query is only ever matched exactly, so `/platform/zyra?tab=fleet` never takes the label of
- * `/platform/zyra`.
+ * query is only ever matched exactly, so `/platform/ai?tab=fleet` never takes the label of
+ * `/platform/ai`.
  */
 export const NAV_LABELS: Record<string, string> = {
   '/': 'Host Dashboard',
@@ -22,7 +22,7 @@ export const NAV_LABELS: Record<string, string> = {
   '/platform/operations': 'Operations Overview',
   '/platform/administration': 'Administration Overview',
   '/platform/workloads': 'Workloads Overview',
-  '/platform/zyra': 'AI Assistant',
+  '/platform/ai': 'AI Assistant',
   '/platform/vms': 'Virtual Machines',
   '/platform/hosts': 'Hosts',
   '/platform/hosts/finder': 'Virtual Machines by Host',
@@ -49,8 +49,8 @@ export const NAV_LABELS: Record<string, string> = {
   '/platform/vm-builder': 'New VM',
   '/platform/zeus/security': 'Security Center',
   '/platform/zeus/security/firewall': 'Firewall',
-  '/platform/zyra/security/hunt': 'Threat Hunting',
-  '/platform/zyra/security/native-bpf': 'Native eBPF',
+  '/platform/ai/security/hunt': 'Threat Hunting',
+  '/platform/ai/security/native-bpf': 'Native eBPF',
   '/platform/zeus/security/activity': 'Firewall Activity',
   '/platform/zeus/security/compliance': 'Firewall Compliance',
   '/platform/zeus/security/k8s': 'Kubernetes Firewall',
@@ -59,13 +59,13 @@ export const NAV_LABELS: Record<string, string> = {
   '/platform/zeus/security/services': 'Allowed Apps',
   '/platform/zeus/security/ports': 'Open Ports',
   '/platform/zeus/security/policies': 'Policy Studio',
-  '/platform/zyra/security/enforcement': 'Runtime Enforcement',
+  '/platform/ai/security/enforcement': 'Runtime Enforcement',
   '/platform/users': 'Users & Groups',
   '/platform/policy': 'Policy & Quotas',
   '/platform/enterprise': 'Enterprise Features',
   '/platform/developer': 'Developer Hub',
   '/platform/cloud-init': 'Cloud-Init',
-  '/platform/zyra?tab=baremetal': 'Bare Metal Setup',
+  '/platform/ai?tab=baremetal': 'Bare Metal Setup',
   '/platform/integrations': 'Integrations',
   '/platform/settings?section=integrations': 'Integrations',
   '/k8s': 'Kubernetes',
@@ -121,13 +121,13 @@ export const LEGACY_NAMES: Record<string, string[]> = {
   '/platform/zeus/security/services': ['Service Guard', 'Services'],
   '/platform/zeus/security/ports': ['Port Control'],
   '/platform/zeus/security/policies': ['Policies', 'Firewall Policies'],
-  '/platform/zyra/security/enforcement': ['Enforcement'],
+  '/platform/ai/security/enforcement': ['Enforcement'],
   '/platform/users': ['Users', 'Groups'],
   '/platform/policy': ['Policy', 'Policies', 'Quotas'],
   '/platform/enterprise': ['Enterprise'],
   '/platform/developer': ['SDK & Terraform', 'Terraform'],
-  '/platform/zyra': ['AI', 'Assistant'],
-  '/platform/zyra?tab=baremetal': ['Bare Metal'],
+  '/platform/ai': ['AI', 'Assistant'],
+  '/platform/ai?tab=baremetal': ['Bare Metal'],
   '/platform/infrastructure': ['Infra', 'Resources'],
   '/platform/operations': ['Ops'],
   '/platform/administration': ['Admin'],

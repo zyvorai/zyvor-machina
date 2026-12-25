@@ -8,7 +8,7 @@ import { ensureLoggedIn, liveCredentials } from './helpers/liveAuth'
 const live = process.env.PLAYWRIGHT_LIVE_URL?.replace(/\/$/, '')
 test.skip(!live || !liveCredentials(), 'Set PLAYWRIGHT_LIVE_URL, PLAYWRIGHT_LIVE_USER and PLAYWRIGHT_LIVE_PASS')
 
-const PAGE = '/platform/zyra/security/network-policies'
+const PAGE = '/platform/ai/security/network-policies'
 
 test('live VM network policies page: status, dry-run validate, trace, flows', async ({ page }) => {
   await ensureLoggedIn(page, live!, PAGE)

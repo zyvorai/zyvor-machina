@@ -15,7 +15,7 @@ test('Security Center loads with security score', async ({ page }) => {
 
 test('Machine Security view shows process tabs', async ({ page }) => {
   await mockPlatformApi(page, { tier: 'power' })
-  await page.goto('/platform/zyra/machines/h1')
+  await page.goto('/platform/ai/machines/h1')
   await expect(page.getByRole('heading', { name: 'Machine security' })).toBeVisible({ timeout: 15_000 })
   // The "More" overflow button is a sibling of the tab strip's role="tablist", not a descendant of
   // it (DetailTabs.tsx) — scope to the sticky tab-strip container instead.
@@ -28,7 +28,7 @@ test('Machine Security view shows process tabs', async ({ page }) => {
 
 test('Runtime enforcement workspace loads', async ({ page }) => {
   await mockPlatformApi(page, { tier: 'power' })
-  await page.goto('/platform/zyra/security/enforcement')
+  await page.goto('/platform/ai/security/enforcement')
   await expect(page.getByRole('heading', { name: 'Runtime enforcement' })).toBeVisible({ timeout: 15_000 })
   await expect(page.getByText('Block reverse-shell listeners')).toBeVisible()
   await expect(page.getByText('Target hosts')).toBeVisible()
@@ -38,7 +38,7 @@ test('Runtime enforcement workspace loads', async ({ page }) => {
 
 test('Threat hunting workspace loads', async ({ page }) => {
   await mockPlatformApi(page, { tier: 'power' })
-  await page.goto('/platform/zyra/security/hunt')
+  await page.goto('/platform/ai/security/hunt')
   await expect(page.getByRole('heading', { name: 'Threat hunting' })).toBeVisible({ timeout: 15_000 })
   await expect(page.getByText('Threat correlations')).toBeVisible()
   await page.getByRole('button', { name: 'Generate' }).click()

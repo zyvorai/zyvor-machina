@@ -15,14 +15,23 @@ test('K8s Workloads KubeVirt lifecycle actions call API', async ({ page }) => {
     && req.method() === 'POST'
     && req.postDataJSON()?.action === 'start',
   )
-  await page.getByRole('button', { name: 'Start' }).first().click()
+  // The mock VM is running: Stop is in the row, Start is in the overflow menu.
+  const row = page.getByRole('row', { name: /kv-vm-1/ })
+  await expect(row.getByRole('button', { name: 'Stop' })).toBeVisible()
+  await expect(row.getByRole('button', { name: 'Manage' })).toBeVisible()
+  await expect(row.getByRole('button', { name: 'Live console' })).toBeVisible()
+  const more = page.getByRole('button', { name: 'More actions for default/kv-vm-1' })
+  await more.scrollIntoViewIfNeeded()
+  await more.click()
+  await page.getByRole('button', { name: 'Start', exact: true }).click()
   await startReq
 
   const deleteReq = page.waitForRequest((req) =>
     req.url().includes('/k8s/kubevirt/virtualmachines/default/kv-vm-1')
     && req.method() === 'DELETE',
   )
-  await page.getByRole('button', { name: 'Delete' }).first().click()
+  await more.click()
+  await page.getByRole('button', { name: 'Delete' }).click()
   // ConfirmDialog (React modal) — click the "Delete" confirm button
   await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click()
   await deleteReq

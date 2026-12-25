@@ -3,7 +3,7 @@
 
 import { useState } from 'react'
 import { Loader2, Sparkles } from 'lucide-react'
-import { executeZyraAction, type ZyraActionRow } from '../../api/ai'
+import { executeAiAction, type AiActionRow } from '../../api/ai'
 import { draftStack, planStack, proposeStack, type StackPlan, type StackTemplate } from '../../api/stacks'
 import { useToastContext } from '../../contexts/ToastContext'
 import { formatUserError } from '../../utils/apiError'
@@ -23,7 +23,7 @@ export default function StackComposer({ onDeployed }: { onDeployed?: () => void 
   const [plan, setPlan] = useState<StackPlan | null>(null)
   const [source, setSource] = useState<'llm' | 'rules' | null>(null)
   const [notes, setNotes] = useState<string[]>([])
-  const [action, setAction] = useState<ZyraActionRow | null>(null)
+  const [action, setAction] = useState<AiActionRow | null>(null)
 
   const show = (t: StackTemplate, p: StackPlan) => {
     setTemplate(t)
@@ -85,7 +85,7 @@ export default function StackComposer({ onDeployed }: { onDeployed?: () => void 
     if (!action) return
     setBusy('approve')
     try {
-      await executeZyraAction(action.id)
+      await executeAiAction(action.id)
       toast.success(`Deploying stack ${name.trim()}`)
       setAction(null)
       setPlan(null)

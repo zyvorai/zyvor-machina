@@ -557,7 +557,7 @@ pub fn router(state: AppState) -> Router {
             "/api/v1/ai/compliance/remediate",
             get(ai::compliance_remediate),
         )
-        .route("/api/v1/ai/zyra/summary", get(ai::zyra_summary))
+        .route("/api/v1/ai/summary", get(ai::ai_summary))
         .route(
             "/api/v1/ai/fleet/power/optimize",
             get(ai::fleet_power_optimize),
@@ -641,8 +641,8 @@ pub fn router(state: AppState) -> Router {
             "/api/v1/ai/routing/rules/{task_class}",
             patch(ai::patch_routing_rule),
         )
-        .route("/api/v1/ai/agents", get(ai::list_zyra_agents))
-        .route("/api/v1/ai/zyra/chat", post(ai::zyra_chat))
+        .route("/api/v1/ai/agents", get(ai::list_ai_agents))
+        .route("/api/v1/ai/chat", post(ai::ai_chat))
         .route(
             "/api/v1/ai/prompts",
             get(ai::list_ai_prompts).post(ai::create_ai_prompt),
@@ -656,18 +656,18 @@ pub fn router(state: AppState) -> Router {
             get(ai::get_memory_settings).patch(ai::patch_memory_settings),
         )
         .route("/api/v1/ai/memory", delete(ai::purge_memory))
-        .route("/api/v1/ai/actions/hub", get(ai::zyra_approval_hub))
-        .route("/api/v1/ai/actions", post(ai::create_zyra_action))
-        .route("/api/v1/ai/actions/{id}/review", get(ai::review_zyra_action))
+        .route("/api/v1/ai/actions/hub", get(ai::ai_approval_hub))
+        .route("/api/v1/ai/actions", post(ai::create_ai_action))
+        .route("/api/v1/ai/actions/{id}/review", get(ai::review_ai_action))
         .route(
             "/api/v1/ai/actions/{id}/execute",
-            post(ai::execute_zyra_action),
+            post(ai::execute_ai_action),
         )
         .route(
             "/api/v1/ai/actions/{id}/reject",
-            post(ai::reject_zyra_action),
+            post(ai::reject_ai_action),
         )
-        .route("/api/v1/ai/actions/history", get(ai::zyra_action_history))
+        .route("/api/v1/ai/actions/history", get(ai::ai_action_history))
         .route("/api/v1/mcp", post(mcp::mcp_post))
         .route("/api/v1/tags", get(tags::list_tags))
         .route(
@@ -675,15 +675,15 @@ pub fn router(state: AppState) -> Router {
             get(tags::get_tags).put(tags::put_tags).delete(tags::delete_tags),
         )
         .route("/api/v1/ids/{ec2_id}", get(tags::resolve_ec2_id))
-        .route("/api/v1/ai/trust", get(ai::zyra_trust_list))
-        .route("/api/v1/ai/trust/{action_type}", put(ai::zyra_trust_set))
-        .route("/api/v1/ai/agent/run", post(ai::run_zyra_agent))
-        .route("/api/v1/ai/agent/stream", post(ai::run_zyra_agent_stream))
+        .route("/api/v1/ai/trust", get(ai::ai_trust_list))
+        .route("/api/v1/ai/trust/{action_type}", put(ai::ai_trust_set))
+        .route("/api/v1/ai/agent/run", post(ai::run_ai_agent))
+        .route("/api/v1/ai/agent/stream", post(ai::run_ai_agent_stream))
         .route(
             "/api/v1/ai/actions/{id}/verify",
-            post(ai::verify_zyra_action),
+            post(ai::verify_ai_action),
         )
-        .route("/api/v1/ai/actions/{id}/undo", post(ai::undo_zyra_action))
+        .route("/api/v1/ai/actions/{id}/undo", post(ai::undo_ai_action))
         .route(
             "/api/v1/ai/marketplace/agents",
             get(ai::list_agent_marketplace),
@@ -697,11 +697,11 @@ pub fn router(state: AppState) -> Router {
             post(ai::uninstall_agent_marketplace),
         )
         .route(
-            "/api/v1/ai/enterprise/zyra",
-            get(ai::zyra_enterprise_overview).patch(ai::patch_zyra_enterprise_overview),
+            "/api/v1/ai/enterprise",
+            get(ai::ai_enterprise_overview).patch(ai::patch_ai_enterprise_overview),
         )
-        .route("/api/v1/ai/zyra/plan", post(ai::zyra_autonomous_plan))
-        .route("/api/v1/ai/zyra/execute", post(ai::zyra_autonomous_execute))
+        .route("/api/v1/ai/plan", post(ai::ai_autonomous_plan))
+        .route("/api/v1/ai/execute", post(ai::ai_autonomous_execute))
         .route(
             "/api/v1/baremetal/servers",
             get(baremetal::list_servers).post(baremetal::register_server),

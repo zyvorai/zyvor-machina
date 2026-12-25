@@ -9,8 +9,8 @@
   `scripts/check-doc-links.py` now also fails on any `docs/` path that no longer exists. Mentions of `docs/` files
   in older entries below refer to pages that are no longer in the tree (they remain in git history).
 - **Clearer menus.** The top bar is now grouped by what you are doing: Workloads, Infrastructure, Fleet Cloud, Operations,
-  Security, Zyra AI, Administration and This Host (the pages for the single host the daemon runs on). The abbreviated
-  "Infra", "Ops", "Secure", "Admin" and the catch-all "More" are gone; Fleet Cloud and Zyra have their own menus, and
+  Security, AI, Administration and This Host (the pages for the single host the daemon runs on). The abbreviated
+  "Infra", "Ops", "Secure", "Admin" and the catch-all "More" are gone; Fleet Cloud and AI have their own menus, and
   the pages that used to be reachable only from hub pages (High Availability, Kubernetes Clusters, Desktop Pools, Backup
   Replication, Incidents, Approvals, Rightsizing, Marketplace and others) are listed. Menus are split into labelled sections,
   rarely used items sit under "Advanced" in Administration.
@@ -82,7 +82,7 @@ A patch release on v0.5.1: FluxVM machines are first-class on the VM detail page
 
 - **Amazon Bedrock provider (untested against the live service).** Add a `bedrock` provider with its regional OpenAI-compatible base URL (`https://bedrock-runtime.<region>.amazonaws.com/openai/v1`) and a Bedrock API key. It needs a base URL, so a key is never sent to another host by default. Not yet exercised against AWS.
 
-- **Zyra can read inside a machine.** New read-only tool `get_guest_snapshot` returns what the guest agent reports (OS, addresses, users, filesystems, clock drift, problems), so the agent can answer questions about what is running in a guest. Also available over MCP.
+- **The AI can read inside a machine.** New read-only tool `get_guest_snapshot` returns what the guest agent reports (OS, addresses, users, filesystems, clock drift, problems), so the agent can answer questions about what is running in a guest. Also available over MCP.
 
 - **AI usage and cost.** Every model call now records its provider, model, purpose, tokens, latency and cost
   (`GET /api/v1/ai/usage`, and a "Usage and cost" panel on AI Providers). Prompts and answers are not stored. Prices are
@@ -173,7 +173,7 @@ CycloneDX SBOM are attached to the GitHub release.
 - **Two page fixes.** Blueprints no longer repeats its counts in the header or draws an empty
   list when there are no shortcuts. When fleet Kubernetes clusters are turned
   off, that page says so and how to turn them on, instead of showing a form that cannot work.
-- **Old names that were still showing are gone.** Short forms such as "Zyra OS" and "Zeus" on several pages and in
+- **Old names that were still showing are gone.** Short forms such as "AI OS" and "Zeus" on several pages and in
   assistant replies now use the new names, and so does the firewall entry in the Marketplace (migration 098).
 - **Deleting a VM with its disks now removes everything it made.** After a snapshot the original disk image, the
   snapshot's memory file and the cloud-init seed stayed on the host. Shared base images and files another VM uses are
@@ -192,7 +192,7 @@ CycloneDX SBOM are attached to the GitHub release.
   partly ready, and it names the problem. The Kubernetes page header is compact, and the network canvas figures
   take one short strip instead of a screenful.
 - **Plainer names.** Zeus Firewall → Firewall, Zeus Security → Security Center, Disk Utility → Storage, Machine
-  Finder → Virtual Machines, Mission Control → Overview, Activity Monitor → Monitoring, Machina Zyra OS → Zyra
+  Finder → Virtual Machines, Mission Control → Overview, Activity Monitor → Monitoring, Machina AI OS → AI
   Assistant, Incident Commander → Incidents, GPU Command Center → GPUs, Cloud-Init Studio → Cloud-Init, Blueprint
   Studio → Blueprints, Keychain → Key Inventory, Stage Manager → Projects, Network canvas → Network Map, Network
   Lens → Network Analysis, Upgrade Matrix → Agent Upgrades. Page addresses and API paths are unchanged.
@@ -331,9 +331,9 @@ Everything merged since v0.3.1 (#207 to #216).
   `ws-ticket`, data disk attach/resize/detach, clone/rename, console logs, balloon, Secure Boot/TPM create fields, and
   controller/agent snapshot + backup for `inventory_source=fluxvm` (#216). Live-checked on a real host (`ops-fluxvm.js`
   A+B **35/35**); Firecracker start-after-restore still fails on FluxVM 0.4.18 (host-side).
-- **Zyra decision tools.** Change review, fleet digest (optional schedule), postmortem, and migration wave / order
+- **AI decision tools.** Change review, fleet digest (optional schedule), postmortem, and migration wave / order
   advisor wired to the convergence oracle and noisy-neighbour data (#207 to #214).
-- **Docs and site.** Zyra AI landing page, gallery, handbook and customer pages (#209, #210).
+- **Docs and site.** AI landing page, gallery, handbook and customer pages (#209, #210).
 - **Security.** Dependabot: npm and rustls patches; zip replaced with a write-only helper (#215).
 
 

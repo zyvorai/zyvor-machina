@@ -61,7 +61,7 @@ pub async fn scan(pool: &DbPool) -> anyhow::Result<ComplianceFrameworksReport> {
             _ => 45,
         },
         detail: format!(
-            "Zyra Security Sentinel: {} risk ({} findings)",
+            "AI Security Sentinel: {} risk ({} findings)",
             security.risk_level,
             security.findings.len()
         ),

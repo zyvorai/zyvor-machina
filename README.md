@@ -21,7 +21,7 @@ understand and upgrade it.
 - **A fleet:** a controller and an agent per host, with high availability, scheduling and live migration.
 - **Fleet Cloud:** instances, volumes, networks, security groups, load balancers and an EC2-compatible API served by the controller.
 - **Networking and security:** an eBPF datapath (`machina-bpfd`) and VM network policy.
-- **Zyra AI:** proposes operational changes and waits for approval before making them.
+- **AI assistant:** proposes operational changes and waits for approval before making them.
 
 ![The overview page: one card per host](assets/ux/machina-dashboard-dark.png)
 
@@ -53,7 +53,7 @@ Steps, the REST equivalent, adding hosts to a fleet and backups are in [docs/tut
 | Component | Port | Role |
 |---|---|---|
 | `machina-daemon` | `5092` | Single-host API, sign-in and roles, console proxies, web UI |
-| `machina-controller` | `5093` | Fleet, HA, scheduling, Fleet Cloud, Zyra AI (SQLite or PostgreSQL) |
+| `machina-controller` | `5093` | Fleet, HA, scheduling, Fleet Cloud, AI (SQLite or PostgreSQL) |
 | `machina-agent` | `50051`, `50052` | Per-host gRPC agent and its console proxy |
 | `machina-bpfd` | unix socket | Root eBPF datapath and telemetry |
 

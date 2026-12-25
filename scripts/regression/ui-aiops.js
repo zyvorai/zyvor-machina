@@ -16,13 +16,13 @@ const { tryLogin } = createApi(cfg);
 const log = createLogger(cfg.resultsDir, 'ui-aiops');
 
 const PATHS = [
-  '/platform/zyra',
+  '/platform/ai',
   '/platform/recommendations',
-  '/platform/zyra/rightsizing',
+  '/platform/ai/rightsizing',
   '/platform/gpu',
   '/platform/topology',
-  '/platform/zyra/approvals',
-  '/platform/zyra/incidents',
+  '/platform/ai/approvals',
+  '/platform/ai/incidents',
   '/platform/observability',
   '/platform/placement',
   '/platform/ai-providers',

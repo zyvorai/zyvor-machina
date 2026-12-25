@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
 import { useState } from 'react'
-import { executeZyraAction, type ZyraActionRow } from '../../api/ai'
+import { executeAiAction, type AiActionRow } from '../../api/ai'
 import {
   convergeStack,
   getStackDrift,
@@ -105,7 +105,7 @@ export function StackTemplateEditor({ stack, onChanged }: { stack: NativeStack; 
   const [text, setText] = useState(JSON.stringify(stack.template_json, null, 2))
   const [plan, setPlan] = useState<StackPlan | null>(null)
   const [planned, setPlanned] = useState<StackTemplate | null>(null)
-  const [action, setAction] = useState<ZyraActionRow | null>(null)
+  const [action, setAction] = useState<AiActionRow | null>(null)
   const [busy, setBusy] = useState(false)
 
   const guard = async (fn: () => Promise<void>) => {
@@ -156,7 +156,7 @@ export function StackTemplateEditor({ stack, onChanged }: { stack: NativeStack; 
                   disabled={busy}
                   onClick={() =>
                     void guard(async () => {
-                      await executeZyraAction(action.id)
+                      await executeAiAction(action.id)
                       toast.success('Updating stack')
                       setAction(null)
                       setPlan(null)

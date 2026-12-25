@@ -9,7 +9,7 @@ import { Link } from 'react-router'
 import { describeEgress, listProjects, type ProjectNet, type ProjectRow } from '../../api/vmNetpol'
 import { statusBadgeClasses } from '../../utils/semanticColors'
 
-export const PROJECTS_TAB = '/platform/zyra/security/network-policies?tab=projects'
+export const PROJECTS_TAB = '/platform/ai/security/network-policies?tab=projects'
 
 export default function InstanceIsolation({ vmName, project }: { vmName: string; project?: string | null }) {
   const [row, setRow] = useState<ProjectRow | null>(null)

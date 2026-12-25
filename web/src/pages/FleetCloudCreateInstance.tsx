@@ -1,6 +1,7 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
+import { rowAction } from '../utils/rowAction'
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { listFlavors, type NativeFlavor } from '../api/flavors'
@@ -10,11 +11,9 @@ import { createFromTemplate, runInstances } from '../api/nativeVms'
 import { listKeypairs, type NativeKeypair } from '../api/nativeKeypairs'
 import { useToastContext } from '../contexts/ToastContext'
 import { ChoiceCard, ChoiceCardGrid } from '../components/ChoiceCards'
-import { ArrowLeft, Cloud, Disc, Loader2, Network } from 'lucide-react'
+import { Disc, Loader2, Network } from 'lucide-react'
 import PageLayout from '../components/PageLayout'
-import FleetCloudSubNav from '../components/FleetCloudSubNav'
 import { formatUserError } from '../utils/apiError'
-import { rowAction } from '../utils/rowAction'
 
 // Native instance creation — there's no old external-cloud gate component to gate
 // it behind: the daemon's external-cloud-client integration has since been
@@ -122,11 +121,9 @@ export default function FleetCloudCreateInstancePage() {
   if (loading) {
     return (
       <PageLayout
+        contentClassName="flex flex-col gap-4 [&>a]:self-start [&>button]:self-start"
         className="w-full max-w-none"
-        prepend={<><FleetCloudSubNav /></>}
-        eyebrow="Fleet Cloud"
         title="Create instance"
-        icon={<Cloud className="w-7 h-7 text-[var(--accent)]" />}
         contentLoading
       />
     )
@@ -134,11 +131,9 @@ export default function FleetCloudCreateInstancePage() {
 
   return (
     <PageLayout
+      contentClassName="flex flex-col gap-4 [&>a]:self-start [&>button]:self-start"
       className="w-full max-w-none"
-      prepend={<><FleetCloudSubNav /></>}
-      eyebrow="Fleet Cloud"
       title="Create instance"
-      icon={<Cloud className="w-7 h-7 text-[var(--accent)]" />}
       actions={
         <div className="flex items-center gap-3">
           <button
@@ -150,10 +145,6 @@ export default function FleetCloudCreateInstancePage() {
             {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
             Create instance
           </button>
-          <Link to="/fleet-cloud/instances" className="inline-flex items-center gap-2 text-[var(--text-muted)] hover:text-[var(--text-primary)] text-sm">
-            <ArrowLeft className="w-4 h-4" />
-            Instances
-          </Link>
         </div>
       }
     >

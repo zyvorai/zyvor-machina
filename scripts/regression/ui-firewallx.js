@@ -26,8 +26,8 @@ const PATHS = [
   '/platform/zeus/security/policies',
   '/platform/zeus/security',
   '/platform/soc',
-  '/platform/zyra/approvals',
-  '/platform/zyra/configure',
+  '/platform/ai/approvals',
+  '/platform/ai/configure',
 ];
 
 async function loadPath(cdp, path) {

@@ -3,9 +3,8 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import * as autopilot from '../api/autopilot'
-import { executeZyraAction } from '../api/ai'
+import { executeAiAction } from '../api/ai'
 import PageLayout from '../components/PageLayout'
-import FleetCloudSubNav from '../components/FleetCloudSubNav'
 import { useToastContext } from '../contexts/ToastContext'
 import { formatUserError } from '../utils/apiError'
 
@@ -49,7 +48,7 @@ export default function FleetCloudAutopilot() {
 
   const applyResize = (r: autopilot.Recommendation) => run(r.vm_id, async () => {
     const id = r.pending_action ?? (await autopilot.proposeResize(r.vm_id)).id
-    await executeZyraAction(id)
+    await executeAiAction(id)
     return `Resizing ${r.name}. It is verified when the change lands and can be undone from Actions.`
   })
   const fileResize = (r: autopilot.Recommendation) => run(r.vm_id, async () => {
@@ -59,13 +58,13 @@ export default function FleetCloudAutopilot() {
   const consolidate = (apply: boolean) => run('consolidate', async () => {
     const a = await autopilot.proposeConsolidation()
     if (!apply) return 'Consolidation sent for approval.'
-    await executeZyraAction(a.id)
+    await executeAiAction(a.id)
     return 'Consolidation started. Each live migration is prechecked first.'
   })
 
   const recs = sizing?.recommendations ?? []
   return (
-    <PageLayout title="Autopilot" prepend={<FleetCloudSubNav />} error={error}>
+    <PageLayout title="Autopilot" error={error}>
       <div className="space-y-6">
         <section className="tahoe-glass-card space-y-3 p-5" aria-label="Rightsizing">
           <div className="flex flex-wrap items-baseline justify-between gap-3">

@@ -36,6 +36,7 @@ test.describe('Fleet Cloud VPCs', () => {
     await expect.poll(() => state.retried.length).toBe(1)
     await expect(page.getByText('ready', { exact: true })).toBeVisible()
     // a ready subnet can now be chosen for an instance group
+    await page.getByRole('button', { name: 'New group' }).click()
     await expect(page.getByLabel('Group subnet').locator('option', { hasText: 'apps' })).toHaveCount(1)
   })
 
@@ -66,17 +67,23 @@ test.describe('Fleet Cloud VPCs', () => {
     await page.route('**/api/v1/cloud/**', (r) => r.fulfill({ status: 404, json: { error: 'not found' } }))
     await page.goto('/fleet-cloud/vpcs')
     await expect(page.getByRole('heading', { name: 'Virtual private clouds' })).toBeVisible({ timeout: 15_000 })
-    await expect(page.getByRole('button', { name: 'Create VPC' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'New VPC' })).toBeVisible()
   })
 
   test('controls meet the audit\'s touch-target size on a phone', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
     await mockCloud(page, { subnetStatus: 'ready' })
     await page.goto('/fleet-cloud/vpcs')
+    const open = page.getByRole('button', { name: 'New VPC' })
+    await expect(open).toBeVisible({ timeout: 15_000 })
+    expect((await open.boundingBox())!.height).toBeGreaterThanOrEqual(43.5)
+    await expect(page.getByLabel('Project')).toBeVisible()
+    await open.click()
     const create = page.getByRole('button', { name: 'Create VPC' })
     await expect(create).toBeVisible({ timeout: 15_000 })
     // Buttons are 44px; fields must clear web/scripts/ux-audit.mjs's 34px minimum (the design layer sets their final height).
-    expect((await create.boundingBox())!.height).toBeGreaterThanOrEqual(43.5)
+    // polled: the dialog scales in
+    await expect.poll(async () => (await create.boundingBox())!.height).toBeGreaterThanOrEqual(43.5)
     for (const el of [page.getByLabel('VPC name'), page.getByLabel('Project'), page.getByLabel('Host')]) {
       expect((await el.boundingBox())!.height).toBeGreaterThanOrEqual(34)
     }

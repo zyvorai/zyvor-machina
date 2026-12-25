@@ -22,9 +22,9 @@
   <div class="top"><img src="../zyvor-mark.svg" alt=""><b>Zyvor</b><span>&middot;</span><span>Machina</span><span class="r">How it fits together</span></div>
   <h1>Four Rust services. <em>One private cloud.</em></h1>
   <div class="stack">
-    <div class="layer"><span class="lane a">YOU</span><div class="items"><span>Web UI (React)</span><span>REST + WebSocket</span><span>machinactl</span><span>Terraform</span><span>awscli / boto3</span><span>TypeScript SDK</span><span>Zyra chat</span></div></div>
+    <div class="layer"><span class="lane a">YOU</span><div class="items"><span>Web UI (React)</span><span>REST + WebSocket</span><span>machinactl</span><span>Terraform</span><span>awscli / boto3</span><span>TypeScript SDK</span><span>The AI chat</span></div></div>
     <div class="card k"><span class="lane">DAEMON</span><span class="port">:5092</span><h3>machina-daemon</h3><p>Host API, PAM/OIDC/SAML/LDAP, RBAC, browser consoles, Boot Doctor.</p></div>
-    <div class="card m"><span class="lane">CONTROLLER</span><span class="port">:5093</span><h3>machina-controller</h3><p>Fleet, HA, DRS, Fleet Cloud, Zyra AI with verify and undo. SQLite or PostgreSQL.</p></div>
+    <div class="card m"><span class="lane">CONTROLLER</span><span class="port">:5093</span><h3>machina-controller</h3><p>Fleet, HA, DRS, Fleet Cloud, AI with verify and undo. SQLite or PostgreSQL.</p></div>
     <div class="card o"><span class="lane">AGENT</span><span class="port">:50051</span><h3>machina-agent</h3><p>gRPC over TLS on every hypervisor. Runs libvirt operations for the fleet.</p></div>
     <div class="card t"><span class="lane">BPFD</span><span class="port">unix</span><h3>machina-bpfd</h3><p>Native eBPF: flows, L7 policy, Maglev LB, quarantine, sched_ext.</p></div>
     <div class="metal"><b>libvirt</b> &middot; QEMU/KVM &middot; eBPF &middot; your bare-metal Linux hosts</div>

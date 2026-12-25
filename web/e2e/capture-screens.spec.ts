@@ -17,8 +17,8 @@ const SHOTS: Array<{ name: string; path: string }> = [
   { name: 'vms', path: '/platform/vms' },
   { name: 'create', path: '/create' },
   { name: 'fleet-cloud', path: '/fleet-cloud' },
-  { name: 'zyra', path: '/platform/zyra' },
-  { name: 'native-ebpf', path: '/platform/zyra/security/native-bpf' },
+  { name: 'ai', path: '/platform/ai' },
+  { name: 'native-ebpf', path: '/platform/ai/security/native-bpf' },
   { name: 'security', path: '/platform/zeus/security' },
   { name: 'ha', path: '/platform/ha' },
 ]

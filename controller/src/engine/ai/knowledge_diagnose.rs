@@ -71,7 +71,7 @@ pub async fn diagnose(pool: &DbPool, query: &str) -> anyhow::Result<KnowledgeDia
             evidence: format!(
                 "{high_cpu_vms} VM(s) above 85% CPU; {related_vm_count} VM(s) match the query"
             ),
-            action: "Open Zyra SRE on the top consumers; consider rebalancing.".into(),
+            action: "Open AI SRE on the top consumers; consider rebalancing.".into(),
         });
     }
 

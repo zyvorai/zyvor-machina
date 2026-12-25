@@ -2,8 +2,6 @@
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Globe } from 'lucide-react'
-import FleetCloudSubNav from '../components/FleetCloudSubNav'
 import PageLayout from '../components/PageLayout'
 import { listNetworks, type NativeNetwork } from '../api/nativeNetworks'
 import { listPorts, type NativePort } from '../api/nativePorts'
@@ -85,9 +83,8 @@ function FleetCloudTopologyContent() {
 
   return (
     <PageLayout
-      prepend={<FleetCloudSubNav />}
+      contentClassName="flex flex-col gap-4 [&>a]:self-start [&>button]:self-start"
       title="Network topology"
-      icon={<Globe className="w-7 h-7 text-[var(--accent)]" />}
       error={error}
       errorTitle="Failed to load topology"
       technicalDetail={error}

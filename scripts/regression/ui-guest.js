@@ -27,7 +27,7 @@ const PATHS = [
   `/platform/hosts/${HID}`,
   '/platform/observability',
   '/platform/reports',
-  '/platform/zyra/rightsizing',
+  '/platform/ai/rightsizing',
   '/platform/recommendations',
   '/platform/maintenance',
   '/platform/support',

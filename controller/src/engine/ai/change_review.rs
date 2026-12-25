@@ -1,7 +1,7 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
-//! Change Review: "what happens if I approve this?" for a pending Zyra action.
+//! Change Review: "what happens if I approve this?" for a pending AI action.
 //!
 //! Everything here is deterministic and read-only. It looks at the machine the action names, the
 //! application groups it belongs to, the other machines on its host and the history of the same action
@@ -114,7 +114,7 @@ pub fn assess(
 
     let reversible = is_reversible(action_type);
     let rollback = if reversible {
-        "Zyra records the machine's state first, verifies the result, and offers a one-click undo."
+        "The AI records the machine's state first, verifies the result, and offers a one-click undo."
             .to_string()
     } else if DESTRUCTIVE.contains(&action_type) {
         "None. This cannot be undone; take a backup first.".to_string()

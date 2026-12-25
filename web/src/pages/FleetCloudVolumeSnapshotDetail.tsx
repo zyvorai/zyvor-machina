@@ -1,9 +1,10 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
+import { PlatformBackLink } from '../components/platform/PlatformPageChrome'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
-import { ArrowLeft, Camera, Loader2 } from 'lucide-react'
+import { Loader2 } from 'lucide-react'
 import {
   createVolumeFromSnapshot,
   deleteVolumeSnapshot,
@@ -11,7 +12,6 @@ import {
   type NativeVolumeSnapshotWithVolume,
 } from '../api/nativeVolumes'
 import ConfirmDialog from '../components/ConfirmDialog'
-import FleetCloudSubNav from '../components/FleetCloudSubNav'
 import PageLayout from '../components/PageLayout'
 import PageSkeleton from '../components/PageSkeleton'
 import { useToastContext } from '../contexts/ToastContext'
@@ -60,29 +60,19 @@ function FleetCloudVolumeSnapshotDetailContent() {
 
   if (loading) return <PageSkeleton />
   if (!snapshot) {
-    return (
-      <div className="space-y-4">
-        <FleetCloudSubNav />
-        <p className="text-[var(--text-muted)]">Volume snapshot not found.</p>
-        <Link to="/fleet-cloud/volume-snapshots" className="text-[var(--accent)] hover:underline">Back</Link>
-      </div>
-    )
+    return <PageLayout title="Volume snapshot not found" actions={<PlatformBackLink to="/fleet-cloud/volume-snapshots" label="Volume snapshots" />} />
   }
 
   return (
     <PageLayout
-      hideHeader
-      className="w-full max-w-none"
-      prepend={<><FleetCloudSubNav /></>}
+      contentClassName="flex flex-col gap-4 [&>a]:self-start [&>button]:self-start"
+      title={snapshot.name || snapshot.id.slice(0, 12)}
+      actions={
+        <>
+          <PlatformBackLink to="/fleet-cloud/volume-snapshots" label="Volume snapshots" />
+        </>
+      }
     >
-      <Link to="/fleet-cloud/volume-snapshots" className="inline-flex items-center gap-2 text-[var(--text-muted)] hover:text-[var(--text-primary)] text-sm">
-        <ArrowLeft className="w-4 h-4" /> Volume snapshots
-      </Link>
-      <p className="apple-eyebrow">Fleet Cloud</p>
-      <h1 className="page-title flex items-center gap-3">
-        <Camera className="w-7 h-7 text-[var(--accent)]" />
-        {snapshot.name || snapshot.id.slice(0, 12)}
-      </h1>
       <dl className="grid sm:grid-cols-2 gap-4 rounded-2xl border border-[var(--apple-hairline)] bg-[var(--apple-surface)] p-4 text-sm">
         <div><dt className="text-xs text-[var(--text-muted)] uppercase">ID</dt><dd className="font-mono text-[var(--text-primary)] mt-1 break-all">{snapshot.id}</dd></div>
         <div><dt className="text-xs text-[var(--text-muted)] uppercase">Status</dt><dd className="text-[var(--text-primary)] mt-1">{snapshot.status}</dd></div>

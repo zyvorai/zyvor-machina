@@ -24,7 +24,7 @@ function ChapterLink({ item, pathname, search }: { item: ContextNavItem; pathnam
     || item.to === '/platform/administration'
     || item.to === '/platform/operations'
     || item.to === '/platform/settings'
-    || item.to === '/platform/zyra'
+    || item.to === '/platform/ai'
 
   if (hasQuery) {
     const active = isContextNavActive(pathname, search, item)

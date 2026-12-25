@@ -3,7 +3,7 @@
 
 import { Sparkles } from 'lucide-react'
 
-export default function ZyraInsightCard({
+export default function AiInsightCard({
   title,
   detail,
   onApprove,

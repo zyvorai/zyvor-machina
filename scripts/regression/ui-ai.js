@@ -18,12 +18,12 @@ const { tryLogin } = createApi(cfg);
 const log = createLogger(cfg.resultsDir, 'ui-ai');
 
 const PATHS = [
-  '/platform/zyra',
-  '/platform/zyra/approvals',
-  '/platform/zyra/incidents',
-  '/platform/zyra/configure',
+  '/platform/ai',
+  '/platform/ai/approvals',
+  '/platform/ai/incidents',
+  '/platform/ai/configure',
   '/platform/ai-providers',
-  '/platform/zyra/rightsizing',
+  '/platform/ai/rightsizing',
   '/platform/recommendations',
   '/platform/observability',
   '/platform/reports',

@@ -5,17 +5,17 @@ use serde::{Deserialize, Serialize};
 use crate::db::DbPool;
 
 #[derive(Debug, Clone, Serialize)]
-pub struct ZyraEnterpriseOverview {
-    pub zyra_admin_role: bool,
-    pub zyra_execute_role: bool,
-    pub zyra_read_role: bool,
+pub struct AiEnterpriseOverview {
+    pub ai_admin_role: bool,
+    pub ai_execute_role: bool,
+    pub ai_read_role: bool,
     pub air_gap_llm: bool,
     pub audit_events_24h: i64,
     pub scim_enabled: bool,
     pub sso_configured: bool,
 }
 
-pub async fn overview(pool: &DbPool, username: &str) -> anyhow::Result<ZyraEnterpriseOverview> {
+pub async fn overview(pool: &DbPool, username: &str) -> anyhow::Result<AiEnterpriseOverview> {
     let air_gap: bool = crate::db::query_scalar(
         "SELECT COALESCE(zeus_air_gap_llm, FALSE) FROM clusters ORDER BY created_at LIMIT 1",
     )
@@ -36,10 +36,10 @@ pub async fn overview(pool: &DbPool, username: &str) -> anyhow::Result<ZyraEnter
     .await
     .unwrap_or(0)
         > 0;
-    Ok(ZyraEnterpriseOverview {
-        zyra_admin_role: is_admin,
-        zyra_execute_role: is_admin,
-        zyra_read_role: true,
+    Ok(AiEnterpriseOverview {
+        ai_admin_role: is_admin,
+        ai_execute_role: is_admin,
+        ai_read_role: true,
         air_gap_llm: air_gap,
         audit_events_24h,
         scim_enabled: false,
@@ -48,11 +48,11 @@ pub async fn overview(pool: &DbPool, username: &str) -> anyhow::Result<ZyraEnter
 }
 
 #[derive(Debug, Deserialize)]
-pub struct ZyraEnterprisePatch {
+pub struct AiEnterprisePatch {
     pub air_gap_llm: Option<bool>,
 }
 
-pub async fn patch(pool: &DbPool, patch: &ZyraEnterprisePatch) -> anyhow::Result<()> {
+pub async fn patch(pool: &DbPool, patch: &AiEnterprisePatch) -> anyhow::Result<()> {
     if let Some(v) = patch.air_gap_llm {
         crate::db::query("UPDATE clusters SET zeus_air_gap_llm = ?")
             .bind(v)
@@ -62,11 +62,11 @@ pub async fn patch(pool: &DbPool, patch: &ZyraEnterprisePatch) -> anyhow::Result
     Ok(())
 }
 
-pub fn require_zyra_execute(actor: &crate::auth::AuthUser) -> Result<(), crate::api::ApiError> {
+pub fn require_ai_execute(actor: &crate::auth::AuthUser) -> Result<(), crate::api::ApiError> {
     crate::auth::require_operator(actor)
 }
 
-pub fn require_zyra_admin(actor: &crate::auth::AuthUser) -> Result<(), crate::api::ApiError> {
+pub fn require_ai_admin(actor: &crate::auth::AuthUser) -> Result<(), crate::api::ApiError> {
     crate::auth::require_admin(actor)
 }
 

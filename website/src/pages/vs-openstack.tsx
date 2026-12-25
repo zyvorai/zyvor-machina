@@ -23,7 +23,7 @@ const ROWS: {topic: string; machina: string; openstack: string}[] = [
   {topic: 'Network datapath and security', machina: 'Native eBPF (XDP, TC, cgroup, BPF-LSM): CNI, DDoS shield, VM isolation, lease-gated enforcement; VPC peering/IGW/ACL fabric', openstack: 'Neutron agents with OVS/OVN; security groups via iptables or OVS flows'},
   {topic: 'Browser consoles', machina: 'noVNC, SPICE, serial and SSH built into the daemon', openstack: 'noVNC/SPICE proxy services'},
   {topic: 'HA failover and DRS', machina: 'Built into the controller', openstack: 'Separate projects: Masakari (instance HA), Watcher (rebalancing)'},
-  {topic: 'AI operations', machina: 'Zyra AI: diagnostics, incidents, rightsizing, approvals', openstack: 'Not included'},
+  {topic: 'AI operations', machina: 'AI: diagnostics, incidents, rightsizing, approvals', openstack: 'Not included'},
   {topic: 'Containers and Kubernetes', machina: 'Podman containers and pods; KubeVirt inventory and migration', openstack: 'Zun / Magnum (separate projects)'},
   {topic: 'Implementation language', machina: 'Rust (backend), React (UI)', openstack: 'Python'},
 ];

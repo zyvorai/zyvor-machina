@@ -17,7 +17,6 @@ import { formatUserError } from '../../utils/apiError'
 import { hubLinkClasses } from '../../utils/semanticColors'
 import { usePlatformDesktopTier } from '../../hooks/usePlatformDesktopTier'
 import { tasksHubHref } from '../../utils/platformHubLinks'
-import PlatformEmptyState from '../../components/platform/PlatformEmptyState'
 
 const SOURCES = [
   { id: 'ova', label: 'OVF / OVA File', desc: 'Upload and convert' },
@@ -153,21 +152,6 @@ export default function PlatformMigration() {
 
       {tab === 'radar' && (
       <>
-      <div className="grid gap-3 sm:grid-cols-3">
-        {guestkit && (
-          <>
-            <Link to="/platform/migration?tab=jobs" className="rounded-xl border border-[var(--apple-hairline)] bg-orange-500/10 p-4 text-sm hover:border-orange-400/50 transition">
-              <p className="font-semibold text-orange-800">GuestKit jobs</p>
-              <p className="text-xs text-orange-700/70 mt-1">Offline disk inspect and migrate planning.</p>
-            </Link>
-            <Link to="/platform/vms/v1?tab=guestHealth&guestAction=migrate-plan" className="rounded-xl border border-[var(--apple-hairline)] bg-orange-500/10 p-4 text-sm hover:border-orange-400/50 transition">
-              <p className="font-semibold text-orange-800">Platform VM migrate plan</p>
-              <p className="text-xs text-orange-700/70 mt-1">Run GuestKit offline KVM migration scoring on an enrolled VM disk.</p>
-            </Link>
-          </>
-        )}
-      </div>
-
       {guestkit && gkStatus && (
         <div className="rounded-xl border border-[var(--apple-hairline)] bg-orange-500/10 p-4 text-sm text-orange-800 space-y-2">
           <p>GuestKit {gkStatus.library_version ?? 'linked'} — {gkStatus.summary}</p>
@@ -219,17 +203,6 @@ export default function PlatformMigration() {
         )}
       </section>
 
-      <section className="platform-mac-panel rounded-2xl border border-white/[0.06] p-5 space-y-4">
-        <h2 className="font-semibold text-[var(--text-primary)]">Import</h2>
-        <PlatformEmptyState
-          icon={ArrowRightLeft}
-          title="Bring a VM in"
-          subtitle="Use single-VM import for OVF/OVA, VMDK and cloud images."
-        >
-          <Link to="/import" className="tahoe-btn-primary text-sm">Open import wizard</Link>
-          <Link to={INTEGRATIONS_ROUTE} className={`tahoe-btn-ghost text-sm ${hubLinkClasses()}`}>Migration integrations</Link>
-        </PlatformEmptyState>
-      </section>
       </>
       )}
     </PlatformPageChrome>

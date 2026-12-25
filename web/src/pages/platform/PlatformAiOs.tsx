@@ -15,10 +15,9 @@ import PlatformEmptyState from '../../components/platform/PlatformEmptyState'
 import PlatformPageChrome, { PlatformBackLink, PlatformRefreshButton } from '../../components/platform/PlatformPageChrome'
 import PageSkeleton from '../../components/PageSkeleton'
 import { usePlatformTabState } from '../../hooks/usePlatformTabState'
-import PlatformZyraHubLaunchpad from '../../components/platform/tahoe/PlatformZyraHubLaunchpad'
 import MachinaInfraGraphBrain from '../../components/ai/MachinaInfraGraphBrain'
 import MachinaInfrastructureMemory from '../../components/ai/MachinaInfrastructureMemory'
-import ZyraAutonomousRunPanel from '../../components/ai/ZyraAutonomousRunPanel'
+import AiAutonomousRunPanel from '../../components/ai/AiAutonomousRunPanel'
 import { formatUserError } from '../../utils/apiError'
 import { hubLinkClasses, statusToneClass } from '../../utils/semanticColors'
 import { getFleetLinuxHealth, type FleetLinuxHealthOverview } from '../../api/platform'
@@ -33,7 +32,7 @@ import {
   getFleetHeatmap,
   getFleetSummary,
   getFleetLocal,
-  getZyraSummary,
+  getAiSummary,
   getRemediateHub,
   getKnowledgeRunbook,
   simulateServiceImpact,
@@ -65,7 +64,7 @@ const ZEUS_TABS: Array<{ id: Tab; label: string }> = [
   { id: 'baremetal', label: 'Bare Metal' },
 ]
 
-export default function PlatformZyraOs() {
+export default function PlatformAiOs() {
   const toast = useToastContext()
   const [tier] = usePlatformDesktopTier()
   const [tab, setTab] = usePlatformTabState<Tab>(ZEUS_TABS.map((t) => t.id), { defaultTab: 'fleet' })
@@ -94,7 +93,7 @@ export default function PlatformZyraOs() {
   const [diagnosisSummary, setDiagnosisSummary] = useState<string | null>(null)
   const [serviceImpact, setServiceImpact] = useState<string | null>(null)
   const [powerSummary, setPowerSummary] = useState<string | null>(null)
-  const [zeusSummary, setZyraSummary] = useState<string | null>(null)
+  const [zeusSummary, setAiSummary] = useState<string | null>(null)
   const [hubSummary, setHubSummary] = useState<string | null>(null)
   const [hubItems, setHubItems] = useState<Array<{ id: string; source: string; label: string; review: string }>>([])
   const [runbookSummary, setRunbookSummary] = useState<string | null>(null)
@@ -199,7 +198,7 @@ export default function PlatformZyraOs() {
   }, [])
 
   useEffect(() => {
-    void getZyraSummary().then((z) => setZyraSummary(`${z.status} · ${z.highlights?.[0] ?? z.tagline}`)).catch(() => {})
+    void getAiSummary().then((z) => setAiSummary(`${z.status} · ${z.highlights?.[0] ?? z.tagline}`)).catch(() => {})
     void getRemediateHub().then((h) => {
       setHubSummary(h.summary)
       setHubItems((h.items ?? []).slice(0, 6))
@@ -272,7 +271,6 @@ export default function PlatformZyraOs() {
       actions={
         <>
           <PlatformRefreshButton onClick={() => void load()} />
-          <Link to="/mission-control" className="btn-secondary text-sm">Overview</Link>
         </>
       }
       contentClassName="space-y-4"
@@ -290,7 +288,6 @@ export default function PlatformZyraOs() {
           )}
         </MacGlassPanel>
       )}
-      <PlatformZyraHubLaunchpad activeTab={tab} />
       <DetailTabs primary={ZEUS_TABS} active={tab} onChange={setTab} />
 
       {tabContentLoading && <PageSkeleton />}
@@ -407,23 +404,10 @@ export default function PlatformZyraOs() {
           )}
         </div>
       )}
-      {tab === 'fleet' && !tabContentLoading && <ZyraAutonomousRunPanel />}
+      {tab === 'fleet' && !tabContentLoading && <AiAutonomousRunPanel />}
 
       {tab === 'security' && !tabContentLoading && (
         <div className="space-y-4">
-          <MacGlassPanel title="Security hubs" subtitle="Threat intelligence and host firewall — open a hub for full detail">
-            <div className="flex flex-wrap gap-3">
-              <Link to="/platform/zeus/security" className="btn-secondary text-sm">
-                Security Center
-              </Link>
-              <Link to="/platform/zeus/security/firewall" className="btn-secondary text-sm">
-                Firewall
-              </Link>
-            </div>
-            <p className="text-xs text-[var(--text-muted)] mt-3">
-              Threat hunting, runtime enforcement, ports, policies, and cloud rules live inside these hubs.
-            </p>
-          </MacGlassPanel>
           <MacGlassPanel title="Attack path discovery" subtitle="Example: attacker → db-prod">
             <p className="text-sm text-[var(--text-secondary)]">{attackSummary ?? 'Loading…'}</p>
             <p className="text-xs text-[var(--text-muted)] mt-2">Use Spotlight: &quot;show attack path to database VM&quot;</p>
@@ -538,9 +522,6 @@ export default function PlatformZyraOs() {
                 />
               )}
             </div>
-            <Link to="/platform/zeus/security/firewall" className={`text-xs mt-3 inline-block ${hubLinkClasses()}`}>
-              Open Firewall fleet →
-            </Link>
           </MacGlassPanel>
           <MacGlassPanel title="AI capacity planner" subtitle="How many servers for N engineers?">
             <button

@@ -19,8 +19,8 @@ const log = createLogger(cfg.resultsDir, 'ui-security');
 
 const PATHS = [
   '/platform/zeus/security',
-  '/platform/zyra/security/hunt',
-  '/platform/zyra/security/enforcement',
+  '/platform/ai/security/hunt',
+  '/platform/ai/security/enforcement',
   '/platform/zeus/security/firewall',
   '/platform/zeus/security/ports',
   '/platform/zeus/security/services',

@@ -4,18 +4,18 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { Sparkles } from 'lucide-react'
-import { listZyraAgents, zyraAutonomousExecute, zyraAutonomousPlan, type ZyraAgentInfo } from '../../api/ai'
+import { listAiAgents, aiAutonomousExecute, aiAutonomousPlan, type AiAgentInfo } from '../../api/ai'
 import { useToastContext } from '../../contexts/ToastContext'
 import { formatUserError } from '../../utils/apiError'
 import { hubLinkClasses } from '../../utils/semanticColors'
 import { MacGlassPanel } from '../platform/mac/PlatformMacUi'
 import ConfirmDialog from '../ConfirmDialog'
 
-export default function ZyraAutonomousRunPanel() {
+export default function AiAutonomousRunPanel() {
   const toast = useToastContext()
   const [goal, setGoal] = useState('Rebalance idle VMs and clear failed tasks')
   const [agent, setAgent] = useState('auto')
-  const [agents, setAgents] = useState<ZyraAgentInfo[]>([])
+  const [agents, setAgents] = useState<AiAgentInfo[]>([])
   const [planning, setPlanning] = useState(false)
   const [executing, setExecuting] = useState(false)
   const [steps, setSteps] = useState<Array<{ title: string; detail: string }>>([])
@@ -24,7 +24,7 @@ export default function ZyraAutonomousRunPanel() {
   const [showExecuteConfirm, setShowExecuteConfirm] = useState(false)
 
   useEffect(() => {
-    void listZyraAgents().then(setAgents).catch(() => setAgents([]))
+    void listAiAgents().then(setAgents).catch(() => setAgents([]))
   }, [])
 
   const runPlan = async () => {
@@ -34,7 +34,7 @@ export default function ZyraAutonomousRunPanel() {
     setError(null)
     setSteps([])
     try {
-      const plan = await zyraAutonomousPlan(text, true, agent === 'auto' ? undefined : agent)
+      const plan = await aiAutonomousPlan(text, true, agent === 'auto' ? undefined : agent)
       setSteps(plan.steps)
       setPlannedAgent(plan.agent_id)
     } catch (e: unknown) {
@@ -50,7 +50,7 @@ export default function ZyraAutonomousRunPanel() {
     setExecuting(true)
     setError(null)
     try {
-      const r = await zyraAutonomousExecute(text, agent === 'auto' ? undefined : agent)
+      const r = await aiAutonomousExecute(text, agent === 'auto' ? undefined : agent)
       toast.success(r.message)
       if (/approval|queued|pending/i.test(r.message)) {
         toast.info('Review pending actions in AI approvals')
@@ -77,7 +77,7 @@ export default function ZyraAutonomousRunPanel() {
       title="Autonomous run"
       subtitle="Dry-run a multi-step AI goal, then execute with confirmation"
       action={
-        <Link to="/platform/zyra/approvals" className={`text-xs ${hubLinkClasses()}`}>
+        <Link to="/platform/ai/approvals" className={`text-xs ${hubLinkClasses()}`}>
           Approvals →
         </Link>
       }

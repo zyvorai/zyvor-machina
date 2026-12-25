@@ -16,12 +16,12 @@ const { tryLogin } = createApi(cfg);
 const log = createLogger(cfg.resultsDir, 'ui-aifleet');
 
 const PATHS = [
-  '/platform/zyra',
-  '/platform/zyra/configure',
+  '/platform/ai',
+  '/platform/ai/configure',
   '/platform/zeus/security',
-  '/platform/zyra/rightsizing',
-  '/platform/zyra/approvals',
-  '/platform/zyra/incidents',
+  '/platform/ai/rightsizing',
+  '/platform/ai/approvals',
+  '/platform/ai/incidents',
   '/platform/ai-providers',
   '/platform/recommendations',
   '/platform/reports',

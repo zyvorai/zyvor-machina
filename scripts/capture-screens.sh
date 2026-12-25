@@ -20,16 +20,16 @@ TS
 (cd "$root/web" && npm run build >/dev/null &&
   CAPTURE_SCREENS_DIR="$tmp" npx playwright test -c pw.capture.config.ts capture-screens --reporter=line)
 
-for page in dashboard create fleet-cloud zyra native-ebpf security; do
+for page in dashboard create fleet-cloud ai native-ebpf security; do
   cp "$tmp/$page-dark.png" "$root/assets/ux/machina-$page-dark.png"
 done
-for page in dashboard fleet-cloud zyra native-ebpf vms; do
+for page in dashboard fleet-cloud ai native-ebpf vms; do
   cp "$tmp/$page-light.png" "$root/assets/ux/machina-$page.png"
 done
 cp "$tmp/ha-light.png" "$root/assets/ux/machina-fleet.png"
 
 # site name : captured page. Only the variants the site already has are rewritten.
-for pair in hero-img:dashboard vms:vms fleet-cloud:fleet-cloud zyra:zyra ebpf:native-ebpf; do
+for pair in hero-img:dashboard vms:vms fleet-cloud:fleet-cloud ai:ai ebpf:native-ebpf; do
   for theme in light dark; do
     for width in 1200 1800; do
       out="$root/site/assets/img/${pair%%:*}-$theme-$width.webp"

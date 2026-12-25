@@ -100,7 +100,7 @@ pub async fn execute(
             approval_required: true,
             action_ids,
             reply: format!(
-                "Prepared a {size_gib}GiB volume named '{name}' — approve in Zyra queue."
+                "Prepared a {size_gib}GiB volume named '{name}' — approve in AI queue."
             ),
         });
     }
@@ -150,7 +150,7 @@ pub async fn execute(
             approval_required: true,
             action_ids,
             reply: format!(
-                "Prepared security group '{name}' allowing {protocol}/{port} — approve in Zyra queue. \
+                "Prepared security group '{name}' allowing {protocol}/{port} — approve in AI queue. \
                  Note: this is advisory only for now; it does not yet enforce traffic."
             ),
         });
@@ -267,7 +267,7 @@ pub async fn execute(
             approval_required: true,
             action_ids,
             reply: format!(
-                "Prepared {} migration(s) — approve in Zyra queue.",
+                "Prepared {} migration(s) — approve in AI queue.",
                 vms.len()
             ),
         });

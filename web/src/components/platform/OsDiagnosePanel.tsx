@@ -4,7 +4,7 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { Sparkles } from 'lucide-react'
-import AskZyraButton from '../ai/AskZyraButton'
+import AskAiButton from '../ai/AskAiButton'
 import { MacGlassPanel } from './mac/PlatformMacUi'
 import {
   enqueueValidateHost,
@@ -106,7 +106,7 @@ export default function OsDiagnosePanel({
       subtitle={resourceKind === 'host' ? 'Hypervisor Linux + fleet correlation' : 'Guest health + ports context'}
       action={
         onAskCopilot ? (
-          <AskZyraButton variant="secondary" className="text-xs" onClick={onAskCopilot} />
+          <AskAiButton variant="secondary" className="text-xs" onClick={onAskCopilot} />
         ) : undefined
       }
     >

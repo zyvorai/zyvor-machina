@@ -1,11 +1,11 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
+import { GlassModal } from '../components/glass/GlassModal'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
-import { Loader2, Plus, Scale, Trash2 } from 'lucide-react'
+import { Loader2, Plus, Trash2 } from 'lucide-react'
 import ConfirmDialog from '../components/ConfirmDialog'
-import FleetCloudSubNav from '../components/FleetCloudSubNav'
 import PageLayout from '../components/PageLayout'
 import EmptyState from '../components/EmptyState'
 import { TahoeTableWrap, TahoeToolbar } from '../components/platform/tahoe/TahoeListKit'
@@ -18,7 +18,7 @@ import {
 } from '../api/nativeLoadBalancers'
 import { useToastContext } from '../contexts/ToastContext'
 import { formatUserError } from '../utils/apiError'
-import { statusActionLinkClasses, statusToneClass } from '../utils/semanticColors'
+import { statusActionLinkClasses } from '../utils/semanticColors'
 
 // Native L4 load balancer — like the other rewired /fleet-cloud/* pages, this
 // no longer depends on a wired external cloud (see
@@ -37,6 +37,7 @@ function FleetCloudLoadBalancersContent() {
   const [name, setName] = useState('')
   const [hostId, setHostId] = useState('')
   const [listenerPort, setListenerPort] = useState('8080')
+  const [creatingOpen, setCreatingOpen] = useState(false)
   const [search, setSearch] = useState('')
   const [pendingDelete, setPendingDelete] = useState<NativeLoadBalancer | null>(null)
 
@@ -74,55 +75,20 @@ function FleetCloudLoadBalancersContent() {
   }, [lbs, search, hosts])
 
   return (
-    <PageLayout hideHeader prepend={<><FleetCloudSubNav /></>}>
-      <p className="apple-eyebrow">Fleet Cloud</p>
-      <h1 className="page-title flex items-center gap-3">
-        <Scale className={`w-7 h-7 ${statusToneClass('ok')}`} /> Load balancers
-      </h1>
-      <p className="text-[var(--text-muted)] text-sm">
-        Native, kernel-level L4 (TCP/UDP) load balancing — a weighted round-robin iptables rule set on the
-        chosen host, no external cloud or amphora VM required.
-      </p>
-
-      <div className="rounded-2xl border border-[var(--apple-hairline)] bg-[var(--apple-surface)] p-4 flex flex-wrap gap-3 items-end">
-        <div>
-          <label className="block text-xs text-[var(--text-muted)] mb-1">Name</label>
-          <input value={name} onChange={(e) => setName(e.target.value)} aria-label="Name" className="input-field text-sm" />
-        </div>
-        <div>
-          <label className="block text-xs text-[var(--text-muted)] mb-1">Host</label>
-          <select value={hostId} onChange={(e) => setHostId(e.target.value)}
-            aria-label="Host"
-            className="input-field text-sm min-w-[14rem]">
-            <option value="">Select host…</option>
-            {hosts.map((h) => (
-              <option key={h.id} value={h.id}>{h.hostname}</option>
-            ))}
-          </select>
-        </div>
-        <div>
-          <label className="block text-xs text-[var(--text-muted)] mb-1">Listener port</label>
-          <input value={listenerPort} onChange={(e) => setListenerPort(e.target.value)} aria-label="Listener port"
-            className="w-24 input-field text-sm" />
-        </div>
-        <button type="button" disabled={!name.trim() || !hostId || !Number(listenerPort)}
-          className="btn-primary text-sm disabled:opacity-40 inline-flex items-center gap-1"
-          onClick={async () => {
-            try {
-              await createLoadBalancer({ name: name.trim(), host_id: hostId, listener_port: Number(listenerPort) })
-              toast.success('Load balancer created')
-              setName('')
-              void load()
-            } catch (e: unknown) { toast.error(formatUserError(e)) }
-          }}>
-          <Plus className="w-4 h-4" /> Create
-        </button>
-      </div>
-
+    <PageLayout
+      contentClassName="flex flex-col gap-4 [&>a]:self-start [&>button]:self-start"
+      title="Load balancers"
+      subtitle="Layer 4 (TCP/UDP) weighted round-robin on the chosen host."
+      actions={
+        <button type="button" className="btn-primary text-sm inline-flex items-center gap-1" onClick={() => setCreatingOpen(true)}>
+            <Plus className="w-4 h-4" /> New load balancer
+          </button>
+      }
+    >
       {loading ? (
         <Loader2 className="w-8 h-8 animate-spin text-[var(--accent)] mx-auto" />
       ) : lbs.length === 0 ? (
-        <EmptyState title="No load balancers" description="Create one above — pick a host and listener port, then add members." />
+        <EmptyState title="No load balancers" description="Create one with a host and listener port, then add members." />
       ) : (
         <>
           <TahoeToolbar
@@ -168,6 +134,43 @@ function FleetCloudLoadBalancersContent() {
           </TahoeTableWrap>
         </>
       )}
+      <GlassModal open={creatingOpen} onClose={() => setCreatingOpen(false)} title="New load balancer" wide>
+      <div className="flex flex-wrap gap-3 items-end">
+        <div>
+          <label className="block text-xs text-[var(--text-muted)] mb-1">Name</label>
+          <input value={name} onChange={(e) => setName(e.target.value)} aria-label="Name" className="input-field text-sm" />
+        </div>
+        <div>
+          <label className="block text-xs text-[var(--text-muted)] mb-1">Host</label>
+          <select value={hostId} onChange={(e) => setHostId(e.target.value)}
+            aria-label="Host"
+            className="input-field text-sm min-w-[14rem]">
+            <option value="">Select host…</option>
+            {hosts.map((h) => (
+              <option key={h.id} value={h.id}>{h.hostname}</option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label className="block text-xs text-[var(--text-muted)] mb-1">Listener port</label>
+          <input value={listenerPort} onChange={(e) => setListenerPort(e.target.value)} aria-label="Listener port"
+            className="w-24 input-field text-sm" />
+        </div>
+        <button type="button" disabled={!name.trim() || !hostId || !Number(listenerPort)}
+          className="btn-primary text-sm disabled:opacity-40 inline-flex items-center gap-1"
+          onClick={async () => {
+            try {
+              await createLoadBalancer({ name: name.trim(), host_id: hostId, listener_port: Number(listenerPort) })
+              toast.success('Load balancer created')
+              setCreatingOpen(false)
+              setName('')
+              void load()
+            } catch (e: unknown) { toast.error(formatUserError(e)) }
+          }}>
+          <Plus className="w-4 h-4" /> Create
+        </button>
+      </div>
+      </GlassModal>
       <ConfirmDialog
         open={!!pendingDelete}
         title="Delete load balancer"

@@ -65,7 +65,7 @@ export default function VmNetworkPolicyPanel({ vmName }: { vmName: string }) {
       title="Labels & network policy"
       subtitle="VM network policies select VMs by these labels (Cilium endpointSelector / fromEndpoints)."
       action={
-        <Link className={hubLinkClasses('text-xs')} to="/platform/zyra/security/network-policies">
+        <Link className={hubLinkClasses('text-xs')} to="/platform/ai/security/network-policies">
           Manage policies
         </Link>
       }

@@ -25,7 +25,7 @@ const PATHS = [
   '/platform/storage',
   '/platform/content',
   '/platform/enterprise',
-  '/platform/zyra/rightsizing',
+  '/platform/ai/rightsizing',
   '/platform/network-canvas',
   '/platform/maintenance',
 ];

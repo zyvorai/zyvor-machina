@@ -1958,7 +1958,7 @@ pub async fn propose_stack(
     State(state): State<AppState>,
     Extension(actor): Extension<AuthUser>,
     Json(body): Json<ProposeBody>,
-) -> Result<Json<crate::engine::ai::actions::ZyraActionRow>, ApiError> {
+) -> Result<Json<crate::engine::ai::actions::AiActionRow>, ApiError> {
     require_operator(&actor)?;
     let name = match body.stack_id {
         Some(id) => load_row(&state, id).await?.name,

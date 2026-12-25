@@ -6,7 +6,7 @@ import { mockPlatformApi } from './platformMock'
 
 test('Zeus Graph Brain tab loads and path analysis works', async ({ page }) => {
   await mockPlatformApi(page, { tier: 'power' })
-  await page.goto('/platform/zyra?tab=brain')
+  await page.goto('/platform/ai?tab=brain')
   await expect(page.getByText('Infrastructure Graph Brain')).toBeVisible({ timeout: 15_000 })
   await expect(page.getByText(/nodes · .* edges/)).toBeVisible()
   await page.getByRole('tab', { name: 'Graph Brain' }).click()
@@ -15,14 +15,14 @@ test('Zeus Graph Brain tab loads and path analysis works', async ({ page }) => {
 
 test('Zeus rightsizing page loads recommendations', async ({ page }) => {
   await mockPlatformApi(page, { tier: 'power' })
-  await page.goto('/platform/zyra/rightsizing')
+  await page.goto('/platform/ai/rightsizing')
   await expect(page.getByText('VM Rightsizing')).toBeVisible({ timeout: 15_000 })
   await expect(page.getByText('idle-vm')).toBeVisible()
 })
 
 test('Incident commander page loads fleet RCA', async ({ page }) => {
   await mockPlatformApi(page, { tier: 'power' })
-  await page.goto('/platform/zyra/incidents')
+  await page.goto('/platform/ai/incidents')
   await expect(page.getByRole('heading', { name: 'Incidents', exact: true })).toBeVisible({ timeout: 15_000 })
   await expect(page.getByText('Fleet RCA')).toBeVisible()
   await expect(page.getByText(/Network configuration change/)).toBeVisible()
@@ -30,14 +30,14 @@ test('Incident commander page loads fleet RCA', async ({ page }) => {
 
 test('Zeus approvals page lists pending actions', async ({ page }) => {
   await mockPlatformApi(page, { tier: 'power' })
-  await page.goto('/platform/zyra/approvals')
+  await page.goto('/platform/ai/approvals')
   await expect(page.getByText('AI approvals')).toBeVisible({ timeout: 15_000 })
   await expect(page.getByText('Restart idle-vm')).toBeVisible()
 })
 
 test('Zeus Fleet autonomous wizard dry-run shows plan steps', async ({ page }) => {
   await mockPlatformApi(page, { tier: 'power' })
-  await page.goto('/platform/zyra?tab=fleet')
+  await page.goto('/platform/ai?tab=fleet')
   await page.getByRole('tab', { name: 'Fleet' }).click()
   await expect(page.getByRole('heading', { name: 'Autonomous run' })).toBeVisible({ timeout: 15_000 })
   await page.getByRole('button', { name: 'Dry-run plan' }).click()
@@ -70,7 +70,7 @@ test('Stopped VM overview shows AI troubleshoot panel', async ({ page }) => {
 
 test('Zeus settings shows enterprise posture and editable prompts', async ({ page }) => {
   await mockPlatformApi(page, { tier: 'power' })
-  await page.goto('/platform/settings?section=zyra')
+  await page.goto('/platform/settings?section=ai')
   await expect(page.getByText('Enterprise AI posture')).toBeVisible({ timeout: 15_000 })
   await expect(page.getByText('RCA template')).toBeVisible()
   await page.getByRole('button', { name: 'Edit' }).click()
@@ -91,14 +91,14 @@ test('AI Providers settings shows task-class routing table', async ({ page }) =>
 
 test('Graph Brain tab shows historical scrubber', async ({ page }) => {
   await mockPlatformApi(page, { tier: 'power' })
-  await page.goto('/platform/zyra?tab=brain')
+  await page.goto('/platform/ai?tab=brain')
   await expect(page.getByText('Time scrubber')).toBeVisible({ timeout: 15_000 })
   await expect(page.getByText('Graph at scrubber')).toBeVisible({ timeout: 10_000 })
 })
 
 test('Zeus Memory tab shows clear memory action', async ({ page }) => {
   await mockPlatformApi(page, { tier: 'power' })
-  await page.goto('/platform/zyra?tab=memory')
+  await page.goto('/platform/ai?tab=memory')
   await expect(page.getByRole('button', { name: 'Clear memory' })).toBeVisible({ timeout: 15_000 })
 })
 

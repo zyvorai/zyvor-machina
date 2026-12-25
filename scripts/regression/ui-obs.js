@@ -24,9 +24,9 @@ const PATHS = [
   '/platform/api-keys',
   '/platform/gpu',
   '/platform/baremetal',
-  '/platform/zyra/incidents',
+  '/platform/ai/incidents',
   '/platform/zeus/security/compliance',
-  '/platform/zyra/approvals',
+  '/platform/ai/approvals',
   '/platform/enterprise',
 ];
 

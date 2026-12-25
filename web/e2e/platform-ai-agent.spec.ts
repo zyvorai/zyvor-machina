@@ -25,8 +25,8 @@ test.describe('AI agent panel', () => {
 
   test('asking shows the answer, the queued-proposals note and the step trace', async ({ page }) => {
     await page.route('**/ai/agent/run', (route) => route.fulfill({ json: RUN }))
-    await page.goto('/platform/zyra/approvals')
-    const panel = page.getByTestId('zyra-agent-panel')
+    await page.goto('/platform/ai/approvals')
+    const panel = page.getByTestId('ai-agent-panel')
     await expect(panel).toBeVisible({ timeout: 15_000 })
     await panel.getByText('Which machines have no backup?').click()
     await expect(panel.getByText(/db-01 and web-01/)).toBeVisible()
@@ -38,8 +38,8 @@ test.describe('AI agent panel', () => {
   test('a disabled AI provider shows the server message, not a blank panel', async ({ page }) => {
     await page.route('**/ai/agent/run', (route) =>
       route.fulfill({ status: 400, json: { error: 'AI is turned off — enable an AI provider in Settings → AI Providers' } }))
-    await page.goto('/platform/zyra/approvals')
-    const panel = page.getByTestId('zyra-agent-panel')
+    await page.goto('/platform/ai/approvals')
+    const panel = page.getByTestId('ai-agent-panel')
     await panel.getByText('Is anything unhealthy right now?').click()
     await expect(panel.getByRole('alert')).toContainText('turned off')
   })
@@ -57,8 +57,8 @@ test.describe('AI agent panel', () => {
       }
       await route.fulfill({ json: rows })
     })
-    await page.goto('/platform/zyra/approvals')
-    const ladder = page.getByTestId('zyra-trust-ladder')
+    await page.goto('/platform/ai/approvals')
+    const ladder = page.getByTestId('ai-trust-ladder')
     await expect(ladder).toBeVisible({ timeout: 15_000 })
     await expect(ladder.getByText(/approved this 6 times in a row/)).toBeVisible()
     await ladder.locator('[data-trust="create_backup"]').getByRole('button', { name: 'Automatic' }).click()
@@ -78,8 +78,8 @@ test.describe('AI agent panel', () => {
           sse({ type: 'step', kind: 'tool_result', tool: 'find_idle_vms', detail: '{}' }) +
           sse({ type: 'done', run: { ...RUN, answer: 'Nothing is idle yet.', steps: [], proposed_action_ids: [] } }),
       }))
-    await page.goto('/platform/zyra/approvals')
-    const panel = page.getByTestId('zyra-agent-panel')
+    await page.goto('/platform/ai/approvals')
+    const panel = page.getByTestId('ai-agent-panel')
     await panel.getByText('Is anything unhealthy right now?').click()
     await expect(panel.getByText('Nothing is idle yet.')).toBeVisible()
   })

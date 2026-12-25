@@ -11,8 +11,7 @@ const toastError = vi.hoisted(() => vi.fn())
 vi.mock('../api/cloud', () => api)
 vi.mock('../api/nativeProjects', () => ({ listProjectRegistry: async () => [{ id: 'a', name: 'Project A', enabled: true }, { id: 'b', name: 'Project B', enabled: true }] }))
 vi.mock('../api/platform', () => ({ platformFetch: async () => [{ id: 'h', hostname: 'host', state: 'online' }] }))
-vi.mock('../components/PageLayout', () => ({ default: ({ children }: { children: ReactNode }) => <main>{children}</main> }))
-vi.mock('../components/FleetCloudSubNav', () => ({ default: () => null }))
+vi.mock('../components/PageLayout', () => ({ default: ({ actions, children }: { actions?: ReactNode; children: ReactNode }) => <main>{actions}{children}</main> }))
 vi.mock('../components/FleetCloudFooter', () => ({ default: () => null }))
 vi.mock('../contexts/ToastContext', () => ({ useToastContext: () => ({ error: toastError }) }))
 
@@ -35,6 +34,7 @@ it('shows failed provisioning, retries the subnet and keeps forwarding status ex
   fireEvent.click(screen.getByRole('button', { name: 'Inspect plan' }))
   expect(await screen.findByText('Forwarding active: no')).toBeTruthy()
   expect(screen.getByText('Peering is a plan only')).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'New group' }))
   expect(screen.getByRole('button', { name: 'Create group' }).hasAttribute('disabled')).toBe(true)
 })
 it('does not show a previous project response after switching projects', async () => {
@@ -84,6 +84,7 @@ it('polls subnets only while one is pending', async () => {
 it('reports invalid template JSON without calling the API', async () => {
   render(<FleetCloudVpc />)
   await screen.findByRole('button', { name: 'Retry apps' })
+  fireEvent.click(screen.getByRole('button', { name: 'New template' }))
   fireEvent.change(screen.getByLabelText('Template name'), { target: { value: 'tpl' } })
   fireEvent.change(screen.getByLabelText('VM spec JSON'), { target: { value: '{ not json' } })
   fireEvent.click(screen.getByRole('button', { name: 'Save template' }))

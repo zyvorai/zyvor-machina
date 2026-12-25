@@ -7,6 +7,7 @@ import { isKubectlMissing } from '../utils/k8sErrors'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import ConfirmDialog from '../components/ConfirmDialog'
 import { Link } from 'react-router'
+import OverflowMenu from '../components/clean/OverflowMenu'
 import { usePlatformInfo } from '../contexts/PlatformInfoContext'
 import CollapsibleCodeBlock from '../components/CollapsibleCodeBlock'
 import JsonInspector, { asArray, asRecord } from '../components/platform/JsonInspector'
@@ -600,7 +601,60 @@ export default function K8sOverviewPage() {
   if (isKubectlMissing(loadError)) return <K8sNotSetUp detail={loadError} onRetry={() => void load()} />
 
   return (
-    <PageLayout hideHeader className="min-w-0" contentClassName="flex flex-col gap-4">
+    <PageLayout
+      title="Kubernetes Cluster"
+      subtitle={clusterLede}
+      className="min-w-0"
+      contentClassName="flex flex-col gap-4"
+      actions={
+        <>
+          <select
+            aria-label="kubectl context"
+            value={context}
+            onChange={(e) => setContext(e.target.value)}
+            className="input-field text-sm !w-auto max-w-[18rem]"
+            title="kubectl --context"
+          >
+            <option value="">Default kubeconfig context</option>
+            {contextChoices.map((c) => (
+              <option key={c} value={c}>
+                {c}
+              </option>
+            ))}
+          </select>
+          <Link to="/k8s/workloads" className="btn-primary text-sm">Workloads</Link>
+          <button
+            type="button"
+            onClick={() => void load(true)}
+            className="btn-secondary inline-flex items-center gap-2"
+            aria-label="Refresh"
+          >
+            <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} />
+          </button>
+          <OverflowMenu label="More cluster actions">
+            <button type="button" onClick={() => void exportAuditJson()}>
+              <Download className="w-3.5 h-3.5" /> Audit JSON
+            </button>
+            <Link to="/k8s/kata">
+              <Package className="w-3.5 h-3.5" /> Kata Containers / Cloud Hypervisor
+            </Link>
+            <Link to="/platform/zeus/security">
+              <ShieldAlert className="w-3.5 h-3.5" /> Security Center
+            </Link>
+            {fleetMode && (
+              <>
+                <Link to="/platform">
+                  <LayoutGrid className="w-3.5 h-3.5" /> Platform
+                </Link>
+                <Link to="/platform/settings?section=integrations">
+                  <Puzzle className="w-3.5 h-3.5" /> Integrations
+                </Link>
+              </>
+            )}
+          </OverflowMenu>
+        </>
+      }
+    >
       {loadError && (
         <div className="sticky top-2 z-30">
           <K8sConnectionErrorBanner
@@ -610,59 +664,6 @@ export default function K8sOverviewPage() {
           />
         </div>
       )}
-
-      <div className="apple-story-stack w-full space-y-8">
-        <header className="nl-page-head">
-          <div className="min-w-0">
-            <h1 className="nl-page-title">Kubernetes Cluster</h1>
-            <p className="nl-usage-text">{clusterLede}</p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            {fleetMode && (
-              <>
-                <Link to="/platform" className="btn-secondary text-sm inline-flex items-center gap-1.5">
-                  <LayoutGrid className="w-3.5 h-3.5" /> Platform
-                </Link>
-                <Link
-                  to="/platform/settings?section=integrations"
-                  className="btn-secondary text-sm inline-flex items-center gap-1.5"
-                >
-                  <Puzzle className="w-3.5 h-3.5" /> Integrations
-                </Link>
-              </>
-            )}
-            <select
-              aria-label="kubectl context"
-              value={context}
-              onChange={(e) => setContext(e.target.value)}
-              className="input-field text-sm !w-auto max-w-[18rem]"
-              title="kubectl --context"
-            >
-              <option value="">Default kubeconfig context</option>
-              {contextChoices.map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ))}
-            </select>
-            <button
-              type="button"
-              onClick={() => void exportAuditJson()}
-              className="btn-secondary text-sm"
-            >
-              Audit JSON
-            </button>
-            <button
-              type="button"
-              onClick={() => void load(true)}
-              className="btn-secondary inline-flex items-center gap-2"
-              aria-label="Refresh"
-            >
-              <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} />
-              Refresh
-            </button>
-          </div>
-        </header>
 
         <section aria-label="Cluster summary">
           <K8sAppsPicture context={context || undefined} refreshKey={overview} />
@@ -691,16 +692,10 @@ export default function K8sOverviewPage() {
           ) : null}
         </section>
 
-      <div className="tahoe-glass-card px-4 py-3 text-sm text-[var(--text-primary)]/90">
-        machina-bpfd attributes K8s node events to namespace/pod/container via cgroups.{' '}
-        <Link to="/platform/zeus/security" className="text-[var(--link)] underline">Open Security Center</Link>
-      </div>
-      </div>
-
       {k8sMetrics && (
-        <div className="bg-[var(--apple-surface)] border border-[var(--apple-hairline)] rounded-xl p-5 space-y-3">
+        <div className="clean-card space-y-3">
           <div>
-            <h2 className="text-lg font-semibold text-[var(--text-primary)]">Live utilization (metrics-server)</h2>
+            <h2 className="!mb-0">Live utilization (metrics-server)</h2>
             <p className="text-xs text-[var(--text-muted)] mt-1">
               From <code className="text-[var(--text-secondary)]">kubectl top</code>. Install metrics-server if empty.
             </p>
@@ -744,9 +739,9 @@ export default function K8sOverviewPage() {
       )}
 
       {clusterInventory && (
-        <div className="bg-[var(--apple-surface)] border border-[var(--apple-hairline)] rounded-xl p-5 space-y-4">
+        <div className="clean-card space-y-4">
           <div>
-            <h2 className="text-lg font-semibold text-[var(--text-primary)]">Cluster hardware inventory</h2>
+            <h2 className="!mb-0">Cluster hardware inventory</h2>
             <p className="text-xs text-[var(--text-muted)] mt-1 leading-relaxed">{clusterInventory.disclaimer}</p>
           </div>
           <div className="flex flex-col gap-4">
@@ -1249,8 +1244,8 @@ export default function K8sOverviewPage() {
       )}
 
       {environment && (
-        <div className="bg-[var(--apple-surface)] border border-[var(--apple-hairline)] rounded-xl p-5 space-y-4">
-          <h2 className="text-lg font-semibold text-[var(--text-primary)]">Detection &amp; host</h2>
+        <div className="clean-card space-y-4">
+          <h2 className="!mb-0">Detection &amp; host</h2>
           <div className="flex flex-wrap gap-2 text-xs">
             <span className={statusPillClasses(environment.kubectl_on_path ? 'ok' : 'warn')}>
               kubectl {environment.kubectl_on_path ? 'available' : 'missing / failing'}
@@ -1458,28 +1453,18 @@ export default function K8sOverviewPage() {
         </div>
       )}
 
-      <div className="bg-[var(--apple-surface)] border border-[var(--apple-hairline)] rounded-xl p-4 flex flex-wrap items-center gap-3">
+      <div className="clean-card !py-4 flex flex-wrap items-center gap-3">
         <span className="text-sm text-[var(--text-secondary)]">API server version: <span className={`font-medium ${statusToneClass('ok')}`}>{overview?.version || 'unknown'}</span></span>
         {overview?.distribution && (
           <span className="text-sm text-[var(--text-muted)]">Detected: <span className="font-mono text-[var(--text-primary)]">{overview.distribution}</span></span>
         )}
-        <Link to="/k8s/workloads" className="text-sm text-[var(--accent)] hover:text-[var(--accent)] underline underline-offset-4">
-          Open workloads view
-        </Link>
-        <Link
-          to="/k8s/kata"
-          className="text-sm text-[var(--accent)] hover:text-[var(--accent)] underline underline-offset-4 inline-flex items-center gap-1"
-        >
-          <Package className="w-3.5 h-3.5" aria-hidden />
-          Kata Containers / Cloud Hypervisor
-        </Link>
       </div>
 
-      <div className="bg-[var(--apple-surface)] rounded-2xl border border-[var(--apple-hairline)] bg-[var(--apple-surface)]/50 overflow-hidden">
+      <div className="clean-card !p-0 overflow-hidden">
         <div className="px-6 py-4 border-b border-[var(--apple-hairline)] space-y-3">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
             <div>
-              <h2 className="text-lg font-semibold">Nodes</h2>
+              <h2 className="!mb-0">Nodes</h2>
               <p className="text-xs text-[var(--text-muted)] mt-1">
                 <span className="text-[var(--text-muted)]">Control vs data plane</span> is inferred from{' '}
                 <code className="text-[10px] bg-[var(--apple-surface)] px-1 rounded">node-role.kubernetes.io/*</code>{' '}
@@ -1489,7 +1474,7 @@ export default function K8sOverviewPage() {
             <button
               type="button"
               onClick={() => exportCsv()}
-              className="inline-flex items-center gap-2 self-start px-3 py-2 rounded-lg text-xs font-medium bg-[var(--surface-hover)]/80 border border-[var(--apple-hairline)] text-[var(--text-primary)] hover:bg-[var(--surface-hover)]/80"
+              className="btn-secondary text-xs inline-flex items-center gap-2 self-start whitespace-nowrap"
             >
               <Download className="w-4 h-4" aria-hidden />
               Export CSV ({filteredNodes.length})
@@ -1677,20 +1662,23 @@ export default function K8sOverviewPage() {
                   <td className="px-4 py-3 text-[var(--text-muted)] hidden 2xl:table-cell">{n.os_image}</td>
                   <td className="px-4 py-3">
                     <div className="flex items-center justify-center gap-2">
-                      <button
-                        className={`text-xs disabled:opacity-50 hover:bg-[color-mix(in_srgb,var(--machina-status-warn)_30%,transparent)] ${statusPillClasses('warn')}`}
-                        onClick={() => void runNodeAction(n.name, 'node_cordon')}
-                        disabled={acting !== null}
-                      >
-                        Cordon
-                      </button>
-                      <button
-                        className={`text-xs disabled:opacity-50 hover:bg-[color-mix(in_srgb,var(--machina-status-ok)_30%,transparent)] ${statusPillClasses('ok')}`}
-                        onClick={() => void runNodeAction(n.name, 'node_uncordon')}
-                        disabled={acting !== null}
-                      >
-                        Uncordon
-                      </button>
+                      {n.unschedulable ? (
+                        <button
+                          className={`text-xs disabled:opacity-50 hover:bg-[color-mix(in_srgb,var(--machina-status-ok)_30%,transparent)] ${statusPillClasses('ok')}`}
+                          onClick={() => void runNodeAction(n.name, 'node_uncordon')}
+                          disabled={acting !== null}
+                        >
+                          Uncordon
+                        </button>
+                      ) : (
+                        <button
+                          className={`text-xs disabled:opacity-50 hover:bg-[color-mix(in_srgb,var(--machina-status-warn)_30%,transparent)] ${statusPillClasses('warn')}`}
+                          onClick={() => void runNodeAction(n.name, 'node_cordon')}
+                          disabled={acting !== null}
+                        >
+                          Cordon
+                        </button>
+                      )}
                       <button
                         className={`text-xs disabled:opacity-50 hover:bg-[color-mix(in_srgb,var(--machina-status-error)_30%,transparent)] ${statusPillClasses('error')}`}
                         onClick={() => setDrainConfirmNode(n.name)}
