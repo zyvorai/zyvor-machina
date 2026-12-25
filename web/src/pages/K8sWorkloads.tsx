@@ -6,10 +6,11 @@ import KubevirtManage from '../components/k8s/KubevirtManage'
 import KubevirtDiskImport from '../components/k8s/KubevirtDiskImport'
 import K8sNotSetUp from '../components/K8sNotSetUp'
 import { isKubectlMissing } from '../utils/k8sErrors'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import ConfirmDialog from '../components/ConfirmDialog'
 import { Link } from 'react-router'
-import { Boxes, Copy, ExternalLink, Monitor, Network, Play, RefreshCw, RotateCw, Square, Terminal, Trash2 } from 'lucide-react'
+import { Boxes, Copy, Monitor, Network, Play, RefreshCw, RotateCw, Square, Terminal, Trash2 } from 'lucide-react'
+import OverflowMenu from '../components/clean/OverflowMenu'
 import VNCViewer from '../components/VNCViewer'
 import { fillViewportVncProps } from '../utils/embeddedVnc'
 import KubeVirtSerialConsole from '../components/KubeVirtSerialConsole'
@@ -49,13 +50,12 @@ import { useK8sContext } from '../hooks/useK8sContext'
 import { useToastContext } from '../contexts/ToastContext'
 import { usePlatformInfo } from '../contexts/PlatformInfoContext'
 import { summarizeK8sClientError } from '../utils/k8sErrors'
-import Hero from '../components/Hero'
 import PageLayout from '../components/PageLayout'
 import EmptyState from '../components/EmptyState'
 import PageSkeleton from '../components/PageSkeleton'
 import JsonInspector, { asArray, asRecord } from '../components/platform/JsonInspector'
 import { formatUserError } from '../utils/apiError'
-import { statusBadgeClasses, statusPillClasses, statusToneClass } from '../utils/semanticColors'
+import { statusBadgeClasses } from '../utils/semanticColors'
 import { useExpandable } from '../hooks/useExpandable'
 import { ExpandableToggle } from '../components/ui/ExpandableToggle'
 import DraftNumberInput from '../components/DraftNumberInput'
@@ -328,33 +328,13 @@ spec:
     })
   }, [runKubevirtLifecycle])
 
-  const byNs = useMemo(() => {
-    const m: Record<string, { pods: number; deployments: number; services: number; kubevirtVms: number }> = {}
-    const touch = (ns: string) => {
-      if (!m[ns]) m[ns] = { pods: 0, deployments: 0, services: 0, kubevirtVms: 0 }
-    }
-    for (const d of deployments) {
-      const ns = d.metadata.namespace || 'default'
-      touch(ns)
-      m[ns].deployments += 1
-    }
-    for (const p of pods) {
-      const ns = p.metadata.namespace || 'default'
-      touch(ns)
-      m[ns].pods += 1
-    }
-    for (const s of services) {
-      const ns = s.metadata?.namespace || 'default'
-      touch(ns)
-      m[ns].services += 1
-    }
-    for (const v of kubevirtRows) {
-      const ns = v.namespace || 'default'
-      touch(ns)
-      m[ns].kubevirtVms += 1
-    }
-    return m
-  }, [deployments, pods, services, kubevirtRows])
+  const plural = (n: number, noun: string) => `${n} ${noun}${n === 1 ? '' : 's'}`
+  const summary = [
+    plural(deployments.length, 'deployment'),
+    plural(pods.length, 'pod'),
+    plural(services.length, 'service'),
+    ...(kubevirtRows.length > 0 ? [plural(kubevirtRows.length, 'KubeVirt VM')] : []),
+  ].join(' · ')
 
   if (loading) {
     return <PageSkeleton />
@@ -364,21 +344,16 @@ spec:
 
   return (
     <PageLayout
-      hideHeader
-      className="relative"
-    >
-      <Hero
-        eyebrow="Kubernetes"
-        title="Kubernetes Workloads"
-        subtitle="Pods show node + host IP; KubeVirt VMs merge VMI guest/pod IP & node InternalIP. Use Console / VNC to copy virtctl commands."
-        icon={<Boxes className="w-6 h-6" />}
-        actions={
+      title="Kubernetes Workloads"
+      contentClassName="flex flex-col gap-4"
+      subtitle={connectionError ? undefined : summary}
+      actions={
           <div className="flex flex-wrap items-center gap-2">
             <select
               aria-label="kubectl context"
               value={context}
               onChange={(e) => setContext(e.target.value)}
-              className="bg-[var(--apple-fill-tertiary)] border border-[var(--apple-hairline)] rounded-lg px-3 py-2 text-sm text-[var(--text-primary)] max-w-[18rem]"
+              className="input-field text-sm !w-auto max-w-[18rem]"
               title="kubectl --context"
             >
               <option value="">Default kubeconfig context</option>
@@ -390,7 +365,7 @@ spec:
             </select>
             <button
               type="button"
-              className="px-2 py-2 text-xs rounded-lg bg-[var(--surface-hover)] hover:bg-[var(--surface-hover)] text-[var(--text-primary)] border border-[var(--apple-hairline)]"
+              className="btn-secondary text-sm"
               onClick={() => {
                 refreshChoices()
                 toast.success('Refreshing context list')
@@ -402,19 +377,19 @@ spec:
               aria-label="Namespace"
               value={namespace}
               onChange={(e) => setNamespace(e.target.value)}
-              className="bg-[var(--apple-fill-tertiary)] border border-[var(--apple-hairline)] rounded-lg px-3 py-2 text-sm"
+              className="input-field text-sm !w-auto"
             >
               <option value="all">All namespaces</option>
               {namespaces.map((ns) => (
                 <option key={ns} value={ns}>{ns}</option>
               ))}
             </select>
-            <button onClick={() => void load(true)} className="p-2 hover:bg-[var(--surface-hover)] rounded-lg transition" aria-label="Refresh">
+            <button type="button" onClick={() => void load(true)} className="btn-secondary" aria-label="Refresh">
               <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} />
             </button>
           </div>
-        }
-      />
+      }
+    >
       <AppHealth />
 
       {connectionError && (
@@ -445,21 +420,9 @@ spec:
         />
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-        {Object.entries(byNs).slice(0, 9).map(([ns, counts]) => (
-          <div key={ns} className="rounded-2xl border border-[var(--apple-hairline)] bg-[var(--apple-surface)]/50 bg-[var(--apple-surface)] px-4 py-3">
-            <div className="text-sm font-medium text-[var(--text-primary)]">{ns}</div>
-            <div className="text-xs text-[var(--text-muted)] mt-1">
-              {counts.deployments} deployments, {counts.pods} pods, {counts.services} services
-              {counts.kubevirtVms > 0 ? `, ${counts.kubevirtVms} KubeVirt VMs` : ''}
-            </div>
-          </div>
-        ))}
-      </div>
-
-      <div className="bg-[var(--apple-surface)] rounded-2xl border border-[var(--apple-hairline)] bg-[var(--apple-surface)]/50 overflow-hidden">
+      <div className="clean-card !p-0 overflow-hidden">
         <div className="px-6 py-4 border-b border-[var(--apple-hairline)]">
-          <h2 className="text-lg font-semibold">Deployments</h2>
+          <h2 className="!mb-0">Deployments</h2>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-sm" aria-label="Deployments">
@@ -505,7 +468,7 @@ spec:
                     <td className="px-4 py-3">
                       <div className="flex items-center justify-center gap-2">
                         <button
-                          className="px-2 py-1 rounded-md text-xs bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent)]/30 hover:bg-[var(--accent-soft)] disabled:opacity-50"
+                          className="btn-secondary text-xs disabled:opacity-40"
                           disabled={acting !== null}
                           onClick={() => askAction({
                             action: 'rollout_restart_deployment',
@@ -516,7 +479,7 @@ spec:
                           Restart
                         </button>
                         <button
-                          className="px-2 py-1 rounded-md text-xs bg-purple-500/20 text-purple-600 border border-[var(--apple-hairline)] hover:bg-purple-500/30 disabled:opacity-50"
+                          className="btn-secondary text-xs disabled:opacity-40"
                           disabled={acting !== null}
                           onClick={() => askAction({
                             action: 'scale_deployment',
@@ -543,8 +506,8 @@ spec:
       </div>
 
       <div className="flex flex-col gap-4">
-        <div className="tahoe-glass-card overflow-hidden">
-          <div className="px-4 py-3 border-b border-[var(--apple-hairline)] text-lg font-semibold">StatefulSets</div>
+        <div className="clean-card !p-0 overflow-hidden">
+          <div className="px-6 py-4 border-b border-[var(--apple-hairline)] text-[17px] font-semibold">StatefulSets</div>
           <div className="overflow-x-auto max-h-72 overflow-y-auto">
             <table className="w-full text-sm" aria-label="StatefulSets">
               <thead><tr className="text-[var(--text-muted)] text-xs border-b border-[var(--apple-hairline)]"><th scope="col" className="text-left px-3 py-2">Name</th><th scope="col" className="text-left px-3 py-2">NS</th><th scope="col" className="text-right px-3 py-2">Action</th></tr></thead>
@@ -556,7 +519,7 @@ spec:
                       <td className="px-3 py-2 text-[var(--text-primary)]">{d.metadata?.name}</td>
                       <td className="px-3 py-2 text-[var(--text-muted)]">{d.metadata?.namespace || 'default'}</td>
                       <td className="px-3 py-2 text-right">
-                        <button type="button" className="text-xs px-2 py-1 rounded bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent)]/30 disabled:opacity-50" disabled={acting !== null} onClick={() => askAction({ action: 'rollout_restart_stateful_set', name: d.metadata?.name ?? '', namespace: d.metadata?.namespace || 'default' })}>Restart</button>
+                        <button type="button" className="btn-secondary text-xs disabled:opacity-40" disabled={acting !== null} onClick={() => askAction({ action: 'rollout_restart_stateful_set', name: d.metadata?.name ?? '', namespace: d.metadata?.namespace || 'default' })}>Restart</button>
                       </td>
                     </tr>
                   )
@@ -570,8 +533,8 @@ spec:
             )}
           </div>
         </div>
-        <div className="tahoe-glass-card overflow-hidden">
-          <div className="px-4 py-3 border-b border-[var(--apple-hairline)] text-lg font-semibold">DaemonSets</div>
+        <div className="clean-card !p-0 overflow-hidden">
+          <div className="px-6 py-4 border-b border-[var(--apple-hairline)] text-[17px] font-semibold">DaemonSets</div>
           <div className="overflow-x-auto max-h-72 overflow-y-auto">
             <table className="w-full text-sm" aria-label="DaemonSets">
               <thead><tr className="text-[var(--text-muted)] text-xs border-b border-[var(--apple-hairline)]"><th scope="col" className="text-left px-3 py-2">Name</th><th scope="col" className="text-left px-3 py-2">NS</th><th scope="col" className="text-right px-3 py-2">Action</th></tr></thead>
@@ -583,7 +546,7 @@ spec:
                       <td className="px-3 py-2 text-[var(--text-primary)]">{d.metadata?.name}</td>
                       <td className="px-3 py-2 text-[var(--text-muted)]">{d.metadata?.namespace || 'default'}</td>
                       <td className="px-3 py-2 text-right">
-                        <button type="button" className="text-xs px-2 py-1 rounded bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent)]/30 disabled:opacity-50" disabled={acting !== null} onClick={() => askAction({ action: 'rollout_restart_daemon_set', name: d.metadata?.name ?? '', namespace: d.metadata?.namespace || 'default' })}>Restart</button>
+                        <button type="button" className="btn-secondary text-xs disabled:opacity-40" disabled={acting !== null} onClick={() => askAction({ action: 'rollout_restart_daemon_set', name: d.metadata?.name ?? '', namespace: d.metadata?.namespace || 'default' })}>Restart</button>
                       </td>
                     </tr>
                   )
@@ -599,8 +562,8 @@ spec:
         </div>
       </div>
 
-      <div className="bg-[var(--apple-surface)] rounded-2xl border border-[var(--apple-hairline)] bg-[var(--apple-surface)]/50 overflow-hidden">
-        <div className="px-4 py-3 border-b border-[var(--apple-hairline)] text-lg font-semibold">Jobs</div>
+      <div className="clean-card !p-0 overflow-hidden">
+        <div className="px-6 py-4 border-b border-[var(--apple-hairline)] text-[17px] font-semibold">Jobs</div>
         <div className="overflow-x-auto max-h-56 overflow-y-auto">
           <table className="w-full text-sm" aria-label="Jobs">
             <thead><tr className="text-[var(--text-muted)] text-xs border-b border-[var(--apple-hairline)]"><th scope="col" className="text-left px-3 py-2">Name</th><th scope="col" className="text-left px-3 py-2">NS</th><th scope="col" className="text-right px-3 py-2">Action</th></tr></thead>
@@ -614,7 +577,7 @@ spec:
                     <td className="px-3 py-2 text-[var(--text-primary)] font-mono text-xs">{n}</td>
                     <td className="px-3 py-2 text-[var(--text-muted)]">{ns}</td>
                     <td className="px-3 py-2 text-right">
-                      <button type="button" className="text-xs px-2 py-1 rounded bg-rose-500/20 text-rose-700 border border-rose-500/30 disabled:opacity-50" disabled={acting !== null} onClick={() => setConfirmDeleteResource({ payload: { action: 'delete_job', name: n, namespace: ns }, label: `Job ${ns}/${n}` })}>Delete</button>
+                      <button type="button" className="btn-secondary text-xs !text-[var(--machina-status-error)] disabled:opacity-40" disabled={acting !== null} onClick={() => setConfirmDeleteResource({ payload: { action: 'delete_job', name: n, namespace: ns }, label: `Job ${ns}/${n}` })}>Delete</button>
                     </td>
                   </tr>
                 )
@@ -629,8 +592,8 @@ spec:
         </div>
       </div>
 
-      <details className="bg-[var(--apple-surface)] rounded-2xl border border-[var(--apple-hairline)] bg-[var(--apple-surface)]/50 overflow-hidden group">
-        <summary className="px-4 py-3 cursor-pointer text-lg font-semibold text-[var(--text-primary)] select-none">Cluster tools (events, logs, apply, auth, Helm, API explorer)</summary>
+      <details className="clean-card !p-0 overflow-hidden group">
+        <summary className="px-4 py-3 cursor-pointer text-[17px] font-semibold text-[var(--text-primary)] select-none">Cluster tools (events, logs, apply, auth, Helm, API explorer)</summary>
         <div className="p-4 space-y-6 border-t border-[var(--apple-hairline)]/40">
           <div className="space-y-2">
             <div className="text-sm font-medium text-[var(--text-secondary)]">Events</div>
@@ -763,15 +726,10 @@ spec:
         </div>
       </details>
 
-      <div className="bg-[var(--apple-surface)] rounded-2xl border border-[var(--apple-hairline)] bg-[var(--apple-surface)]/50 overflow-hidden">
+      <div className="clean-card !p-0 overflow-hidden">
         <div className="px-6 py-4 border-b border-[var(--apple-hairline)] space-y-1">
-          <h2 className="text-lg font-semibold">KubeVirt VirtualMachines</h2>
-          <p className="text-xs text-[var(--text-muted)]">
-            Merged with <code className="bg-[var(--apple-surface)] px-1 rounded">VirtualMachineInstance</code> for guest IP, launcher <code className="text-xs bg-[var(--apple-surface)] px-1 rounded">podIP</code>, and node <code className="text-xs bg-[var(--apple-surface)] px-1 rounded">InternalIP</code>.
-            <strong className="text-[var(--text-muted)]">Expose / SSH</strong> opens a planner for Service type, ports, <code className="text-xs bg-[var(--apple-surface)] px-1 rounded">virtctl expose vm …</code>, and copyable SSH once a matching Service exists.
-            In-browser VNC uses machina&apos;s WebSocket proxy or run <code className="text-xs bg-[var(--apple-surface)] px-1 rounded">virtctl vnc</code> locally.
-            Libvirt VMs stay under <strong className="text-[var(--text-muted)]">VMs</strong>.
-          </p>
+          <h2 className="!mb-0">KubeVirt VirtualMachines</h2>
+          <p className="text-xs text-[var(--text-muted)]">Virtual machines running in this cluster. Libvirt VMs are listed under VMs.</p>
           {kubevirtListError && (
             <div className="mt-2">
               <K8sConnectionErrorBanner
@@ -785,7 +743,7 @@ spec:
               type="button"
               data-testid="kubevirt-create-yaml"
               disabled={kubevirtVmBusy === 'create'}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-teal-500/40 px-3 py-1.5 text-xs text-teal-700 hover:bg-teal-500/10 disabled:opacity-50"
+              className="btn-secondary text-xs disabled:opacity-40"
               onClick={() => setShowKubevirtCreate((v) => !v)}
             >
               {showKubevirtCreate ? 'Hide create YAML' : 'Create VM (YAML)'}
@@ -797,7 +755,7 @@ spec:
               type="button"
               data-testid="kubevirt-load-crs"
               disabled={kubevirtCrBusy}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--accent)]/40 px-3 py-1.5 text-xs text-[var(--link)] hover:bg-[var(--accent-soft)] disabled:opacity-50"
+              className="btn-secondary text-xs disabled:opacity-40"
               onClick={() => void loadKubevirtCrs()}
             >
               {kubevirtCrBusy ? 'Loading CRs…' : 'Load VirtualMachine CRs'}
@@ -828,20 +786,14 @@ spec:
           )}
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full text-sm min-w-[72rem]" aria-label="KubeVirt VirtualMachines">
+          <table className="w-full text-sm" aria-label="KubeVirt VirtualMachines">
             <thead>
               <tr className="border-b border-[var(--apple-hairline)] text-[var(--text-muted)] text-xs uppercase tracking-wider">
                 <th scope="col" className="text-left px-4 py-3">Name</th>
-                <th scope="col" className="text-left px-4 py-3">Namespace</th>
-                <th scope="col" className="text-left px-4 py-3">Run / ready</th>
-                <th scope="col" className="text-left px-4 py-3">VM status</th>
-                <th scope="col" className="text-left px-4 py-3">VMI</th>
-                <th scope="col" className="text-left px-4 py-3">Guest IP</th>
-                <th scope="col" className="text-left px-4 py-3">Pod IP</th>
+                <th scope="col" className="text-left px-4 py-3">Status</th>
+                <th scope="col" className="text-left px-4 py-3">Guest / pod IP</th>
                 <th scope="col" className="text-left px-4 py-3">Node</th>
-                <th scope="col" className="text-left px-4 py-3">Node IP</th>
-                <th scope="col" className="text-center px-4 py-3">Console / VNC / live</th>
-                <th scope="col" className="text-center px-4 py-3">Lifecycle</th>
+                <th scope="col" className="text-right px-4 py-3">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--apple-hairline)]/30" id={kubevirtRowList.listId}>
@@ -853,128 +805,75 @@ spec:
                   : v.spec_run_strategy === 'Halted' ? 'off'
                   : v.spec_run_strategy === 'Always' ? 'on'
                   : v.spec_run_strategy ?? '—'
-                const rr = `${runState} / ${v.vm_ready === true ? 'yes' : v.vm_ready === false ? 'no' : '—'}`
+                const ready = v.vm_ready === true ? 'yes' : v.vm_ready === false ? 'no' : '—'
+                // Manual / RerunOnFailure say nothing about now, so the live instance decides.
+                const running = runState === 'on'
+                  || (runState !== 'off' && Boolean(v.vmi_phase) && v.vmi_phase !== 'Succeeded' && v.vmi_phase !== 'Failed')
+                const busy = kubevirtVmBusy != null
+                const startStop = (start: boolean) => ({
+                  disabled: busy,
+                  onClick: () => (start ? void runKubevirtLifecycle(v.namespace, v.name, 'start') : askKubevirt(v.namespace, v.name, 'stop')),
+                  children: start ? <><Play className="w-3.5 h-3.5" /> Start</> : <><Square className="w-3.5 h-3.5" /> Stop</>,
+                })
                 return (
                   <tr key={key} className="hover:bg-[var(--surface-hover)]/30">
-                    <td className="px-4 py-3 text-[var(--text-primary)] font-medium">{v.name}</td>
-                    <td className="px-4 py-3 text-[var(--text-secondary)]">{v.namespace}</td>
-                    <td className="px-4 py-3 text-[var(--text-secondary)] font-mono text-xs">{rr}</td>
-                    <td className="px-4 py-3 text-[var(--text-secondary)]">{v.vm_printable_status ?? '—'}</td>
-                    <td className="px-4 py-3 text-[var(--text-muted)]">{v.vmi_phase ?? '—'}</td>
-                    <td className="px-4 py-3 text-[var(--text-muted)] font-mono text-xs">{v.guest_ip ?? '—'}</td>
-                    <td className="px-4 py-3 text-[var(--text-muted)] font-mono text-xs">{v.pod_ip ?? '—'}</td>
-                    <td className="px-4 py-3 text-[var(--text-muted)] font-mono text-xs">{v.node_name ?? '—'}</td>
-                    <td className="px-4 py-3 text-[var(--text-muted)] font-mono text-xs">{v.node_internal_ip ?? '—'}</td>
                     <td className="px-4 py-3">
-                      <div className="flex flex-wrap items-center justify-center gap-1">
-                        <button
-                          type="button"
-                          title={v.virtctl_console}
-                          className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs bg-[var(--surface-hover)]/80 text-[var(--text-primary)] border border-[var(--apple-hairline)] hover:bg-[var(--surface-hover)]"
-                          onClick={() => copyText('virtctl console', v.virtctl_console)}
-                        >
-                          <Terminal className="w-3.5 h-3.5" /> Console
-                        </button>
-                        <button
-                          type="button"
-                          title={v.virtctl_vnc}
-                          className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs bg-violet-500/15 text-[var(--link)] border border-violet-500/35 hover:bg-[var(--accent-hover)]/25"
-                          onClick={() => copyText('virtctl vnc', v.virtctl_vnc)}
-                        >
-                          <Monitor className="w-3.5 h-3.5" /> VNC
-                        </button>
-                        <button
-                          type="button"
-                          title={v.virtctl_vnc_socks}
-                          className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs bg-[var(--surface-hover)]/80 text-[var(--text-primary)] border border-[var(--apple-hairline)] hover:bg-[var(--surface-hover)]"
-                          onClick={() => copyText('virtctl vnc --proxy-only', v.virtctl_vnc_socks)}
-                        >
-                          <Copy className="w-3.5 h-3.5" /> SOCKS
-                        </button>
-                        <button
-                          type="button"
-                          title={v.vnc_subresource_path}
-                          className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs bg-[var(--surface-hover)]/80 text-[var(--text-primary)] border border-[var(--apple-hairline)] hover:bg-[var(--surface-hover)]"
-                          onClick={() => copyText('VNC API path', v.vnc_subresource_path)}
-                        >
-                          <Copy className="w-3.5 h-3.5" /> API path
-                        </button>
-                        <button
-                          type="button"
-                          title="Open noVNC in this browser (machina proxies to the cluster)"
-                          className={`inline-flex items-center gap-1 hover:bg-[color-mix(in_srgb,var(--machina-status-ok)_30%,transparent)] ${statusPillClasses('ok')}`}
-                          onClick={() => setLiveKubeVirt({ kind: 'vnc', namespace: v.namespace, name: v.name })}
-                        >
-                          <ExternalLink className="w-3.5 h-3.5" /> Live VNC
-                        </button>
-                        <button
-                          type="button"
-                          title="Serial console in this browser"
-                          className={`inline-flex items-center gap-1 text-xs hover:bg-[color-mix(in_srgb,var(--machina-status-info)_30%,transparent)] ${statusPillClasses('info')}`}
-                          onClick={() => setLiveKubeVirt({ kind: 'console', namespace: v.namespace, name: v.name })}
-                        >
-                          <Terminal className="w-3.5 h-3.5" /> Live console
-                        </button>
-                        <button
-                          type="button"
-                          title="Plan Service / NodePort SSH and copy virtctl expose"
-                          className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs bg-teal-500/20 text-teal-800 border border-teal-500/35 hover:bg-teal-500/30"
-                          onClick={() =>
-                            setExposeVm({
-                              name: v.name,
-                              namespace: v.namespace,
-                              nodeInternalIp: v.node_internal_ip,
-                            })}
-                        >
-                          <Network className="w-3.5 h-3.5" /> Expose / SSH
-                        </button>
-                      </div>
+                      <div className="text-[var(--text-primary)] font-medium">{v.name}</div>
+                      <div className="text-xs text-[var(--text-muted)]">{v.namespace}</div>
                     </td>
                     <td className="px-4 py-3">
-                      <div className="flex flex-wrap items-center justify-center gap-1">
-                        <button
-                          type="button"
-                          title="Start VM"
-                          disabled={kubevirtVmBusy != null}
-                          className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs bg-emerald-500/15 text-emerald-700 border border-emerald-500/35 hover:bg-emerald-500/25 disabled:opacity-50"
-                          onClick={() => void runKubevirtLifecycle(v.namespace, v.name, 'start')}
-                        >
-                          <Play className="w-3.5 h-3.5" /> Start
-                        </button>
-                        <button
-                          type="button"
-                          title="Stop VM"
-                          disabled={kubevirtVmBusy != null}
-                          className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs bg-[var(--surface-hover)]/80 text-[var(--text-primary)] border border-[var(--apple-hairline)] hover:bg-[var(--surface-hover)] disabled:opacity-50"
-                          onClick={() => askKubevirt(v.namespace, v.name, 'stop')}
-                        >
-                          <Square className="w-3.5 h-3.5" /> Stop
-                        </button>
-                        <button
-                          type="button"
-                          title="Restart VM"
-                          disabled={kubevirtVmBusy != null}
-                          className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs bg-amber-500/15 text-amber-700 border border-amber-500/35 hover:bg-amber-500/25 disabled:opacity-50"
-                          onClick={() => askKubevirt(v.namespace, v.name, 'restart')}
-                        >
-                          <RotateCw className="w-3.5 h-3.5" /> Restart
-                        </button>
-                        <button
-                          type="button"
-                          className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs bg-[var(--surface-hover)]/80 text-[var(--text-primary)] border border-[var(--apple-hairline)] hover:bg-[var(--surface-hover)]"
-                          onClick={() => setManageVm({ namespace: v.namespace, name: v.name })}
-                        >
+                      <div className="text-[var(--text-secondary)]">{v.vm_printable_status ?? '—'}</div>
+                      <div className="text-xs text-[var(--text-muted)]">VMI {v.vmi_phase ?? '—'} · run {runState} · ready {ready}</div>
+                    </td>
+                    <td className="px-4 py-3 font-mono text-xs">
+                      <div className="text-[var(--text-secondary)]" title="Guest IP">{v.guest_ip ?? '—'}</div>
+                      <div className="text-[var(--text-muted)]" title="Launcher pod IP">{v.pod_ip ?? '—'}</div>
+                    </td>
+                    <td className="px-4 py-3 font-mono text-xs">
+                      <div className="text-[var(--text-secondary)]" title="Node">{v.node_name ?? '—'}</div>
+                      <div className="text-[var(--text-muted)]" title="Node InternalIP">{v.node_internal_ip ?? '—'}</div>
+                    </td>
+                    <td className="px-4 py-3">
+                      <div className="flex items-center justify-end gap-2 whitespace-nowrap">
+                        <button type="button" className="btn-secondary text-xs" onClick={() => setManageVm({ namespace: v.namespace, name: v.name })}>
                           Manage
                         </button>
                         <button
                           type="button"
-                          title="Delete VirtualMachine CR"
-                          disabled={kubevirtVmBusy != null}
-                          className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs bg-red-500/15 text-red-700 border border-red-500/35 hover:bg-red-500/25 disabled:opacity-50"
-                          onClick={() => void deleteKubevirtVm(v.namespace, v.name)}
+                          title="Serial console in this browser"
+                          className="btn-secondary text-xs inline-flex items-center gap-1.5"
+                          onClick={() => setLiveKubeVirt({ kind: 'console', namespace: v.namespace, name: v.name })}
                         >
-                          <Trash2 className="w-3.5 h-3.5" /> Delete
+                          <Terminal className="w-3.5 h-3.5" /> Live console
                         </button>
+                        <button type="button" className="btn-secondary text-xs inline-flex items-center gap-1.5 disabled:opacity-40" {...startStop(!running)} />
+                        <OverflowMenu label={`More actions for ${key}`}>
+                          <button type="button" onClick={() => setLiveKubeVirt({ kind: 'vnc', namespace: v.namespace, name: v.name })}>
+                            <Monitor className="w-3.5 h-3.5" /> Live VNC
+                          </button>
+                          <button type="button" {...startStop(running)} />
+                          <button type="button" disabled={busy} onClick={() => askKubevirt(v.namespace, v.name, 'restart')}>
+                            <RotateCw className="w-3.5 h-3.5" /> Restart
+                          </button>
+                          <button type="button" onClick={() => setExposeVm({ name: v.name, namespace: v.namespace, nodeInternalIp: v.node_internal_ip })}>
+                            <Network className="w-3.5 h-3.5" /> Expose / SSH
+                          </button>
+                          <button type="button" title={v.virtctl_console} onClick={() => copyText('virtctl console', v.virtctl_console)}>
+                            <Copy className="w-3.5 h-3.5" /> Copy virtctl console
+                          </button>
+                          <button type="button" title={v.virtctl_vnc} onClick={() => copyText('virtctl vnc', v.virtctl_vnc)}>
+                            <Copy className="w-3.5 h-3.5" /> Copy virtctl VNC
+                          </button>
+                          <button type="button" title={v.virtctl_vnc_socks} onClick={() => copyText('virtctl vnc --proxy-only', v.virtctl_vnc_socks)}>
+                            <Copy className="w-3.5 h-3.5" /> Copy VNC proxy command
+                          </button>
+                          <button type="button" title={v.vnc_subresource_path} onClick={() => copyText('VNC API path', v.vnc_subresource_path)}>
+                            <Copy className="w-3.5 h-3.5" /> Copy VNC API path
+                          </button>
+                          <button type="button" disabled={busy} style={{ color: 'var(--machina-status-error)' }} onClick={() => deleteKubevirtVm(v.namespace, v.name)}>
+                            <Trash2 className="w-3.5 h-3.5" /> Delete
+                          </button>
+                        </OverflowMenu>
                       </div>
                     </td>
                   </tr>
@@ -998,9 +897,9 @@ spec:
         )}
       </div>
 
-      <div className="bg-[var(--apple-surface)] rounded-2xl border border-[var(--apple-hairline)] bg-[var(--apple-surface)]/50 overflow-hidden">
+      <div className="clean-card !p-0 overflow-hidden">
         <div className="px-6 py-4 border-b border-[var(--apple-hairline)]">
-          <h2 className="text-lg font-semibold">Pods</h2>
+          <h2 className="!mb-0">Pods</h2>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-sm" aria-label="Pods">
@@ -1037,7 +936,7 @@ spec:
                   <td className="px-4 py-3 text-[var(--text-muted)] font-mono text-xs">{p.status?.hostIP ?? '—'}</td>
                   <td className="px-4 py-3 text-center">
                     <button
-                      className={`text-xs disabled:opacity-50 hover:bg-[color-mix(in_srgb,var(--machina-status-error)_30%,transparent)] ${statusPillClasses('error')}`}
+                      className="btn-secondary text-xs !text-[var(--machina-status-error)] disabled:opacity-40"
                       disabled={acting !== null}
                       onClick={() => setConfirmDeleteResource({
                         payload: {
