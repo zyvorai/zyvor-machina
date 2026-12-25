@@ -57,7 +57,9 @@ async fn kubectl(args: &[&str], stdin: Option<&str>, context: Option<&str>) -> R
 /// `PUT` on a KubeVirt subresource (start, stop, pause, freeze, …).
 pub(crate) async fn subresource(kind: &str, ns: &str, name: &str, verb: &str, context: Option<&str>) -> Result<(), LibvirtError> {
     let path = format!("{SUB}/{ns}/{kind}/{name}/{verb}");
-    kubectl(&["replace", "--raw", &path, "-f", "-"], Some("{}"), context).await.map(drop)
+    // Freeze is refused without a timeout; KubeVirt thaws the disks by itself after it.
+    let body = if verb == "freeze" { r#"{"unfreezeTimeout":"5m"}"# } else { "{}" };
+    kubectl(&["replace", "--raw", &path, "-f", "-"], Some(body), context).await.map(drop)
 }
 
 async fn create(manifest: Value, context: Option<&str>) -> Result<(), LibvirtError> {

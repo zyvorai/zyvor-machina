@@ -12,7 +12,7 @@ const POWER: Array<{ action: KubevirtAction; label: string; confirm?: string }> 
   { action: 'pause', label: 'Pause' },
   { action: 'unpause', label: 'Resume' },
   { action: 'softreboot', label: 'Soft reboot', confirm: 'The guest restarts and anything running in it is interrupted.' },
-  { action: 'freeze', label: 'Freeze disks', confirm: 'The guest cannot write to disk until you unfreeze it.' },
+  { action: 'freeze', label: 'Freeze disks', confirm: 'The guest cannot write to disk until you unfreeze it, or for 5 minutes. It needs the guest agent.' },
   { action: 'unfreeze', label: 'Unfreeze' },
   { action: 'migrate', label: 'Live migrate', confirm: 'Moves the running VM to another node. It needs a second node and shared storage.' },
 ]
