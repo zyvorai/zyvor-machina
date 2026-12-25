@@ -22,7 +22,7 @@ const TIMEOUT_SECS: u64 = 30;
 const SUB: &str = "/apis/subresources.kubevirt.io/v1/namespaces";
 
 /// Run kubectl, optionally feeding `stdin`; returns stdout or the (trimmed) reason it failed.
-async fn kubectl(args: &[&str], stdin: Option<&str>, context: Option<&str>) -> Result<String, LibvirtError> {
+pub(super) async fn kubectl(args: &[&str], stdin: Option<&str>, context: Option<&str>) -> Result<String, LibvirtError> {
     let choice = crate::k8s_kubeconfig::kubectl_kubeconfig_choice().await;
     let mut full = choice.prefix.clone();
     if let Some(c) = context.map(str::trim).filter(|c| !c.is_empty()) {
@@ -84,7 +84,7 @@ pub(crate) struct ActionBody {
 }
 
 /// A name that is unique enough for a CR created by a button press.
-fn stamped(prefix: &str) -> String {
+pub(super) fn stamped(prefix: &str) -> String {
     let secs = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
     let mut p: String = prefix.chars().take(40).collect();
     p = p.trim_end_matches(['-', '.']).to_string();

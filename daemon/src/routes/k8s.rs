@@ -534,7 +534,7 @@ pub(crate) fn ensure_safe_name(value: &str, field: &str) -> Result<(), LibvirtEr
     Ok(())
 }
 
-fn safe_namespace(value: Option<&str>) -> Result<String, LibvirtError> {
+pub(crate) fn safe_namespace(value: Option<&str>) -> Result<String, LibvirtError> {
     let ns = value.unwrap_or("default");
     ensure_safe_name(ns, "namespace")?;
     Ok(ns.to_string())

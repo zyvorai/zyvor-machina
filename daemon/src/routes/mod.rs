@@ -20,6 +20,7 @@ mod integrations;
 mod jobs;
 mod k8s;
 mod kubevirt_ops;
+mod kubevirt_storage;
 mod kubevirt;
 mod metrics;
 pub(crate) mod netpol;
@@ -49,6 +50,7 @@ pub fn api_routes() -> Router<LibvirtManager> {
         .merge(vessel::vessel_routes())
         .merge(k8s::k8s_routes())
         .merge(kubevirt::kubevirt_routes())
+        .merge(kubevirt_storage::kubevirt_storage_routes())
         .merge(integrations::integrations_routes())
         .merge(fluxvm::fluxvm_routes())
         .merge(guestkit::guestkit_routes())

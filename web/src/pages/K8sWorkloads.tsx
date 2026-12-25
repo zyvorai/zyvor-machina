@@ -3,6 +3,7 @@
 
 import AppHealth from '../components/clean/AppHealth'
 import KubevirtManage from '../components/k8s/KubevirtManage'
+import KubevirtDiskImport from '../components/k8s/KubevirtDiskImport'
 import K8sNotSetUp from '../components/K8sNotSetUp'
 import { isKubectlMissing } from '../utils/k8sErrors'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -125,6 +126,7 @@ spec:
               password: cirros
               chpasswd: { expire: False }
 `)
+  const [importDisk, setImportDisk] = useState(false)
   const [liveKubeVirt, setLiveKubeVirt] = useState<null | { kind: 'vnc' | 'console'; namespace: string; name: string }>(null)
   const [exposeVm, setExposeVm] = useState<null | { name: string; namespace: string; nodeInternalIp?: string | null }>(null)
   const [acting, setActing] = useState<string | null>(null)
@@ -788,6 +790,9 @@ spec:
             >
               {showKubevirtCreate ? 'Hide create YAML' : 'Create VM (YAML)'}
             </button>
+            <button type="button" data-testid="kubevirt-import-disk" className="btn-secondary text-xs" onClick={() => setImportDisk(true)}>
+              Import disk
+            </button>
             <button
               type="button"
               data-testid="kubevirt-load-crs"
@@ -1146,6 +1151,7 @@ spec:
           if (target) void runAction(target.payload)
         }}
       />
+      {importDisk && <KubevirtDiskImport namespace={namespace === 'all' ? undefined : namespace} context={context || undefined} onClose={() => setImportDisk(false)} />}
       {manageVm && <KubevirtManage {...manageVm} context={context || undefined} onClose={() => setManageVm(null)} />}
     </PageLayout>
   )
