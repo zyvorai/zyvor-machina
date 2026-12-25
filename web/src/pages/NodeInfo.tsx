@@ -507,9 +507,6 @@ export default function NodeInfoPage() {
             Retry
           </button>
         }
-        secondaryAction={
-          <Link to="/node" className="btn-secondary text-sm">Node tools</Link>
-        }
       />
     )
   }
@@ -553,12 +550,11 @@ export default function NodeInfoPage() {
         <ErrorBanner message={`Libvirt is not healthy: ${health.status}`} hints={libvirtErrorHints(health.status)} />
       )}
 
-      {/* Health Status */}
-      {health && (
-        <div className={`flex items-center gap-3 p-4 rounded-xl border ${statusSurfaceClasses(health.libvirt ? 'ok' : 'error')}`}>
-          {health.libvirt ? <CheckCircle className={`w-5 h-5 ${statusToneClass('ok')}`} /> : <XCircle className={`w-5 h-5 ${statusToneClass('error')}`} />}
-          <span className="text-sm">Virtualization (libvirt): <strong className={statusToneClass(health.libvirt ? 'ok' : 'error')}>{health.status}</strong></span>
-          <span className="text-xs text-[var(--text-muted)] ml-auto">{node.hypervisor} {node.hypervisor_version} / libvirt {node.lib_version}</span>
+      {/* Healthy only: the banner above already carries the failure. */}
+      {health && health.libvirt && (
+        <div className={`flex items-center gap-3 p-4 rounded-xl border ${statusSurfaceClasses('ok')}`}>
+          <CheckCircle className={`w-5 h-5 ${statusToneClass('ok')}`} />
+          <span className="text-sm">Virtualization (libvirt): <strong className={statusToneClass('ok')}>{health.status}</strong></span>
         </div>
       )}
 
@@ -1719,17 +1715,6 @@ export default function NodeInfoPage() {
         <HostCockpitPanels classic section="all" />
       </div>
 
-      <div>
-        <h2 className="text-sm font-semibold text-[var(--text-muted)] uppercase tracking-wide mb-2">Host tools</h2>
-        <ChoiceCardGrid>
-          <ChoiceLinkCard to="/services" icon={<Server className="w-4 h-4" />} title="Systemd services" description="Unit status, start/stop, and journal tails." />
-          <ChoiceLinkCard to="/logs" icon={<ScrollText className="w-4 h-4" />} title="Journal logs" description="Filter and follow messages on the hypervisor." />
-          <ChoiceLinkCard to="/host-networking" icon={<Network className="w-4 h-4" />} title="Host networking" description="Bridges, routes, DNS, and firewall context." />
-          <ChoiceLinkCard to="/k8s" icon={<Server className="w-4 h-4" />} title="Kubernetes cluster" description="Control-plane and worker node status with click actions." />
-          <ChoiceLinkCard to="/k8s/workloads" icon={<Activity className="w-4 h-4" />} title="K8s workloads" description="Deployments, pods, services, and rollout/scale/delete actions." />
-          <ChoiceLinkCard to="/k8s/kata" icon={<Package className="w-4 h-4" />} title="Kata / Cloud Hypervisor" description="Install kata-deploy and use runtimeClassName kata-clh on your cluster." />
-        </ChoiceCardGrid>
-      </div>
       </>
       )}
       <ConfirmDialog

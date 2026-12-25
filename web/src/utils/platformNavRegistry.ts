@@ -72,7 +72,6 @@ const SETTINGS_ENTRIES: SettingsNavEntry[] = [
   { to: '/platform/settings?section=webhooks', label: 'Webhooks', minTier: 'power' },
   { to: '/platform/settings?section=reports', label: 'Reports', minTier: 'power' },
   { to: '/platform/settings?section=console', label: 'Console', minTier: 'power' },
-  { to: '/platform/settings?section=resources', label: 'Infrastructure', minTier: 'power' },
   { to: '/platform/settings?section=updates', label: 'Updates' },
   { to: '/platform/settings?section=integrations', label: 'Integrations' },
   // Support / About live in the top menubar Help menu — not the Settings side rail.
