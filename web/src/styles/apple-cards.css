@@ -131,3 +131,16 @@ html .hub-page #platform-detail-tabs { border-bottom: 0 !important; }
 .chip-filters { display: flex; flex-direction: column; align-items: center; gap: 0.75rem; }
 .chip-filters > div { justify-content: center; }
 .hub-page .apple-table th, .hub-page .apple-table td { padding-block: 1rem; }
+
+/* Pages built on PlatformStandardView: description first, then the numbers. */
+.hub-page .page-lede > span { flex-direction: column; align-items: center; }
+.hub-page .page-lede > span > .nl-stat-strip { order: 2; }
+.backups-page .apple-page-body > div:has(> .tahoe-segment) { align-self: center; }
+html .backups-page .tahoe-segment { background: var(--apple-surface); border: 0; padding: 0.25rem; gap: 0.25rem; }
+html .backups-page .tahoe-segment [role='tab'] { min-height: 2.25rem; padding-inline: 1.1rem; font-size: 0.8125rem; }
+html .backups-page .tahoe-segment [role='tab'][aria-selected='true'] { background: var(--surface-2); }
+html .backups-page .platform-mac-panel, html .backups-page article.tahoe-glass-card { border-radius: 1.5rem; }
+.backups-page .platform-mac-panel > header { padding: 1.5rem 1.75rem 1rem; }
+.backups-page .platform-mac-panel > header h2 { font-size: 1.25rem; letter-spacing: -0.01em; }
+.backups-page .platform-mac-panel > div { padding: 1.5rem 1.75rem; }
+.backups-page article.tahoe-glass-card { padding: 1.25rem 1.5rem; }
