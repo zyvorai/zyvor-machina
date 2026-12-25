@@ -1,9 +1,6 @@
 <div align="center">
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/social/machina-banner-dark.png">
-  <img src="docs/social/machina-banner-light.png" width="840" alt="Machina: A private cloud on Linux and KVM. Web console, REST API and command line.">
-</picture>
+<img src="docs/assets/hero.svg" width="100%" alt="Machina: A private cloud on Linux and KVM. Web console, REST API and command line.">
 
 [![CI](https://github.com/zyvorai/zyvor-machina/actions/workflows/ci.yml/badge.svg)](https://github.com/zyvorai/zyvor-machina/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/zyvorai/zyvor-machina?label=release&color=0071e3)](https://github.com/zyvorai/zyvor-machina/releases)
