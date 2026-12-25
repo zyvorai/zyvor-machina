@@ -84,7 +84,7 @@ pub(crate) struct ActionBody {
 }
 
 /// A name that is unique enough for a CR created by a button press.
-fn stamped(prefix: &str) -> String {
+pub(super) fn stamped(prefix: &str) -> String {
     let secs = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
     let mut p: String = prefix.chars().take(40).collect();
     p = p.trim_end_matches(['-', '.']).to_string();

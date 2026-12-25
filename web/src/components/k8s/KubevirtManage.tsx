@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { GlassModal } from '../glass/GlassModal'
 import ConfirmDialog from '../ConfirmDialog'
 import KubevirtConfig from './KubevirtConfig'
+import KubevirtStorage from './KubevirtStorage'
 import { getK8sKubevirtGuest, postK8sKubevirtAction, type KubevirtAction, type KubevirtGuest } from '../../api/k8s'
 import { useToastContext } from '../../contexts/ToastContext'
 import { formatUserError } from '../../utils/apiError'
@@ -102,6 +103,8 @@ export default function KubevirtManage({ namespace, name, context, onClose }: Pr
             </ul>
           )}
         </section>
+
+        <KubevirtStorage namespace={namespace} name={name} context={context} />
 
         <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); if (cloneName.trim()) void run('clone', 'Clone', cloneName.trim()) }}>
           <input className="input-field flex-1" aria-label="New VM name" placeholder="New VM name" value={cloneName} onChange={(e) => setCloneName(e.target.value)} />
