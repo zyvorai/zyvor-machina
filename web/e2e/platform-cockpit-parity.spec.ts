@@ -24,7 +24,7 @@ test.describe('Cockpit parity surfaces (mock)', () => {
   test('VM overview shows hypervisor resources panel', async ({ page }) => {
     await page.goto('/platform/vms/00000000-0000-4000-8000-0000000000a1')
     await expect(page.getByRole('heading', { name: 'vm-1' }).first()).toBeVisible({ timeout: 15_000 })
-    await expect(page.getByRole('heading', { name: 'Live usage' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Details' })).toBeVisible()
     await expect(page.getByRole('heading', { name: 'Compute' })).toBeVisible()
   })
 
@@ -57,9 +57,9 @@ test.describe('Cockpit parity surfaces (mock)', () => {
 
   test('VM overview shows live CPU and memory usage bars', async ({ page }) => {
     await page.goto('/platform/vms/00000000-0000-4000-8000-0000000000a1')
-    await expect(page.getByTestId('vm-usage-bars')).toBeVisible({ timeout: 15_000 })
-    await expect(page.getByTestId('vm-usage-cpu')).toBeVisible()
-    await expect(page.getByTestId('vm-usage-memory')).toBeVisible()
+    await expect(page.getByTestId('vm-overview-stats')).toBeVisible({ timeout: 15_000 })
+    await expect(page.getByTestId('vm-overview-stats').getByText('CPU', { exact: true })).toBeVisible()
+    await expect(page.getByTestId('vm-overview-stats').getByText(/^Memory/)).toBeVisible()
   })
 
   test('Host detail storage tab shows Cockpit storaged inventory', async ({ page }) => {

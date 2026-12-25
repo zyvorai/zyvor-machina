@@ -25,6 +25,8 @@ test.beforeEach(async ({ page }) => {
 
 test('F01 — VM detail hero shows machine strip and status pills', async ({ page }) => {
   await openMockVmDetail(page)
+  // The overview leads with the header and screen; the readiness pills sit on the other tabs.
+  await page.locator('#platform-detail-tabs').getByRole('tab', { name: 'Access' }).click()
   await expect(page.getByTestId('vm-detail-hero')).toBeVisible({ timeout: 15_000 })
   // VmDetailHero's own name/state/host header (incl. .vm-detail-hero-icon--live) was removed as a
   // duplicate of PlatformVmDetail's page header (fbe4638e) — the running state now shows there instead.

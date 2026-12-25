@@ -10,6 +10,7 @@ import './styles/fonts.css'
 import './styles/main.css'
 import './styles/netra-look.css'
 import './styles/tokens.css'
+import './styles/apple-cards.css'
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

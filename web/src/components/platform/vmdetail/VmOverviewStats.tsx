@@ -35,7 +35,7 @@ export default function VmOverviewStats({
   const memPct = latest && memoryMib ? Math.round((latest.memory_used_mib / memoryMib) * 100) : null
   const mem = useCountUp(memPct)
   return (
-    <div className="nl-pulse-grid rounded-2xl border border-[var(--apple-hairline)] bg-[var(--apple-surface)] px-5 py-4" data-testid="vm-overview-stats">
+    <div className="nl-pulse-grid vm-stats" data-testid="vm-overview-stats">
       <Figure
         label="CPU"
         spark={running ? <Sparkline values={series.map((s) => s.cpu_percent)} width={72} height={26} /> : undefined}
