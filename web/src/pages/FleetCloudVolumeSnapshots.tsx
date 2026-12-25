@@ -9,13 +9,12 @@ import {
   type NativeVolumeSnapshotWithVolume,
 } from '../api/nativeVolumes'
 import ConfirmDialog from '../components/ConfirmDialog'
-import FleetCloudSubNav from '../components/FleetCloudSubNav'
 import PageLayout from '../components/PageLayout'
 import { TahoeTableWrap, TahoeToolbar } from '../components/platform/tahoe/TahoeListKit'
 import { useToastContext } from '../contexts/ToastContext'
 import { formatUserError } from '../utils/apiError'
 import { statusActionLinkClasses } from '../utils/semanticColors'
-import { Camera, Loader2, RefreshCw } from 'lucide-react'
+import { Loader2, RefreshCw } from 'lucide-react'
 
 // Native volume snapshots (controller::api::volumes) -- like the other rewired
 // /fleet-cloud/* pages, this no longer depends on a wired external cloud.
@@ -62,20 +61,16 @@ function FleetCloudVolumeSnapshotsContent() {
 
   return (
     <PageLayout
-      hideHeader
-      className="w-full max-w-none"
-      prepend={<><FleetCloudSubNav /></>}
+      contentClassName="flex flex-col gap-4 [&>a]:self-start [&>button]:self-start"
+      title="Volume snapshots"
+      actions={
+        <>
+          <button type="button" onClick={() => void load()} className="btn-secondary text-sm inline-flex items-center gap-1">
+            <RefreshCw className="w-4 h-4" /> Refresh
+          </button>
+        </>
+      }
     >
-      <div className="flex items-center justify-between gap-3">
-        <p className="apple-eyebrow">Fleet Cloud</p>
-      <h1 className="page-title flex items-center gap-3">
-          <Camera className="w-7 h-7 text-[var(--accent)]" />
-          Storage volume snapshots
-        </h1>
-        <button type="button" onClick={() => void load()} className="btn-secondary text-sm inline-flex items-center gap-1">
-          <RefreshCw className="w-4 h-4" /> Refresh
-        </button>
-      </div>
       {loading ? (
         <Loader2 className="w-8 h-8 animate-spin text-[var(--accent)] mx-auto" />
       ) : (

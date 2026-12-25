@@ -1,8 +1,9 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
+import { GlassModal } from '../components/glass/GlassModal'
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Gauge, Loader2, Plus, RefreshCw, Trash2 } from 'lucide-react'
+import { Loader2, Plus, RefreshCw, Trash2 } from 'lucide-react'
 import {
   bindVmQosPolicy,
   createVmQosPolicy,
@@ -11,7 +12,6 @@ import {
   type VmQosPolicy,
 } from '../api/vmQos'
 import ConfirmDialog from '../components/ConfirmDialog'
-import FleetCloudSubNav from '../components/FleetCloudSubNav'
 import PageLayout from '../components/PageLayout'
 import { TahoeTableWrap, TahoeToolbar } from '../components/platform/tahoe/TahoeListKit'
 import { useToastContext } from '../contexts/ToastContext'
@@ -32,6 +32,7 @@ function FleetCloudQosContent() {
   const [bindVm, setBindVm] = useState('')
   const [bindPolicy, setBindPolicy] = useState('')
   const [creating, setCreating] = useState(false)
+  const [creatingOpen, setCreatingOpen] = useState(false)
   const [search, setSearch] = useState('')
   const [pendingDelete, setPendingDelete] = useState<VmQosPolicy | null>(null)
 
@@ -72,6 +73,7 @@ function FleetCloudQosContent() {
         pps: pps.trim() ? Number(pps) : null,
       })
       toast.success('QoS policy created')
+      setCreatingOpen(false)
       setName('')
       void load()
     } catch (e: unknown) {
@@ -97,48 +99,21 @@ function FleetCloudQosContent() {
 
   return (
     <PageLayout
-      hideHeader
-      className="w-full max-w-none"
-      prepend={<><FleetCloudSubNav /></>}
+      contentClassName="flex flex-col gap-4 [&>a]:self-start [&>button]:self-start"
+      title="VM QoS"
+      subtitle="Bandwidth and packet-rate policies for a VM."
+      actions={
+        <>
+          <button type="button" onClick={() => void load()} className="btn-secondary text-sm inline-flex items-center gap-1">
+            <RefreshCw className="w-4 h-4" /> Refresh
+          </button>
+          <button type="button" className="btn-primary text-sm inline-flex items-center gap-1" onClick={() => setCreatingOpen(true)}>
+            <Plus className="w-4 h-4" /> New policy
+          </button>
+        </>
+      }
     >
-      <p className="apple-eyebrow">Fleet Cloud</p>
-      <h1 className="page-title flex items-center gap-3">
-        <Gauge className="w-7 h-7 text-[var(--accent)]" />
-        VM QoS
-      </h1>
-      <p className="text-sm text-[var(--text-secondary)] max-w-2xl">
-        Bandwidth and packet-rate policies pushed into the bpfd VM-edge datapath on bind.
-      </p>
-
-      <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4 items-end rounded-2xl border border-[var(--apple-hairline)] bg-[var(--apple-surface)] p-4">
-        <label className="text-xs text-[var(--text-muted)]">
-          Name
-          <input className="mt-1 w-full rounded-lg border border-[var(--apple-hairline)] bg-transparent px-2 py-1.5 text-sm" value={name} onChange={(e) => setName(e.target.value)} />
-        </label>
-        <label className="text-xs text-[var(--text-muted)]">
-          Egress Mbit/s
-          <input className="mt-1 w-full rounded-lg border border-[var(--apple-hairline)] bg-transparent px-2 py-1.5 text-sm" value={egress} onChange={(e) => setEgress(e.target.value)} />
-        </label>
-        <label className="text-xs text-[var(--text-muted)]">
-          Ingress Mbit/s
-          <input className="mt-1 w-full rounded-lg border border-[var(--apple-hairline)] bg-transparent px-2 py-1.5 text-sm" value={ingress} onChange={(e) => setIngress(e.target.value)} />
-        </label>
-        <label className="text-xs text-[var(--text-muted)]">
-          PPS
-          <input className="mt-1 w-full rounded-lg border border-[var(--apple-hairline)] bg-transparent px-2 py-1.5 text-sm" value={pps} onChange={(e) => setPps(e.target.value)} />
-        </label>
-        <button
-          type="button"
-          className="btn-primary text-sm inline-flex items-center gap-2 disabled:opacity-50"
-          disabled={creating}
-          onClick={() => void handleCreate()}
-        >
-          {creating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
-          Create
-        </button>
-      </div>
-
-      <div className="mt-4 flex flex-wrap gap-3 items-end rounded-2xl border border-[var(--apple-hairline)] bg-[var(--apple-surface)] p-4">
+      <div className="flex flex-wrap gap-3 items-end rounded-2xl border border-[var(--apple-hairline)] bg-[var(--apple-surface)] p-4">
         <label className="text-xs text-[var(--text-muted)]">
           Policy
           <select className="mt-1 block rounded-lg border border-[var(--apple-hairline)] bg-transparent px-2 py-1.5 text-sm min-w-[12rem]" value={bindPolicy} onChange={(e) => setBindPolicy(e.target.value)}>
@@ -193,10 +168,35 @@ function FleetCloudQosContent() {
           </tbody>
         </table>
       </TahoeTableWrap>
-      <button type="button" className="mt-3 inline-flex items-center gap-2 text-sm text-[var(--text-muted)]" onClick={() => void load()}>
-        <RefreshCw className="w-3.5 h-3.5" /> Refresh
-      </button>
-
+      <GlassModal open={creatingOpen} onClose={() => setCreatingOpen(false)} title="New QoS policy">
+      <div className="grid gap-3 sm:grid-cols-2 items-end">
+        <label className="text-xs text-[var(--text-muted)]">
+          Name
+          <input className="mt-1 w-full rounded-lg border border-[var(--apple-hairline)] bg-transparent px-2 py-1.5 text-sm" value={name} onChange={(e) => setName(e.target.value)} />
+        </label>
+        <label className="text-xs text-[var(--text-muted)]">
+          Egress Mbit/s
+          <input className="mt-1 w-full rounded-lg border border-[var(--apple-hairline)] bg-transparent px-2 py-1.5 text-sm" value={egress} onChange={(e) => setEgress(e.target.value)} />
+        </label>
+        <label className="text-xs text-[var(--text-muted)]">
+          Ingress Mbit/s
+          <input className="mt-1 w-full rounded-lg border border-[var(--apple-hairline)] bg-transparent px-2 py-1.5 text-sm" value={ingress} onChange={(e) => setIngress(e.target.value)} />
+        </label>
+        <label className="text-xs text-[var(--text-muted)]">
+          PPS
+          <input className="mt-1 w-full rounded-lg border border-[var(--apple-hairline)] bg-transparent px-2 py-1.5 text-sm" value={pps} onChange={(e) => setPps(e.target.value)} />
+        </label>
+        <button
+          type="button"
+          className="btn-primary text-sm inline-flex items-center gap-2 disabled:opacity-50"
+          disabled={creating}
+          onClick={() => void handleCreate()}
+        >
+          {creating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
+          Create
+        </button>
+      </div>
+      </GlassModal>
       <ConfirmDialog
         open={!!pendingDelete}
         title="Delete QoS policy"

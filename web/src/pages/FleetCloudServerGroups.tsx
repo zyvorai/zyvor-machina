@@ -1,18 +1,18 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
+import { Plus, Loader2, RefreshCw } from 'lucide-react'
+import { GlassModal } from '../components/glass/GlassModal'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { listVms, type NativeVm } from '../api/nativeVms'
 import { addVmToServerGroup, deleteServerGroup, listServerGroups, type DerivedServerGroup } from '../api/nativeServerGroups'
-import FleetCloudSubNav from '../components/FleetCloudSubNav'
 import PageLayout from '../components/PageLayout'
 import ConfirmDialog from '../components/ConfirmDialog'
 import { TahoeTableWrap, TahoeToolbar } from '../components/platform/tahoe/TahoeListKit'
 import { useToastContext } from '../contexts/ToastContext'
 import { formatUserError } from '../utils/apiError'
 import { statusActionLinkClasses } from '../utils/semanticColors'
-import { Layers, Loader2, RefreshCw } from 'lucide-react'
 
 // Native anti-affinity groups — no old external-cloud gate component in the
 // way any more (the daemon's external-cloud-client integration has
@@ -30,6 +30,7 @@ function FleetCloudServerGroupsContent() {
   const [loading, setLoading] = useState(true)
   const [groupName, setGroupName] = useState('')
   const [vmId, setVmId] = useState('')
+  const [creatingOpen, setCreatingOpen] = useState(false)
   const [search, setSearch] = useState('')
   const [pendingDelete, setPendingDelete] = useState<DerivedServerGroup | null>(null)
 
@@ -60,55 +61,20 @@ function FleetCloudServerGroupsContent() {
 
   return (
     <PageLayout
-      hideHeader
-      className="w-full max-w-none"
-      prepend={<><FleetCloudSubNav /></>}
+      contentClassName="flex flex-col gap-4 [&>a]:self-start [&>button]:self-start"
+      title="Anti-affinity groups"
+      subtitle={`${groups.length} group${groups.length === 1 ? '' : 's'}. VMs sharing a group are placed on different hosts.`}
+      actions={
+        <>
+          <button type="button" onClick={() => void load()} className="btn-secondary text-sm inline-flex items-center gap-1">
+            <RefreshCw className="w-4 h-4" /> Refresh
+          </button>
+          <button type="button" className="btn-primary text-sm inline-flex items-center gap-1" onClick={() => setCreatingOpen(true)}>
+            <Plus className="w-4 h-4" /> New group
+          </button>
+        </>
+      }
     >
-      <p className="apple-eyebrow">Fleet Cloud</p>
-      <h1 className="page-title flex items-center gap-3">
-        <Layers className="w-7 h-7 text-[var(--accent)]" />
-        Anti-affinity groups
-      </h1>
-      <p className="text-sm text-[var(--text-muted)]">
-        {groups.length} group{groups.length === 1 ? '' : 's'} — Machina's placement engine avoids co-locating VMs that share a group on the same host.
-      </p>
-      <div className="rounded-2xl border border-[var(--apple-hairline)] bg-[var(--apple-surface)] p-4 flex flex-wrap gap-3 items-end">
-        <div>
-          <label className="block text-xs text-[var(--text-muted)] mb-1">Group name</label>
-          <input value={groupName} onChange={(e) => setGroupName(e.target.value)}
-            aria-label="Group name"
-            className="input-field text-sm" />
-        </div>
-        <div>
-          <label className="block text-xs text-[var(--text-muted)] mb-1">VM</label>
-          <select value={vmId} onChange={(e) => setVmId(e.target.value)}
-            aria-label="VM"
-            className="input-field text-sm">
-            {vms.map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}
-          </select>
-        </div>
-        <button type="button" disabled={!groupName.trim() || !vmId}
-          className="btn-primary text-sm disabled:opacity-40"
-          onClick={async () => {
-            const vm = vms.find((v) => v.id === vmId)
-            if (!vm) return
-            try {
-              await addVmToServerGroup(vm, groupName.trim())
-              toast.success(`Added '${vm.name}' to group '${groupName.trim()}'`)
-              setGroupName('')
-              void load()
-            } catch (e: unknown) {
-              toast.error(formatUserError(e))
-            }
-          }}>
-          Add to group
-        </button>
-        <button type="button" onClick={() => void load()}
-          className="ml-auto btn-secondary text-sm inline-flex items-center gap-1">
-          <RefreshCw className="w-4 h-4" /> Refresh
-        </button>
-      </div>
-
       {loading ? (
         <Loader2 className="w-8 h-8 animate-spin text-[var(--accent)]" />
       ) : (
@@ -159,6 +125,41 @@ function FleetCloudServerGroupsContent() {
           </TahoeTableWrap>
         </>
       )}
+      <GlassModal open={creatingOpen} onClose={() => setCreatingOpen(false)} title="New group" wide>
+      <div className="flex flex-wrap gap-3 items-end">
+        <div>
+          <label className="block text-xs text-[var(--text-muted)] mb-1">Group name</label>
+          <input value={groupName} onChange={(e) => setGroupName(e.target.value)}
+            aria-label="Group name"
+            className="input-field text-sm" />
+        </div>
+        <div>
+          <label className="block text-xs text-[var(--text-muted)] mb-1">VM</label>
+          <select value={vmId} onChange={(e) => setVmId(e.target.value)}
+            aria-label="VM"
+            className="input-field text-sm">
+            {vms.map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}
+          </select>
+        </div>
+        <button type="button" disabled={!groupName.trim() || !vmId}
+          className="btn-primary text-sm disabled:opacity-40"
+          onClick={async () => {
+            const vm = vms.find((v) => v.id === vmId)
+            if (!vm) return
+            try {
+              await addVmToServerGroup(vm, groupName.trim())
+              toast.success(`Added '${vm.name}' to group '${groupName.trim()}'`)
+              setGroupName('')
+              setCreatingOpen(false)
+              void load()
+            } catch (e: unknown) {
+              toast.error(formatUserError(e))
+            }
+          }}>
+          Add to group
+        </button>
+      </div>
+      </GlassModal>
       <ConfirmDialog
         open={!!pendingDelete}
         title="Delete group"

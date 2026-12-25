@@ -1,13 +1,13 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
+import { PlatformBackLink } from '../components/platform/PlatformPageChrome'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useBreadcrumbName } from '../contexts/BreadcrumbNameContext'
-import { Link, useParams } from 'react-router'
-import { ArrowLeft, Network } from 'lucide-react'
+import { useParams } from 'react-router'
+import { Network } from 'lucide-react'
 import { listNetworks, type NativeNetwork } from '../api/nativeNetworks'
 import { attachVmNic, detachVmNic, getVm, listVmNics, type NativeVm, type NativeVmNic } from '../api/nativeVms'
-import FleetCloudSubNav from '../components/FleetCloudSubNav'
 import PageLayout from '../components/PageLayout'
 import PageSkeleton from '../components/PageSkeleton'
 import { useToastContext } from '../contexts/ToastContext'
@@ -74,30 +74,20 @@ function FleetCloudInstanceInterfacesContent() {
 
   if (loading) return <PageSkeleton />
   if (!inst) {
-    return (
-      <div className="space-y-4">
-        <FleetCloudSubNav />
-        <Link to="/fleet-cloud/instances" className="text-[var(--accent)] hover:underline">Back</Link>
-      </div>
-    )
+    return <PageLayout title="Instance not found" actions={<PlatformBackLink to="/fleet-cloud/instances" label="Instances" />} />
   }
 
   return (
     <PageLayout
-      hideHeader
-      className="w-full max-w-none"
-      prepend={<><FleetCloudSubNav /></>}
+      contentClassName="flex flex-col gap-4 [&>a]:self-start [&>button]:self-start"
+      title="Network interfaces"
+      subtitle={<span className="font-mono text-sm">{inst.id}</span>}
+      actions={
+        <>
+          <PlatformBackLink to={`/fleet-cloud/instances/${inst.id}`} label={inst.name} />
+        </>
+      }
     >
-      <Link to={`/fleet-cloud/instances/${inst.id}`} className="inline-flex items-center gap-2 text-[var(--text-muted)] hover:text-[var(--text-primary)] text-sm">
-        <ArrowLeft className="w-4 h-4" /> {inst.name}
-      </Link>
-      <p className="apple-eyebrow">Fleet Cloud</p>
-      <h1 className="page-title flex items-center gap-3">
-        <Network className="w-7 h-7 text-[var(--accent)]" />
-        Network interfaces
-      </h1>
-      <p className="text-sm text-[var(--text-muted)] font-mono">{inst.id}</p>
-
       <section className="rounded-2xl border border-[var(--apple-hairline)] bg-[var(--apple-surface)] p-4 space-y-3">
         <h2 className="text-sm font-medium text-[var(--text-secondary)]">Attached interfaces ({ifaces.length})</h2>
         {ifaces.length === 0 ? (

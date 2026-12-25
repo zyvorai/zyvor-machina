@@ -1,10 +1,10 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
+import { PlatformBackLink } from '../components/platform/PlatformPageChrome'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
-import { ArrowLeft, Loader2, Plus, Scale, Trash2 } from 'lucide-react'
-import FleetCloudSubNav from '../components/FleetCloudSubNav'
+import { useNavigate, useParams } from 'react-router'
+import { Plus, Trash2 } from 'lucide-react'
 import PageLayout from '../components/PageLayout'
 import PageSkeleton from '../components/PageSkeleton'
 import ConfirmDialog from '../components/ConfirmDialog'
@@ -21,7 +21,7 @@ import {
 } from '../api/nativeLoadBalancers'
 import { useToastContext } from '../contexts/ToastContext'
 import { formatUserError } from '../utils/apiError'
-import { statusActionLinkClasses, statusToneClass } from '../utils/semanticColors'
+import { statusActionLinkClasses } from '../utils/semanticColors'
 import { useBreadcrumbName } from '../contexts/BreadcrumbNameContext'
 
 // Native L4 load balancer — like the other rewired /fleet-cloud/* pages, this
@@ -80,28 +80,19 @@ function FleetCloudLoadBalancerDetailContent() {
 
   if (loading) return <PageSkeleton />
   if (!lb || !id) {
-    return (
-      <div className="space-y-4">
-        <FleetCloudSubNav />
-        <p className="text-[var(--text-muted)]">Load balancer not found.</p>
-        <Link to="/fleet-cloud/load-balancers" className="text-[var(--accent)] hover:underline">Back</Link>
-      </div>
-    )
+    return <PageLayout title="Load balancer not found" actions={<PlatformBackLink to="/fleet-cloud/load-balancers" label="Load balancers" />} />
   }
 
   return (
     <PageLayout
-      hideHeader
-      className="w-full max-w-none"
-      prepend={<><FleetCloudSubNav /></>}
+      contentClassName="flex flex-col gap-4 [&>a]:self-start [&>button]:self-start"
+      title={lb.name}
+      actions={
+        <>
+          <PlatformBackLink to="/fleet-cloud/load-balancers" label="Load balancers" />
+        </>
+      }
     >
-      <Link to="/fleet-cloud/load-balancers" className="inline-flex items-center gap-2 text-[var(--text-muted)] hover:text-[var(--text-primary)] text-sm">
-        <ArrowLeft className="w-4 h-4" /> Load balancers
-      </Link>
-      <p className="apple-eyebrow">Fleet Cloud</p>
-      <h1 className="page-title flex items-center gap-3">
-        <Scale className={`w-7 h-7 ${statusToneClass('ok')}`} /> {lb.name}
-      </h1>
       <dl className="grid sm:grid-cols-2 gap-4 rounded-2xl border border-[var(--apple-hairline)] bg-[var(--apple-surface)] p-4 text-sm">
         <div><dt className="text-xs text-[var(--text-muted)] uppercase">Listener</dt><dd className="font-mono mt-1">{lb.protocol}/{lb.listener_port}</dd></div>
         <div><dt className="text-xs text-[var(--text-muted)] uppercase">Status</dt><dd className="mt-1">{lb.status}</dd></div>
@@ -114,8 +105,7 @@ function FleetCloudLoadBalancerDetailContent() {
         <h2 className="text-sm font-medium text-[var(--text-secondary)]">Members</h2>
         <p className="text-xs text-[var(--text-muted)]">
           Traffic to {lb.protocol}/{lb.listener_port} on this host is split across enabled members by weight
-          (kernel-level, weighted-random DNAT — no active health checks yet; disable a member manually to pull it
-          out of rotation).
+          No active health checks yet; disable a member to pull it out of rotation.
         </p>
         <div className="flex flex-wrap gap-2 items-end">
           <div>

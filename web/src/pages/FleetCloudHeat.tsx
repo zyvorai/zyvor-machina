@@ -1,11 +1,11 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
+import { GlassModal } from '../components/glass/GlassModal'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
-import { Layers, Loader2, Plus, Trash2 } from 'lucide-react'
+import { Loader2, Plus, Trash2 } from 'lucide-react'
 import ConfirmDialog from '../components/ConfirmDialog'
-import FleetCloudSubNav from '../components/FleetCloudSubNav'
 import PageLayout from '../components/PageLayout'
 import EmptyState from '../components/EmptyState'
 import StackComposer from '../components/flow/StackComposer'
@@ -38,6 +38,7 @@ function FleetCloudHeatContent() {
   const [loading, setLoading] = useState(true)
   const [name, setName] = useState('')
   const [templateJson, setTemplateJson] = useState(JSON.stringify(MINIMAL_TEMPLATE, null, 2))
+  const [creatingOpen, setCreatingOpen] = useState(false)
   const [search, setSearch] = useState('')
   const [pendingDelete, setPendingDelete] = useState<NativeStack | null>(null)
 
@@ -72,49 +73,15 @@ function FleetCloudHeatContent() {
 
   return (
     <PageLayout
-      hideHeader
-      prepend={<><FleetCloudSubNav /></>}
-      ><p className="apple-eyebrow">Fleet Cloud</p>
-      <h1 className="page-title flex items-center gap-3">
-        <Layers className="w-7 h-7 text-[var(--accent)]" /> Stacks
-      </h1>
-      <p className="text-[var(--text-muted)] text-sm">
-        Describe an application in plain English. Zyvor drafts the instance groups and
-        who-talks-to-whom policies, checks quota, placement and monthly cost, and replays
-        the policies against recorded traffic. After approval the stack is deployed and
-        kept matching its template.
-      </p>
-
-      <StackComposer onDeployed={() => void load(true)} />
-
-      <details className="rounded-2xl border border-[var(--apple-hairline)] bg-[var(--apple-surface)] p-4 space-y-3">
-        <summary className="text-sm font-medium text-[var(--text-secondary)] cursor-pointer inline-flex items-center gap-2"><Plus className="w-4 h-4" /> Create from JSON</summary>
-        <input aria-label="Stack name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Stack name"
-          className="w-full max-w-md input-field text-sm" />
-        <label className="block text-xs text-[var(--text-muted)]">
-          Template — {'{'}security_groups: [{'{'}name, rules[]{'}'}], volumes: [{'{'}name, size_gib{'}'}], vms: [{'{'}name, memory, cpu_cores, disk_gib, network, attach_volumes[]{'}'}]{'}'}
-        </label>
-        <textarea aria-label="Stack template (JSON)" value={templateJson} onChange={(e) => setTemplateJson(e.target.value)} rows={8}
-          className="w-full font-mono text-xs input-field" />
-        <button type="button" className="btn-primary text-sm"
-          onClick={async () => {
-            if (!name.trim()) { toast.warning('Stack name required'); return }
-            let template: StackTemplate
-            try {
-              template = JSON.parse(templateJson) as StackTemplate
-            } catch {
-              toast.error('Template must be valid JSON')
-              return
-            }
-            try {
-              await createStack({ name: name.trim(), template })
-              toast.success('Stack created')
-              setName('')
-              void load()
-            } catch (e: unknown) { toast.error(formatUserError(e)) }
-          }}>Create</button>
-      </details>
-
+      contentClassName="flex flex-col gap-4 [&>a]:self-start [&>button]:self-start"
+      title="Stacks"
+      subtitle="Instance groups and network policies, deployed after approval and kept matching their template."
+      actions={
+        <button type="button" className="btn-primary text-sm inline-flex items-center gap-1" onClick={() => setCreatingOpen(true)}>
+            <Plus className="w-4 h-4" /> New stack
+          </button>
+      }
+    >
       {loading ? (
         <Loader2 className="w-8 h-8 animate-spin text-[var(--accent)] mx-auto" />
       ) : stacks.length === 0 ? (
@@ -165,6 +132,40 @@ function FleetCloudHeatContent() {
           </TahoeTableWrap>
         </>
       )}
+      <GlassModal open={creatingOpen} onClose={() => setCreatingOpen(false)} title="New stack" xl>
+        <div className="space-y-3">
+      <StackComposer onDeployed={() => { setCreatingOpen(false); void load(true) }} />
+
+      <details className="rounded-2xl border border-[var(--apple-hairline)] bg-[var(--apple-surface)] p-4 space-y-3">
+        <summary className="text-sm font-medium text-[var(--text-secondary)] cursor-pointer inline-flex items-center gap-2"><Plus className="w-4 h-4" /> Create from JSON</summary>
+        <input aria-label="Stack name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Stack name"
+          className="w-full max-w-md input-field text-sm" />
+        <label className="block text-xs text-[var(--text-muted)]">
+          Template — {'{'}security_groups: [{'{'}name, rules[]{'}'}], volumes: [{'{'}name, size_gib{'}'}], vms: [{'{'}name, memory, cpu_cores, disk_gib, network, attach_volumes[]{'}'}]{'}'}
+        </label>
+        <textarea aria-label="Stack template (JSON)" value={templateJson} onChange={(e) => setTemplateJson(e.target.value)} rows={8}
+          className="w-full font-mono text-xs input-field" />
+        <button type="button" className="btn-primary text-sm"
+          onClick={async () => {
+            if (!name.trim()) { toast.warning('Stack name required'); return }
+            let template: StackTemplate
+            try {
+              template = JSON.parse(templateJson) as StackTemplate
+            } catch {
+              toast.error('Template must be valid JSON')
+              return
+            }
+            try {
+              await createStack({ name: name.trim(), template })
+              toast.success('Stack created')
+              setCreatingOpen(false)
+              setName('')
+              void load()
+            } catch (e: unknown) { toast.error(formatUserError(e)) }
+          }}>Create</button>
+      </details>
+        </div>
+      </GlassModal>
       <ConfirmDialog
         open={!!pendingDelete}
         title="Delete stack"

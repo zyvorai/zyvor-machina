@@ -1,9 +1,9 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
+import { PlatformBackLink } from '../components/platform/PlatformPageChrome'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
-import { ArrowLeft, Disc } from 'lucide-react'
 import {
   createVolumeSnapshot,
   deleteVolume,
@@ -17,7 +17,6 @@ import {
   type NativeVolumeSnapshot,
 } from '../api/nativeVolumes'
 import ConfirmDialog from '../components/ConfirmDialog'
-import FleetCloudSubNav from '../components/FleetCloudSubNav'
 import PageLayout from '../components/PageLayout'
 import VolumeSettings from '../components/platform/VolumeSettings'
 import TagEditor from '../components/platform/TagEditor'
@@ -74,29 +73,19 @@ function FleetCloudVolumeDetailContent() {
 
   if (loading) return <PageSkeleton />
   if (!vol) {
-    return (
-      <div className="space-y-4">
-        <FleetCloudSubNav />
-        <p className="text-[var(--text-muted)]">Volume not found.</p>
-        <Link to="/fleet-cloud/volumes" className="text-[var(--accent)] hover:underline">Back</Link>
-      </div>
-    )
+    return <PageLayout title="Volume not found" actions={<PlatformBackLink to="/fleet-cloud/volumes" label="Volumes" />} />
   }
 
   return (
     <PageLayout
-      hideHeader
-      className="w-full max-w-none"
-      prepend={<><FleetCloudSubNav /></>}
+      contentClassName="flex flex-col gap-4 [&>a]:self-start [&>button]:self-start"
+      title={vol.name}
+      actions={
+        <>
+          <PlatformBackLink to="/fleet-cloud/volumes" label="Volumes" />
+        </>
+      }
     >
-      <Link to="/fleet-cloud/volumes" className="inline-flex items-center gap-2 text-[var(--text-muted)] hover:text-[var(--text-primary)] text-sm">
-        <ArrowLeft className="w-4 h-4" /> Volumes
-      </Link>
-      <p className="apple-eyebrow">Fleet Cloud</p>
-      <h1 className="page-title flex items-center gap-3">
-        <Disc className="w-7 h-7 text-[var(--accent)]" />
-        {vol.name}
-      </h1>
       <dl className="grid sm:grid-cols-2 gap-4 rounded-2xl border border-[var(--apple-hairline)] bg-[var(--apple-surface)] p-4 text-sm">
         <div><dt className="text-xs text-[var(--text-muted)] uppercase">ID</dt><dd className="font-mono text-[var(--text-primary)] mt-1 break-all">{vol.ec2_id ? <>{vol.ec2_id}<span className="block text-xs text-[var(--text-faint)]">{vol.id}</span></> : vol.id}</dd></div>
         <div><dt className="text-xs text-[var(--text-muted)] uppercase">Size</dt><dd className="text-[var(--text-primary)] mt-1">{vol.size_gib} GiB</dd></div>

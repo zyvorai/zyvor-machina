@@ -1,12 +1,12 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
+import { GlassModal } from '../components/glass/GlassModal'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import * as cloud from '../api/cloud'
 import { listProjectRegistry, type NativeProject } from '../api/nativeProjects'
 import { platformFetch } from '../api/platform'
 import PageLayout from '../components/PageLayout'
-import FleetCloudSubNav from '../components/FleetCloudSubNav'
 import GroupAutoscale from '../components/cloud/GroupAutoscale'
 import { listLoadBalancers, type NativeLoadBalancer } from '../api/nativeLoadBalancers'
 import { useToastContext } from '../contexts/ToastContext'
@@ -76,6 +76,8 @@ export default function FleetCloudVpc() {
   const [subnetId, setSubnetId] = useState('')
   const [desired, setDesired] = useState(1)
   const [lbs, setLbs] = useState<NativeLoadBalancer[]>([])
+  const [dialog, setDialog] = useState<'vpc' | 'subnet' | 'template' | 'group' | null>(null)
+  const submit = (work: () => Promise<unknown>) => void action(work).then((ok) => { if (ok) setDialog(null) })
   const selection = useRef({ project, selected })
   selection.current = { project, selected }
 
@@ -144,22 +146,29 @@ export default function FleetCloudVpc() {
     return () => { alive = false; clearInterval(timer) }
   }, [selected, hasPending])
 
-  async function action(work: () => Promise<unknown>) {
+  async function action(work: () => Promise<unknown>): Promise<boolean> {
     setBusy(true)
     try {
       await work()
       await refresh()
       setError(null)
+      return true
     } catch (e) {
       setError(formatUserError(e))
       toast.error(formatUserError(e))
+      return false
     } finally {
       setBusy(false)
     }
   }
 
   return (
-    <PageLayout title="Virtual private clouds" prepend={<FleetCloudSubNav />} error={error}>
+    <PageLayout
+      title="Virtual private clouds"
+      subtitle="Subnets run on one host. Routing and peering are plans only; they do not forward traffic yet."
+      actions={<button type="button" className={primary} onClick={() => setDialog('vpc')}>New VPC</button>}
+      error={error}
+    >
       <div className="space-y-6">
         <div className="flex flex-wrap items-end gap-3">
           <Labeled text="Project">
@@ -173,46 +182,21 @@ export default function FleetCloudVpc() {
         {!loading && projects.length === 0 && !error && (
           <p className="text-[var(--text-secondary)]">You do not belong to any project yet. Ask an administrator to add you to one.</p>
         )}
-        <p className="text-[var(--text-secondary)]">Subnets currently operate on one host. Routing and peering are available as plans; they do not forward traffic yet.</p>
-
-        <section className="tahoe-glass-card space-y-3 p-5" aria-label="Create VPC">
-          <h2 className="text-lg font-semibold">Create a VPC</h2>
-          <form
-            className="flex flex-wrap items-end gap-3"
-            onSubmit={(e) => {
-              e.preventDefault()
-              void action(async () => { const v = await cloud.createVpc(project, { name, cidr, host_id: host }); setSelected(v.id); setName('') })
-            }}
-          >
-            <Labeled text="VPC name"><input aria-label="VPC name" placeholder="VPC name" className={field} required value={name} onChange={(e) => setName(e.target.value)} /></Labeled>
-            <Labeled text="CIDR"><input aria-label="VPC CIDR" className={field} required value={cidr} onChange={(e) => setCidr(e.target.value)} /></Labeled>
-            <Labeled text="Host">
-              <select aria-label="Host" className={field} value={host} onChange={(e) => setHost(e.target.value)}>
-                {hosts.map((h) => <option key={h.id} value={h.id}>{h.hostname}</option>)}
-              </select>
-            </Labeled>
-            <button className={primary} disabled={busy || !project || !host}>Create VPC</button>
-          </form>
-        </section>
-
         <section className="tahoe-glass-card space-y-3 p-5" aria-label="Subnets">
-          <h2 className="text-lg font-semibold">Subnets</h2>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-lg font-semibold">Subnets</h2>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" className={secondary} disabled={busy || !selected} onClick={() => void action(async () => setPlan(await cloud.getCloudPlan(selected)))}>Inspect plan</button>
+              <button type="button" className={secondary} disabled={!selected} onClick={() => setDialog('subnet')}>New subnet</button>
+            </div>
+          </div>
           <Labeled text="VPC">
             <select aria-label="VPC" className={field} value={selected} onChange={(e) => setSelected(e.target.value)}>
               <option value="">Choose a VPC</option>
               {vpcs.map((v) => <option key={v.id} value={v.id}>{v.name} · {v.cidr}</option>)}
             </select>
           </Labeled>
-          {!loading && vpcs.length === 0 && project && <p className="text-[var(--text-secondary)]">No VPCs in this project yet — create one above.</p>}
-          <form
-            className="flex flex-wrap items-end gap-3"
-            onSubmit={(e) => { e.preventDefault(); void action(() => cloud.createSubnet(selected, { name: subnetName, cidr: subnetCidr })) }}
-          >
-            <Labeled text="Subnet name"><input aria-label="Subnet name" placeholder="Subnet name" className={field} required value={subnetName} onChange={(e) => setSubnetName(e.target.value)} /></Labeled>
-            <Labeled text="Subnet CIDR"><input aria-label="Subnet CIDR" className={field} required value={subnetCidr} onChange={(e) => setSubnetCidr(e.target.value)} /></Labeled>
-            <button className={primary} disabled={busy || !selected}>Create subnet</button>
-            <button type="button" className={secondary} disabled={busy || !selected} onClick={() => void action(async () => setPlan(await cloud.getCloudPlan(selected)))}>Inspect plan</button>
-          </form>
+          {!loading && vpcs.length === 0 && project && <p className="text-[var(--text-secondary)]">No VPCs in this project yet.</p>}
           {selected && subnets.length === 0 && <p>No subnets yet.</p>}
           <ul className="divide-y divide-[var(--apple-hairline)]">
             {subnets.map((s) => (
@@ -235,45 +219,24 @@ export default function FleetCloudVpc() {
         </section>
 
         <section className="tahoe-glass-card space-y-3 p-5" aria-label="Launch templates">
-          <h2 className="text-lg font-semibold">Launch templates</h2>
-          <p className="text-[var(--text-secondary)]">Save a VM spec as an immutable template. Passwords and public console listeners are rejected.</p>
-          <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); void action(() => cloud.createLaunchTemplate(project, templateName, parseVmJson(vmJson))) }}>
-            <Labeled text="Template name"><input aria-label="Template name" placeholder="Template name" required className={field} value={templateName} onChange={(e) => setTemplateName(e.target.value)} /></Labeled>
-            <Labeled text="VM spec (JSON)">
-              <textarea aria-label="VM spec JSON" placeholder="Paste a VirtualMachine JSON spec" required className={`${field} block min-h-32 w-full font-mono`} value={vmJson} onChange={(e) => setVmJson(e.target.value)} />
-            </Labeled>
-            <button className={primary} disabled={busy || !project}>Save template</button>
-          </form>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-lg font-semibold">Launch templates</h2>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" className={secondary} disabled={!project} onClick={() => setDialog('template')}>New template</button>
+            </div>
+          </div>
           {!loading && project && templates.length === 0 && <p className="text-[var(--text-secondary)]">No templates yet.</p>}
           {templates.length > 0 && <ul className="text-sm text-[var(--text-secondary)]">{templates.map((t) => <li key={t.id}>{t.name}</li>)}</ul>}
         </section>
 
         <section className="tahoe-glass-card space-y-3 p-5" aria-label="Instance groups">
-          <h2 className="text-lg font-semibold">Elastic instance groups</h2>
-          <p className="text-[var(--text-secondary)]">Set capacity by hand, or open Autoscale to follow a CPU target, scale ahead of the usual rush, sleep instead of stop on scale-in, and drain members from a load balancer first. Pausing leaves current instances unchanged.</p>
-          <form
-            className="flex flex-wrap items-end gap-3"
-            onSubmit={(e) => {
-              e.preventDefault()
-              void action(() => cloud.createInstanceGroup(project, { name: groupName, template_id: templateId, subnet_id: subnetId, policy: { min: 0, max: 10, desired, target_cpu: null, cooldown_secs: 300 } }))
-            }}
-          >
-            <Labeled text="Group name"><input aria-label="Group name" placeholder="Group name" required className={field} value={groupName} onChange={(e) => setGroupName(e.target.value)} /></Labeled>
-            <Labeled text="Launch template">
-              <select aria-label="Launch template" required className={field} value={templateId} onChange={(e) => setTemplateId(e.target.value)}>
-                <option value="">Choose a template</option>
-                {templates.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
-              </select>
-            </Labeled>
-            <Labeled text="Subnet">
-              <select aria-label="Group subnet" required className={field} value={subnetId} onChange={(e) => setSubnetId(e.target.value)}>
-                <option value="">Choose a ready subnet</option>
-                {subnets.filter((s) => s.status === 'ready').map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
-              </select>
-            </Labeled>
-            <Labeled text="Instances"><DraftNumberInput aria-label="Desired instances" min={0} max={10} className={field} value={desired} allowZero onValue={setDesired} /></Labeled>
-            <button className={primary} disabled={busy || !templateId || !subnetId}>Create group</button>
-          </form>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-lg font-semibold">Elastic instance groups</h2>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" className={secondary} disabled={!project} onClick={() => setDialog('group')}>New group</button>
+            </div>
+          </div>
+          <p className="text-[var(--text-secondary)]">Set capacity by hand or with Autoscale. Pausing leaves current instances unchanged.</p>
           {!loading && project && groups.length === 0 && <p className="text-[var(--text-secondary)]">No instance groups yet.</p>}
           <ul>
             {groups.map((g) => {
@@ -293,13 +256,75 @@ export default function FleetCloudVpc() {
                   <button className={secondary} disabled={busy} onClick={() => void action(() => cloud.updateInstanceGroup(g.id, policy, !g.paused))}>{g.paused ? 'Resume' : 'Pause'} {g.name}</button>
                   <button className={secondary} disabled={busy || policy.desired >= policy.max} onClick={() => void action(() => cloud.updateInstanceGroup(g.id, { ...policy, desired: policy.desired + 1 }, g.paused))}>Add instance</button>
                   <button className={secondary} disabled={busy || policy.desired <= policy.min} onClick={() => void action(() => cloud.updateInstanceGroup(g.id, { ...policy, desired: policy.desired - 1 }, g.paused))}>{policy.scale_in === 'sleep' ? 'Sleep one instance' : 'Stop one instance'}</button>
-                  <GroupAutoscale group={g} policy={policy} loadBalancers={lbs.filter((b) => !b.project_id || b.project_id === project)} busy={busy} onSave={(p) => action(() => cloud.updateInstanceGroup(g.id, p, g.paused))} />
+                  <GroupAutoscale group={g} policy={policy} loadBalancers={lbs.filter((b) => !b.project_id || b.project_id === project)} busy={busy} onSave={async (p) => { await action(() => cloud.updateInstanceGroup(g.id, p, g.paused)) }} />
                 </li>
               )
             })}
           </ul>
         </section>
       </div>
+      <GlassModal open={dialog === 'vpc'} onClose={() => setDialog(null)} title="New VPC" wide>
+          <form
+            className="flex flex-wrap items-end gap-3"
+            onSubmit={(e) => {
+              e.preventDefault()
+              submit(async () => { const v = await cloud.createVpc(project, { name, cidr, host_id: host }); setSelected(v.id); setName('') })
+            }}
+          >
+            <Labeled text="VPC name"><input aria-label="VPC name" placeholder="VPC name" className={field} required value={name} onChange={(e) => setName(e.target.value)} /></Labeled>
+            <Labeled text="CIDR"><input aria-label="VPC CIDR" className={field} required value={cidr} onChange={(e) => setCidr(e.target.value)} /></Labeled>
+            <Labeled text="Host">
+              <select aria-label="Host" className={field} value={host} onChange={(e) => setHost(e.target.value)}>
+                {hosts.map((h) => <option key={h.id} value={h.id}>{h.hostname}</option>)}
+              </select>
+            </Labeled>
+            <button className={primary} disabled={busy || !project || !host}>Create VPC</button>
+          </form>
+      </GlassModal>
+      <GlassModal open={dialog === 'subnet'} onClose={() => setDialog(null)} title="New subnet" wide>
+          <form
+            className="flex flex-wrap items-end gap-3"
+            onSubmit={(e) => { e.preventDefault(); submit(() => cloud.createSubnet(selected, { name: subnetName, cidr: subnetCidr })) }}
+          >
+            <Labeled text="Subnet name"><input aria-label="Subnet name" placeholder="Subnet name" className={field} required value={subnetName} onChange={(e) => setSubnetName(e.target.value)} /></Labeled>
+            <Labeled text="Subnet CIDR"><input aria-label="Subnet CIDR" className={field} required value={subnetCidr} onChange={(e) => setSubnetCidr(e.target.value)} /></Labeled>
+            <button className={primary} disabled={busy || !selected}>Create subnet</button>
+          </form>
+      </GlassModal>
+      <GlassModal open={dialog === 'template'} onClose={() => setDialog(null)} title="New launch template" subtitle="Saved as an immutable VM spec. Passwords and public console listeners are rejected." wide>
+          <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); submit(() => cloud.createLaunchTemplate(project, templateName, parseVmJson(vmJson))) }}>
+            <Labeled text="Template name"><input aria-label="Template name" placeholder="Template name" required className={field} value={templateName} onChange={(e) => setTemplateName(e.target.value)} /></Labeled>
+            <Labeled text="VM spec (JSON)">
+              <textarea aria-label="VM spec JSON" placeholder="Paste a VirtualMachine JSON spec" required className={`${field} block min-h-32 w-full font-mono`} value={vmJson} onChange={(e) => setVmJson(e.target.value)} />
+            </Labeled>
+            <button className={primary} disabled={busy || !project}>Save template</button>
+          </form>
+      </GlassModal>
+      <GlassModal open={dialog === 'group'} onClose={() => setDialog(null)} title="New instance group" wide>
+          <form
+            className="flex flex-wrap items-end gap-3"
+            onSubmit={(e) => {
+              e.preventDefault()
+              submit(() => cloud.createInstanceGroup(project, { name: groupName, template_id: templateId, subnet_id: subnetId, policy: { min: 0, max: 10, desired, target_cpu: null, cooldown_secs: 300 } }))
+            }}
+          >
+            <Labeled text="Group name"><input aria-label="Group name" placeholder="Group name" required className={field} value={groupName} onChange={(e) => setGroupName(e.target.value)} /></Labeled>
+            <Labeled text="Launch template">
+              <select aria-label="Launch template" required className={field} value={templateId} onChange={(e) => setTemplateId(e.target.value)}>
+                <option value="">Choose a template</option>
+                {templates.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+              </select>
+            </Labeled>
+            <Labeled text="Subnet">
+              <select aria-label="Group subnet" required className={field} value={subnetId} onChange={(e) => setSubnetId(e.target.value)}>
+                <option value="">Choose a ready subnet</option>
+                {subnets.filter((s) => s.status === 'ready').map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+              </select>
+            </Labeled>
+            <Labeled text="Instances"><DraftNumberInput aria-label="Desired instances" min={0} max={10} className={field} value={desired} allowZero onValue={setDesired} /></Labeled>
+            <button className={primary} disabled={busy || !templateId || !subnetId}>Create group</button>
+          </form>
+      </GlassModal>
     </PageLayout>
   )
 }

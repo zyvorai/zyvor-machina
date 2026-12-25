@@ -1,17 +1,16 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
+import { Plus, RefreshCw } from 'lucide-react'
+import { GlassModal } from '../components/glass/GlassModal'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { createKeypair, deleteKeypair, listKeypairs, type NativeKeypair } from '../api/nativeKeypairs'
-import FleetCloudSubNav from '../components/FleetCloudSubNav'
 import ConfirmDialog from '../components/ConfirmDialog'
 import { useToastContext } from '../contexts/ToastContext'
 import { formatUserError } from '../utils/apiError'
 import PageLayout from '../components/PageLayout'
 import { TahoeTableWrap, TahoeToolbar } from '../components/platform/tahoe/TahoeListKit'
 import { statusActionLinkClasses } from '../utils/semanticColors'
-import { Key, RefreshCw } from 'lucide-react'
-import { platformStatSubtitle } from '../components/platform/PlatformPageChrome'
 
 // Native SSH keypair catalog — no old external-cloud gate component in the way
 // any more (the daemon's external-cloud-client integration has since been
@@ -28,6 +27,7 @@ function FleetCloudKeypairsContent() {
   const [name, setName] = useState('')
   const [publicKey, setPublicKey] = useState('')
   const [creating, setCreating] = useState(false)
+  const [creatingOpen, setCreatingOpen] = useState(false)
   const [search, setSearch] = useState('')
   const [pendingDelete, setPendingDelete] = useState<NativeKeypair | null>(null)
 
@@ -60,49 +60,22 @@ function FleetCloudKeypairsContent() {
 
   return (
     <PageLayout
+      contentClassName="flex flex-col gap-4 [&>a]:self-start [&>button]:self-start"
       className="w-full max-w-none"
-      prepend={<FleetCloudSubNav />}
-      eyebrow="Fleet Cloud"
       title="SSH keypairs"
-      subtitle={platformStatSubtitle([{ label: 'Keypairs', value: keys.length }])}
-      icon={<Key className="w-7 h-7 text-[var(--accent)]" />}
+      subtitle={`${keys.length} keypair${keys.length === 1 ? '' : 's'}`}
       contentLoading={loading && keys.length === 0}
       actions={
-        <button type="button" onClick={() => void load()}
-          className="btn-secondary text-sm inline-flex items-center gap-1">
-          <RefreshCw className="w-4 h-4" /> Refresh
-        </button>
+        <>
+          <button type="button" onClick={() => void load()} className="btn-secondary text-sm inline-flex items-center gap-1">
+            <RefreshCw className="w-4 h-4" /> Refresh
+          </button>
+          <button type="button" className="btn-primary text-sm inline-flex items-center gap-1" onClick={() => setCreatingOpen(true)}>
+            <Plus className="w-4 h-4" /> Import keypair
+          </button>
+        </>
       }
     >
-      <div className="rounded-2xl border border-[var(--apple-hairline)] bg-[var(--apple-surface)] p-4 space-y-3 mb-4">
-        <div className="flex flex-wrap gap-2">
-          <input aria-label="Keypair name" value={name} onChange={(e) => setName(e.target.value)} placeholder="name"
-            className="input-field text-sm" />
-          <button type="button" disabled={creating || !name.trim() || !publicKey.trim()}
-            className="btn-primary text-sm disabled:opacity-40 disabled:cursor-not-allowed"
-            onClick={async () => {
-              if (!name.trim() || !publicKey.trim() || creating) return
-              setCreating(true)
-              try {
-                await createKeypair({ name: name.trim(), public_key: publicKey.trim() })
-                toast.success(`Keypair '${name.trim()}' imported`)
-                setName('')
-                setPublicKey('')
-                void load()
-              } catch (e: unknown) {
-                toast.error(formatUserError(e))
-              } finally {
-                setCreating(false)
-              }
-            }}>
-            {creating ? 'Importing…' : 'Import'}
-          </button>
-        </div>
-        <textarea aria-label="SSH public key" value={publicKey} onChange={(e) => setPublicKey(e.target.value)} rows={3}
-          placeholder="Paste public key (ssh-rsa AAAA... or ssh-ed25519 AAAA...)"
-          className="w-full input-field text-xs font-mono" />
-      </div>
-
       <TahoeToolbar
         search={search}
         onSearchChange={setSearch}
@@ -145,6 +118,37 @@ function FleetCloudKeypairsContent() {
         </table>
       </TahoeTableWrap>
 
+      <GlassModal open={creatingOpen} onClose={() => setCreatingOpen(false)} title="Import keypair">
+        <div className="space-y-3">
+        <div className="flex flex-wrap gap-2">
+          <input aria-label="Keypair name" value={name} onChange={(e) => setName(e.target.value)} placeholder="name"
+            className="input-field text-sm" />
+          <button type="button" disabled={creating || !name.trim() || !publicKey.trim()}
+            className="btn-primary text-sm disabled:opacity-40 disabled:cursor-not-allowed"
+            onClick={async () => {
+              if (!name.trim() || !publicKey.trim() || creating) return
+              setCreating(true)
+              try {
+                await createKeypair({ name: name.trim(), public_key: publicKey.trim() })
+                toast.success(`Keypair '${name.trim()}' imported`)
+                setCreatingOpen(false)
+                setName('')
+                setPublicKey('')
+                void load()
+              } catch (e: unknown) {
+                toast.error(formatUserError(e))
+              } finally {
+                setCreating(false)
+              }
+            }}>
+            {creating ? 'Importing…' : 'Import'}
+          </button>
+        </div>
+        <textarea aria-label="SSH public key" value={publicKey} onChange={(e) => setPublicKey(e.target.value)} rows={3}
+          placeholder="Paste public key (ssh-rsa AAAA... or ssh-ed25519 AAAA...)"
+          className="w-full input-field text-xs font-mono" />
+        </div>
+      </GlassModal>
       <ConfirmDialog
         open={!!pendingDelete}
         title="Delete keypair"

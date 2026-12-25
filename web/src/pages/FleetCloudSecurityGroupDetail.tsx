@@ -1,9 +1,9 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
+import { PlatformBackLink } from '../components/platform/PlatformPageChrome'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Link, useParams } from 'react-router'
-import { ArrowLeft, Loader2, Shield } from 'lucide-react'
+import { useParams } from 'react-router'
 import {
   createSecurityGroupRule,
   deleteSecurityGroup,
@@ -13,7 +13,6 @@ import {
   type NativeSecurityGroup,
   type NativeSecurityGroupRule,
 } from '../api/securityGroups'
-import FleetCloudSubNav from '../components/FleetCloudSubNav'
 import PageLayout from '../components/PageLayout'
 import PageSkeleton from '../components/PageSkeleton'
 import ConfirmDialog from '../components/ConfirmDialog'
@@ -64,30 +63,20 @@ function FleetCloudSecurityGroupDetailContent() {
 
   if (loading) return <PageSkeleton />
   if (!group) {
-    return (
-      <div className="space-y-4">
-        <FleetCloudSubNav />
-        <p className="text-[var(--text-muted)]">Security group not found.</p>
-        <Link to="/fleet-cloud/security-groups" className="text-[var(--accent)] hover:underline">Back</Link>
-      </div>
-    )
+    return <PageLayout title="Security group not found" actions={<PlatformBackLink to="/fleet-cloud/security-groups" label="Security groups" />} />
   }
 
   return (
     <PageLayout
-      hideHeader
-      className="w-full max-w-none"
-      prepend={<><FleetCloudSubNav /></>}
+      contentClassName="flex flex-col gap-4 [&>a]:self-start [&>button]:self-start"
+      title={group.name}
+      subtitle={group.description || undefined}
+      actions={
+        <>
+          <PlatformBackLink to="/fleet-cloud/security-groups" label="Security groups" />
+        </>
+      }
     >
-      <Link to="/fleet-cloud/security-groups" className="inline-flex items-center gap-2 text-[var(--text-muted)] hover:text-[var(--text-primary)] text-sm">
-        <ArrowLeft className="w-4 h-4" /> Security groups
-      </Link>
-      <p className="apple-eyebrow">Fleet Cloud</p>
-      <h1 className="page-title flex items-center gap-3">
-        <Shield className="w-7 h-7 text-[var(--accent)]" />
-        {group.name}
-      </h1>
-      {group.description && <p className="text-sm text-[var(--text-muted)]">{group.description}</p>}
       <p className="text-xs text-amber-400/90">
         Advisory until switched to Enforce on the Security groups page; the badge there shows what the hosts report.
       </p>

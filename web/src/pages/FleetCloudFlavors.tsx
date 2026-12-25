@@ -1,18 +1,17 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
+import { GlassModal } from '../components/glass/GlassModal'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { createFlavor, deleteFlavor, listFlavors, type NativeFlavor } from '../api/flavors'
 import ConfirmDialog from '../components/ConfirmDialog'
-import FleetCloudSubNav from '../components/FleetCloudSubNav'
 import PageLayout from '../components/PageLayout'
 import { TahoeTableWrap, TahoeToolbar } from '../components/platform/tahoe/TahoeListKit'
 import { useToastContext } from '../contexts/ToastContext'
 import { formatUserError } from '../utils/apiError'
 import { statusActionLinkClasses } from '../utils/semanticColors'
-import { Cpu, Loader2, Plus, RefreshCw, Trash2 } from 'lucide-react'
-import { platformStatSubtitle } from '../components/platform/PlatformPageChrome'
+import { Loader2, Plus, RefreshCw, Trash2 } from 'lucide-react'
 
 // Native flavor catalog — unlike the rest of the /fleet-cloud/* pages, this one no
 // longer depends on a wired external cloud (see api/flavors.ts). The
@@ -32,6 +31,7 @@ function FleetCloudFlavorsContent() {
   const [ram, setRam] = useState('2048')
   const [disk, setDisk] = useState('20')
   const [creating, setCreating] = useState(false)
+  const [creatingOpen, setCreatingOpen] = useState(false)
   const [search, setSearch] = useState('')
   const [pendingDelete, setPendingDelete] = useState<NativeFlavor | null>(null)
 
@@ -83,6 +83,7 @@ function FleetCloudFlavorsContent() {
         is_public: true,
       })
       toast.success('Flavor created')
+      setCreatingOpen(false)
       setName('')
       void load()
     } catch (e: unknown) {
@@ -94,38 +95,20 @@ function FleetCloudFlavorsContent() {
 
   return (
     <PageLayout
-      hideHeader
-      className="w-full max-w-none"
-      prepend={<><FleetCloudSubNav /></>}
+      contentClassName="flex flex-col gap-4 [&>a]:self-start [&>button]:self-start"
+      title="Compute flavors"
+      subtitle="Creating and deleting flavors requires the admin role."
+      actions={
+        <>
+          <button type="button" onClick={() => void load()} className="btn-secondary text-sm inline-flex items-center gap-1">
+            <RefreshCw className="w-4 h-4" /> Refresh
+          </button>
+          <button type="button" className="btn-primary text-sm inline-flex items-center gap-1" onClick={() => setCreatingOpen(true)}>
+            <Plus className="w-4 h-4" /> New flavor
+          </button>
+        </>
+      }
     >
-      <p className="apple-eyebrow">Fleet Cloud</p>
-      <h1 className="page-title flex items-center gap-3">
-        <Cpu className="w-7 h-7 text-[var(--accent)]" />
-        Compute flavors
-      </h1>
-      {platformStatSubtitle([{ label: 'Flavors', value: flavors.length }])}
-      <p className="text-sm text-[var(--text-muted)]">Flavor catalog — create and delete require admin role.</p>
-      <section className="rounded-2xl border border-[var(--apple-hairline)] bg-[var(--apple-surface)] p-4 space-y-3">
-        <h2 className="text-sm font-medium text-[var(--text-secondary)] flex items-center gap-2"><Plus className="w-4 h-4" /> Create flavor</h2>
-        <div className="grid sm:grid-cols-2 gap-3">
-          <input aria-label="Flavor name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Name"
-            className="input-field text-sm" />
-          <input aria-label="vCPUs" value={vcpus} onChange={(e) => setVcpus(e.target.value)} placeholder="vCPUs" type="number" min={1}
-            className="input-field text-sm" />
-          <input aria-label="RAM in MB" value={ram} onChange={(e) => setRam(e.target.value)} placeholder="RAM (MB)" type="number" min={512}
-            className="input-field text-sm" />
-          <input aria-label="Disk in GB" value={disk} onChange={(e) => setDisk(e.target.value)} placeholder="Disk (GB)" type="number" min={0}
-            className="input-field text-sm" />
-        </div>
-        <button type="button" disabled={creating} onClick={() => void handleCreate()}
-          className="btn-primary text-sm disabled:opacity-50">
-          Create
-        </button>
-      </section>
-      <button type="button" onClick={() => void load()}
-        className="btn-secondary text-sm inline-flex items-center gap-1">
-        <RefreshCw className="w-4 h-4" /> Refresh
-      </button>
       {loading ? (
         <Loader2 className="w-8 h-8 animate-spin text-[var(--accent)]" />
       ) : (
@@ -177,6 +160,24 @@ function FleetCloudFlavorsContent() {
           </TahoeTableWrap>
         </>
       )}
+      <GlassModal open={creatingOpen} onClose={() => setCreatingOpen(false)} title="New flavor">
+        <div className="space-y-3">
+        <div className="grid sm:grid-cols-2 gap-3">
+          <input aria-label="Flavor name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Name"
+            className="input-field text-sm" />
+          <input aria-label="vCPUs" value={vcpus} onChange={(e) => setVcpus(e.target.value)} placeholder="vCPUs" type="number" min={1}
+            className="input-field text-sm" />
+          <input aria-label="RAM in MB" value={ram} onChange={(e) => setRam(e.target.value)} placeholder="RAM (MB)" type="number" min={512}
+            className="input-field text-sm" />
+          <input aria-label="Disk in GB" value={disk} onChange={(e) => setDisk(e.target.value)} placeholder="Disk (GB)" type="number" min={0}
+            className="input-field text-sm" />
+        </div>
+        <button type="button" disabled={creating} onClick={() => void handleCreate()}
+          className="btn-primary text-sm disabled:opacity-50">
+          Create
+        </button>
+        </div>
+      </GlassModal>
       <ConfirmDialog
         open={!!pendingDelete}
         title="Delete flavor"

@@ -1,10 +1,9 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
+import { PlatformBackLink } from '../components/platform/PlatformPageChrome'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Link, useParams } from 'react-router'
-import { ArrowLeft, KeyRound } from 'lucide-react'
-import FleetCloudSubNav from '../components/FleetCloudSubNav'
+import { useParams } from 'react-router'
 import PageLayout from '../components/PageLayout'
 import PageSkeleton from '../components/PageSkeleton'
 import {
@@ -19,7 +18,7 @@ import {
 } from '../api/nativeProjects'
 import { useToastContext } from '../contexts/ToastContext'
 import { formatUserError } from '../utils/apiError'
-import { statusActionLinkClasses, statusToneClass } from '../utils/semanticColors'
+import { statusActionLinkClasses } from '../utils/semanticColors'
 import { useBreadcrumbName } from '../contexts/BreadcrumbNameContext'
 
 const ROLES = ['admin', 'operator', 'viewer'] as const
@@ -74,28 +73,19 @@ function FleetCloudIdentityProjectDetailContent() {
 
   if (loading) return <PageSkeleton />
   if (!project) {
-    return (
-      <div className="space-y-4">
-        <FleetCloudSubNav />
-        <p className="text-[var(--text-muted)]">Project not found.</p>
-        <Link to="/fleet-cloud/identity" className="text-[var(--accent)] hover:underline">Back</Link>
-      </div>
-    )
+    return <PageLayout title="Project not found" actions={<PlatformBackLink to="/fleet-cloud/identity" label="Projects" />} />
   }
 
   return (
     <PageLayout
-      hideHeader
-      className="w-full max-w-none"
-      prepend={<><FleetCloudSubNav /></>}
+      contentClassName="flex flex-col gap-4 [&>a]:self-start [&>button]:self-start"
+      title={project.name}
+      actions={
+        <>
+          <PlatformBackLink to="/fleet-cloud/identity" label="Projects" />
+        </>
+      }
     >
-      <Link to="/fleet-cloud/identity" className="inline-flex items-center gap-2 text-[var(--text-muted)] hover:text-[var(--text-primary)] text-sm">
-        <ArrowLeft className="w-4 h-4" /> Projects
-      </Link>
-      <p className="apple-eyebrow">Fleet Cloud</p>
-      <h1 className="page-title flex items-center gap-3">
-        <KeyRound className={`w-7 h-7 ${statusToneClass('warn')}`} /> {project.name}
-      </h1>
       <dl className="grid sm:grid-cols-2 gap-4 rounded-2xl border border-[var(--apple-hairline)] bg-[var(--apple-surface)] p-4 text-sm">
         <div><dt className="text-xs text-[var(--text-muted)] uppercase">ID</dt><dd className="font-mono mt-1 break-all">{project.id}</dd></div>
         <div><dt className="text-xs text-[var(--text-muted)] uppercase">Enabled</dt><dd className="mt-1">{project.enabled ? 'yes' : 'no'}</dd></div>

@@ -1,6 +1,8 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
+import { Plus, RefreshCw } from 'lucide-react'
+import { GlassModal } from '../components/glass/GlassModal'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import {
@@ -20,15 +22,12 @@ import { listVms, type NativeVm } from '../api/nativeVms'
 import ConfirmDialog from '../components/ConfirmDialog'
 import { useExpandable } from '../hooks/useExpandable'
 import { ExpandableToggle } from '../components/ui/ExpandableToggle'
-import FleetCloudSubNav from '../components/FleetCloudSubNav'
 import PageLayout from '../components/PageLayout'
 import PageSkeleton from '../components/PageSkeleton'
 import { TahoeTableWrap, TahoeToolbar } from '../components/platform/tahoe/TahoeListKit'
 import { useToastContext } from '../contexts/ToastContext'
 import { formatUserError } from '../utils/apiError'
 import { statusActionLinkClasses } from '../utils/semanticColors'
-import { HardDrive, RefreshCw } from 'lucide-react'
-import { platformStatSubtitle } from '../components/platform/PlatformPageChrome'
 
 // Native standalone volumes — no old external-cloud gate component in the
 // way any more (the daemon's external-cloud-client integration has
@@ -50,6 +49,7 @@ function FleetCloudVolumesContent() {
   const [attachVolId, setAttachVolId] = useState('')
   const [attachInstId, setAttachInstId] = useState('')
   const [instances, setInstances] = useState<NativeVm[]>([])
+  const [creatingOpen, setCreatingOpen] = useState(false)
   const [search, setSearch] = useState('')
   const [pendingDeleteVolume, setPendingDeleteVolume] = useState<NativeVolume | null>(null)
   const [pendingDeleteSnapshot, setPendingDeleteSnapshot] = useState<NativeVolumeSnapshot | null>(null)
@@ -105,6 +105,7 @@ function FleetCloudVolumesContent() {
     try {
       await createVolume({ size_gib: size, name: name.trim() || `vol-${Date.now()}` })
       toast.success('Volume created')
+      setCreatingOpen(false)
       setName('')
       void load()
     } catch (e: unknown) {
@@ -116,39 +117,20 @@ function FleetCloudVolumesContent() {
 
   return (
     <PageLayout
-      hideHeader
-      className="w-full max-w-none"
-      prepend={<><FleetCloudSubNav /></>}
+      contentClassName="flex flex-col gap-4 [&>a]:self-start [&>button]:self-start"
+      title="Volumes"
+      subtitle={`${volumes.length} volume${volumes.length === 1 ? '' : 's'} · ${volumes.filter((v) => v.attached_vm_id).length} attached · ${volumes.reduce((a, v) => a + (v.size_gib || 0), 0)} GiB`}
+      actions={
+        <>
+          <button type="button" onClick={() => void load()} className="btn-secondary text-sm inline-flex items-center gap-1">
+            <RefreshCw className="w-4 h-4" /> Refresh
+          </button>
+          <button type="button" className="btn-primary text-sm inline-flex items-center gap-1" onClick={() => setCreatingOpen(true)}>
+            <Plus className="w-4 h-4" /> New volume
+          </button>
+        </>
+      }
     >
-      <p className="apple-eyebrow">Fleet Cloud</p>
-      <h1 className="page-title flex items-center gap-3">
-        <HardDrive className="w-7 h-7 text-[var(--accent)]" />
-        Volumes
-      </h1>
-      {platformStatSubtitle([{ label: 'Volumes', value: volumes.length }, { label: 'Attached', value: volumes.filter((v) => v.attached_vm_id).length }, { label: 'Total GiB', value: volumes.reduce((a, v) => a + (v.size_gib || 0), 0) }])}
-      <div className="rounded-2xl border border-[var(--apple-hairline)] bg-[var(--apple-surface)] p-4 flex flex-wrap gap-3 items-end">
-        <div>
-          <label className="block text-xs text-[var(--text-muted)] mb-1">Size (GB)</label>
-          <input type="number" min={1} value={sizeGb} onChange={(e) => setSizeGb(e.target.value)}
-            aria-label="Size in GB"
-            className="w-24 input-field text-sm" />
-        </div>
-        <div>
-          <label className="block text-xs text-[var(--text-muted)] mb-1">Name</label>
-          <input value={name} onChange={(e) => setName(e.target.value)}
-            aria-label="Volume name"
-            className="input-field text-sm" />
-        </div>
-        <button type="button" onClick={() => void handleCreate()} disabled={creating}
-          className="btn-primary text-sm disabled:opacity-40 disabled:cursor-not-allowed">
-          {creating ? 'Creating…' : 'Create volume'}
-        </button>
-        <button type="button" onClick={() => void load()}
-          className="ml-auto btn-secondary text-sm inline-flex items-center gap-1">
-          <RefreshCw className="w-4 h-4" /> Refresh
-        </button>
-      </div>
-
       <div className="rounded-2xl border border-[var(--apple-hairline)] bg-[var(--apple-surface)] p-4 space-y-3">
         <h2 className="text-sm font-medium text-[var(--text-secondary)]">Attach volume to instance</h2>
         <div className="flex flex-wrap gap-3 items-end">
@@ -343,6 +325,26 @@ function FleetCloudVolumesContent() {
           )}
         </>
       )}
+      <GlassModal open={creatingOpen} onClose={() => setCreatingOpen(false)} title="New volume" wide>
+      <div className="flex flex-wrap gap-3 items-end">
+        <div>
+          <label className="block text-xs text-[var(--text-muted)] mb-1">Size (GB)</label>
+          <input type="number" min={1} value={sizeGb} onChange={(e) => setSizeGb(e.target.value)}
+            aria-label="Size in GB"
+            className="w-24 input-field text-sm" />
+        </div>
+        <div>
+          <label className="block text-xs text-[var(--text-muted)] mb-1">Name</label>
+          <input value={name} onChange={(e) => setName(e.target.value)}
+            aria-label="Volume name"
+            className="input-field text-sm" />
+        </div>
+        <button type="button" onClick={() => void handleCreate()} disabled={creating}
+          className="btn-primary text-sm disabled:opacity-40 disabled:cursor-not-allowed">
+          {creating ? 'Creating…' : 'Create volume'}
+        </button>
+      </div>
+      </GlassModal>
       <ConfirmDialog
         open={!!pendingDeleteVolume}
         title="Delete volume"

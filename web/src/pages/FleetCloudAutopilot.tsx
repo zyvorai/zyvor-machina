@@ -5,7 +5,6 @@ import { useCallback, useEffect, useState } from 'react'
 import * as autopilot from '../api/autopilot'
 import { executeZyraAction } from '../api/ai'
 import PageLayout from '../components/PageLayout'
-import FleetCloudSubNav from '../components/FleetCloudSubNav'
 import { useToastContext } from '../contexts/ToastContext'
 import { formatUserError } from '../utils/apiError'
 
@@ -65,7 +64,7 @@ export default function FleetCloudAutopilot() {
 
   const recs = sizing?.recommendations ?? []
   return (
-    <PageLayout title="Autopilot" prepend={<FleetCloudSubNav />} error={error}>
+    <PageLayout title="Autopilot" error={error}>
       <div className="space-y-6">
         <section className="tahoe-glass-card space-y-3 p-5" aria-label="Rightsizing">
           <div className="flex flex-wrap items-baseline justify-between gap-3">
