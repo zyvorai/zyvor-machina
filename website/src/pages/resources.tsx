@@ -8,7 +8,7 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 import Layout from '@theme/Layout';
 import Heading from '@theme/Heading';
 import Reveal from '@site/src/components/Reveal';
-import {DEMO_URL, REPO} from '@site/src/data/product';
+import {REPO} from '@site/src/data/product';
 import styles from './subpage.module.css';
 
 type Asset = {
@@ -87,14 +87,6 @@ export default function Resources(): ReactNode {
             </Reveal>
           ))}
         </div>
-        <Reveal className="text--center">
-          <p className="mx-lede mx-center" style={{marginTop: '4rem'}}>
-            Want a walkthrough on your own hardware?
-          </p>
-          <Link className="mx-btn mx-btn--primary" href={DEMO_URL}>
-            Book a demo
-          </Link>
-        </Reveal>
       </main>
     </Layout>
   );

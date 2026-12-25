@@ -95,12 +95,6 @@ const config: Config = {
         {to: '/gallery', label: 'Gallery', position: 'left'},
         {to: '/resources', label: 'Resources', position: 'left'},
         {href: REPO, label: 'GitHub', position: 'right'},
-        {
-          href: 'https://zyvor.dev/schedule?utm_source=pages&utm_medium=machina&utm_campaign=navbar',
-          label: 'Book a demo',
-          position: 'right',
-          className: 'navbar-cta',
-        },
       ],
     },
     footer: {

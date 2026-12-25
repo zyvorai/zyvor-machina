@@ -4,8 +4,6 @@
 // Shared copy for the home page, gallery and screenshot strip. Every claim maps to code in the repo.
 
 export const REPO = 'https://github.com/zyvorai/zyvor-machina';
-export const DEMO_URL = 'https://zyvor.dev/schedule?utm_source=pages&utm_medium=machina&utm_campaign=site';
-export const POC_URL = 'https://zyvor.dev/poc?utm_source=pages&utm_medium=machina&utm_campaign=site';
 export const INSTALL = 'git clone https://github.com/zyvorai/zyvor-machina.git machina && cd machina && ./machinactl deploy';
 
 export type Shot = {src: string; title: string; caption: string; url: string};

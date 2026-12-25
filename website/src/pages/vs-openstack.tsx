@@ -8,7 +8,7 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 import Layout from '@theme/Layout';
 import Heading from '@theme/Heading';
 import Reveal from '@site/src/components/Reveal';
-import {DEMO_URL, REPO} from '@site/src/data/product';
+import {REPO} from '@site/src/data/product';
 import styles from './subpage.module.css';
 
 const ROWS: {topic: string; machina: string; openstack: string}[] = [
@@ -119,9 +119,6 @@ export default function VsOpenStack(): ReactNode {
               </p>
             </div>
             <div className={styles.calloutCtas}>
-              <Link className="mx-btn mx-btn--primary" href={DEMO_URL}>
-                Plan a migration
-              </Link>
               <Link className="mx-btn mx-btn--ghost-dark" href={REPO}>
                 Read the source
               </Link>
