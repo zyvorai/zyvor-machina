@@ -303,7 +303,7 @@ export default function PlatformContent() {
         onSearchChange={setSearch}
         placeholder="Search images…"
       />
-      <div className="images-filters">
+      <div className="chip-filters">
             <PlatformFilterPills
               value={filter}
               onChange={(id) => setFilter(id as typeof filter)}

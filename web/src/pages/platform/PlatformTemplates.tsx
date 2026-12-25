@@ -289,13 +289,17 @@ export default function PlatformTemplates() {
       error={error}
       onErrorRetry={() => void load(false)}
       loading={loading && rows.length === 0}
+      className="platform-readable apple-page--hero hub-page"
       title="Templates"
       subtitle={
-        rows.length > 0 ? platformStatSubtitle([
-          { label: 'Templates', value: rows.length },
-          { label: 'Featured', value: rows.filter((t) => t.featured).length },
-          { label: 'Plugins', value: plugins.length },
-        ]) : undefined
+        <span className="flex flex-col gap-1">
+          <span className="text-[var(--text-muted)]">Ready-made images to deploy a virtual machine from.</span>
+          {rows.length > 0 && platformStatSubtitle([
+            { label: 'Templates', value: rows.length },
+            { label: 'Featured', value: rows.filter((t) => t.featured).length },
+            { label: 'Plugins', value: plugins.length },
+          ])}
+        </span>
       }
       icon={<Package className="w-6 h-6 text-[var(--text-muted)]" />}
       actions={
@@ -367,8 +371,9 @@ export default function PlatformTemplates() {
             search={search}
             onSearchChange={setSearch}
             placeholder="Search templates…"
-            trailing={
-              <div className="flex flex-wrap gap-1 pr-1">
+          />
+          <div className="chip-filters">
+              <div className="flex flex-wrap gap-1">
                 {CATEGORIES.map((c) => (
                   <button
                     key={c}
@@ -389,8 +394,7 @@ export default function PlatformTemplates() {
                   </button>
                 ))}
               </div>
-            }
-          />
+          </div>
 
           {filtered.length === 0 ? (
             <p className="text-center text-[var(--text-muted)] py-8">No templates match — try another category or search.</p>
