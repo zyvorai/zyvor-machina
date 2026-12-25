@@ -128,5 +128,6 @@ html .hub-page #platform-detail-tabs { border-bottom: 0 !important; }
 /* Images: centred search and filter, approval queue as a card. */
 .images-page .apple-page-body > section.card { border-radius: 1.5rem; padding: 2rem; }
 .images-page .apple-table th, .images-page .apple-table td { padding-block: 1rem; }
-.images-filters { display: flex; flex-direction: column; align-items: center; gap: 0.75rem; }
-.images-filters > div { justify-content: center; }
+.chip-filters { display: flex; flex-direction: column; align-items: center; gap: 0.75rem; }
+.chip-filters > div { justify-content: center; }
+.hub-page .apple-table th, .hub-page .apple-table td { padding-block: 1rem; }
