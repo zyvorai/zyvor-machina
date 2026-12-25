@@ -67,3 +67,12 @@ html .dash-page .btn-primary, html .dash-page .btn-secondary { border-radius: 99
 .dash-bar { height: 0.375rem; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
 .dash-bar i { display: block; height: 100%; border-radius: inherit; background: var(--accent-text); }
 .dash-bar i[data-high='true'] { background: #ff9f0a; }
+
+/* Machine list: the counts filter, the rows breathe. */
+.dash-filter { align-items: flex-start; text-align: left; border: 2px solid transparent; cursor: pointer; color: var(--text-primary); gap: 0.5rem; padding: 1.5rem 1.75rem; }
+.dash-filter:hover { background: var(--surface-hover); }
+.dash-filter[aria-pressed='true'] { border-color: var(--accent-text); }
+.dash-page .clean-toolbar { margin-bottom: 0.75rem; }
+.dash-page .clean-search { margin-left: 0; flex: 1 1 16rem; border-radius: 999px; }
+.dash-page .clean-row { padding-block: 1.125rem; }
+.dash-page .clean-name { font-size: 1.0625rem; }
