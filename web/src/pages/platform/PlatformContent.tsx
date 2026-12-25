@@ -19,7 +19,7 @@ import {
 import { uploadIso, downloadIsoFromUrl, listJobs, type JobSummary } from '../../api/extras'
 import { useToastContext } from '../../contexts/ToastContext'
 import { formatUserError } from '../../utils/apiError'
-import { hubLinkClasses, statusBadgeClasses, statusSurfaceClasses, statusToneClass } from '../../utils/semanticColors'
+import { hubLinkClasses, statusSurfaceClasses, statusToneClass } from '../../utils/semanticColors'
 
 const CATEGORIES = [
   'Operating Systems',
@@ -248,6 +248,7 @@ export default function PlatformContent() {
       eyebrow="Platform"
       error={error}
       onErrorRetry={() => void load()}
+      className="platform-readable apple-page--hero hub-page images-page"
       title="Content Library"
       subtitle={
         <span className="flex flex-col gap-1">
@@ -262,9 +263,6 @@ export default function PlatformContent() {
       icon={<Disc className="w-6 h-6 text-[var(--text-muted)]" />}
       actions={
         <>
-          {pending.length > 0 && (
-            <span className={`px-2 py-1 rounded-full text-xs border ${statusBadgeClasses('warn')}`}>{pending.length} pending</span>
-          )}
           <PlatformRefreshButton onClick={() => void load()} />
           <Link to="/platform/create-iso" className="btn-secondary flex items-center gap-2 text-sm">
             <Disc className="w-4 h-4" /> Create from ISO
@@ -304,8 +302,8 @@ export default function PlatformContent() {
         search={search}
         onSearchChange={setSearch}
         placeholder="Search images…"
-        trailing={
-          <div className="flex flex-wrap items-center gap-2">
+      />
+      <div className="images-filters">
             <PlatformFilterPills
               value={filter}
               onChange={(id) => setFilter(id as typeof filter)}
@@ -331,9 +329,7 @@ export default function PlatformContent() {
                 </button>
               ))}
             </div>
-          </div>
-        }
-      />
+      </div>
 
       {filtered.length === 0 ? (
         <TahoeListEmpty
