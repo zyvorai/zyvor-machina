@@ -23,9 +23,9 @@ jobs:
         run: |
           v="${{ github.event.inputs.version || github.ref_name }}"; v="${v#v}"
           echo "version=$v" >> "$GITHUB_OUTPUT"
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { path: machina }
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: zyvorai/zyvor-guestkit
           # Pinned to the version Cargo.lock records; bump both together (cargo --locked fails on drift).
@@ -51,7 +51,7 @@ jobs:
           make release-pg CARGO_FLAGS=--locked
           ./target/release/machina-bpfd --probe | tee /tmp/bpf-probe.json
           grep -q '"programs_compiled": true' /tmp/bpf-probe.json
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -61,7 +61,7 @@ jobs:
       - name: Package amd64
         working-directory: machina
         run: ./scripts/release/build-release.sh --version "${{ steps.v.outputs.version }}" --arch amd64 --bin-dir target/release --web-dir web/dist --out "$PWD/dist/release" --bundle-only
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: release-amd64
           path: machina/dist/release/*
@@ -77,9 +77,9 @@ jobs:
         run: |
           v="${{ github.event.inputs.version || github.ref_name }}"; v="${v#v}"
           echo "version=$v" >> "$GITHUB_OUTPUT"
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { path: machina }
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: zyvorai/zyvor-guestkit
           # Pinned to the version Cargo.lock records; bump both together (cargo --locked fails on drift).
@@ -106,7 +106,7 @@ jobs:
           make release-pg CARGO_FLAGS=--locked
           ./target/release/machina-bpfd --probe | tee /tmp/bpf-probe.json
           grep -q '"programs_compiled": true' /tmp/bpf-probe.json
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -116,7 +116,7 @@ jobs:
       - name: Package arm64
         working-directory: machina
         run: ./scripts/release/build-release.sh --version "${{ steps.v.outputs.version }}" --arch arm64 --bin-dir target/release --web-dir web/dist --out "$PWD/dist/release" --bundle-only
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: release-arm64
           path: machina/dist/release/*
@@ -131,7 +131,7 @@ jobs:
     needs: [build-amd64, build-arm64]
     runs-on: ${{ matrix.runner }}
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with: { name: 'release-${{ matrix.arch }}', path: release }
       - run: cd release && sha256sum -c SHA256SUMS-${{ matrix.arch }}
       - name: Install the bundle on clean Ubuntu 22.04
@@ -156,10 +156,10 @@ jobs:
       contents: write
       id-token: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with: { name: release-amd64, path: release/amd64 }
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with: { name: release-arm64, path: release/arm64 }
       - uses: sigstore/cosign-installer@v3
       - name: Sign architecture manifests
