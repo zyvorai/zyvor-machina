@@ -196,7 +196,7 @@ export default function VMDetailsPage() {
   const [linuxHostname, setLinuxHostname] = useState('')
   const [cdromTarget, setCdromTarget] = useState('sda')
   const [cloneName, setCloneName] = useState('')
-  const [cloneMode, setCloneMode] = useState<'linked' | 'full' | 'xml'>('linked')
+  const [cloneMode, setCloneMode] = useState<'linked' | 'full' | 'xml'>('full')
   const [newName, setNewName] = useState('')
   const [migrateUri, setMigrateUri] = useState('')
   const [migrateLive, setMigrateLive] = useState(true)
@@ -1338,8 +1338,8 @@ export default function VMDetailsPage() {
       <div className="classic-detail-chrome-sticky -mx-1 px-1 py-2 bg-[var(--apple-surface)]/90 backdrop-blur-md border-b border-[var(--apple-hairline)]/80 space-y-3">
       <div className="flex items-center gap-4 flex-wrap">
         <Link to="/vms" className="p-2 hover:bg-white/10 rounded-full transition" aria-label="Back to VM list"><ArrowLeft className="w-5 h-5" /></Link>
-        <div className="flex-1 min-w-0">
-          <h1 className="page-title tracking-tight">{vm.name}</h1>
+        <div className="flex-1 min-w-[min(22rem,100%)]">
+          <h1 className="page-title tracking-tight break-words">{vm.name}</h1>
           <div className="flex items-center gap-3 mt-1 flex-wrap">
             <span className={`px-2 py-0.5 rounded text-xs font-medium ${getStateBadgeClasses(vm.state)}`}>{vm.state}</span>
             {vm.libvirt_connection === 'session' && (
@@ -2748,11 +2748,11 @@ export default function VMDetailsPage() {
               <input id="dlg-clone" type="text" autoFocus value={cloneName} onChange={(e) => setCloneName(e.target.value)} className="input-field" placeholder="my-vm-clone" />
               <label htmlFor="dlg-clone-mode" className="block text-sm text-[var(--text-muted)] mb-1 mt-3">Disk mode</label>
               <select id="dlg-clone-mode" className="input-field" value={cloneMode} onChange={(e) => setCloneMode(e.target.value as 'linked' | 'full' | 'xml')}>
-                <option value="linked">Linked clone (qcow2 backing file)</option>
                 <option value="full">Full clone (independent copy)</option>
+                <option value="linked">Linked clone (qcow2 backing file)</option>
                 <option value="xml">XML only (shared disk — not recommended)</option>
               </select>
-              <p className="text-xs text-[var(--text-muted)] mt-2">Linked and full clones create a new disk image and new MAC addresses. Linked shares blocks with the source until written.</p>
+              <p className="text-xs text-[var(--text-muted)] mt-2">Linked and full clones create a new disk image and new MAC addresses. A linked clone reads from the source disk: while it exists, the source cannot be started or reverted.</p>
             </DialogBox>
           )}
 

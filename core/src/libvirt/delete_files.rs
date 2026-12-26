@@ -41,7 +41,7 @@ pub(super) struct ExtraFiles {
     pub seed_dirs: Vec<String>,
     /// Backing chain of the VM's disks, and what other domains use.
     chain: HashSet<String>,
-    in_use: HashSet<String>,
+    pub in_use: HashSet<String>,
 }
 
 /// What "delete with disks" would do, for the confirmation dialog.
@@ -55,8 +55,6 @@ pub struct DeletePreview {
 pub struct PreviewFile {
     pub path: String,
     pub size_bytes: u64,
-    /// Set when another VM uses a file that is about to be removed.
-    pub warning: Option<&'static str>,
 }
 
 #[derive(Debug, serde::Serialize)]
@@ -78,6 +76,7 @@ fn describe(
         .filter(|d| d.device == "disk")
         .map(|d| d.path.as_str())
         .chain(extra.files.iter().map(String::as_str))
+        .filter(|p| !extra.in_use.contains(*p))
         .collect();
 
     let media: HashSet<&str> = current
@@ -89,6 +88,7 @@ fn describe(
         .iter()
         .copied()
         .chain(extra.chain.iter().map(String::as_str))
+        .chain(current.iter().map(|d| d.path.as_str()))
         .filter(|p| !remove.contains(p))
         .collect();
 
@@ -117,10 +117,6 @@ fn describe(
                 Some(PreviewFile {
                     path: path.to_string(),
                     size_bytes: size_of(path)?,
-                    warning: extra
-                        .in_use
-                        .contains(path)
-                        .then_some("another VM uses this file"),
                 })
             })
             .collect(),
@@ -295,6 +291,61 @@ fn backing_chain(path: &str) -> Option<Vec<String>> {
             .filter_map(|i| i.get("filename")?.as_str().map(str::to_string))
             .collect(),
     )
+}
+
+/// The VMs among `others` (name, backing chain of one of its disks) that read through one of
+/// `paths`. The first entry of a chain is the disk itself and does not count.
+fn backed_by(others: &[(String, Vec<String>)], paths: &HashSet<String>) -> Vec<String> {
+    others
+        .iter()
+        .filter(|(_, chain)| chain.iter().skip(1).any(|image| paths.contains(image)))
+        .map(|(name, _)| name.clone())
+        .collect::<BTreeSet<_>>()
+        .into_iter()
+        .collect()
+}
+
+/// Refuse `action` when another VM's disk is a linked clone of one of `vm`'s disks: writing
+/// to, or removing, a backing file corrupts every image built on it. With `whole_chain` the
+/// files under the current disks count too (merging a snapshot writes into them).
+pub(super) fn refuse_if_backing_others(
+    conn: &Connect,
+    domain: &Domain,
+    vm: &str,
+    action: &str,
+    whole_chain: bool,
+) -> Result<(), crate::LibvirtError> {
+    let mut paths = HashSet::new();
+    for disk in file_disks(&domain.get_xml_desc(0).unwrap_or_default()) {
+        if disk.device != "disk" {
+            continue;
+        }
+        if whole_chain {
+            paths.extend(backing_chain(&disk.path).unwrap_or_default());
+        }
+        paths.insert(disk.path);
+    }
+    let mut others = Vec::new();
+    for other in conn.list_all_domains(0).unwrap_or_default() {
+        let Ok(name) = other.get_name() else { continue };
+        if name == vm {
+            continue;
+        }
+        for disk in file_disks(&other.get_xml_desc(0).unwrap_or_default()) {
+            if disk.device == "disk" {
+                others.extend(backing_chain(&disk.path).map(|chain| (name.clone(), chain)));
+            }
+        }
+    }
+    let dependents = backed_by(&others, &paths);
+    if dependents.is_empty() {
+        return Ok(());
+    }
+    Err(crate::LibvirtError::Invalid(format!(
+        "Cannot {action} VM '{vm}': linked clone(s) {} are built on its disk and would be \
+         corrupted. Delete them first, or replace them with full clones.",
+        dependents.join(", ")
+    )))
 }
 
 /// Read what must be removed with the VM. Call before undefining: that drops snapshot records.
@@ -487,6 +538,31 @@ mod tests {
         assert!(!files(&["/img/web-cloud-init.iso"])
             .iter()
             .any(|f| f == "/img/web-cloud-init.iso"));
+    }
+
+    #[test]
+    fn a_disk_another_vm_uses_is_kept() {
+        let extra = run(&["/img/vm1.1700"], &["/img/vm1.1700"]);
+        let shown = describe(CURRENT, &[], &extra, |_| Some(10));
+        assert!(!shown.remove.iter().any(|f| f.path == "/img/vm1.1700"));
+        assert!(shown
+            .keep
+            .iter()
+            .any(|f| f.path == "/img/vm1.1700" && f.reason == "used by another VM"));
+    }
+
+    #[test]
+    fn finds_the_vms_built_on_a_disk() {
+        let chain = |items: &[&str]| items.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+        let others = vec![
+            (
+                "linked".to_string(),
+                chain(&["/img/linked.qcow2", "/img/vm1.qcow2"]),
+            ),
+            ("shared".to_string(), chain(&["/img/vm1.qcow2"])),
+            ("unrelated".to_string(), chain(&["/img/other.qcow2"])),
+        ];
+        assert_eq!(backed_by(&others, &set(&["/img/vm1.qcow2"])), ["linked"]);
     }
 
     #[test]

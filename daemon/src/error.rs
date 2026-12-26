@@ -51,6 +51,7 @@ fn classify_operation_error(msg: &str) -> Option<(StatusCode, &'static str)> {
         || m.contains("guest agent is not")
         || m.contains("guest agent is not responding")
         || m.contains("qemu guest agent is not connected")
+        || m.contains("is guestkit-agent running")
     {
         return Some((StatusCode::SERVICE_UNAVAILABLE, "guest_agent_unavailable"));
     }
@@ -64,6 +65,22 @@ fn classify_operation_error(msg: &str) -> Option<(StatusCode, &'static str)> {
         || m.contains("domain is already active")
     {
         return Some((StatusCode::CONFLICT, "invalid_state"));
+    }
+
+    // A network or device the request names is not there.
+    if m.contains("code=nonetwork")
+        || m.contains("code devicemissing")
+        || m.contains("code=devicemissing")
+    {
+        return Some((StatusCode::NOT_FOUND, "not_found"));
+    }
+    if m.contains("network not found:") || m.contains("device not found: no target device") {
+        return Some((StatusCode::NOT_FOUND, "not_found"));
+    }
+
+    // The name is taken (VM, snapshot, ...): a conflict with what is there.
+    if m.contains("already exists") {
+        return Some((StatusCode::CONFLICT, "already_exists"));
     }
 
     // Argument exceeds a hard domain limit (e.g. vcpus > maxvcpus) → bad request.
@@ -188,6 +205,22 @@ mod tests {
         let (s, c) = classify_operation_error(msg).expect("classified");
         assert_eq!(s, StatusCode::CONFLICT);
         assert_eq!(c, "invalid_state");
+    }
+
+    #[test]
+    fn taken_names_and_a_missing_guest_agent_are_not_500() {
+        let (s, _) = classify_operation_error("VM 'web' already exists").expect("classified");
+        assert_eq!(s, StatusCode::CONFLICT);
+        let (s, _) = classify_operation_error("guest-exec failed — is guestkit-agent running?")
+            .expect("classified");
+        assert_eq!(s, StatusCode::SERVICE_UNAVAILABLE);
+        for msg in [
+            "Network not found: no network with matching name 'x'",
+            "device not found: no target device vdz",
+        ] {
+            let (s, _) = classify_operation_error(msg).expect("classified");
+            assert_eq!(s, StatusCode::NOT_FOUND);
+        }
     }
 
     #[test]

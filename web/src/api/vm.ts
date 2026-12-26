@@ -345,7 +345,7 @@ export const getVM = (name: string, connection?: string | null) =>
     d.backend === FLUXVM_CONNECTION ? { ...d, libvirt_connection: FLUXVM_CONNECTION } : d,
   )
 export type VmDeletePreview = {
-  remove: { path: string; size_bytes: number; warning: string | null }[]
+  remove: { path: string; size_bytes: number }[]
   keep: { path: string; reason: string }[]
 }
 /** What deleting the VM together with its disks would remove and keep. */

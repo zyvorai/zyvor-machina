@@ -284,6 +284,8 @@ pub fn start_vm(conn: &Connect, name: &str) -> Result<(), LibvirtError> {
         )));
     }
 
+    super::delete_files::refuse_if_backing_others(conn, &domain, name, "start", false)?;
+
     for net_name in crate::libvirt::net_xml::network_names_from_domain_xml(&xml) {
         crate::libvirt::network::ensure_network_active(conn, &net_name)?;
     }
@@ -579,6 +581,14 @@ pub fn delete_vm_with_options(
         Default::default()
     };
     let mut disk_paths = disk_paths;
+    // A disk another VM uses (or is built on) stays on the host.
+    disk_paths.retain(|p| {
+        let keep = extra.in_use.contains(p);
+        if keep {
+            tracing::warn!("Keeping {p} of deleted VM '{name}': another VM uses it");
+        }
+        !keep
+    });
     for path in extra.files {
         if !disk_paths.contains(&path) {
             disk_paths.push(path);

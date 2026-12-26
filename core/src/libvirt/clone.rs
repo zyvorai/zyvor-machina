@@ -11,12 +11,13 @@ use super::domain::lookup_domain;
 use super::template_apply::materialize_from_base;
 use crate::LibvirtError;
 
-/// `linked` — qcow2 backing file; `full` — independent copy; `xml` — legacy shared-disk define (unsafe).
+/// `full` (default) — independent copy; `linked` — qcow2 backing file; `xml` — legacy shared-disk define (unsafe).
 pub fn normalize_clone_disk_mode(mode: &str) -> &'static str {
     match mode.trim().to_lowercase().as_str() {
-        "full" | "copy" => "copy",
+        "linked" | "backing" => "backing",
         "xml" | "shared" => "xml",
-        _ => "backing",
+        // A linked clone ties the new VM to the source's disk, so it has to be asked for.
+        _ => "copy",
     }
 }
 
@@ -42,12 +43,10 @@ pub fn clone_vm_with_disk(
         // snapshot-then-link scheme here, require the source to be shut off for a
         // linked clone; a caller that needs to clone a live VM can pass
         // disk_mode='full' for an independent copy instead.
-        if mode == "backing" && source.is_active().unwrap_or(true) {
+        if source.is_active().unwrap_or(true) {
             return Err(LibvirtError::Invalid(format!(
-                "VM '{source_name}' is running — a linked clone would back the new disk onto \
-                 the source's live, writable qcow2, corrupting both once each writes through \
-                 the shared chain. Shut '{source_name}' down first, or pass disk_mode='full' \
-                 to make an independent copy while it keeps running."
+                "VM '{source_name}' is running — shut it down before cloning. A running \
+                 guest's disk is still being written, so it cannot be copied or linked safely."
             )));
         }
         let xml = source

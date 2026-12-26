@@ -337,7 +337,7 @@ pub struct AuditEvent {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct CloneVmRequest {
     pub new_name: String,
-    /// `linked` (default), `full`, or `xml` (legacy shared disk — not recommended).
+    /// `full` (default), `linked`, or `xml` (legacy shared disk — not recommended).
     #[serde(default)]
     pub clone_mode: String,
 }
@@ -653,20 +653,15 @@ pub struct CreateNetworkRequest {
     pub name: String,
     #[serde(default = "default_subnet")]
     pub subnet: String,
-    #[serde(default = "default_dhcp_start")]
+    /// Empty: `<subnet>.100` to `<subnet>.200`.
+    #[serde(default)]
     pub dhcp_start: String,
-    #[serde(default = "default_dhcp_end")]
+    #[serde(default)]
     pub dhcp_end: String,
 }
 
 fn default_subnet() -> String {
     "192.168.100".to_string()
-}
-fn default_dhcp_start() -> String {
-    "192.168.100.100".to_string()
-}
-fn default_dhcp_end() -> String {
-    "192.168.100.254".to_string()
 }
 
 // ── Volume Create Request ───────────────────────────────────────────────
@@ -797,8 +792,9 @@ impl VmTemplate {
             },
             VmTemplate {
                 name: "windows".to_string(),
-                description: "Windows (dockur): 4 vCPUs, 8 GB RAM — use Golden Forge win11 for base_image"
-                    .to_string(),
+                description:
+                    "Windows (dockur): 4 vCPUs, 8 GB RAM — use Golden Forge win11 for base_image"
+                        .to_string(),
                 vcpus: 4,
                 memory_mb: 8192,
                 disk_gb: 64,

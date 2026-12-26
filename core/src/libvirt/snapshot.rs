@@ -457,6 +457,15 @@ pub fn delete_snapshot(conn: &Connect, vm_name: &str, snap_name: &str) -> Result
         }
     }
 
+    // Merging writes into the files under the snapshot, which linked clones may be built on.
+    super::delete_files::refuse_if_backing_others(
+        conn,
+        &domain,
+        vm_name,
+        "delete a snapshot of",
+        true,
+    )?;
+
     snap.delete(flags)
         .map_err(LibvirtError::map_op("Failed to delete snapshot"))?;
 
@@ -468,6 +477,8 @@ pub fn revert_snapshot(conn: &Connect, vm_name: &str, snap_name: &str) -> Result
 
     let snap = DomainSnapshot::lookup_by_name(&domain, snap_name, 0)
         .map_err(|e| LibvirtError::NotFound(format!("Snapshot '{snap_name}' not found: {e}")))?;
+
+    super::delete_files::refuse_if_backing_others(conn, &domain, vm_name, "revert", false)?;
 
     snap.revert(0)
         .map_err(LibvirtError::map_op("Failed to revert snapshot"))?;
@@ -608,34 +619,46 @@ mod verdict_tests {
 
     #[test]
     fn delete_of_an_external_snapshot_on_a_running_vm_is_blocked() {
-        let (ok, blocked, message) = snapshot_action_verdict("delete", true, true, false, "disk-snapshot").unwrap();
+        let (ok, blocked, message) =
+            snapshot_action_verdict("delete", true, true, false, "disk-snapshot").unwrap();
         assert!(!ok && blocked);
         assert!(message.contains("Shut the VM down first"));
     }
 
     #[test]
     fn delete_is_allowed_when_the_vm_is_off_or_the_snapshot_is_internal() {
-        assert_eq!(snapshot_action_verdict("delete", false, true, false, "disk-snapshot").unwrap(), (true, false, String::new()));
-        assert_eq!(snapshot_action_verdict("delete", true, false, false, "running").unwrap(), (true, false, String::new()));
+        assert_eq!(
+            snapshot_action_verdict("delete", false, true, false, "disk-snapshot").unwrap(),
+            (true, false, String::new())
+        );
+        assert_eq!(
+            snapshot_action_verdict("delete", true, false, false, "running").unwrap(),
+            (true, false, String::new())
+        );
     }
 
     #[test]
     fn revert_of_a_disk_only_snapshot_on_a_running_vm_warns_about_the_power_off() {
-        let (ok, blocked, message) = snapshot_action_verdict("revert", true, true, false, "disk-snapshot").unwrap();
+        let (ok, blocked, message) =
+            snapshot_action_verdict("revert", true, true, false, "disk-snapshot").unwrap();
         assert!(ok && !blocked);
         assert!(message.contains("powers the VM off"));
     }
 
     #[test]
     fn revert_to_a_snapshot_with_memory_only_mentions_the_io_pause() {
-        let (_, _, message) = snapshot_action_verdict("revert", true, false, false, "running").unwrap();
+        let (_, _, message) =
+            snapshot_action_verdict("revert", true, false, false, "running").unwrap();
         assert!(message.contains("briefly pause I/O"));
         assert!(!message.contains("powers the VM off"));
     }
 
     #[test]
     fn revert_of_a_stopped_vm_and_unknown_actions() {
-        assert_eq!(snapshot_action_verdict("revert", false, true, false, "disk-snapshot").unwrap(), (true, false, String::new()));
+        assert_eq!(
+            snapshot_action_verdict("revert", false, true, false, "disk-snapshot").unwrap(),
+            (true, false, String::new())
+        );
         assert!(snapshot_action_verdict("explode", true, true, false, "").is_err());
     }
 }

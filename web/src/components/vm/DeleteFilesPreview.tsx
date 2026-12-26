@@ -58,7 +58,6 @@ export default function DeleteFilesPreview({ vmName, connection, deleteDisks, fa
           {preview.remove.map((f) => (
             <li key={f.path} className="break-all font-mono text-[var(--text-secondary)]">
               {f.path} <span className="text-[var(--text-muted)]">({formatBytes(f.size_bytes)})</span>
-              {f.warning ? <span className="block font-sans font-semibold">⚠ {f.warning}</span> : null}
             </li>
           ))}
         </ul>

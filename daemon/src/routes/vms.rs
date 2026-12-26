@@ -872,7 +872,7 @@ async fn clone_vm_handler(
     let name2 = name.clone();
     let new_name = req.new_name.clone();
     let mode = if req.clone_mode.trim().is_empty() {
-        "linked".to_string()
+        "full".to_string()
     } else {
         req.clone_mode.clone()
     };
