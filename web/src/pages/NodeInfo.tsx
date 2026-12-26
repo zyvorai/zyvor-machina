@@ -503,7 +503,8 @@ export default function NodeInfoPage() {
     const d = Math.floor(secs / 86400)
     const h = Math.floor((secs % 86400) / 3600)
     const m = Math.floor((secs % 3600) / 60)
-    return d > 0 ? `${d}d ${h}h ${m}m` : `${h}h ${m}m`
+    // Days and hours are enough once it has been up a day, and they fit the tile.
+    return d > 0 ? `${d}d ${h}h` : `${h}h ${m}m`
   }
 
   return (
@@ -588,7 +589,7 @@ export default function NodeInfoPage() {
                 </div>
               </div>
               <div className="min-w-0">
-                <div className="apple-metric-value">{formatUptime(stats.uptime_secs)}</div>
+                <div className="apple-metric-value uptime-value">{formatUptime(stats.uptime_secs)}</div>
                 <div className="apple-metric-label">Uptime</div>
                 <div className="mt-1 text-[13px] text-[var(--text-muted)] leading-snug">{stats.processes} processes</div>
               </div>

@@ -29,3 +29,7 @@ html .classic-page .nl-figures .nl-figure-value { font-size: 2.25rem; letter-spa
 
 /* Many detail tabs: let the pill switcher wrap instead of running off the page. */
 html .apple-page.classic-page #platform-detail-tabs > div { flex: 0 1 auto; flex-wrap: wrap; justify-content: center; max-width: 100%; border-radius: 1.5rem; }
+
+/* Uptime is the one long value: keep it on one line, shrinking with its tile. */
+html .classic-page .apple-metric-band > div:has(> .uptime-value) { container-type: inline-size; }
+html .classic-page .apple-metric-value.uptime-value { white-space: nowrap; font-size: min(2.75rem, 22cqi); }
