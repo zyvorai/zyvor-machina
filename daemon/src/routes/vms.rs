@@ -566,6 +566,7 @@ async fn delete_vm_handler(
     require_destroy_vm(&actor)?;
     if targets_fluxvm(&manager, &actor, &conn_q, &name).await {
         super::fluxvm::client()?.delete(&name).await?;
+        machina_core::libvirt::extras::move_vm_metadata(&name, None);
         log_audit_with_actor(Some(&actor.username), "delete", &name, "ok");
         vm_events::emit_vm_deleted(&name);
         super::bpf::notify_vm_lifecycle();
@@ -1294,6 +1295,7 @@ async fn rename_vm_handler(
         super::fluxvm::client()?
             .rename(&name, &req.new_name)
             .await?;
+        machina_core::libvirt::extras::move_vm_metadata(&name, Some(&req.new_name));
         return Ok(Json(serde_json::json!({
             "status": "renamed", "old_name": name, "new_name": req.new_name, "backend": "fluxvm"
         })));

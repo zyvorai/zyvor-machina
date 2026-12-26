@@ -233,7 +233,8 @@ fn plan(
         }
     }
 
-    // The platform agent writes `<vm>-cloud-init.iso` next to the disk; it is attached
+    // The platform agent writes `<vm>-cloud-init.iso` next to the disk (both keep the
+    // old name when the VM is renamed); it is attached
     // as a CD, so it is not one of the disks. After a snapshot revert the CD is an overlay
     // on it, and only the snapshot's saved definition still names the ISO.
     let seed_iso = format!("{vm}-cloud-init.iso");
@@ -243,29 +244,47 @@ fn plan(
     for definition in std::iter::once(current.clone()).chain(saved) {
         for cd in definition.iter().filter(|d| d.device == "cdrom") {
             let p = Path::new(&cd.path);
-            if p.file_name().is_some_and(|n| n == seed_iso.as_str())
-                && definition
-                    .iter()
-                    .any(|d| d.device == "disk" && Path::new(&d.path).parent() == p.parent())
-            {
+            let Some(name) = p.file_name().and_then(|n| n.to_str()) else {
+                continue;
+            };
+            let owner = name.strip_suffix("-cloud-init.iso");
+            let next_to_its_disk = definition.iter().any(|d| {
+                let disk = Path::new(&d.path);
+                d.device == "disk"
+                    && disk.parent() == p.parent()
+                    && (name == seed_iso
+                        || disk
+                            .file_name()
+                            .and_then(|n| n.to_str())
+                            .and_then(|n| n.split('.').next())
+                            == owner)
+            });
+            if owner.is_some() && next_to_its_disk {
                 files.insert(cd.path.clone());
             }
         }
     }
 
-    let prefix = format!("{}-seed.", seed_file_name(vm));
+    // A generated seed this VM attaches is its own whatever it is called: a renamed VM
+    // and a clone keep the seed under the old name. One another VM uses is left alone.
     let mut seed_dirs = BTreeSet::new();
     for path in &referenced {
         let p = Path::new(path);
         let (Some(dir), Some(name)) = (p.parent(), p.file_name().and_then(|n| n.to_str())) else {
             continue;
         };
-        if !SEED_DIRS.iter().any(|d| Path::new(d) == dir) || !name.starts_with(&prefix) {
+        if !SEED_DIRS.iter().any(|d| Path::new(d) == dir) {
             continue;
         }
+        let Some((owner, _)) = name.rsplit_once("-seed.") else {
+            continue;
+        };
+        let iso = dir.join(format!("{owner}-seed.iso")).display().to_string();
         files.insert(path.clone());
-        files.insert(dir.join(format!("{prefix}iso")).display().to_string());
-        seed_dirs.insert(dir.join(format!("{prefix}d")).display().to_string());
+        if !in_use.contains(path) && !in_use.contains(&iso) {
+            seed_dirs.insert(dir.join(format!("{owner}-seed.d")).display().to_string());
+        }
+        files.insert(iso);
     }
 
     files.retain(|f| !in_use.contains(f));
@@ -598,9 +617,33 @@ mod tests {
     }
 
     #[test]
-    fn leaves_another_vms_seed_alone() {
-        let xml = CURRENT.replace("vm1-seed", "vm10-seed");
-        let extra = plan("vm1", &xml, &[], &HashSet::new(), &HashSet::new());
+    fn removes_the_seed_a_renamed_vm_kept_under_its_old_name() {
+        let extra = plan("renamed", CURRENT, &[], &HashSet::new(), &HashSet::new());
+        assert!(extra
+            .files
+            .iter()
+            .any(|f| f == "/var/lib/machina/cloud-init/vm1-seed.iso"));
+        assert_eq!(
+            extra.seed_dirs,
+            vec!["/var/lib/machina/cloud-init/vm1-seed.d"]
+        );
+    }
+
+    #[test]
+    fn leaves_a_seed_another_vm_uses() {
+        let used = set(&["/var/lib/machina/cloud-init/vm1-seed.iso"]);
+        let xml = CURRENT.replace("vm1-seed.1700", "vm1-seed.iso");
+        let extra = plan("vm10", &xml, &[], &HashSet::new(), &used);
         assert!(extra.files.is_empty() && extra.seed_dirs.is_empty());
+    }
+
+    #[test]
+    fn removes_the_agent_seed_iso_of_a_renamed_vm() {
+        let xml = "<domain><devices>
+          <disk type='file' device='disk'><source file='/img/web.qcow2'/><target dev='vda'/></disk>
+          <disk type='file' device='cdrom'><source file='/img/web-cloud-init.iso'/><target dev='sda'/></disk>
+        </devices></domain>";
+        let extra = plan("shop", xml, &[], &HashSet::new(), &HashSet::new());
+        assert_eq!(extra.files, ["/img/web-cloud-init.iso"]);
     }
 }

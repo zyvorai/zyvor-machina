@@ -549,6 +549,18 @@ pub fn delete_vm_with_options(
     name: &str,
     opts: &UndefineOptions,
 ) -> Result<Vec<String>, LibvirtError> {
+    let leaked = remove_domain(conn, name, opts)?;
+    super::extras::move_vm_metadata(name, None);
+    Ok(leaked)
+}
+
+/// [`delete_vm_with_options`] for a domain that is about to be defined again under the same
+/// name, which keeps its tags and labels.
+pub(super) fn remove_domain(
+    conn: &Connect,
+    name: &str,
+    opts: &UndefineOptions,
+) -> Result<Vec<String>, LibvirtError> {
     let flags_u = opts.to_libvirt_flags()?;
     let flags: u32 = flags_u;
     let domain = match lookup_domain(conn, name) {
@@ -694,6 +706,7 @@ pub fn rename_vm(conn: &Connect, name: &str, new_name: &str) -> Result<(), Libvi
     domain
         .rename(new_name, 0)
         .map_err(|e| LibvirtError::Operation(format!("Failed to rename VM '{name}': {e}")))?;
+    super::extras::move_vm_metadata(name, Some(new_name));
 
     Ok(())
 }
