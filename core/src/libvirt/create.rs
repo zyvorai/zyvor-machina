@@ -97,6 +97,14 @@ pub fn create_vm(
     log: Option<&VmCreateLogSink>,
 ) -> Result<(), LibvirtError> {
     crate::validate::validate_name(&req.name)?;
+    // Before anything is written: the seed and disk steps below name their files after the VM,
+    // so a taken name would overwrite (and the failure cleanup delete) the existing VM's files.
+    if super::domain::lookup_domain(conn, &req.name).is_ok() {
+        return Err(LibvirtError::Operation(format!(
+            "VM '{}' already exists",
+            req.name
+        )));
+    }
     let mut req = req.clone();
     super::template_apply::apply_saved_template(conn, &mut req)?;
 

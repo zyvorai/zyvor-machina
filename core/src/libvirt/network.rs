@@ -202,6 +202,15 @@ fn validate_subnet_prefix(subnet: &str) -> Result<(), LibvirtError> {
     Ok(())
 }
 
+/// The DHCP address given, or the usual host number inside `subnet`.
+fn dhcp_or(address: &str, subnet: &str, host: u8) -> String {
+    if address.trim().is_empty() {
+        format!("{subnet}.{host}")
+    } else {
+        address.to_string()
+    }
+}
+
 pub fn create_network(
     conn: &Connect,
     name: &str,
@@ -211,6 +220,9 @@ pub fn create_network(
 ) -> Result<(), LibvirtError> {
     crate::validate::validate_name(name)?;
     validate_subnet_prefix(subnet)?;
+    let dhcp_start = dhcp_or(dhcp_start, subnet, 100);
+    let dhcp_end = dhcp_or(dhcp_end, subnet, 200);
+    let (dhcp_start, dhcp_end) = (dhcp_start.as_str(), dhcp_end.as_str());
     let start = validate_ip(dhcp_start, "DHCP start")?;
     let end = validate_ip(dhcp_end, "DHCP end")?;
     if u32::from(start) > u32::from(end) {
