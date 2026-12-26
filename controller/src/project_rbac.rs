@@ -92,7 +92,7 @@ pub fn vm_id_in_path(path: &str) -> Option<Uuid> {
 }
 
 /// The strongest project role among a user's assignments ("admin" > "operator" > "viewer").
-pub fn strongest<'a>(roles: &'a [String]) -> Option<&'a str> {
+pub fn strongest(roles: &[String]) -> Option<&str> {
     ["admin", "operator", "viewer"]
         .into_iter()
         .find(|r| roles.iter().any(|x| x == r))

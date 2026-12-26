@@ -490,7 +490,7 @@ pub(crate) async fn reserve_address(
     request_key: &str,
     wanted: Option<&str>,
 ) -> Result<String, ApiError> {
-    let mut tx = crate::db::begin_write(&pool).await?;
+    let mut tx = crate::db::begin_write(pool).await?;
     let prior: Option<String> = crate::db::query_scalar(
         "SELECT address FROM cloud_ip_allocations WHERE subnet_id = ? AND request_key = ?",
     )

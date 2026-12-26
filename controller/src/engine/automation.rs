@@ -20,7 +20,7 @@ const TICK: Duration = Duration::from_secs(30);
 
 /// Whether a loop that runs every `every` ticks fires on tick number `n` (counting from 0).
 fn due(n: u64, every: u64) -> bool {
-    every != 0 && n % every == 0
+    every != 0 && n.is_multiple_of(every)
 }
 
 pub fn spawn(state: AppState) {

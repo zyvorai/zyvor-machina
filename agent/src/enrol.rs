@@ -123,9 +123,13 @@ pub fn address_towards(controller: &str) -> Option<String> {
         .strip_prefix("https://")
         .or_else(|| controller.strip_prefix("http://"))?;
     let hostport = rest.split(['/', '?']).next()?;
-    let target = if hostport.contains(':') && !hostport.starts_with('[') {
-        hostport.to_string()
-    } else if hostport.starts_with('[') {
+    // A bracketed IPv6 address has colons of its own: it has a port only if something follows `]`.
+    let has_port = if hostport.starts_with('[') {
+        !hostport.ends_with(']')
+    } else {
+        hostport.contains(':')
+    };
+    let target = if has_port {
         hostport.to_string()
     } else {
         format!("{hostport}:443")

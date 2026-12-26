@@ -216,7 +216,7 @@ mod tests {
             let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
             format!("http://{}/", l.local_addr().unwrap()) // dropped: nothing listens
         };
-        assert_eq!(probe(&[ok.clone()]).await, 1);
+        assert_eq!(probe(std::slice::from_ref(&ok)).await, 1);
         assert_eq!(probe(&[ok, teapot, broken, closed]).await, 2);
         assert_eq!(probe(&[]).await, 0);
     }

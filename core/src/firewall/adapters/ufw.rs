@@ -111,35 +111,6 @@ fn parse_rule(line: &str) -> Option<FirewallRule> {
     })
 }
 
-#[cfg(test)]
-mod tests {
-    use super::parse_rule;
-
-    fn read(line: &str) -> (String, String, String, String, String) {
-        let r = parse_rule(line).unwrap();
-        (r.direction, r.action, r.ports, r.protocol, r.sources[0].clone())
-    }
-
-    fn rule(d: &str, a: &str, p: &str, proto: &str, from: &str) -> (String, String, String, String, String) {
-        (d.into(), a.into(), p.into(), proto.into(), from.into())
-    }
-
-    #[test]
-    fn reads_the_rule_forms_ufw_prints() {
-        assert_eq!(read("[ 1] 22/tcp                     ALLOW IN    Anywhere"), rule("inbound", "allow", "22", "tcp", "0.0.0.0/0"));
-        assert_eq!(read("[ 2] 22                         LIMIT IN    Anywhere (v6)"), rule("inbound", "limit", "22", "all", "0.0.0.0/0"));
-        assert_eq!(read("[ 3] 80,443/tcp                 ALLOW IN    Anywhere"), rule("inbound", "allow", "80,443", "tcp", "0.0.0.0/0"));
-        assert_eq!(read("[ 4] 6000:6010/udp              DENY IN     Anywhere"), rule("inbound", "deny", "6000:6010", "udp", "0.0.0.0/0"));
-        assert_eq!(read("[ 5] 5432                       ALLOW IN    10.0.0.0/8   # db"), rule("inbound", "allow", "5432", "all", "10.0.0.0/8"));
-        assert_eq!(read("[10] Anywhere on virbr0         ALLOW IN    Anywhere"), rule("inbound", "allow", "*", "all", "on virbr0"));
-        assert_eq!(read("[11] Anywhere on eth0           ALLOW IN    Anywhere"), rule("inbound", "allow", "*", "all", "0.0.0.0/0"));
-        // An application profile could open anything.
-        assert_eq!(read("[12] OpenSSH                    ALLOW IN    Anywhere"), rule("inbound", "allow", "*", "all", "0.0.0.0/0"));
-        assert!(parse_rule("Status: active").is_none());
-        assert!(parse_rule("     To                         Action      From").is_none());
-    }
-}
-
 pub fn apply_profile_ops(profile: &str, enable: bool) -> Result<Vec<String>, LibvirtError> {
     let mut ops = Vec::new();
     if enable {
@@ -170,4 +141,33 @@ pub fn apply_profile_ops(profile: &str, enable: bool) -> Result<Vec<String>, Lib
         }
     }
     Ok(ops)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::parse_rule;
+
+    fn read(line: &str) -> (String, String, String, String, String) {
+        let r = parse_rule(line).unwrap();
+        (r.direction, r.action, r.ports, r.protocol, r.sources[0].clone())
+    }
+
+    fn rule(d: &str, a: &str, p: &str, proto: &str, from: &str) -> (String, String, String, String, String) {
+        (d.into(), a.into(), p.into(), proto.into(), from.into())
+    }
+
+    #[test]
+    fn reads_the_rule_forms_ufw_prints() {
+        assert_eq!(read("[ 1] 22/tcp                     ALLOW IN    Anywhere"), rule("inbound", "allow", "22", "tcp", "0.0.0.0/0"));
+        assert_eq!(read("[ 2] 22                         LIMIT IN    Anywhere (v6)"), rule("inbound", "limit", "22", "all", "0.0.0.0/0"));
+        assert_eq!(read("[ 3] 80,443/tcp                 ALLOW IN    Anywhere"), rule("inbound", "allow", "80,443", "tcp", "0.0.0.0/0"));
+        assert_eq!(read("[ 4] 6000:6010/udp              DENY IN     Anywhere"), rule("inbound", "deny", "6000:6010", "udp", "0.0.0.0/0"));
+        assert_eq!(read("[ 5] 5432                       ALLOW IN    10.0.0.0/8   # db"), rule("inbound", "allow", "5432", "all", "10.0.0.0/8"));
+        assert_eq!(read("[10] Anywhere on virbr0         ALLOW IN    Anywhere"), rule("inbound", "allow", "*", "all", "on virbr0"));
+        assert_eq!(read("[11] Anywhere on eth0           ALLOW IN    Anywhere"), rule("inbound", "allow", "*", "all", "0.0.0.0/0"));
+        // An application profile could open anything.
+        assert_eq!(read("[12] OpenSSH                    ALLOW IN    Anywhere"), rule("inbound", "allow", "*", "all", "0.0.0.0/0"));
+        assert!(parse_rule("Status: active").is_none());
+        assert!(parse_rule("     To                         Action      From").is_none());
+    }
 }

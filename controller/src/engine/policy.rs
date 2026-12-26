@@ -268,7 +268,7 @@ mod quota_race_tests {
 
     /// The create path: take the write lock, check the quota on that connection, insert, commit.
     async fn create_one(pool: &DbPool, n: usize) -> bool {
-        let mut tx = crate::db::begin_write(&pool).await.unwrap();
+        let mut tx = crate::db::begin_write(pool).await.unwrap();
         let ok = evaluate_vm_create_tx(&mut tx, "p", &[], 1, 512, 10, false)
             .await
             .is_ok();

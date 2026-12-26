@@ -207,7 +207,7 @@ pub fn attrs(p: &Params) -> Result<super::instance_attrs::Attrs, Ec2Error> {
         disable_api_termination: truthy(p.get("DisableApiTermination")),
         ebs_optimized: truthy(p.get("EbsOptimized")),
         monitoring: truthy(p.get("Monitoring.Enabled")),
-        metadata_endpoint: p.get("MetadataOptions.HttpEndpoint").map_or(true, |v| v != "disabled"),
+        metadata_endpoint: p.get("MetadataOptions.HttpEndpoint").is_none_or(|v| v != "disabled"),
         ..Default::default()
     };
     if let Some(v) = p.get("MetadataOptions.HttpPutResponseHopLimit") {

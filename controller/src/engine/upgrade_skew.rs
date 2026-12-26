@@ -114,7 +114,7 @@ pub fn upgrade_blocker(
 }
 
 /// Upgrade order: the controller first, then hosts that are safest to touch first (no machines, then fewest).
-pub fn order<'a>(hosts: &'a [(String, i64)]) -> Vec<&'a str> {
+pub fn order(hosts: &[(String, i64)]) -> Vec<&str> {
     let mut v: Vec<&(String, i64)> = hosts.iter().collect();
     v.sort_by(|a, b| a.1.cmp(&b.1).then_with(|| a.0.cmp(&b.0)));
     v.into_iter().map(|h| h.0.as_str()).collect()

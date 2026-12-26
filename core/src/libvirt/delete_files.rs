@@ -293,6 +293,29 @@ fn backing_chain(path: &str) -> Option<Vec<String>> {
     )
 }
 
+/// Whether `xml` attaches a cloud-init seed Machina generated under `vm`'s name.
+fn uses_seed_of(xml: &str, vm: &str) -> bool {
+    let prefix = format!("{}-seed.", seed_file_name(vm));
+    file_disks(xml).iter().any(|disk| {
+        let path = Path::new(&disk.path);
+        path.parent()
+            .is_some_and(|dir| SEED_DIRS.iter().any(|seed| Path::new(seed) == dir))
+            && path
+                .file_name()
+                .is_some_and(|name| name.to_string_lossy().starts_with(&prefix))
+    })
+}
+
+/// A VM still using the seed files a new VM called `vm` would write. A renamed VM and a
+/// clone of a deleted VM keep the seed under the old name.
+pub(super) fn seed_owner(conn: &Connect, vm: &str) -> Option<String> {
+    conn.list_all_domains(0)
+        .unwrap_or_default()
+        .iter()
+        .find(|domain| uses_seed_of(&domain.get_xml_desc(0).unwrap_or_default(), vm))
+        .and_then(|domain| domain.get_name().ok())
+}
+
 /// The VMs among `others` (name, backing chain of one of its disks) that read through one of
 /// `paths`. The first entry of a chain is the disk itself and does not count.
 fn backed_by(others: &[(String, Vec<String>)], paths: &HashSet<String>) -> Vec<String> {
@@ -549,6 +572,15 @@ mod tests {
             .keep
             .iter()
             .any(|f| f.path == "/img/vm1.1700" && f.reason == "used by another VM"));
+    }
+
+    #[test]
+    fn sees_a_seed_still_attached_under_an_old_name() {
+        assert!(uses_seed_of(CURRENT, "vm1"));
+        assert!(!uses_seed_of(CURRENT, "vm"));
+        assert!(!uses_seed_of(CURRENT, "vm10"));
+        let elsewhere = CURRENT.replace("/var/lib/machina/cloud-init/", "/isos/");
+        assert!(!uses_seed_of(&elsewhere, "vm1"));
     }
 
     #[test]

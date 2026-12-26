@@ -159,7 +159,7 @@ fn read_value(row: &sqlx::sqlite::SqliteRow, column: usize) -> Result<Source> {
 async fn copy_table(sqlite: &SqlitePool, tx: &mut sqlx::Transaction<'_, sqlx::Postgres>, pg_cols: &[PgColumn], table: &str) -> Result<i64> {
     let source_cols: Vec<String> = sqlx::query(&format!("PRAGMA table_info({})", q(table))).fetch_all(sqlite).await?.iter().map(|r| r.get::<String, _>(1)).collect();
     let cols: Vec<&PgColumn> = pg_cols.iter().filter(|c| !c.identity && source_cols.contains(&c.name)).collect();
-    for c in pg_cols.iter().filter(|c| !c.identity && c.required && !source_cols.contains(&c.name)) {
+    if let Some(c) = pg_cols.iter().find(|c| !c.identity && c.required && !source_cols.contains(&c.name)) {
         bail!("{table}.{} is required in PostgreSQL but the SQLite table has no such column", c.name);
     }
     if cols.is_empty() {
