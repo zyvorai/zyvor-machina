@@ -984,10 +984,25 @@ ensure_bpf_toolchain() {
     else
         rustup_bin="$(command -v rustup 2>/dev/null || true)"
     fi
+    # sudo drops ~/.cargo/bin from PATH, and a distro cargo has no rustup beside it, so also
+    # look in the home of the user who ran sudo.
+    if [ -z "$rustup_bin" ]; then
+        local user_home="$HOME"
+        [ -n "${SUDO_USER:-}" ] && user_home="$(getent passwd "$SUDO_USER" | cut -d: -f6)"
+        if [ -x "$user_home/.cargo/bin/rustup" ]; then
+            rustup_bin="$user_home/.cargo/bin/rustup"
+            [ -d "$user_home/.rustup" ] && export RUSTUP_HOME="$user_home/.rustup"
+        fi
+    fi
     if [ -z "$rustup_bin" ]; then
         warn "rustup not found — machina-bpfd will build without the eBPF datapath"
         return
     fi
+    # machina-bpf's build.rs looks for rustup on PATH. Append, so the cargo picked above still wins.
+    case ":$PATH:" in
+        *":$(dirname "$rustup_bin"):"*) ;;
+        *) export PATH="$PATH:$(dirname "$rustup_bin")" ;;
+    esac
     # Install nightly as the toolchain owner so a sudo run never leaves
     # root-owned files in a user's ~/.rustup.
     local owner

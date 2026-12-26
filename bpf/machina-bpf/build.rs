@@ -133,6 +133,15 @@ fn main() {
         .arg("--target-dir")
         .arg(&target_dir)
         .env("CARGO_ENCODED_RUSTFLAGS", rustflags);
+    // The inner `cargo` and `rustc` must be rustup's proxies, which sit beside it. With a distro
+    // cargo earlier on PATH (a `sudo` install), `rustup run` would start that one instead.
+    if let Some(bin) = rustup.parent() {
+        let mut paths = vec![bin.to_path_buf()];
+        if let Some(path) = env::var_os("PATH") {
+            paths.extend(env::split_paths(&path));
+        }
+        cmd.env("PATH", env::join_paths(paths).expect("join PATH"));
+    }
     for k in [
         "RUSTC",
         "RUSTC_WORKSPACE_WRAPPER",
