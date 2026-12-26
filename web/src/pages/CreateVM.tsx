@@ -723,14 +723,14 @@ export default function CreateVMPage() {
   return (
     <PageLayout
       eyebrow="Hypervisor"
-      className="max-w-6xl mx-auto pb-8"
+      className="classic-page apple-page--hero hub-page classic-wide pb-8"
       contentClassName="space-y-8"
       title="Create new guest VM"
       subtitle={
-        <>
+        <span><span>
           Define a QEMU/KVM guest on this hypervisor host via libvirt—the same <code className="text-[var(--text-muted)]">virt-install</code> style as{' '}
           <span className="text-[var(--text-muted)]">Cockpit Machines</span>: install from media, or clone many identical workers from a Packer golden qcow2. Optional KubeVirt YAML and cluster actions are on the VM&apos;s details page when enabled.
-        </>
+        </span></span>
       }
       icon={<Boxes className="w-6 h-6 text-[var(--accent)]" />}
       actions={

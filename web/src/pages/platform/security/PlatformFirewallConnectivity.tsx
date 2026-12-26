@@ -53,6 +53,7 @@ export default function PlatformFirewallConnectivity() {
         </Link>
       }
       title="Connectivity Matrix"
+      className="apple-page--hero hub-page sec-page"
       subtitle={summary || 'Simulate paths before applying a profile'}
       icon={<Network className="w-6 h-6 text-[var(--text-muted)]" />}
       contentClassName="space-y-4"

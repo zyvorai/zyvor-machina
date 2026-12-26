@@ -16,6 +16,8 @@ export default function PlatformNotFound() {
       compact
       eyebrow="Platform"
       title="Route not found"
+      className="apple-page--hero hub-page"
+      subtitle="There is no page at this address."
       icon={<AlertTriangle className="w-6 h-6 text-amber-400" />}
       contentClassName="mission-control-page"
     >

@@ -68,6 +68,7 @@ export default function AuditLogPage() {
   return (
     <PageLayout
       eyebrow="Security"
+      className="classic-page apple-page--hero hub-page classic-wide"
       title="Audit Log"
       icon={<FileText className={`w-6 h-6 ${statusToneClass('info')}`} />}
       subtitle={`${events.length} events (server-filtered)`}

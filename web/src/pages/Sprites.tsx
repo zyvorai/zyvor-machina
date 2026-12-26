@@ -1,6 +1,7 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
+import { platformStatSubtitle } from '../components/platform/PlatformPageChrome'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   createSprite,
@@ -166,7 +167,17 @@ export default function SpritesPage() {
   return (
     <PageLayout
       eyebrow="Hypervisor"
+      className="classic-page apple-page--hero hub-page classic-wide"
       title="Sprites"
+      subtitle={
+        <span className="flex flex-col gap-1">
+          <span>Throwaway sandbox VMs on this host.</span>
+          {sprites.length > 0 && platformStatSubtitle([
+            { label: 'Sprites', value: sprites.length },
+            { label: 'Running', value: sprites.filter((s) => s.state === 'running').length },
+          ])}
+        </span>
+      }
       icon={<Zap className="w-6 h-6" />}
       actions={
         <div className="flex items-center gap-2">

@@ -1,6 +1,7 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
+import { platformStatSubtitle } from '../components/platform/PlatformPageChrome'
 import { useEffect, useState, useCallback, useRef } from 'react'
 import { listSecrets, deleteSecret, getSecretXml, defineSecret, SecretInfo } from '../api/advanced'
 import { useFocusTrap } from '../hooks/useFocusTrap'
@@ -89,9 +90,15 @@ export default function SecretsPage() {
   return (
     <PageLayout
       eyebrow="Hypervisor"
+      className="classic-page apple-page--hero hub-page"
       title="Secrets"
       icon={<Shield className="w-6 h-6" />}
-      subtitle={`${secrets.length} libvirt secrets`}
+      subtitle={
+        <span className="flex flex-col gap-1">
+          <span>Libvirt secrets on this host.</span>
+          {secrets.length > 0 && platformStatSubtitle([ { label: 'Secrets', value: secrets.length } ])}
+        </span>
+      }
       actions={
         <>
           <button type="button" onClick={() => setDefineOpen(true)} className="px-3 py-1.5 btn-primary rounded-lg text-sm font-medium transition flex items-center gap-1"><Plus className="w-4 h-4" /> Define secret</button>

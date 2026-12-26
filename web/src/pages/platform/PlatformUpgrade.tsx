@@ -90,6 +90,7 @@ export default function PlatformUpgrade() {
       error={error}
       onErrorRetry={() => void load()}
       title="Agent Upgrades"
+      className="apple-page--hero hub-page"
       subtitle={
         <span className="flex flex-col gap-1">
           <span className="text-[var(--text-muted)]">Controller version compatibility and host agent rollout.</span>

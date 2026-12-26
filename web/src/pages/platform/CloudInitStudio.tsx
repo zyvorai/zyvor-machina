@@ -49,9 +49,9 @@ export default function CloudInitStudio() {
   }
 
   return (
-    <PageLayout compact title="Cloud-Init">
+    <PageLayout compact title="Cloud-Init" className="apple-page--hero hub-page" subtitle="Write and check a cloud-config before deploying it.">
       <PlatformPageChrome
-      eyebrow="Platform">
+      eyebrow="Platform" hideHeader>
         <p className="text-sm text-[var(--text-muted)] mb-4">
           Maps to Machina <code className="text-xs">CloudInitSpec</code> on VM create. Use{' '}
           <Link to="/platform/templates" className={hubLinkClasses()}>Templates</Link> to deploy with this payload.

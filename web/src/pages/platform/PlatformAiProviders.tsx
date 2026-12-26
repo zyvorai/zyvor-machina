@@ -6,7 +6,7 @@ import ConfirmDialog from '../../components/ConfirmDialog'
 import AiUsagePanel from '../../components/ai/AiUsagePanel'
 import { Bot } from 'lucide-react'
 import { MacGlassPanel } from '../../components/platform/mac/PlatformMacUi'
-import PlatformPageChrome, { PlatformRefreshButton } from '../../components/platform/PlatformPageChrome'
+import PlatformPageChrome, { PlatformRefreshButton, platformStatSubtitle } from '../../components/platform/PlatformPageChrome'
 import {
   createAiProvider,
   deleteAiProvider,
@@ -145,7 +145,16 @@ export default function PlatformAiProviders({ embedded }: { embedded?: boolean }
       error={error}
       onErrorRetry={() => void load()}
       title={embedded ? undefined : 'AI Providers'}
-      subtitle={embedded ? undefined : 'Multi-LLM BYOK — OpenAI, Anthropic, Gemini, Ollama, vLLM, and custom endpoints'}
+      className={embedded ? undefined : 'apple-page--hero hub-page ai-page'}
+      subtitle={embedded ? undefined : (
+        <span className="flex flex-col gap-1">
+          <span className="text-[var(--text-muted)]">Multi-LLM BYOK — OpenAI, Anthropic, Gemini, Ollama, vLLM, and custom endpoints</span>
+          {!error && platformStatSubtitle([
+            { label: 'Configured', value: providers.length },
+            { label: 'With a key', value: providers.filter((p) => p.api_key_configured).length },
+          ])}
+        </span>
+      )}
       icon={embedded ? undefined : <Bot className="w-6 h-6 text-[var(--text-muted)]" />}
       actions={embedded ? undefined : <PlatformRefreshButton onClick={() => void load()} />}
       contentClassName="space-y-4"
@@ -189,7 +198,7 @@ export default function PlatformAiProviders({ embedded }: { embedded?: boolean }
       <MacGlassPanel title="Configured providers" subtitle="AI routes requests by task class to the best model">
         <div className="space-y-2">
           {providers.map((p) => (
-            <div key={p.id} className="flex flex-wrap items-center gap-2 rounded-lg border border-white/[0.06] p-3 text-sm">
+            <div key={p.id} className="flex flex-wrap items-center gap-2 ai-tile text-sm">
               <button type="button" className="font-medium text-left hover:text-orange-600" onClick={() => setSelected(p.id)}>
                 {p.name} {p.is_default ? '· default' : ''}
               </button>
@@ -228,7 +237,7 @@ export default function PlatformAiProviders({ embedded }: { embedded?: boolean }
             const draft = ruleDrafts[tc] ?? { provider_id: '', model_id: '', enabled: true }
             const modelsForRule = draft.provider_id ? (ruleModels[draft.provider_id] ?? []) : []
             return (
-              <div key={tc} className="grid gap-2 sm:grid-cols-[10rem_1fr_1fr_auto_auto] items-center text-sm border border-white/[0.06] rounded-lg p-2">
+              <div key={tc} className="grid gap-2 sm:grid-cols-[10rem_1fr_1fr_auto_auto] items-center text-sm ai-tile">
                 <span className="font-medium text-[var(--text-primary)]">{TASK_CLASS_LABELS[tc]}</span>
                 <select
                   aria-label="Provider"

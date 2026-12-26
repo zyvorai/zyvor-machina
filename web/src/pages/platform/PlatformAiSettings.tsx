@@ -6,7 +6,7 @@ import ConfirmDialog from '../../components/ConfirmDialog'
 import { Link } from 'react-router'
 import { Sparkles } from 'lucide-react'
 import { MacGlassPanel } from '../../components/platform/mac/PlatformMacUi'
-import PlatformPageChrome, { PlatformRefreshButton } from '../../components/platform/PlatformPageChrome'
+import PlatformPageChrome, { PlatformRefreshButton, platformStatSubtitle } from '../../components/platform/PlatformPageChrome'
 import {
   createAiPrompt,
   deleteAiPrompt,
@@ -82,7 +82,16 @@ export default function PlatformAiSettings({ embedded }: { embedded?: boolean } 
       hideHeader={embedded}
       compact={embedded}
       title={embedded ? undefined : 'AI'}
-      subtitle={embedded ? undefined : 'Prompt library, memory controls, and agent marketplace'}
+      className={embedded ? undefined : 'apple-page--hero hub-page ai-page'}
+      subtitle={embedded ? undefined : (
+        <span className="flex flex-col gap-1">
+          <span className="text-[var(--text-muted)]">Prompt library, memory controls, and agent marketplace</span>
+          {platformStatSubtitle([
+            { label: 'Prompts', value: prompts.length },
+            { label: 'Agents installed', value: agents.filter((a) => a.installed).length },
+          ])}
+        </span>
+      )}
       icon={embedded ? undefined : <Sparkles className="w-6 h-6 text-[var(--text-muted)]" />}
       actions={embedded ? undefined : <PlatformRefreshButton onClick={() => void load()} />}
       contentClassName="space-y-4"
@@ -197,7 +206,7 @@ export default function PlatformAiSettings({ embedded }: { embedded?: boolean } 
         </div>
         <ul className="space-y-2 text-sm">
           {prompts.map((p) => (
-            <li key={p.id} className="border border-white/[0.06] rounded-lg p-2">
+            <li key={p.id} className="ai-tile border border-transparent">
               {editingId === p.id ? (
                 <div className="space-y-2">
                   <input className="input text-sm" aria-label="Edit prompt title" value={editTitle} onChange={(e) => setEditTitle(e.target.value)} />
@@ -245,7 +254,7 @@ export default function PlatformAiSettings({ embedded }: { embedded?: boolean } 
         <div className="space-y-2">
           {agents.length === 0 && <p className="text-sm text-[var(--text-muted)]">No marketplace agents available.</p>}
           {agents.map((a) => (
-            <div key={a.slug} className="flex items-center gap-2 text-sm border border-white/[0.06] rounded-lg p-2">
+            <div key={a.slug} className="flex items-center gap-2 text-sm ai-tile">
               <div className="flex-1">
                 <p className="font-medium">{a.name}</p>
                 <p className="text-xs text-[var(--text-muted)]">{a.description}</p>

@@ -83,6 +83,7 @@ export default function PlatformMarketplace() {
       error={error}
       onErrorRetry={() => void load()}
       title="Marketplace"
+      className="apple-page--hero hub-page platform-wide"
       subtitle={
         <span className="flex flex-col gap-1">
           <span className="text-[var(--text-muted)]">{data?.summary ?? 'Browse and install platform plugins and extensions.'}</span>

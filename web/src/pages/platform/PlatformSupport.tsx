@@ -65,7 +65,7 @@ export default function PlatformSupport({ embedded }: { embedded?: boolean } = {
       eyebrow="Platform"
       hideHeader={embedded}
       compact={embedded}
-      className={embedded ? 'max-w-none' : 'max-w-3xl'}
+      className={embedded ? 'max-w-none' : 'apple-page--hero hub-page'}
       title={embedded ? undefined : 'Support Assistant'}
       subtitle={embedded ? undefined : 'About Zyvor Platform, troubleshooting, and support bundle export.'}
       icon={embedded ? undefined : <LifeBuoy className="w-6 h-6 text-[var(--text-muted)]" />}

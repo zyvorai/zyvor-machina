@@ -155,3 +155,6 @@ html .apple-page.apple-page--hero.settings-page { max-width: 75rem; }
 .settings-page .mac-settings-detail section > .rounded-xl > .px-4 { padding: 1.5rem 1.75rem; }
 .settings-page nav button { border-radius: 999px; }
 html .apple-page.apple-page--hero.hub-page #platform-detail-tabs { background: none !important; backdrop-filter: none; }
+
+/* A stat strip passed straight in as the subtitle stays a row. */
+html .hub-page .page-lede > span.nl-stat-strip { flex-direction: row; flex-wrap: wrap; }

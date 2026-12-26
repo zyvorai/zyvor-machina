@@ -98,6 +98,8 @@ export default function PlatformDesktopPools() {
       error={error}
       onErrorRetry={() => void load()}
       title="Desktop pools"
+      className="apple-page--hero hub-page"
+      subtitle="Sets of identical desktops made from one golden VM."
       icon={<MonitorCog className="w-6 h-6 text-[var(--text-muted)]" />}
       loading={loading && pools.length === 0}
     >

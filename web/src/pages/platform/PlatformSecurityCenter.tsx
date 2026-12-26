@@ -146,6 +146,8 @@ export default function PlatformSecurityCenter() {
       onErrorRetry={() => void load()}
       contentLoading={loading && !threat}
       title="Security Center"
+      subtitle={<span className="text-[var(--text-muted)]">Threats, sensors and firewall posture across the platform.</span>}
+      className="apple-page--hero hub-page sec-page"
       icon={<Shield className="w-6 h-6 text-[var(--text-muted)]" />}
       actions={<PlatformRefreshButton onClick={() => void load()} />}
       contentClassName="space-y-4"

@@ -7,7 +7,8 @@ import { isSleeping, listVms, rebootVm, sleepVm, startVm, stopVm, vmDisplayStatu
 import { useToastContext } from '../contexts/ToastContext'
 import { Play, Square, RotateCcw, RefreshCw, Cloud, Plus, Moon, Sun } from 'lucide-react'
 import EmptyState from '../components/EmptyState'
-import PageLayout from '../components/PageLayout'
+import PageLayout from '../components/FleetCloudPage'
+import { platformStatSubtitle } from '../components/platform/PlatformPageChrome'
 import { TahoeTableWrap, TahoeToolbar } from '../components/platform/tahoe/TahoeListKit'
 import ConfirmDialog from '../components/ConfirmDialog'
 import { useExpandable } from '../hooks/useExpandable'
@@ -88,7 +89,12 @@ function FleetCloudInstancesContent() {
     <PageLayout
       contentClassName="flex flex-col gap-4 [&>a]:self-start [&>button]:self-start"
       title="Instances"
-      subtitle={`${vms.length} total · ${vms.filter((v) => v.observed_state === 'running').length} running · ${vms.filter((v) => v.observed_state !== 'running' && !isSleeping(v)).length} stopped · ${vms.filter(isSleeping).length} sleeping`}
+      subtitle={platformStatSubtitle([
+        { label: 'Total', value: vms.length },
+        { label: 'Running', value: vms.filter((v) => v.observed_state === 'running').length },
+        { label: 'Stopped', value: vms.filter((v) => v.observed_state !== 'running' && !isSleeping(v)).length },
+        { label: 'Sleeping', value: vms.filter(isSleeping).length },
+      ])}
       error={loadError}
       errorTitle="Failed to load instances"
       technicalDetail={loadError}

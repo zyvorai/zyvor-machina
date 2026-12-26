@@ -124,7 +124,7 @@ export default function FleetPage() {
           {t('common.refresh')}
         </button>
       }
-      className="min-w-0 !space-y-0"
+      className="classic-page apple-page--hero hub-page classic-wide min-w-0 !space-y-0"
       loading={loading}
       error={loadError}
       errorTitle={t('fleet.title')}

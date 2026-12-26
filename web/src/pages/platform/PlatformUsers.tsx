@@ -138,6 +138,7 @@ export default function PlatformUsers({ embedded }: { embedded?: boolean } = {})
       error={error}
       onErrorRetry={() => void load()}
       title={embedded ? undefined : 'Access & Workspaces'}
+      className={embedded ? undefined : 'apple-page--hero hub-page platform-wide'}
       subtitle={embedded ? undefined : (
         fleet
           ? (
@@ -166,7 +167,7 @@ export default function PlatformUsers({ embedded }: { embedded?: boolean } = {})
           <PlatformRefreshButton onClick={() => void load()} />
         </>
       )}
-      contentClassName="space-y-4 xl:space-y-0 xl:columns-2 xl:gap-4 [&>*]:break-inside-avoid xl:[&>*]:mb-4"
+      contentClassName="space-y-4"
     >
       <OperatingSurfaceLayout testId="platform-users-page">
         {me && <p className="text-sm text-[var(--text-muted)]">Signed in as <strong className="text-[var(--text-primary)]">{me.username}</strong> ({me.role})</p>}

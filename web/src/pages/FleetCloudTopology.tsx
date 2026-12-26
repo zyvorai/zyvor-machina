@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import PageLayout from '../components/PageLayout'
+import PageLayout from '../components/FleetCloudPage'
 import { listNetworks, type NativeNetwork } from '../api/nativeNetworks'
 import { listPorts, type NativePort } from '../api/nativePorts'
 import { listVms, type NativeVm } from '../api/nativeVms'

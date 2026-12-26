@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { CheckCircle2, History, ShieldCheck, Undo2 } from 'lucide-react'
 import ConfirmDialog from '../../components/ConfirmDialog'
-import PlatformPageChrome, { PlatformRefreshButton } from '../../components/platform/PlatformPageChrome'
+import PlatformPageChrome, { PlatformRefreshButton, platformStatSubtitle } from '../../components/platform/PlatformPageChrome'
 import PlatformEmptyState from '../../components/platform/PlatformEmptyState'
 import { MacGlassPanel } from '../../components/platform/mac/PlatformMacUi'
 import AiInsightCard from '../../components/ai/AiInsightCard'
@@ -119,6 +119,16 @@ export default function PlatformAiApprovals() {
     <PlatformPageChrome
       eyebrow="Platform"
       title="AI approvals"
+      className="apple-page--hero hub-page ai-page"
+      subtitle={(
+        <span className="flex flex-col gap-1">
+          <span className="text-[var(--text-muted)]">Review risky changes before they run on the fleet.</span>
+          {!error && platformStatSubtitle([
+            { label: 'Waiting for you', value: totalPending },
+            { label: 'Firewall-related', value: firewallPending },
+          ])}
+        </span>
+      )}
       icon={<ShieldCheck className="w-6 h-6 text-orange-400" />}
       loading={loading}
       error={error}

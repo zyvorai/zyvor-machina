@@ -128,6 +128,8 @@ export default function PlatformMigrationWaves() {
       error={error}
       onErrorRetry={() => void load()}
       title="Migration waves"
+      className="apple-page--hero hub-page"
+      subtitle="Move virtual machines over in planned batches."
       icon={<GitBranch className="w-6 h-6 text-[var(--text-muted)]" />}
       loading={loading && waves.length === 0}
     >

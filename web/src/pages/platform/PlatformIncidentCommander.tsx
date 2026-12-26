@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { Siren, Sparkles } from 'lucide-react'
-import PlatformPageChrome, { PlatformRefreshButton } from '../../components/platform/PlatformPageChrome'
+import PlatformPageChrome, { PlatformRefreshButton, platformStatSubtitle } from '../../components/platform/PlatformPageChrome'
 import { MacGlassPanel } from '../../components/platform/mac/PlatformMacUi'
 import { ackIncident, analyzeIncident, generatePostmortem, getActiveIncidents, getIncidentRoom, type ActiveIncident, type IncidentAnalysis } from '../../api/ai'
 import { executeOpsRunbook } from '../../api/platform'
@@ -128,6 +128,13 @@ export default function PlatformIncidentCommander() {
     <PlatformPageChrome
       eyebrow="Platform"
       title="Incidents"
+      className="apple-page--hero hub-page ai-page"
+      subtitle={(
+        <span className="flex flex-col gap-1">
+          <span className="text-[var(--text-muted)]">See what is broken, why, and what to run next.</span>
+          {!error && platformStatSubtitle([{ label: 'Open now', value: incidents.length }])}
+        </span>
+      )}
       icon={<Siren className="w-6 h-6" />}
       loading={loading}
       error={error}
@@ -189,7 +196,7 @@ export default function PlatformIncidentCommander() {
         <MacGlassPanel title="Active incidents">
           <ul className="space-y-2 text-sm">
             {incidents.map((inc) => (
-              <li key={inc.id} className="rounded-lg border border-white/10 p-3">
+              <li key={inc.id} className="ai-tile">
                 <button type="button" className="text-left w-full" onClick={() => void openRoom(inc.id)}>
                   <p className="font-medium text-[var(--text-primary)]">{inc.title}</p>
                   <p className="text-xs text-[var(--text-muted)]">{inc.severity} · {inc.status}</p>

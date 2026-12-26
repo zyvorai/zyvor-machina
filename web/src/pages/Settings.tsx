@@ -146,7 +146,7 @@ export default function SettingsPage() {
   return (
     <PageLayout
       eyebrow="System"
-      className="w-full min-w-0 max-w-full"
+      className="classic-page apple-page--hero hub-page classic-wide w-full min-w-0"
       title="Settings"
       icon={<Settings className={`w-6 h-6 ${statusToneClass('info')}`} />}
       actions={

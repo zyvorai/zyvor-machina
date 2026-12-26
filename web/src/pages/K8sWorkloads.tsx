@@ -344,6 +344,7 @@ spec:
 
   return (
     <PageLayout
+      className="classic-page apple-page--hero hub-page classic-wide"
       title="Kubernetes Workloads"
       contentClassName="flex flex-col gap-4"
       subtitle={connectionError ? undefined : summary}

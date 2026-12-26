@@ -108,15 +108,16 @@ export default function ApiDocs() {
   return (
     <PageLayout
       eyebrow="Developers"
+      className="classic-page apple-page--hero hub-page"
       title={spec?.info.title}
       subtitle={
         spec ? (
-          <>
+          <span><span>
             <span className="text-[var(--text-muted)]">Version {spec.info.version}</span>
             {spec.info.description && (
               <span className="block mt-2 max-w-4xl leading-relaxed">{spec.info.description}</span>
             )}
-          </>
+          </span></span>
         ) : undefined
       }
       error={error || null}

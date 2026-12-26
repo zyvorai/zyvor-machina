@@ -19,6 +19,8 @@ export default function PlatformInfrastructureHub() {
     <PlatformPageChrome
       eyebrow="Platform"
       title="Infrastructure"
+      className="apple-page--hero hub-page"
+      subtitle="The hosts, storage and networks behind your machines."
       icon={<LayoutGrid className="w-6 h-6 text-[var(--text-muted)]" />}
     >
       <AppleDestinationList items={DESTINATIONS} />

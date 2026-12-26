@@ -6,7 +6,7 @@ import ConfirmDialog from '../../components/ConfirmDialog'
 import { Gauge, Plus, Trash2 } from 'lucide-react'
 import OperatingSurfaceLayout from '../../components/platform/OperatingSurfaceLayout'
 import PlatformEmptyState from '../../components/platform/PlatformEmptyState'
-import PlatformPageChrome, { PlatformBackLink, PlatformRefreshButton } from '../../components/platform/PlatformPageChrome'
+import PlatformPageChrome, { PlatformBackLink, PlatformRefreshButton, platformStatSubtitle } from '../../components/platform/PlatformPageChrome'
 import { MacGlassPanel, MacListRow } from '../../components/platform/mac/PlatformMacUi'
 import { channelTargetProblem } from '../../utils/channelTarget'
 import {
@@ -144,10 +144,20 @@ export default function PlatformAlertRules() {
       error={error}
       onErrorRetry={() => void load()}
       title="Alert rules"
+      className="apple-page--hero hub-page"
+      subtitle={
+        <span className="flex flex-col gap-1">
+          <span className="text-[var(--text-muted)]">Get told when a machine, host or the fleet crosses a limit.</span>
+          {!loading && platformStatSubtitle([
+            { label: 'Alert rules', value: rows.length },
+            { label: 'Channels', value: channels.length },
+          ])}
+        </span>
+      }
       icon={<Gauge className="w-6 h-6 text-[var(--text-muted)]" />}
       actions={<PlatformRefreshButton onClick={() => void load()} />}
       loading={loading && rows.length === 0}
-      contentClassName="space-y-4 xl:space-y-0 xl:columns-2 xl:gap-4 [&>*]:break-inside-avoid xl:[&>*]:mb-4"
+      contentClassName="space-y-4"
     >
       <OperatingSurfaceLayout testId="platform-alert-rules-page">
         <MacGlassPanel

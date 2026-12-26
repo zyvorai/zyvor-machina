@@ -96,6 +96,7 @@ export default function LogsPage() {
   return (
     <PageLayout
       eyebrow="System"
+      className="classic-page apple-page--hero hub-page classic-wide"
       title="System Logs"
       actions={
         <button onClick={load} className="p-2 hover:bg-[var(--surface-hover)] rounded-lg transition" title="Refresh" aria-label="Refresh">

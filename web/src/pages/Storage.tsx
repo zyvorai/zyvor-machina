@@ -1,6 +1,7 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
+import { platformStatSubtitle } from '../components/platform/PlatformPageChrome'
 import { useEffect, useState, useCallback } from 'react'
 import { Link } from 'react-router'
 import { listPools, listVolumes, startPool, stopPool, refreshPool, deleteVolume, setPoolAutostart, createVolume, StoragePoolInfo, StorageVolumeInfo } from '../api/storage'
@@ -149,6 +150,7 @@ export default function StoragePage() {
     return (
       <PageLayout
       eyebrow="Hypervisor"
+        className="classic-page apple-page--hero hub-page"
         title={`Volumes in '${selectedPool}'`}
         actions={
           <>
@@ -282,6 +284,16 @@ export default function StoragePage() {
   return (
     <PageLayout
       eyebrow="Hypervisor"
+      className="classic-page apple-page--hero hub-page"
+      subtitle={
+        <span className="flex flex-col gap-1">
+          <span>Libvirt storage pools on this host.</span>
+          {pools.length > 0 && platformStatSubtitle([
+            { label: 'Pools', value: pools.length },
+            { label: 'Running', value: pools.filter((p) => p.state === 'running').length },
+          ])}
+        </span>
+      }
       title="Storage Pools"
       icon={<HardDrive className="w-6 h-6" />}
       actions={

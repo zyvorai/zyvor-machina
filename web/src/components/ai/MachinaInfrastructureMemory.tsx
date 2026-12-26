@@ -99,7 +99,7 @@ export default function MachinaInfrastructureMemory() {
         </p>
         <ul className="mt-3 space-y-2 text-xs max-h-56 overflow-y-auto">
           {(memory?.incidents ?? []).map((inc, i) => (
-            <li key={`${inc.at}-${i}`} className="rounded-lg border border-white/[0.06] p-2">
+            <li key={`${inc.at}-${i}`} className="ai-tile">
               <p className="font-medium text-[var(--text-primary)] flex items-center gap-1">
                 <Clock className="w-3 h-3 opacity-60" />
                 {new Date(inc.at).toLocaleString()} · {inc.kind}

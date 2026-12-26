@@ -135,6 +135,7 @@ export default function PlatformSettings({ embedded }: { embedded?: boolean }) {
       error={error}
       onErrorRetry={() => void load()}
       title={embedded ? undefined : 'Platform settings'}
+      className={embedded ? undefined : 'apple-page--hero hub-page'}
       subtitle={embedded ? undefined : 'Cluster name, OIDC, CPU compatibility, HA'}
       icon={embedded ? undefined : <Settings className="w-6 h-6 text-[var(--text-muted)]" />}
       actions={embedded ? undefined : <PlatformRefreshButton onClick={() => void load()} />}

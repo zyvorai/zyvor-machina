@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import * as autopilot from '../api/autopilot'
 import { executeAiAction } from '../api/ai'
-import PageLayout from '../components/PageLayout'
+import PageLayout from '../components/FleetCloudPage'
 import { useToastContext } from '../contexts/ToastContext'
 import { formatUserError } from '../utils/apiError'
 

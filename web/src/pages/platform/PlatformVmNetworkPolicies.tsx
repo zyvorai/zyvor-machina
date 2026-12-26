@@ -322,6 +322,8 @@ export default function PlatformVmNetworkPolicies() {
     <PlatformPageChrome
       eyebrow="Security"
       title="VM Network Policies"
+      subtitle={<span className="text-[var(--text-muted)]">Control which virtual machines can talk to each other.</span>}
+      className="apple-page--hero hub-page sec-page sec-full"
       icon={<ShieldHalf className="w-6 h-6 text-[var(--text-muted)]" />}
       loading={loading && policies.length === 0 && !error}
       error={error}
@@ -349,7 +351,7 @@ export default function PlatformVmNetworkPolicies() {
       }
       contentClassName="space-y-4"
     >
-      <div className="flex flex-wrap items-end gap-4">
+      <div className="sec-switchers flex flex-wrap items-end justify-center gap-4">
         <MacSegmentedControl
           label="Scope"
           options={[{ value: 'host', label: 'This host' }, { value: 'fleet', label: 'Fleet (controller)' }]}

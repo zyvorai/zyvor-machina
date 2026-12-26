@@ -11,6 +11,8 @@ export default function PlatformApplications() {
     <PlatformPageChrome
       eyebrow="Platform"
       title="Applications"
+      className="apple-page--hero hub-page"
+      subtitle="Applications you can launch from this platform."
       icon={<Package className="w-6 h-6 text-[var(--text-muted)]" />}
       contentClassName="space-y-4"
     >

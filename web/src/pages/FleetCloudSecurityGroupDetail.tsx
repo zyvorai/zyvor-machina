@@ -13,7 +13,7 @@ import {
   type NativeSecurityGroup,
   type NativeSecurityGroupRule,
 } from '../api/securityGroups'
-import PageLayout from '../components/PageLayout'
+import PageLayout from '../components/FleetCloudPage'
 import PageSkeleton from '../components/PageSkeleton'
 import ConfirmDialog from '../components/ConfirmDialog'
 import { useToastContext } from '../contexts/ToastContext'

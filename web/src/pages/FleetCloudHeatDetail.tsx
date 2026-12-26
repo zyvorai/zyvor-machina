@@ -7,7 +7,7 @@ import { usePlatformTabState } from '../hooks/usePlatformTabState'
 import { useNavigate, useParams } from 'react-router'
 import { Trash2 } from 'lucide-react'
 import ConfirmDialog from '../components/ConfirmDialog'
-import PageLayout from '../components/PageLayout'
+import PageLayout from '../components/FleetCloudPage'
 import PageSkeleton from '../components/PageSkeleton'
 import { deleteStack, getStack, type NativeStack } from '../api/stacks'
 import { StackDriftPanel, StackTemplateEditor } from '../components/flow/StackDrift'
@@ -92,12 +92,12 @@ function FleetCloudHeatDetailContent() {
         </>
       }
     >
-      <div className="flex flex-wrap gap-2 border-b border-[var(--apple-hairline)] pb-2">
+      <div className="adv-segment self-center">
         {tabs.map((t) => (
           <button
             key={t.id}
             type="button"
-            className={`px-3 py-1.5 rounded-lg text-sm ${tab === t.id ? 'bg-[var(--accent)]/30 text-[var(--link)]' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'}`}
+            aria-pressed={tab === t.id}
             onClick={() => setTab(t.id)}
           >
             {t.label}

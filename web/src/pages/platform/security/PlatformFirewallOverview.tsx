@@ -12,6 +12,7 @@ import { AppleDestinationList } from '../../../components/platform/apple/AppleSt
 import JsonInspector, { asRecord } from '../../../components/platform/JsonInspector'
 import PlatformFilterPills from '../../../components/platform/PlatformFilterPills'
 import PageLayout from '../../../components/PageLayout'
+import { platformStatSubtitle } from '../../../components/platform/PlatformPageChrome'
 import {
   getFirewallOverview,
   getBaremetalFirewallOverview,
@@ -35,7 +36,7 @@ import {
 } from '../../../api/zeusFirewall'
 import { useToastContext } from '../../../contexts/ToastContext'
 import { formatUserError } from '../../../utils/apiError'
-import { hubLinkClasses, statusPillClasses, statusToneClass } from '../../../utils/semanticColors'
+import { hubLinkClasses, statusToneClass } from '../../../utils/semanticColors'
 type KindFilter = 'all' | 'host' | 'bare_metal'
 
 const FIREWALL_DESTINATIONS = [
@@ -204,19 +205,15 @@ export default function PlatformFirewallOverview() {
         </Link>
       }
       title="Firewall"
+      className="apple-page--hero hub-page sec-page"
       subtitle={
-        <span className="flex flex-wrap items-center gap-2 text-sm">
-          {overview && !Array.isArray(overview) && (
-            <>
-              <span className={statusPillClasses(overview.critical_count > 0 ? 'error' : 'ok')}>
-                {overview.critical_count} critical
-              </span>
-              <span className="text-[var(--text-muted)]">
-                {targets.length} {targets.length === 1 ? 'machine' : 'machines'} · {targets.filter((t) => t.risk === 'low').length} compliant
-              </span>
-            </>
-          )}
-          {statusLine && <span className="text-[var(--text-muted)]">{statusLine}</span>}
+        <span className="flex flex-col gap-1">
+          <span className="text-[var(--text-muted)]">{statusLine ?? 'Host firewall profiles, open ports and lockdown.'}</span>
+          {overview && !Array.isArray(overview) && platformStatSubtitle([
+            { label: targets.length === 1 ? 'machine' : 'machines', value: targets.length },
+            { label: 'critical', value: overview.critical_count },
+            { label: 'compliant', value: targets.filter((t) => t.risk === 'low').length },
+          ])}
         </span>
       }
       icon={<Shield className="w-6 h-6 text-[var(--text-muted)]" />}
@@ -229,6 +226,7 @@ export default function PlatformFirewallOverview() {
     >
       {overview && targets.length > 0 && (
         <>
+          <div className="chip-filters">
           <PlatformFilterPills
             value={kindFilter}
             onChange={(id) => setKindFilter(id as KindFilter)}
@@ -238,6 +236,7 @@ export default function PlatformFirewallOverview() {
               { id: 'bare_metal', label: 'Bare metal', count: metalCount },
             ]}
           />
+          </div>
           <AppleDestinationList items={FIREWALL_DESTINATIONS} />
           {scoreTarget && (
             <MacGlassPanel title="Risk scoring & approvals" subtitle={`Score ${scoreTarget.name}, or ask for approval to change it`}>

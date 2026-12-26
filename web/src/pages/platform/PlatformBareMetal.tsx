@@ -217,6 +217,7 @@ export default function PlatformBareMetal() {
       error={error}
       onErrorRetry={() => void load()}
       title="Bare Metal"
+      className="apple-page--hero hub-page platform-wide"
       subtitle={
         <span className="flex flex-col gap-1">
           <span className="text-[var(--text-muted)]">Physical servers managed via BMC (IPMI/Redfish).</span>
@@ -233,7 +234,7 @@ export default function PlatformBareMetal() {
         <div className="flex items-center gap-2">
           <button
             onClick={() => setShowRegister((v) => !v)}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-lg bg-primary/10 text-primary hover:bg-primary/20"
+            className="flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-full bg-primary/10 text-primary hover:bg-primary/20"
           >
             <Plus className="w-4 h-4" /> Register Server
           </button>
@@ -322,13 +323,13 @@ export default function PlatformBareMetal() {
               </div>
             </div>
             <div className="flex justify-end gap-2 mt-4">
-              <button onClick={() => setShowRegister(false)} className="px-3 py-1.5 text-sm rounded-lg border border-border/50 hover:bg-accent/10">
+              <button onClick={() => setShowRegister(false)} className="px-3 py-1.5 text-sm rounded-full border border-border/50 hover:bg-accent/10">
                 Cancel
               </button>
               <button
                 onClick={() => void handleRegister()}
                 disabled={saving || !hostname.trim() || !bmcAddress.trim()}
-                className="flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+                className="flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-full bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
               >
                 {saving ? <RefreshCw className="w-3 h-3 animate-spin" /> : <Plus className="w-3 h-3" />}
                 Register
@@ -376,7 +377,7 @@ export default function PlatformBareMetal() {
               )}
               <button
                 onClick={() => setBmcDetail(null)}
-                className="px-3 py-1.5 text-sm rounded-lg border border-border/50 hover:bg-accent/10"
+                className="px-3 py-1.5 text-sm rounded-full border border-border/50 hover:bg-accent/10"
               >
                 Close
               </button>
@@ -404,7 +405,7 @@ export default function PlatformBareMetal() {
             <button
               onClick={() => void handleImport()}
               disabled={saving || !catalogPick}
-              className="px-3 py-1.5 text-sm rounded-lg bg-primary/10 text-primary hover:bg-primary/20 disabled:opacity-50"
+              className="px-3 py-1.5 text-sm rounded-full bg-primary/10 text-primary hover:bg-primary/20 disabled:opacity-50"
             >
               Import
             </button>

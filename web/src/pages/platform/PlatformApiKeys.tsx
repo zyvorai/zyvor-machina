@@ -47,6 +47,7 @@ export default function PlatformApiKeys({ embedded }: { embedded?: boolean } = {
       error={error}
       onErrorRetry={() => void load()}
       title={embedded ? undefined : 'API keys'}
+      className={embedded ? undefined : 'apple-page--hero hub-page'}
       subtitle={embedded ? undefined : (
         <span className="flex flex-col gap-1">
           <span className="text-[var(--text-muted)]">Bearer tokens for automation (machina_*)</span>

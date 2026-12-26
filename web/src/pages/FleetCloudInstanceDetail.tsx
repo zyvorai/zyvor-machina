@@ -18,7 +18,7 @@ import {
   type NativeVmDisk,
   type NativeVmNic,
 } from '../api/nativeVms'
-import PageLayout from '../components/PageLayout'
+import PageLayout from '../components/FleetCloudPage'
 import PageSkeleton from '../components/PageSkeleton'
 import ConfirmDialog from '../components/ConfirmDialog'
 import InstanceIsolation from '../components/flow/InstanceIsolation'

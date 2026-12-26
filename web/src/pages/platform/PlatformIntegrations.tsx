@@ -45,7 +45,7 @@ export default function PlatformIntegrations({ embedded }: { embedded?: boolean 
       eyebrow="Platform"
       hideHeader={embedded}
       compact={embedded}
-      className={embedded ? '' : 'max-w-4xl'}
+      className={embedded ? undefined : 'apple-page--hero hub-page'}
       prepend={embedded ? undefined : <PlatformBackLink to="/platform" label="Platform" />}
       title={embedded ? undefined : 'Apps & Integrations'}
       subtitle={

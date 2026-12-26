@@ -137,6 +137,7 @@ export default function PlatformGpuCommandCenter() {
       onErrorRetry={() => void load()}
       contentLoading={loading && !overview}
       title="GPUs"
+      className="apple-page--hero hub-page platform-wide"
       subtitle={
         <span className="flex flex-col gap-1">
           <span className="text-[var(--text-muted)]">MIG, vGPU, and CUDA placement</span>

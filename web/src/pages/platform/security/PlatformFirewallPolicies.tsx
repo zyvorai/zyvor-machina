@@ -113,6 +113,7 @@ export default function PlatformFirewallPolicies() {
         </Link>
       }
       title="Policy Studio"
+      className="apple-page--hero hub-page sec-page"
       subtitle={`${rows.length} polic${rows.length === 1 ? 'y' : 'ies'} · create, simulate, and manage Firewall policies`}
       icon={<Shield className="w-6 h-6 text-[var(--text-muted)]" />}
       actions={

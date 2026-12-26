@@ -193,6 +193,8 @@ export default function PlatformRuntimeEnforcement() {
       onErrorRetry={() => void load()}
       prepend={<Link to="/platform/zeus/security" className={`text-sm inline-flex items-center gap-1 min-h-9 ${hubLinkClasses()}`}>← Security Center</Link>}
       title="Runtime enforcement"
+      subtitle={<span className="text-[var(--text-muted)]">Rules that watch, and when leased block, processes on your hosts.</span>}
+      className="apple-page--hero hub-page sec-page"
       icon={<Shield className="w-6 h-6 text-[var(--text-muted)]" />}
       actions={
         <div className="flex items-center gap-2">

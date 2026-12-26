@@ -1,0 +1,28 @@
+/* Copyright 2026 Zyvor AI Labs · https://zyvor.dev
+   SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0 */
+
+/* Security pages: working views get more room than the 65rem reading column. */
+html .apple-page.apple-page--hero.sec-wide { max-width: 75rem; }
+html .apple-page.apple-page--hero.sec-full { max-width: 90rem; }
+
+/* Status pills under a title stay on one centred row. */
+html .sec-page .page-lede > span.sec-pills { flex-direction: row; justify-content: center; }
+
+/* Summary numbers inside a view, as large tiles. */
+.sec-page .apple-metric-band { grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: 1.25rem; border: 0; padding: 0; }
+.sec-page .apple-metric-band > div { border-radius: 1.5rem; background: var(--apple-surface); padding: 1.5rem 1.75rem; }
+.sec-page .platform-mac-panel .apple-metric-band > div { background: var(--surface-2); }
+.sec-page .apple-metric-value { font-size: clamp(1.75rem, 3vw, 2.5rem); overflow-wrap: anywhere; }
+
+/* Segmented controls and section tabs as centred pills. */
+.sec-switchers { text-align: center; }
+html .sec-page .tahoe-segment { background: var(--apple-surface); border: 0; padding: 0.25rem; gap: 0.25rem; }
+html .sec-page .tahoe-segment [role='tab'][aria-selected='true'] { background: var(--surface-2); }
+html .sec-page .sec-tabs, html .sec-bpf [role='group'] + div { border: 0; justify-content: center; }
+html .sec-page .sec-tabs [role='tablist'], html .sec-bpf [role='group'] + div [role='tablist'] { flex: 0 1 auto; margin-inline: auto; gap: 0.25rem; padding: 0.25rem; border-radius: 999px; background: var(--apple-surface); }
+html .sec-page .sec-tabs [role='tab'], html .sec-bpf [role='group'] + div [role='tab'] { min-height: 2.25rem; border-radius: 999px; }
+html .sec-page .sec-tabs [role='tab']::after, html .sec-bpf [role='group'] + div [role='tab']::after { display: none; }
+html .sec-page .sec-tabs [role='tab'][aria-selected='true'], html .sec-bpf [role='group'] + div [role='tab'][aria-selected='true'] { background: var(--surface-2); }
+.sec-bpf [role='group'] { justify-content: center; }
+
+.sec-page table td, .sec-page table th { padding-block: 0.75rem; }

@@ -303,13 +303,15 @@ export default function PlatformSoc() {
     <PlatformPageChrome
       eyebrow="Platform"
       title="Security Operations Center"
+      subtitle={<span className="text-[var(--text-muted)]">Alerts, detections, attack surface and response playbooks.</span>}
+      className="apple-page--hero hub-page sec-page sec-wide"
       icon={<Shield className="w-5 h-5" />}
       loading={loading}
       error={error}
       actions={<PlatformRefreshButton onClick={() => void load()} />}
     >
       <UnderlineTabs
-        className="mb-5"
+        className="sec-tabs"
         label="SOC sections"
         tabs={tabs.map((t) => ({ id: t.id, label: t.label }))}
         value={tab}

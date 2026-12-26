@@ -37,7 +37,7 @@ export default function CapabilitiesPage() {
   useEffect(() => { load() }, [load])
 
   if (loading) return <PageLayout
-      eyebrow="System" title="Capabilities" icon={<Cpu className="w-6 h-6" />} contentLoading />
+      eyebrow="System" title="Capabilities" className="classic-page apple-page--hero hub-page" icon={<Cpu className="w-6 h-6" />} contentLoading />
 
   const tabs = [
     { key: 'capabilities' as const, label: 'Capabilities', icon: <Cpu className="w-4 h-4" /> },
@@ -46,6 +46,7 @@ export default function CapabilitiesPage() {
 
   return (
     <PageLayout
+      className="classic-page apple-page--hero hub-page"
       title="Capabilities"
       icon={<Cpu className="w-6 h-6" />}
       actions={

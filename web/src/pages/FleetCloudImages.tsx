@@ -8,7 +8,8 @@ import { createTemplate, deleteTemplate, listTemplates, type NativeTemplate } fr
 import { useToastContext } from '../contexts/ToastContext'
 import ConfirmDialog from '../components/ConfirmDialog'
 import { RefreshCw, Plus, Trash2 } from 'lucide-react'
-import PageLayout from '../components/PageLayout'
+import PageLayout from '../components/FleetCloudPage'
+import { platformStatSubtitle } from '../components/platform/PlatformPageChrome'
 import { TahoeTableWrap, TahoeToolbar } from '../components/platform/tahoe/TahoeListKit'
 import { formatUserError } from '../utils/apiError'
 import { statusToneClass } from '../utils/semanticColors'
@@ -82,7 +83,7 @@ function FleetCloudImagesContent() {
     <PageLayout
       contentClassName="flex flex-col gap-4 [&>a]:self-start [&>button]:self-start"
       title="Images"
-      subtitle={`${images.length} image${images.length === 1 ? '' : 's'}`}
+      subtitle={platformStatSubtitle([{ label: 'Images', value: images.length }])}
       error={loadError}
       errorTitle="Failed to load images"
       technicalDetail={loadError}

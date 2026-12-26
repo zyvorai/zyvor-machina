@@ -267,6 +267,8 @@ export default function PlatformAiOs() {
       error={error}
       onErrorRetry={() => void load()}
       title="AI Assistant"
+      className="apple-page--hero hub-page ai-page"
+      subtitle={<span className="text-[var(--text-muted)]">Fleet health, knowledge search and remediation in one place.</span>}
       icon={<Cpu className="w-6 h-6 text-orange-400/80" />}
       actions={
         <>
@@ -275,7 +277,7 @@ export default function PlatformAiOs() {
       }
       contentClassName="space-y-4"
     >
-      {zeusSummary && <p className="text-sm text-orange-700/90">{zeusSummary}</p>}
+      {zeusSummary && <p className="text-center text-sm text-[var(--text-muted)]">{zeusSummary}</p>}
       {hubSummary && (
         <MacGlassPanel title="Remediation hub" subtitle="SRE · compliance · fleet power — unified review queue">
           <p className="text-sm text-[var(--text-secondary)]">{hubSummary}</p>
@@ -317,7 +319,7 @@ export default function PlatformAiOs() {
               {(linuxHealth.hosts ?? []).length > 0 && (
                 <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 text-xs mt-3">
                   {(linuxHealth.hosts ?? []).slice(0, 6).map((h) => (
-                    <Link key={h.host_id} to={`/platform/hosts/${h.host_id}?tab=linux`} className="rounded-lg border border-white/[0.06] p-2 hover:bg-[var(--apple-surface)]">
+                    <Link key={h.host_id} to={`/platform/hosts/${h.host_id}?tab=linux`} className="ai-tile hover:bg-[var(--surface-hover)]">
                       <p className="font-medium text-[var(--text-primary)]">{h.hostname}</p>
                       <p className="text-[var(--text-muted)]">IO {h.io_pressure_pct.toFixed(0)}% · {h.status}</p>
                     </Link>
@@ -342,7 +344,7 @@ export default function PlatformAiOs() {
           <MacGlassPanel title="Fleet heat map" subtitle="Hot, cold, and power-waste hosts">
             <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 text-xs">
               {(heatmap.hosts ?? []).map((h) => (
-                <div key={h.host_id} className="rounded-lg border border-white/[0.06] p-2">
+                <div key={h.host_id} className="ai-tile">
                   <p className="font-medium text-[var(--text-primary)]">{h.hostname}</p>
                   <p className="text-[var(--text-muted)]">CPU {h.cpu_percent.toFixed(0)}% · Mem {h.memory_percent.toFixed(0)}% · {h.classification}</p>
                 </div>

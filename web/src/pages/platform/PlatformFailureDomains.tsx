@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Layers } from 'lucide-react'
 import OperatingSurfaceLayout from '../../components/platform/OperatingSurfaceLayout'
 import PlatformEmptyState from '../../components/platform/PlatformEmptyState'
-import PlatformPageChrome, { PlatformBackLink } from '../../components/platform/PlatformPageChrome'
+import PlatformPageChrome, { PlatformBackLink, platformStatSubtitle } from '../../components/platform/PlatformPageChrome'
 import { MacGlassPanel, MacListRow } from '../../components/platform/mac/PlatformMacUi'
 import {
   getFailureDomains,
@@ -45,6 +45,16 @@ export default function PlatformFailureDomains() {
       error={error}
       onErrorRetry={() => void load()}
       title="Failure domains"
+      className="apple-page--hero hub-page"
+      subtitle={
+        <span className="flex flex-col gap-1">
+          <span className="text-[var(--text-muted)]">Whether your virtual machines would survive losing a rack.</span>
+          {report && platformStatSubtitle([
+            { label: 'Failure domains', value: report.domains.length },
+            { label: 'Hosts without a rack', value: report.unassigned_hosts },
+          ])}
+        </span>
+      }
       icon={<Layers className="w-6 h-6 text-[var(--text-muted)]" />}
       loading={loading && report === null}
     >

@@ -17,7 +17,7 @@ import {
   type NativeVolumeSnapshot,
 } from '../api/nativeVolumes'
 import ConfirmDialog from '../components/ConfirmDialog'
-import PageLayout from '../components/PageLayout'
+import PageLayout from '../components/FleetCloudPage'
 import VolumeSettings from '../components/platform/VolumeSettings'
 import TagEditor from '../components/platform/TagEditor'
 import PageSkeleton from '../components/PageSkeleton'

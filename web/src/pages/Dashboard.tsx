@@ -178,7 +178,7 @@ export default function Dashboard() {
   return (
     <PageLayout
       hideHeader
-      className="min-w-0 !space-y-0"
+      className="classic-page classic-home min-w-0 !space-y-0"
       error={loadError}
       errorTitle="Could not load VMs"
       errorHints={loadError ? libvirtErrorHints(loadError) : undefined}

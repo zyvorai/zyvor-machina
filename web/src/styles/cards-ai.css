@@ -1,0 +1,11 @@
+/* Copyright 2026 Zyvor AI Labs · https://zyvor.dev
+   SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0 */
+
+/* AI pages: soft inner tiles, wrapping tabs, roomier approval cards. */
+.ai-tile { border-radius: 1rem; background: var(--surface-2); padding: 0.875rem 1.125rem; }
+.ai-page .ai-tile:is(a):hover { background: var(--surface-hover); }
+html .hub-page.ai-page #platform-detail-tabs > div { flex-wrap: wrap; justify-content: center; max-width: 100%; border-radius: 1.5rem; }
+.ai-page .apple-metric-band { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); border: 0; background: none; padding: 0; }
+.ai-page .apple-metric-band > div { border: 0; border-radius: 1.25rem; background: var(--surface-2); padding: 1rem 1.25rem; text-align: left; }
+.ai-page .apple-page-body > section.rounded-2xl { padding: 1.5rem 1.75rem; }
+.ai-page .platform-mac-panel .rounded-xl { border-radius: 1.25rem; }

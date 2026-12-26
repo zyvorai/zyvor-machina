@@ -255,6 +255,8 @@ export default function PlatformVirtInstallCreate() {
       error={error}
       onErrorRetry={() => void load()}
       title="Advanced VM install"
+      className="apple-page--hero hub-page"
+      subtitle="Create a machine with full control over the install."
     >
       <PlatformStepWizard
         open

@@ -96,6 +96,7 @@ export default function PlatformEnterprise({ embedded }: { embedded?: boolean } 
       error={error}
       onErrorRetry={() => void load()}
       title={embedded ? undefined : 'Enterprise Security'}
+      className={embedded ? undefined : 'apple-page--hero hub-page'}
       subtitle={embedded ? undefined : 'Secrets inventory and link-out — API keys, air-gap bundles (no live secret export).'}
       icon={embedded ? undefined : <Lock className="w-6 h-6 text-[var(--text-muted)]" />}
       actions={embedded ? undefined : <PlatformRefreshButton onClick={() => void load()} />}

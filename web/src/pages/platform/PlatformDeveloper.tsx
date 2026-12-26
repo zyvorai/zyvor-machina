@@ -57,6 +57,7 @@ export default function PlatformDeveloper() {
       error={error}
       onErrorRetry={() => void load()}
       title="Developer"
+      className="apple-page--hero hub-page"
       subtitle={
         overview
           ? platformStatSubtitle([

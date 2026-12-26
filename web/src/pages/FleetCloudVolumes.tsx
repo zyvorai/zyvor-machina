@@ -22,7 +22,8 @@ import { listVms, type NativeVm } from '../api/nativeVms'
 import ConfirmDialog from '../components/ConfirmDialog'
 import { useExpandable } from '../hooks/useExpandable'
 import { ExpandableToggle } from '../components/ui/ExpandableToggle'
-import PageLayout from '../components/PageLayout'
+import PageLayout from '../components/FleetCloudPage'
+import { platformStatSubtitle } from '../components/platform/PlatformPageChrome'
 import PageSkeleton from '../components/PageSkeleton'
 import { TahoeTableWrap, TahoeToolbar } from '../components/platform/tahoe/TahoeListKit'
 import { useToastContext } from '../contexts/ToastContext'
@@ -119,7 +120,11 @@ function FleetCloudVolumesContent() {
     <PageLayout
       contentClassName="flex flex-col gap-4 [&>a]:self-start [&>button]:self-start"
       title="Volumes"
-      subtitle={`${volumes.length} volume${volumes.length === 1 ? '' : 's'} · ${volumes.filter((v) => v.attached_vm_id).length} attached · ${volumes.reduce((a, v) => a + (v.size_gib || 0), 0)} GiB`}
+      subtitle={platformStatSubtitle([
+        { label: 'Volumes', value: volumes.length },
+        { label: 'Attached', value: volumes.filter((v) => v.attached_vm_id).length },
+        { label: 'Capacity', value: `${volumes.reduce((a, v) => a + (v.size_gib || 0), 0)} GiB` },
+      ])}
       actions={
         <>
           <button type="button" onClick={() => void load()} className="btn-secondary text-sm inline-flex items-center gap-1">

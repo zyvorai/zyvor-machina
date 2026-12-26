@@ -213,7 +213,7 @@ export default function SystemCheckPage() {
   return (
     <PageLayout
       eyebrow="System"
-      className="max-w-4xl"
+      className="classic-page apple-page--hero hub-page"
       title="System Check"
       icon={<Stethoscope className="w-7 h-7 text-[var(--link)]" />}
       subtitle={

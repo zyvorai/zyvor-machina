@@ -191,8 +191,13 @@ export default function ContainersPage() {
   return (
     <PageLayout
       eyebrow="Vessel"
+      className="classic-page apple-page--hero hub-page classic-wide"
       title="Containers"
-      subtitle={platformStatSubtitle([{ label: 'Containers', value: items.length }, { label: 'Running', value: runningCount }, { label: 'Stopped', value: items.length - runningCount }])}
+      subtitle={
+        <span className="flex flex-col gap-1">
+          {platformStatSubtitle([{ label: 'Containers', value: items.length }, { label: 'Running', value: runningCount }, { label: 'Stopped', value: items.length - runningCount }])}
+        </span>
+      }
       icon={<Box className="w-5 h-5" />}
       loading={loading && items.length === 0 && !error}
       error={error}

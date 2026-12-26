@@ -93,6 +93,7 @@ export default function PlatformPolicy({ embedded }: { embedded?: boolean } = {}
       error={error}
       onErrorRetry={() => void load()}
       title={embedded ? undefined : 'Policy & Quotas'}
+      className={embedded ? undefined : 'apple-page--hero hub-page'}
       subtitle={embedded ? undefined : 'Controller policy rules and per-project resource limits.'}
       icon={embedded ? undefined : <Shield className="w-6 h-6 text-[var(--text-muted)]" />}
       actions={embedded ? undefined : <PlatformRefreshButton onClick={() => void load()} />}

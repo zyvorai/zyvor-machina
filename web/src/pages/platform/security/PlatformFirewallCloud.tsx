@@ -48,6 +48,7 @@ export default function PlatformFirewallCloud() {
         </Link>
       }
       title="Cloud Security Groups"
+      className="apple-page--hero hub-page sec-page"
       subtitle={
         <span className="flex flex-col gap-1">
           <span className="text-[var(--text-muted)]">{summary || 'Cloud probe off — host firewall inventory only'}</span>

@@ -1,0 +1,5 @@
+/* Copyright 2026 Zyvor AI Labs · https://zyvor.dev
+   SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0 */
+
+/* Platform pages with big tables or maps get the wider working column. */
+html .apple-page.apple-page--hero.platform-wide { max-width: 75rem; }

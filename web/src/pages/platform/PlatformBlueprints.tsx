@@ -119,6 +119,7 @@ export default function PlatformBlueprints() {
       error={error}
       onErrorRetry={() => void load()}
       title="Blueprints"
+      className="apple-page--hero hub-page"
       subtitle={
         fleet
           ? platformStatSubtitle([

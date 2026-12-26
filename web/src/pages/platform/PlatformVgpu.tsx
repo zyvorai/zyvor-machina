@@ -80,6 +80,8 @@ export default function PlatformVgpu() {
       error={error}
       onErrorRetry={() => void loadHosts()}
       title="vGPU partitions"
+      className="apple-page--hero hub-page"
+      subtitle="Split a supported GPU into virtual GPUs and attach them to machines."
       icon={<Cpu className="w-6 h-6 text-[var(--text-muted)]" />}
       loading={loading && hosts.length === 0}
     >
