@@ -407,17 +407,27 @@ impl SeedScratch {
             .recursive(true)
             .mode(0o700)
             .create(&root)
-            .map_err(|e| LibvirtError::Operation(format!("Failed to create cloud-init temp dir: {e}")))?;
+            .map_err(|e| {
+                LibvirtError::Operation(format!("Failed to create cloud-init temp dir: {e}"))
+            })?;
         let safe: String = hostname
             .chars()
-            .map(|c| if c.is_ascii_alphanumeric() || c == '-' || c == '_' { c } else { '-' })
+            .map(|c| {
+                if c.is_ascii_alphanumeric() || c == '-' || c == '_' {
+                    c
+                } else {
+                    '-'
+                }
+            })
             .take(64)
             .collect();
         let dir = root.join(format!("{safe}-{}", uuid::Uuid::new_v4().simple()));
         std::fs::DirBuilder::new()
             .mode(0o700)
             .create(&dir)
-            .map_err(|e| LibvirtError::Operation(format!("Failed to create cloud-init scratch dir: {e}")))?;
+            .map_err(|e| {
+                LibvirtError::Operation(format!("Failed to create cloud-init scratch dir: {e}"))
+            })?;
         Ok(Self(dir))
     }
 }
@@ -500,8 +510,9 @@ pub fn generate_cloud_init_iso_with(
         Some(custom) => {
             std::fs::write(tmp_dir.join("user-data"), custom)
                 .map_err(|e| LibvirtError::Operation(format!("Failed to write user-data: {e}")))?;
-            std::fs::write(tmp_dir.join("vendor-data"), &user_data)
-                .map_err(|e| LibvirtError::Operation(format!("Failed to write vendor-data: {e}")))?;
+            std::fs::write(tmp_dir.join("vendor-data"), &user_data).map_err(|e| {
+                LibvirtError::Operation(format!("Failed to write vendor-data: {e}"))
+            })?;
         }
         None => {
             std::fs::write(tmp_dir.join("user-data"), &user_data)
@@ -753,18 +764,70 @@ pub fn get_vm_tags(vm_name: &str) -> Vec<String> {
     map.get(vm_name).cloned().unwrap_or_default()
 }
 
+/// Move (`Some`) or drop (`None`) the entry kept for `old`. A leftover entry under the new
+/// name belonged to another VM, so it goes either way. Returns whether anything changed.
+fn move_entry<V>(map: &mut HashMap<String, V>, old: &str, new: Option<&str>) -> bool {
+    if new == Some(old) {
+        return false;
+    }
+    let entry = map.remove(old);
+    let mut changed = entry.is_some();
+    if let Some(new) = new {
+        changed |= map.remove(new).is_some();
+        if let Some(entry) = entry {
+            map.insert(new.to_string(), entry);
+        }
+    }
+    changed
+}
+
+/// Tags and labels are stored by VM name: call with the new name after a rename, or `None`
+/// after a delete, so the next VM with that name does not pick them up (labels select
+/// network policies). Failures are logged: the VM change itself has already happened.
+pub fn move_vm_metadata(old: &str, new: Option<&str>) {
+    let result = with_json_lock(|| {
+        let mut tags = load_tags();
+        if move_entry(&mut tags, old, new) {
+            save_tags(&tags)?;
+        }
+        let mut labels = load_label_file();
+        if move_entry(&mut labels, old, new) {
+            save_label_file(&labels)?;
+        }
+        Ok(())
+    });
+    if let Err(e) = result {
+        tracing::warn!("could not update tags and labels of VM '{old}': {e}");
+    }
+}
+
 // ── VM Labels (key/value, selected by VM network policies) ────────
 
 const LABELS_FILE: &str = "/var/lib/machina/vm-labels.json";
 
 pub type LabelMap = HashMap<String, std::collections::BTreeMap<String, String>>;
 
-/// Labels per VM. VMs without labels fall back to their `key=value` tags.
-pub fn load_labels() -> LabelMap {
-    let mut map: LabelMap = std::fs::read_to_string(LABELS_FILE)
+fn load_label_file() -> LabelMap {
+    std::fs::read_to_string(LABELS_FILE)
         .ok()
         .and_then(|d| serde_json::from_str(&d).ok())
-        .unwrap_or_default();
+        .unwrap_or_default()
+}
+
+fn save_label_file(map: &LabelMap) -> Result<(), LibvirtError> {
+    let dir = Path::new(LABELS_FILE)
+        .parent()
+        .unwrap_or(Path::new("/var/lib/machina"));
+    let _ = std::fs::create_dir_all(dir);
+    let data = serde_json::to_string_pretty(map)
+        .map_err(|e| LibvirtError::Operation(format!("Failed to serialize labels: {e}")))?;
+    std::fs::write(LABELS_FILE, data)
+        .map_err(|e| LibvirtError::Operation(format!("Failed to write labels file: {e}")))
+}
+
+/// Labels per VM. VMs without labels fall back to their `key=value` tags.
+pub fn load_labels() -> LabelMap {
+    let mut map = load_label_file();
     for (vm, tags) in load_tags() {
         map.entry(vm).or_insert_with(|| tags_as_labels(&tags));
     }
@@ -827,23 +890,13 @@ pub fn set_vm_labels(
 ) -> Result<(), LibvirtError> {
     validate_labels(&labels)?;
     with_json_lock(|| {
-        let mut map: LabelMap = std::fs::read_to_string(LABELS_FILE)
-            .ok()
-            .and_then(|d| serde_json::from_str(&d).ok())
-            .unwrap_or_default();
+        let mut map = load_label_file();
         if labels.is_empty() {
             map.remove(vm_name);
         } else {
             map.insert(vm_name.to_string(), labels);
         }
-        let dir = Path::new(LABELS_FILE)
-            .parent()
-            .unwrap_or(Path::new("/var/lib/machina"));
-        let _ = std::fs::create_dir_all(dir);
-        let data = serde_json::to_string_pretty(&map)
-            .map_err(|e| LibvirtError::Operation(format!("Failed to serialize labels: {e}")))?;
-        std::fs::write(LABELS_FILE, data)
-            .map_err(|e| LibvirtError::Operation(format!("Failed to write labels file: {e}")))
+        save_label_file(&map)
     })
 }
 
@@ -2735,7 +2788,10 @@ mod seed_scratch_tests {
     use super::*;
 
     fn test_root() -> PathBuf {
-        std::env::temp_dir().join(format!("machina-seed-test-{}", uuid::Uuid::new_v4().simple()))
+        std::env::temp_dir().join(format!(
+            "machina-seed-test-{}",
+            uuid::Uuid::new_v4().simple()
+        ))
     }
 
     #[test]
@@ -2743,12 +2799,18 @@ mod seed_scratch_tests {
         let root = test_root();
         let a = SeedScratch::create_in(&root, "web-1").unwrap();
         let b = SeedScratch::create_in(&root, "web-1").unwrap();
-        assert_ne!(a.0, b.0, "two seeds for the same name must not share a directory");
+        assert_ne!(
+            a.0, b.0,
+            "two seeds for the same name must not share a directory"
+        );
         assert!(a.0.is_dir() && b.0.is_dir());
         let (pa, pb) = (a.0.clone(), b.0.clone());
         std::fs::write(pa.join("user-data"), "secret").unwrap();
         drop(a);
-        assert!(!pa.exists(), "the scratch directory (and its secret) must be removed");
+        assert!(
+            !pa.exists(),
+            "the scratch directory (and its secret) must be removed"
+        );
         assert!(pb.is_dir(), "dropping one must not touch the other");
         drop(b);
         assert!(!pb.exists());
@@ -2767,11 +2829,31 @@ mod seed_scratch_tests {
         // Empty credentials, built at runtime: these tests never carry a password or key literal.
         let (no_password, no_key) = (String::new(), String::new());
         for bad in ["", "   \n", "a\0b"] {
-            let err = generate_cloud_init_iso_with("", "/tmp", "vm", "u", &no_password, &no_key, Some(bad), None).unwrap_err();
+            let err = generate_cloud_init_iso_with(
+                "",
+                "/tmp",
+                "vm",
+                "u",
+                &no_password,
+                &no_key,
+                Some(bad),
+                None,
+            )
+            .unwrap_err();
             assert!(err.to_string().contains("user_data"), "{err}");
         }
         let big = "x".repeat(16 * 1024 + 1);
-        assert!(generate_cloud_init_iso_with("", "/tmp", "vm", "u", &no_password, &no_key, Some(&big), None).is_err());
+        assert!(generate_cloud_init_iso_with(
+            "",
+            "/tmp",
+            "vm",
+            "u",
+            &no_password,
+            &no_key,
+            Some(&big),
+            None
+        )
+        .is_err());
     }
 }
 
@@ -2787,5 +2869,36 @@ mod import_format_tests {
         for same in ["vmdk", "vdi", "raw"] {
             assert_eq!(qemu_input_format(same), same);
         }
+    }
+}
+
+#[cfg(test)]
+mod metadata_tests {
+    use super::*;
+
+    fn map(items: &[(&str, &str)]) -> HashMap<String, String> {
+        items
+            .iter()
+            .map(|(k, v)| (k.to_string(), v.to_string()))
+            .collect()
+    }
+
+    #[test]
+    fn a_rename_takes_the_entry_and_drops_a_leftover_under_the_new_name() {
+        let mut m = map(&[("web", "a"), ("shop", "stale"), ("db", "b")]);
+        assert!(move_entry(&mut m, "web", Some("shop")));
+        assert_eq!(m, map(&[("shop", "a"), ("db", "b")]));
+        // Nothing to carry over still clears the leftover.
+        assert!(move_entry(&mut m, "gone", Some("shop")));
+        assert_eq!(m, map(&[("db", "b")]));
+    }
+
+    #[test]
+    fn a_delete_drops_only_that_vm() {
+        let mut m = map(&[("web", "a"), ("db", "b")]);
+        assert!(move_entry(&mut m, "web", None));
+        assert!(!move_entry(&mut m, "web", None));
+        assert!(!move_entry(&mut m, "db", Some("db")));
+        assert_eq!(m, map(&[("db", "b")]));
     }
 }

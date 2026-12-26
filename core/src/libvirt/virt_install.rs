@@ -513,7 +513,7 @@ pub fn install_defined_vm(
     req: &CreateVmRequest,
     log: Option<&VmCreateLogSink>,
 ) -> Result<(), LibvirtError> {
-    use super::domain::{delete_vm_with_options, lookup_domain, UndefineOptions};
+    use super::domain::{lookup_domain, remove_domain, UndefineOptions};
 
     let name = &req.name;
     let domain = lookup_domain(conn, name)?;
@@ -552,7 +552,7 @@ pub fn install_defined_vm(
     }
 
     let keep_nvram = install_req.firmware.eq_ignore_ascii_case("uefi");
-    delete_vm_with_options(
+    remove_domain(
         conn,
         name,
         &UndefineOptions {
