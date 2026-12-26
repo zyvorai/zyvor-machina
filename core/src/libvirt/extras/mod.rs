@@ -794,7 +794,7 @@ pub fn move_vm_metadata(old: &str, new: Option<&str>) {
         if move_entry(&mut labels, old, new) {
             save_label_file(&labels)?;
         }
-        Ok(())
+        Ok::<(), LibvirtError>(())
     });
     if let Err(e) = result {
         tracing::warn!("could not update tags and labels of VM '{old}': {e}");
