@@ -9,7 +9,7 @@ import {
   type NativeVolumeSnapshotWithVolume,
 } from '../api/nativeVolumes'
 import ConfirmDialog from '../components/ConfirmDialog'
-import PageLayout from '../components/PageLayout'
+import PageLayout from '../components/FleetCloudPage'
 import { TahoeTableWrap, TahoeToolbar } from '../components/platform/tahoe/TahoeListKit'
 import { useToastContext } from '../contexts/ToastContext'
 import { formatUserError } from '../utils/apiError'

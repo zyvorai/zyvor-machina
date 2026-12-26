@@ -71,6 +71,7 @@ export default function PlatformWebhooks({ embedded }: { embedded?: boolean } = 
       error={error}
       onErrorRetry={() => void load()}
       title={embedded ? undefined : 'Webhooks'}
+      className={embedded ? undefined : 'apple-page--hero hub-page'}
       subtitle={embedded ? undefined : (
         <span className="flex flex-col gap-1">
           <span className="text-[var(--text-muted)]">Event notifications for VM lifecycle and HA events</span>
@@ -129,7 +130,7 @@ export default function PlatformWebhooks({ embedded }: { embedded?: boolean } = 
           <PlatformRefreshButton onClick={() => void load()} />
         </>
       )}
-      contentClassName="space-y-4 xl:space-y-0 xl:columns-2 xl:gap-4 [&>*]:break-inside-avoid xl:[&>*]:mb-4"
+      contentClassName="space-y-4"
     >
       <OperatingSurfaceLayout testId="platform-webhooks-page">
         {testWebhooks.length > 0 && (

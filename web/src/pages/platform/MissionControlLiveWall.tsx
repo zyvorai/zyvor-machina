@@ -37,7 +37,7 @@ export default function MissionControlLiveWall() {
   }, [load])
 
   return (
-    <PageLayout title="Live Preview Wall" subtitle={`Running VMs with live VNC thumbnails (max ${MAX_LIVE} concurrent).`} compact>
+    <PageLayout title="Live Preview Wall" subtitle={`Running VMs with live VNC thumbnails (max ${MAX_LIVE} concurrent).`} compact className="apple-page--hero hub-page platform-wide">
       <div className="space-y-4" data-testid="mission-control-live-wall">
         <div className="flex items-center justify-end gap-2">
           <button type="button" className="btn-secondary text-sm inline-flex items-center gap-1" onClick={() => void load()}>

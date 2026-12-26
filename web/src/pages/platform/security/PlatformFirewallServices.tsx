@@ -86,10 +86,10 @@ export default function PlatformFirewallServices() {
       emptyTitle={services.length === 0 ? 'No allowed services yet' : 'No services match this filter'}
       emptySubtitle={services.length === 0 ? 'Firewall profiles will populate when host agents sync rules.' : 'Clear the search filter to see all services.'}
     >
-      <div className="flex flex-wrap gap-2 mb-4">
-        <div className="relative max-w-xs flex-1">
+      <div className="flex flex-wrap justify-center gap-2 mb-4">
+        <div className="relative w-full max-w-sm">
           <input
-            className={`input text-sm w-full ${filter ? 'pr-8' : 'pr-4'}`}
+            className={`input text-sm w-full !rounded-full ${filter ? 'pr-8' : 'pr-4'}`}
             aria-label="Filter firewall services"
             placeholder="Filter by name, port, or host…"
             value={filter}

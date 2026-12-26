@@ -10,7 +10,7 @@ import PageSkeleton from './PageSkeleton'
 export default function FleetCloudLayout() {
   return (
     <>
-      <div className="w-full max-w-[68rem] mx-auto">
+      <div className="fc-nav w-full max-w-[68rem] mx-auto">
         <FleetCloudSubNav />
       </div>
       <Suspense fallback={<PageSkeleton />}>

@@ -1,6 +1,7 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
+import { platformStatSubtitle } from '../components/platform/PlatformPageChrome'
 import { useEffect, useState, useCallback } from 'react'
 import { listNwfilters, deleteNwfilter, defineNwfilter, getNwfilterXml, NwfilterInfo } from '../api/advanced'
 import { useToastContext } from '../contexts/ToastContext'
@@ -73,9 +74,15 @@ export default function NWFiltersPage() {
   return (
     <PageLayout
       eyebrow="Hypervisor"
+      className="classic-page apple-page--hero hub-page"
       title="Network Filters"
       icon={<Shield className="w-6 h-6" />}
-      subtitle={`${filters.length} libvirt nwfilters`}
+      subtitle={
+        <span className="flex flex-col gap-1">
+          <span>Libvirt network filters on this host.</span>
+          {filters.length > 0 && platformStatSubtitle([ { label: 'Filters', value: filters.length } ])}
+        </span>
+      }
       error={loadError}
       errorTitle="Failed to load network filters"
       onErrorRetry={load}

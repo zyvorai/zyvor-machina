@@ -195,6 +195,8 @@ export default function PlatformMaintenance() {
       error={error}
       onErrorRetry={() => void load()}
       title="Maintenance"
+      className="apple-page--hero hub-page platform-wide"
+      subtitle="Patch hosts, upgrade agents and schedule maintenance windows."
       icon={<Download className="w-6 h-6 text-[var(--text-muted)]" />}
       actions={<PlatformRefreshButton onClick={() => void load()} />}
       contentClassName="space-y-4"

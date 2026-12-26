@@ -273,6 +273,7 @@ export default function DiskImagesPage() {
   return (
     <PageLayout
       eyebrow="Hypervisor"
+      className="classic-page apple-page--hero hub-page classic-wide"
       title="Disk Images"
       subtitle={
         loading

@@ -19,6 +19,8 @@ export default function PlatformAdministrationHub() {
     <PlatformPageChrome
       eyebrow="Platform"
       title="Administration"
+      className="apple-page--hero hub-page"
+      subtitle="Settings, people, access and new hosts."
       icon={<LayoutGrid className="w-6 h-6 text-[var(--text-muted)]" />}
     >
       <AppleDestinationList items={DESTINATIONS} />

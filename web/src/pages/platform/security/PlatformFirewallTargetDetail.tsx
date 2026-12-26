@@ -172,8 +172,9 @@ export default function PlatformFirewallTargetDetail() {
         </Link>
       }
       title={detail?.target.name ?? 'Machine firewall'}
+      className="apple-page--hero hub-page sec-page"
       subtitle={detail && inv ? (
-        <span className="flex flex-wrap items-center gap-2 text-sm">
+        <span className="sec-pills flex flex-wrap items-center gap-2 text-sm">
           <span className={statusPillClasses(scoreTone)}>Score {score}/100</span>
           <span className={statusPillClasses(inv.posture.enabled ? 'ok' : 'warn')}>{inv.posture.enabled ? 'Enabled' : 'Disabled'}</span>
           <span className="text-[var(--text-muted)]">{isMetal ? 'Bare metal BMC/PXE' : detail.target.backend}</span>

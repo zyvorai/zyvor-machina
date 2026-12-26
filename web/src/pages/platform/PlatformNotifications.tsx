@@ -67,6 +67,8 @@ export default function PlatformNotifications() {
       error={error}
       onErrorRetry={() => void load()}
       title="Alerts"
+      className="apple-page--hero hub-page"
+      subtitle="What needs your attention across the platform."
       icon={<Bell className="w-6 h-6 text-[var(--text-muted)]" />}
       actions={
         <>

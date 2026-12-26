@@ -102,7 +102,7 @@ export default function ImportVMPage() {
   return (
     <PageLayout
       eyebrow="Hypervisor"
-      className="max-w-3xl mx-auto"
+      className="classic-page apple-page--hero hub-page"
       title="Import guest VM"
       icon={<Upload className="w-6 h-6 text-[var(--accent)]" />}
       actions={

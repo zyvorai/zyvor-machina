@@ -69,14 +69,14 @@ export default function PlatformRecommendations() {
       title="Recommendations"
       icon={<Lightbulb className="w-6 h-6 text-[var(--text-muted)]" />}
       actions={<PlatformRefreshButton onClick={() => void load()} />}
-      className="w-full max-w-none"
+      className="apple-page--hero hub-page"
       contentClassName="space-y-4"
     >
       <OperatingSurfaceLayout testId="platform-recommendations-page">
       <RemediateChips />
       <ul className="space-y-4">
         {rows.map((r) => (
-          <li key={r.id} className="card p-5 space-y-2">
+          <li key={r.id} className="card !rounded-3xl p-7 space-y-2">
             <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">{r.impact}</span>
             <h3 className="font-semibold text-lg">{r.title}</h3>
             <p className="text-sm text-[var(--text-muted)]"><strong className="text-[var(--text-secondary)]">Why?</strong> {r.why}</p>

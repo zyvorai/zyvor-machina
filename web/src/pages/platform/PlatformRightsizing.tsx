@@ -3,7 +3,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { DollarSign } from 'lucide-react'
-import PlatformPageChrome, { PlatformRefreshButton } from '../../components/platform/PlatformPageChrome'
+import PlatformPageChrome, { PlatformRefreshButton, platformStatSubtitle } from '../../components/platform/PlatformPageChrome'
 import { MacGlassPanel } from '../../components/platform/mac/PlatformMacUi'
 import { createAiAction, getRightsizingReport, type RightsizingRecommendation } from '../../api/ai'
 import { useToastContext } from '../../contexts/ToastContext'
@@ -94,6 +94,17 @@ export default function PlatformRightsizing() {
     <PlatformPageChrome
       eyebrow="Platform"
       title="VM Rightsizing"
+      className="apple-page--hero hub-page ai-page"
+      subtitle={(
+        <span className="flex flex-col gap-1">
+          <span className="text-[var(--text-muted)]">Find idle and oversized machines, then queue the changes for approval.</span>
+          {!error && platformStatSubtitle([
+            { label: 'Oversized', value: oversized },
+            { label: 'Idle', value: idle },
+            { label: 'Est. savings a month', value: `$${savings.toFixed(0)}` },
+          ])}
+        </span>
+      )}
       icon={<DollarSign className="w-6 h-6" />}
       loading={loading}
       error={error}
@@ -123,7 +134,7 @@ export default function PlatformRightsizing() {
             const k = recKey(r)
             const checked = selected.has(k)
             return (
-              <li key={k} className="border-b border-white/5 pb-2">
+              <li key={k} className="border-b border-[var(--apple-hairline)] pb-3 last:border-b-0">
                 <label className="flex items-start gap-2 cursor-pointer">
                   <input type="checkbox" className="mt-1" checked={checked} onChange={() => toggle(r)} />
                   <span className="flex-1">

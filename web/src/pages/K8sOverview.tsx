@@ -604,7 +604,7 @@ export default function K8sOverviewPage() {
     <PageLayout
       title="Kubernetes Cluster"
       subtitle={clusterLede}
-      className="min-w-0"
+      className="classic-page apple-page--hero hub-page classic-wide min-w-0"
       contentClassName="flex flex-col gap-4"
       actions={
         <>

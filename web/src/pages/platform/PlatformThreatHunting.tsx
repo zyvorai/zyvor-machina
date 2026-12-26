@@ -168,6 +168,8 @@ export default function PlatformThreatHunting() {
       onErrorRetry={() => void load()}
       prepend={<Link to="/platform/zeus/security" className={`text-sm inline-flex items-center gap-1 min-h-9 ${hubLinkClasses()}`}>← Security Center</Link>}
       title="Threat hunting"
+      subtitle={<span className="text-[var(--text-muted)]">Search events, run saved hunts and reconstruct attacks.</span>}
+      className="apple-page--hero hub-page sec-page"
       icon={<Search className="w-6 h-6 text-[var(--text-muted)]" />}
       actions={<PlatformRefreshButton onClick={() => void load()} />}
       contentLoading={loading && timeline.length === 0 && huntQueries.length === 0}

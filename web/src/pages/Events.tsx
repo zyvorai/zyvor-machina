@@ -231,7 +231,7 @@ export default function EventsPage() {
   return (
     <PageLayout
       eyebrow="Hypervisor"
-      className="min-w-0"
+      className="classic-page apple-page--hero hub-page classic-wide min-w-0"
       loading={loading}
       title="Live Metrics"
       icon={<Activity className={`w-6 h-6 ${statusToneClass('info')}`} />}

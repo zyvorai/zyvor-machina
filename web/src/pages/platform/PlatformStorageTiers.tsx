@@ -38,6 +38,7 @@ export default function PlatformStorageTiers() {
       error={error}
       onErrorRetry={() => void load()}
       title="Storage Tiers"
+      className="apple-page--hero hub-page"
       subtitle={
         <span className="flex flex-col gap-1">
           <span className="text-[var(--text-muted)]">{data?.summary ?? 'Storage tier classification and capacity overview.'}</span>

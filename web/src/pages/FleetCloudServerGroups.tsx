@@ -7,7 +7,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { listVms, type NativeVm } from '../api/nativeVms'
 import { addVmToServerGroup, deleteServerGroup, listServerGroups, type DerivedServerGroup } from '../api/nativeServerGroups'
-import PageLayout from '../components/PageLayout'
+import PageLayout from '../components/FleetCloudPage'
+import { platformStatSubtitle } from '../components/platform/PlatformPageChrome'
 import ConfirmDialog from '../components/ConfirmDialog'
 import { TahoeTableWrap, TahoeToolbar } from '../components/platform/tahoe/TahoeListKit'
 import { useToastContext } from '../contexts/ToastContext'
@@ -63,7 +64,12 @@ function FleetCloudServerGroupsContent() {
     <PageLayout
       contentClassName="flex flex-col gap-4 [&>a]:self-start [&>button]:self-start"
       title="Anti-affinity groups"
-      subtitle={`${groups.length} group${groups.length === 1 ? '' : 's'}. VMs sharing a group are placed on different hosts.`}
+      subtitle={
+        <span>
+          VMs sharing a group are placed on different hosts.
+          {platformStatSubtitle([{ label: 'Groups', value: groups.length }])}
+        </span>
+      }
       actions={
         <>
           <button type="button" onClick={() => void load()} className="btn-secondary text-sm inline-flex items-center gap-1">

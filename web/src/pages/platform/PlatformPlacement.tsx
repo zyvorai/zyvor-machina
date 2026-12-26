@@ -118,6 +118,7 @@ export default function PlatformPlacement() {
       onErrorRetry={() => void load()}
       loading={loading && !settings && !ha}
       title="Placement & HA"
+      className="apple-page--hero hub-page"
       subtitle={
         <span className="flex flex-col gap-1">
           <span className="text-[var(--text-muted)]">DRS-style recommendations and high-availability status</span>
@@ -137,7 +138,7 @@ export default function PlatformPlacement() {
           <PlatformRefreshButton onClick={() => void load()} />
         </>
       }
-      contentClassName="space-y-4 xl:space-y-0 xl:columns-2 xl:gap-4 [&>*]:break-inside-avoid xl:[&>*]:mb-4"
+      contentClassName="space-y-4"
     >
       <OperatingSurfaceLayout testId="platform-placement-page">
       {settings && (

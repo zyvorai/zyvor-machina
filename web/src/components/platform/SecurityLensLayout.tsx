@@ -84,12 +84,15 @@ export default function SecurityLensLayout({
       }
       icon={icon}
       actions={<PlatformRefreshButton onClick={onRefresh} />}
+      className="apple-page--hero hub-page sec-page"
       contentClassName="space-y-4"
     >
       <OperatingSurfaceLayout testId={testId}>
         {insight}
         {filters && filterValue !== undefined && onFilterChange && (
-          <PlatformFilterPills options={filters} value={filterValue} onChange={onFilterChange} />
+          <div className="chip-filters">
+            <PlatformFilterPills options={filters} value={filterValue} onChange={onFilterChange} />
+          </div>
         )}
         {isEmpty && emptyTitle ? (
           <PlatformEmptyState title={emptyTitle} subtitle={emptySubtitle} />

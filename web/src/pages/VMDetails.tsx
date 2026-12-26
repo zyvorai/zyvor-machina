@@ -1285,6 +1285,7 @@ export default function VMDetailsPage() {
   if (!vm) {
     return (
       <PageLayout
+        className="classic-page apple-page--hero hub-page"
         error={loadError}
         errorTitle="Could not load VM"
         errorHints={loadError ? libvirtErrorHints(loadError) : undefined}
@@ -1332,7 +1333,7 @@ export default function VMDetailsPage() {
     : allTabs
 
   return (
-    <PageLayout hideHeader title={vm.name}>
+    <PageLayout hideHeader title={vm.name} className="classic-page hub-page">
       {/* Header + lifecycle actions (sticky while scrolling) */}
       <div className="classic-detail-chrome-sticky -mx-1 px-1 py-2 bg-[var(--apple-surface)]/90 backdrop-blur-md border-b border-[var(--apple-hairline)]/80 space-y-3">
       <div className="flex items-center gap-4 flex-wrap">

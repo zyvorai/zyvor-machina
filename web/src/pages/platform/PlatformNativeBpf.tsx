@@ -235,8 +235,9 @@ export default function PlatformNativeBpf() {
       contentLoading={loading && !status}
       prepend={<Link to="/platform/zeus/security" className={`text-sm inline-flex items-center gap-1 min-h-9 ${hubLinkClasses()}`}>← Security Center</Link>}
       title="Native eBPF"
+      className="apple-page--hero hub-page sec-page sec-full sec-bpf"
       subtitle={
-        <span className="flex flex-wrap items-center gap-2 text-sm">
+        <span className="sec-pills flex flex-wrap items-center gap-2 text-sm">
           <span className={statusPillClasses(available ? (status?.programs_compiled ? 'ok' : 'warn') : 'error')}>
             {available ? (status?.programs_compiled ? 'Datapath loaded' : 'Datapath not compiled') : 'machina-bpfd unreachable'}
           </span>

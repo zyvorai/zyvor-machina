@@ -18,6 +18,8 @@ export default function PlatformOperationsHub() {
     <PlatformPageChrome
       eyebrow="Platform"
       title="Operations"
+      className="apple-page--hero hub-page"
+      subtitle="Day-to-day work: tasks, alerts and maintenance."
       icon={<LayoutGrid className="w-6 h-6 text-[var(--text-muted)]" />}
     >
       <AppleDestinationList items={DESTINATIONS} />

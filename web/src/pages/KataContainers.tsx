@@ -280,7 +280,7 @@ export default function KataContainersPage() {
   return (
     <PageLayout
       eyebrow="Kubernetes"
-      className=""
+      className="classic-page apple-page--hero hub-page"
       contentClassName="space-y-8"
       title="Kata Containers on Kubernetes"
       subtitle={

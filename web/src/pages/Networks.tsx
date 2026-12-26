@@ -1,6 +1,7 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
+import { platformStatSubtitle } from '../components/platform/PlatformPageChrome'
 import { useEffect, useState, useCallback, useRef } from 'react'
 import { listNetworks, createNetwork, startNetwork, stopNetwork, deleteNetwork, setNetworkAutostart, getNetworkXml, setNetworkXml, NetworkInfo } from '../api/network'
 import { useFocusTrap } from '../hooks/useFocusTrap'
@@ -173,6 +174,17 @@ export default function NetworksPage() {
     <PageLayout
       eyebrow="Hypervisor"
       loading={loading}
+      className="classic-page apple-page--hero hub-page"
+      subtitle={
+        <span className="flex flex-col gap-1">
+          <span>Libvirt virtual networks on this host.</span>
+          {networks.length > 0 && platformStatSubtitle([
+            { label: 'Networks', value: networks.length },
+            { label: 'Active', value: networks.filter((n) => n.active).length },
+            { label: 'DHCP leases', value: leases.length },
+          ])}
+        </span>
+      }
       title="Networks"
       icon={<Network className={`w-6 h-6 ${statusToneClass('info')}`} />}
       actions={

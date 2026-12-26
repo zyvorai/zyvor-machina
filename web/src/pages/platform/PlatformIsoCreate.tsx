@@ -136,6 +136,8 @@ export default function PlatformIsoCreate() {
       error={error}
       onErrorRetry={() => void load()}
       title="Create VM from ISO"
+      className="apple-page--hero hub-page"
+      subtitle="Install a new machine from an approved ISO image."
       contentLoading={loading}
     >
       {!loading && approved.length === 0 ? (

@@ -8,7 +8,8 @@ import { createKeypair, deleteKeypair, listKeypairs, type NativeKeypair } from '
 import ConfirmDialog from '../components/ConfirmDialog'
 import { useToastContext } from '../contexts/ToastContext'
 import { formatUserError } from '../utils/apiError'
-import PageLayout from '../components/PageLayout'
+import PageLayout from '../components/FleetCloudPage'
+import { platformStatSubtitle } from '../components/platform/PlatformPageChrome'
 import { TahoeTableWrap, TahoeToolbar } from '../components/platform/tahoe/TahoeListKit'
 import { statusActionLinkClasses } from '../utils/semanticColors'
 
@@ -63,7 +64,7 @@ function FleetCloudKeypairsContent() {
       contentClassName="flex flex-col gap-4 [&>a]:self-start [&>button]:self-start"
       className="w-full max-w-none"
       title="SSH keypairs"
-      subtitle={`${keys.length} keypair${keys.length === 1 ? '' : 's'}`}
+      subtitle={platformStatSubtitle([{ label: 'Keypairs', value: keys.length }])}
       contentLoading={loading && keys.length === 0}
       actions={
         <>

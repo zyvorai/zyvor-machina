@@ -97,9 +97,9 @@ export default function PlatformDatacenter() {
   }, [vms])
 
   return (
-    <PageLayout compact title="Datacenter">
+    <PageLayout compact title="Datacenter" className="apple-page--hero hub-page" subtitle="Every host and virtual machine, grouped by where it comes from.">
       <PlatformPageChrome
-      eyebrow="Platform" loading={loading && hosts.length === 0 && vms.length === 0} error={error} onErrorRetry={reload}>
+      eyebrow="Platform" hideHeader loading={loading && hosts.length === 0 && vms.length === 0} error={error} onErrorRetry={reload}>
         <p className="text-sm text-[var(--text-muted)] mb-4">
           libvirt/KVM is the system of record. VMware and KubeVirt appear as import/workload planes — not full parity with every vSphere feature.
         </p>
@@ -118,7 +118,7 @@ export default function PlatformDatacenter() {
           </button>
         </div>
         <div className="mb-6">
-          <h2 className="text-sm font-semibold text-[var(--text-secondary)] mb-2">Hosts ({hosts.length})</h2>
+          <h2 className="hub-heading mb-3">Hosts ({hosts.length})</h2>
           <ul className="flex flex-wrap gap-2 text-xs">
             {hosts.map((h) => (
               <li key={h.id}>
@@ -131,7 +131,7 @@ export default function PlatformDatacenter() {
         </div>
         {bySource.map(([src, list]) => (
           <section key={src} className="mb-6">
-            <h3 className="text-sm font-semibold text-[var(--text-primary)] mb-2">
+            <h3 className="hub-heading mb-3">
               {SOURCE_LABELS[src] ?? src} <span className="text-[var(--text-muted)]">({list.length})</span>
             </h3>
             <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 text-sm">

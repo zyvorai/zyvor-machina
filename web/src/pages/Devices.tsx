@@ -1,6 +1,7 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
+import { platformStatSubtitle } from '../components/platform/PlatformPageChrome'
 import { useEffect, useState, useCallback } from 'react'
 import { listDevices, getDeviceXml, NodeDeviceInfo } from '../api/advanced'
 import { useToastContext } from '../contexts/ToastContext'
@@ -58,7 +59,17 @@ export default function DevicesPage() {
   return (
     <PageLayout
       eyebrow="Hypervisor"
+      className="classic-page apple-page--hero hub-page"
       title="Node Devices"
+      subtitle={
+        <span className="flex flex-col gap-1">
+          <span>Hardware devices libvirt reports on this host.</span>
+          {devices.length > 0 && platformStatSubtitle([
+            { label: 'Devices', value: devices.length },
+            { label: 'Capability types', value: capTypes.length },
+          ])}
+        </span>
+      }
       icon={<Usb className="w-6 h-6" />}
       actions={
         <>

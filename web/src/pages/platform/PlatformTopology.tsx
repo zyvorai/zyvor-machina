@@ -99,6 +99,8 @@ export default function PlatformTopology() {
       error={error}
       onErrorRetry={() => void load()}
       title="Topology"
+      className="apple-page--hero hub-page platform-wide"
+      subtitle="How hosts, machines and networks connect."
       icon={<GitBranch className="w-6 h-6 text-[var(--text-muted)]" />}
       actions={<PlatformRefreshButton onClick={() => { void load(); void loadLldp() }} label={lldpLoading ? 'Refreshing LLDP…' : 'Refresh LLDP'} />}
       contentLoading={loading && !graph}

@@ -138,6 +138,7 @@ export default function PlatformAtlasStorage() {
     <PlatformPageChrome
       eyebrow="Platform"
       title="Storage (Atlas)"
+      className="apple-page--hero hub-page platform-wide"
       subtitle={
         status?.enabled && status.reachable
           ? platformStatSubtitle([

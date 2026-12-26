@@ -74,6 +74,7 @@ export default function PlatformHa() {
       error={error}
       onErrorRetry={() => void load()}
       title="High Availability"
+      className="apple-page--hero hub-page platform-wide"
       loading={loading && !status}
       subtitle={
         <span className="flex flex-col gap-1">

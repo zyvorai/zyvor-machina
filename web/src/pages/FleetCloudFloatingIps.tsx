@@ -12,7 +12,8 @@ import {
   type NativePortForward,
   type NativeVm,
 } from '../api/nativeVms'
-import PageLayout from '../components/PageLayout'
+import PageLayout from '../components/FleetCloudPage'
+import { platformStatSubtitle } from '../components/platform/PlatformPageChrome'
 import ConfirmDialog from '../components/ConfirmDialog'
 import { TahoeTableWrap, TahoeToolbar } from '../components/platform/tahoe/TahoeListKit'
 import { useToastContext } from '../contexts/ToastContext'
@@ -97,7 +98,15 @@ function FleetCloudFloatingIpsContent() {
     <PageLayout
       contentClassName="flex flex-col gap-4 [&>a]:self-start [&>button]:self-start"
       title="Floating IPs (port forwards)"
-      subtitle={`Reach a VM service from outside with a host port to VM port rule. ${forwards.length} port forward${forwards.length === 1 ? '' : 's'} · ${vms.length} instance${vms.length === 1 ? '' : 's'}.`}
+      subtitle={
+        <span>
+          Reach a VM service from outside with a host port to VM port rule.
+          {platformStatSubtitle([
+            { label: 'Port forwards', value: forwards.length },
+            { label: 'Instances', value: vms.length },
+          ])}
+        </span>
+      }
       actions={
         <>
           <button type="button" onClick={() => void loadForwards()} className="btn-secondary text-sm inline-flex items-center gap-1">

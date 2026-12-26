@@ -1,6 +1,7 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
+import { platformStatSubtitle } from '../components/platform/PlatformPageChrome'
 import { useEffect, useState, useCallback, useRef } from 'react'
 import { Link } from 'react-router'
 import {
@@ -196,15 +197,23 @@ export default function VMList() {
     <PageLayout
       loading={loading}
       eyebrow="Hypervisor"
+      className="classic-page apple-page--hero hub-page classic-wide"
       title="Virtual machines"
       subtitle={
-        <>
+        <span className="flex flex-col gap-1">
+          <span><span>
           QEMU/KVM guests on this hypervisor host (libvirt).
           {(info?.libvirt?.extra_uris?.length ?? 0) > 0 && (
             <> Federated read-only hosts: {info!.libvirt!.extra_uris!.join(', ')}.</>
           )}
           {' '}Use VM details for optional KubeVirt bundle / cluster actions when configured.
-        </>
+          </span></span>
+          {vms.length > 0 && platformStatSubtitle([
+            { label: 'Guests', value: vms.length },
+            { label: 'Running', value: vms.filter((v) => v.state === 'running').length },
+            { label: 'Stopped', value: vms.filter((v) => v.state === 'shutoff').length },
+          ])}
+        </span>
       }
       error={loadError}
       errorTitle="Failed to load virtual machines"

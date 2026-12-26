@@ -4,7 +4,7 @@
 import { PlatformBackLink } from '../components/platform/PlatformPageChrome'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useParams } from 'react-router'
-import PageLayout from '../components/PageLayout'
+import PageLayout from '../components/FleetCloudPage'
 import PageSkeleton from '../components/PageSkeleton'
 import {
   addProjectMember,

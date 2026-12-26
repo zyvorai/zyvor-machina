@@ -135,6 +135,8 @@ export default function PlatformNetworkCanvas() {
       eyebrow="Platform"
       compact
       title="Network Map"
+      className="apple-page--hero hub-page platform-wide"
+      subtitle="Which workloads are talking to each other."
       error={error}
       onErrorRetry={() => void load()}
       actions={<PlatformRefreshButton onClick={() => void load()} />}

@@ -55,7 +55,7 @@ export default function AdminSessionsPage() {
   return (
     <PageLayout
       eyebrow="Security"
-      className="max-w-5xl"
+      className="classic-page apple-page--hero hub-page"
       title="Web sessions"
       icon={<Users className={`w-7 h-7 ${statusToneClass('info')}`} />}
       actions={

@@ -54,6 +54,8 @@ export default function PlatformVmBuilder() {
     <PlatformPageChrome
       eyebrow="Platform"
       title="AI VM Builder"
+      className="apple-page--hero hub-page"
+      subtitle="Describe the workload and get a suggested virtual machine."
       icon={<Sparkles className="w-6 h-6 text-[var(--accent)]" />}
     >
       <MacGlassPanel title="Prompt">

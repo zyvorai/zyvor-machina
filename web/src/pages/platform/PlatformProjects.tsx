@@ -57,6 +57,7 @@ export default function PlatformProjects({ embedded }: { embedded?: boolean } = 
       error={error}
       onErrorRetry={() => void load()}
       title={embedded ? undefined : 'Projects'}
+      className={embedded ? undefined : 'apple-page--hero hub-page'}
       subtitle={embedded ? undefined : (
         fleet
           ? (

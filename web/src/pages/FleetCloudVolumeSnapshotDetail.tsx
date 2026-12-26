@@ -12,7 +12,7 @@ import {
   type NativeVolumeSnapshotWithVolume,
 } from '../api/nativeVolumes'
 import ConfirmDialog from '../components/ConfirmDialog'
-import PageLayout from '../components/PageLayout'
+import PageLayout from '../components/FleetCloudPage'
 import PageSkeleton from '../components/PageSkeleton'
 import { useToastContext } from '../contexts/ToastContext'
 import { formatUserError } from '../utils/apiError'

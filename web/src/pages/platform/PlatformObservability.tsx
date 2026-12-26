@@ -32,7 +32,7 @@ function sloTone(status: string): 'ok' | 'warn' | 'error' {
 function SloRow({ slo }: { slo: SloStatusItem }) {
   const pct = Math.min(100, Math.max(0, slo.current_pct))
   return (
-    <li className="rounded-xl border border-white/[0.06] bg-[var(--apple-surface)] p-4">
+    <li className="rounded-2xl border bg-[var(--apple-surface)] p-6">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
         <div>
           <p className="font-medium text-[var(--text-primary)]">{slo.name}</p>
@@ -98,6 +98,7 @@ export default function PlatformObservability() {
       onErrorRetry={() => void load()}
       loading={loading && !overview && !error}
       title="Observability"
+      className="apple-page--hero hub-page"
       subtitle={
         overview
           ? (

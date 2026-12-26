@@ -78,6 +78,8 @@ export default function PlatformBackupReplication() {
       error={error}
       onErrorRetry={() => void load()}
       title="Off-site backup replication"
+      className="apple-page--hero hub-page"
+      subtitle="Keep a copy of each backup on an S3 target."
       icon={<Cloud className="w-6 h-6 text-[var(--text-muted)]" />}
       loading={loading && replicas.length === 0}
     >

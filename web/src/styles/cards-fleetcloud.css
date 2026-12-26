@@ -1,0 +1,24 @@
+/* Copyright 2026 Zyvor AI Labs · https://zyvor.dev
+   SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0 */
+
+/* Section tabs: a centred, rounded segmented control. */
+.fc-nav > div { justify-content: center; gap: 0.5rem 1.5rem; border: 0; margin-bottom: 0; }
+.fc-nav nav { justify-content: center; gap: 0.25rem; padding: 0.25rem; border-radius: 1.5rem; background: var(--apple-surface); }
+.fc-nav nav > a, .fc-nav nav > div > button { min-height: 2.25rem; border-radius: 999px; }
+.fc-nav nav > a::after, .fc-nav nav > div > button::after { display: none; }
+.fc-nav nav > a[class~='text-[var(--text-primary)]'],
+.fc-nav nav > div > button[class~='text-[var(--text-primary)]'] { background: var(--surface-2); }
+
+/* Tables and canvases are working views: give them more room. */
+html .apple-page.apple-page--hero.fc-page:has(.overflow-x-auto) { max-width: 75rem; }
+
+/* Section headings and cards. */
+html .fc-page .apple-page-body h2:not([role='dialog'] *) { font-size: 1.5rem; font-weight: 600; letter-spacing: -0.02em; text-transform: none; color: var(--text-primary); }
+html .fc-page .tahoe-glass-card,
+html .fc-page .clean-card,
+html .fc-page .apple-page-body .apple-surface.rounded-2xl { border-radius: 1.5rem; border-color: transparent; }
+html .fc-page section.tahoe-glass-card { padding: 1.75rem; }
+html .fc-page .tahoe-table-wrap { padding: 0.25rem 0.75rem; }
+html .fc-page .tahoe-toolbar { border-radius: 999px; margin-bottom: 0; }
+html .fc-page .apple-page-actions button,
+html .fc-page .apple-page-actions a.btn-primary { border-radius: 999px; }

@@ -45,6 +45,7 @@ export default function PlatformFirewallK8s() {
         </Link>
       }
       title="Kubernetes Firewall"
+      className="apple-page--hero hub-page sec-page"
       subtitle={`NetworkPolicy (enforced by machina-cni) · ${ready ? backend : 'cluster not ready'}`}
       icon={<GitBranch className="w-6 h-6 text-[var(--text-muted)]" />}
       contentClassName="space-y-4"

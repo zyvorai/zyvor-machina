@@ -192,8 +192,9 @@ export default function PlatformMachineSecurity() {
         </Link>
       }
       title={`Machine security`}
+      className="apple-page--hero hub-page sec-page sec-wide"
       subtitle={
-        <span className="flex flex-wrap items-center gap-2 text-sm">
+        <span className="sec-pills flex flex-wrap items-center gap-2 text-sm">
           <span className={statusPillClasses(threatTone)}>Threat {String(threatScore)}</span>
           <span className="text-[var(--text-muted)]">Sensor {String(sensor.status ?? 'unknown')}</span>
           <span className="text-[var(--text-muted)] text-xs">{fabricLine}</span>

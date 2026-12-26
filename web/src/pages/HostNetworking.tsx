@@ -401,6 +401,7 @@ export default function HostNetworkingPage() {
   return (
     <PageLayout
       eyebrow="Hypervisor"
+      className="classic-page apple-page--hero hub-page classic-wide"
       title="Host Networking"
       icon={<Network className={`w-6 h-6 ${statusToneClass('info')}`} />}
       subtitle={

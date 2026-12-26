@@ -34,6 +34,8 @@ export default function PlatformEnroll() {
       eyebrow="Platform"
       loading={false}
       title="Add a machine"
+      className="apple-page--hero hub-page"
+      subtitle="Join a new hypervisor host to the fleet."
       icon={<KeyRound className="w-6 h-6 text-[var(--text-muted)]" />}
       contentClassName="space-y-4"
     >

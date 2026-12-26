@@ -125,8 +125,14 @@ export default function ContainerPodsPage() {
   return (
     <PageLayout
       eyebrow="Vessel"
+      className="classic-page apple-page--hero hub-page classic-wide"
       title="Container Pods"
-      subtitle={<>{platformStatSubtitle([{ label: 'Pods', value: items.length }])}<span className="mt-2 block">Podman pods on this host — shared network namespace for grouped containers.</span></>}
+      subtitle={
+        <span className="flex flex-col gap-1">
+          <span>Podman pods on this host — shared network namespace for grouped containers.</span>
+          {platformStatSubtitle([{ label: 'Pods', value: items.length }])}
+        </span>
+      }
       icon={<Layers className="w-5 h-5" />}
       loading={loading && items.length === 0 && !error}
       error={error}

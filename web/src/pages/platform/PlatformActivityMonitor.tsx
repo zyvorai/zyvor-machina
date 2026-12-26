@@ -63,13 +63,13 @@ export default function PlatformActivityMonitor() {
       error={error}
       onErrorRetry={() => void load()}
       title="Monitoring"
+      className="apple-page--hero hub-page"
+      subtitle={data?.summary ?? 'Live CPU and memory across virtual machines and hosts.'}
       icon={<Activity className="w-6 h-6 text-[var(--text-muted)]" />}
       actions={<PlatformRefreshButton onClick={() => void load()} />}
       contentLoading={loading && !data}
       contentClassName="space-y-4"
     >
-      {data && <p className="text-sm text-[var(--text-muted)]">{data.summary}</p>}
-
       <DetailTabs
         primary={[
           { id: 'vms', label: 'VMs' },
@@ -88,7 +88,7 @@ export default function PlatformActivityMonitor() {
               // the fleet's peak VM, so the bar contradicted its own label.
               const memPct = Math.min(100, (vm.memory_used_mib / Math.max(1, vm.memory_mib)) * 100)
               return (
-                <li key={vm.vm_id} className="platform-mac-stat rounded-xl border border-white/[0.06] bg-[var(--apple-surface)] p-4">
+                <li key={vm.vm_id} className="platform-mac-stat rounded-2xl border bg-[var(--apple-surface)] p-6">
                   <div className="flex justify-between items-center mb-2">
                     <Link to={`/platform/vms/${vm.vm_id}`} className="font-medium text-[var(--text-primary)] hover:text-[var(--accent)]">{vm.vm_name}</Link>
                     <span className="text-xs text-[var(--text-muted)]">{vm.memory_used_mib} / {vm.memory_mib} MiB</span>

@@ -12,7 +12,7 @@ import { listKeypairs, type NativeKeypair } from '../api/nativeKeypairs'
 import { useToastContext } from '../contexts/ToastContext'
 import { ChoiceCard, ChoiceCardGrid } from '../components/ChoiceCards'
 import { Disc, Loader2, Network } from 'lucide-react'
-import PageLayout from '../components/PageLayout'
+import PageLayout from '../components/FleetCloudPage'
 import { formatUserError } from '../utils/apiError'
 
 // Native instance creation — there's no old external-cloud gate component to gate

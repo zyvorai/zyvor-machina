@@ -1,6 +1,7 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
+import { platformStatSubtitle } from '../components/platform/PlatformPageChrome'
 import { useEffect, useState, useCallback, useRef } from 'react'
 import {
   fetchBackups, triggerBackup, restoreBackup, deleteBackup, verifyBackup,
@@ -212,7 +213,18 @@ export default function BackupsPage() {
   return (
     <PageLayout
       eyebrow="Hypervisor"
+      className="classic-page apple-page--hero hub-page"
       title="Backups"
+      subtitle={
+        <span className="flex flex-col gap-1">
+          <span>Disk backups of the virtual machines on this host.</span>
+          {backups.length > 0 && platformStatSubtitle([
+            { label: 'Backups', value: backups.length },
+            { label: 'With disks', value: backups.filter((b) => b.with_disks).length },
+            { label: 'Running', value: backups.filter((b) => b.status === 'running').length },
+          ])}
+        </span>
+      }
       icon={<Archive className="w-6 h-6" />}
       actions={
         <>

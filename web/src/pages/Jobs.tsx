@@ -117,7 +117,7 @@ export default function JobsPage() {
   return (
     <PageLayout
       eyebrow="Hypervisor"
-      className="mx-auto max-w-6xl px-4"
+      className="classic-page apple-page--hero hub-page classic-wide px-4"
       loading={loading && jobs.length === 0}
       title="Jobs"
       icon={<Activity className={`w-7 h-7 ${statusToneClass('warn')}`} />}

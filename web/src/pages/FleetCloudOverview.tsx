@@ -3,7 +3,7 @@
 
 import { Link } from 'react-router'
 import { Cloud, Server, HardDrive, Plus, Globe, Camera } from 'lucide-react'
-import PageLayout from '../components/PageLayout'
+import PageLayout from '../components/FleetCloudPage'
 
 const DESTINATIONS = [
   {

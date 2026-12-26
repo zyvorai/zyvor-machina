@@ -96,6 +96,8 @@ export default function PlatformFirewallCompliance() {
         </Link>
       }
       title="Firewall Compliance"
+      subtitle={<span className="text-[var(--text-muted)]">Approvals, anomalies and exposure reports for host firewalls.</span>}
+      className="apple-page--hero hub-page sec-page"
       icon={<CheckCircle2 className="w-6 h-6 text-[var(--text-muted)]" />}
       actions={
         <button type="button" className="btn-secondary text-xs" onClick={() => void load()} aria-label="Refresh">
@@ -104,7 +106,7 @@ export default function PlatformFirewallCompliance() {
       }
       contentClassName="space-y-4"
     >
-      <div className="flex flex-wrap gap-3 text-sm">
+      <div className="flex flex-wrap justify-center gap-3 text-sm">
         <Link to="/platform/placement" className={hubLinkClasses()}>HA & fence events →</Link>
       </div>
       <MacGlassPanel title="Pending approvals" action={
@@ -201,7 +203,7 @@ export default function PlatformFirewallCompliance() {
         </div>
         <input aria-label="Reason" className="input text-sm mt-3 w-full max-w-2xl" value={tempReason} onChange={(e) => setTempReason(e.target.value)} placeholder="Reason" />
       </MacGlassPanel>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap justify-center gap-2">
         {REPORTS.map((r) => (
           <button
             key={r}

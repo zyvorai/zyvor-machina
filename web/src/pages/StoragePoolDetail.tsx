@@ -161,6 +161,7 @@ export default function StoragePoolDetail() {
 
   return (
     <PageLayout
+      className="classic-page apple-page--hero hub-page"
       title={pool?.name ?? poolName ?? 'Storage pool'}
       subtitle={pool ? <span className="font-mono">{pool.uuid}</span> : undefined}
       icon={<HardDrive className="w-6 h-6 text-[var(--accent)]" />}

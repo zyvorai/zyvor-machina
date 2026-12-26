@@ -1,6 +1,7 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
+import { platformStatSubtitle } from '../components/platform/PlatformPageChrome'
 import { formatUserError } from '../utils/apiError'
 import { serviceStateTone, statusBgClass, statusToneClass } from '../utils/semanticColors'
 import { libvirtErrorHints } from '../utils/libvirtHints'
@@ -55,8 +56,18 @@ export default function ServicesPage() {
   return (
     <PageLayout
       eyebrow="System"
+      className="classic-page apple-page--hero hub-page classic-wide"
       title="Systemd Services"
-      subtitle={`${services.length} services total`}
+      subtitle={
+        <span className="flex flex-col gap-1">
+          <span>systemd units on this host.</span>
+          {services.length > 0 && platformStatSubtitle([
+            { label: 'Services', value: services.length },
+            { label: 'Active', value: services.filter((s) => s.active_state === 'active').length },
+            { label: 'Failed', value: services.filter((s) => s.active_state === 'failed').length },
+          ])}
+        </span>
+      }
       actions={
         <button onClick={load} className="p-2 hover:bg-[var(--surface-hover)] rounded-lg transition" title="Refresh" aria-label="Refresh">
           <RefreshCw className="w-4 h-4" />

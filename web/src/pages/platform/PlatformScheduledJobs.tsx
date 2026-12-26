@@ -6,7 +6,7 @@ import ConfirmDialog from '../../components/ConfirmDialog'
 import { CalendarClock, Plus, Trash2 } from 'lucide-react'
 import OperatingSurfaceLayout from '../../components/platform/OperatingSurfaceLayout'
 import PlatformEmptyState from '../../components/platform/PlatformEmptyState'
-import PlatformPageChrome, { PlatformBackLink, PlatformRefreshButton } from '../../components/platform/PlatformPageChrome'
+import PlatformPageChrome, { PlatformBackLink, PlatformRefreshButton, platformStatSubtitle } from '../../components/platform/PlatformPageChrome'
 import { MacGlassPanel, MacListRow } from '../../components/platform/mac/PlatformMacUi'
 import {
   createScheduledJob,
@@ -105,10 +105,20 @@ export default function PlatformScheduledJobs() {
       error={error}
       onErrorRetry={() => void load()}
       title="Scheduled jobs"
+      className="apple-page--hero hub-page"
+      subtitle={
+        <span className="flex flex-col gap-1">
+          <span className="text-[var(--text-muted)]">Operations the platform runs on a repeating interval.</span>
+          {!loading && platformStatSubtitle([
+            { label: 'Scheduled', value: rows.length },
+            { label: 'Enabled', value: rows.filter((j) => j.enabled).length },
+          ])}
+        </span>
+      }
       icon={<CalendarClock className="w-6 h-6 text-[var(--text-muted)]" />}
       actions={<PlatformRefreshButton onClick={() => void load()} />}
       loading={loading && rows.length === 0}
-      contentClassName="space-y-4 xl:space-y-0 xl:columns-2 xl:gap-4 [&>*]:break-inside-avoid xl:[&>*]:mb-4"
+      contentClassName="space-y-4"
     >
       <OperatingSurfaceLayout testId="platform-scheduled-jobs-page">
         <MacGlassPanel title="New scheduled job">

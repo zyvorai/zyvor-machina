@@ -111,6 +111,8 @@ export default function PlatformK8sClusters() {
       error={error}
       onErrorRetry={() => void load()}
       title="Kubernetes clusters (k3s)"
+      className="apple-page--hero hub-page"
+      subtitle="Lightweight Kubernetes on your enrolled hosts."
       icon={<Boxes className="w-6 h-6 text-[var(--text-muted)]" />}
       loading={loading && clusters.length === 0}
     >

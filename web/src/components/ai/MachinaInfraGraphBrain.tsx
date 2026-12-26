@@ -117,7 +117,7 @@ export default function MachinaInfraGraphBrain() {
           <button type="button" className="btn-secondary text-sm" disabled={busy} onClick={() => void runPath()}>Analyze</button>
         </div>
         {path && (
-          <div className="rounded-lg border border-white/10 bg-[var(--apple-surface)] p-3 text-sm space-y-2">
+          <div className="ai-tile text-sm space-y-2">
             <p className={path.can_reach ? 'text-emerald-600' : 'text-amber-600'}>{path.explanation}</p>
             <p className="text-xs text-[var(--text-muted)]">Hops: {path.hops.join(' → ')}</p>
             {path.blockers.map((b) => (
