@@ -107,6 +107,15 @@ pub fn create_vm(
     }
     let mut req = req.clone();
     super::template_apply::apply_saved_template(conn, &mut req)?;
+    if req.cloud_init_iso.trim().is_empty() {
+        if let Some(owner) = super::delete_files::seed_owner(conn, &req.name) {
+            return Err(LibvirtError::Operation(format!(
+                "A cloud-init seed named for '{}' already exists and VM '{owner}' uses it. \
+                 Choose another name.",
+                req.name
+            )));
+        }
+    }
 
     // Auto-detect mkosi workspace when the user provided no boot source at all.
     // This avoids creating a blank disk that can never boot.

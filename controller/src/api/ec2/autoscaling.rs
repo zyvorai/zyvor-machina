@@ -1488,9 +1488,9 @@ pub async fn describe_scaling_activities(state: &AppState, actor: &AuthUser, p: 
         if group.as_ref().is_some_and(|g| g.id != gid) || (!ids.is_empty() && !ids.contains(&id.to_string())) {
             continue;
         }
-        if !names.contains_key(&gid) {
+        if let std::collections::btree_map::Entry::Vacant(e) = names.entry(gid) {
             let n: Option<String> = crate::db::query_scalar("SELECT name FROM asg_groups WHERE group_id = ?").bind(gid).fetch_optional(&state.pool).await?;
-            names.insert(gid, n.unwrap_or_default());
+            e.insert(n.unwrap_or_default());
         }
         let key = format!("{}/{id}", iso(&start));
         keyed.push((

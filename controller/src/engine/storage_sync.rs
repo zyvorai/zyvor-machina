@@ -84,7 +84,7 @@ pub async fn sync_host_storage(
 pub fn totals<'a>(rows: impl IntoIterator<Item = (Option<&'a str>, i64, i64)>) -> (i64, i64) {
     let mut seen = std::collections::HashSet::new();
     rows.into_iter()
-        .filter(|(backing, ..)| backing.map_or(true, |b| seen.insert(b)))
+        .filter(|(backing, ..)| backing.is_none_or(|b| seen.insert(b)))
         .fold((0, 0), |(cap, used), (_, c, u)| (cap + c, used + u))
 }
 

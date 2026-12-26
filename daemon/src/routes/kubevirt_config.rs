@@ -169,20 +169,20 @@ fn config_patch(vm: &Value, body: &ConfigBody) -> Result<Value, LibvirtError> {
     let mut template = Map::new();
     if let Some(s) = body.run_strategy.as_deref() {
         if !["Always", "Halted", "Manual", "RerunOnFailure"].contains(&s) {
-            return Err(invalid(format!("unknown run strategy \"{s}\"")).into());
+            return Err(invalid(format!("unknown run strategy \"{s}\"")));
         }
         spec.insert("runStrategy".into(), json!(s));
         spec.insert("running".into(), Value::Null);
     }
     if let Some(e) = body.eviction_strategy.as_deref() {
         if !["", "None", "LiveMigrate", "LiveMigrateIfPossible", "External"].contains(&e) {
-            return Err(invalid(format!("unknown eviction strategy \"{e}\"")).into());
+            return Err(invalid(format!("unknown eviction strategy \"{e}\"")));
         }
         template.insert("evictionStrategy".into(), if e.is_empty() { Value::Null } else { json!(e) });
     }
     if let Some(sel) = &body.node_selector {
         if let Some((k, v)) = sel.iter().find(|(k, v)| !valid_label(k, v)) {
-            return Err(invalid(format!("\"{k}={v}\" is not a valid node label")).into());
+            return Err(invalid(format!("\"{k}={v}\" is not a valid node label")));
         }
         // A merge patch merges maps, so keys that are going away must be nulled.
         let mut next: Map<String, Value> = vm["spec"]["template"]["spec"]["nodeSelector"]
@@ -196,7 +196,7 @@ fn config_patch(vm: &Value, body: &ConfigBody) -> Result<Value, LibvirtError> {
         spec.insert("template".into(), json!({"spec": template}));
     }
     if spec.is_empty() {
-        return Err(invalid("nothing to change").into());
+        return Err(invalid("nothing to change"));
     }
     Ok(json!({"spec": spec}))
 }
@@ -330,7 +330,7 @@ async fn put_credential(vm: &Value, kind: &str, secret: &str, propagation: Value
 fn cloud_config_with_password(old: Option<&str>, user: &str, password: &str) -> Result<String, LibvirtError> {
     let old = old.map(str::trim).filter(|s| !s.is_empty()).unwrap_or("#cloud-config");
     if !old.starts_with("#cloud-config") {
-        return Err(invalid("This VM's cloud-init data is not a cloud-config file, so a password cannot be added to it.").into());
+        return Err(invalid("This VM's cloud-init data is not a cloud-config file, so a password cannot be added to it."));
     }
     let mut lines: Vec<&str> = old
         .lines()
@@ -338,7 +338,7 @@ fn cloud_config_with_password(old: Option<&str>, user: &str, password: &str) -> 
         .collect();
     let clash = lines.iter().any(|l| ["chpasswd:", "ssh_pwauth:", "{"].iter().any(|k| l.starts_with(k)));
     if clash {
-        return Err(invalid("This VM's cloud-init data already sets passwords. Edit it there.").into());
+        return Err(invalid("This VM's cloud-init data already sets passwords. Edit it there."));
     }
     let chpasswd = json!({"expire": false, "users": [{"name": user, "password": password, "type": "text"}]});
     let chpasswd = format!("chpasswd: {chpasswd}");
@@ -485,7 +485,7 @@ fn pool_from_vm(vm: &Value, pool: &str, replicas: u32) -> Result<Value, LibvirtE
             || v["dataVolume"]["name"].as_str().is_some_and(|n| !templates.iter().any(|t| t == n))
     });
     if shared {
-        return Err(invalid("This VM uses an existing disk that every copy would share. A pool needs container disks or disk templates.").into());
+        return Err(invalid("This VM uses an existing disk that every copy would share. A pool needs container disks or disk templates."));
     }
     if let Some(o) = spec.as_object_mut() {
         o.remove("running");
@@ -558,7 +558,7 @@ struct PoolBody {
 
 fn check_replicas(n: u32) -> Result<(), LibvirtError> {
     if n > MAX_REPLICAS {
-        return Err(invalid(format!("A pool can have at most {MAX_REPLICAS} VMs here.")).into());
+        return Err(invalid(format!("A pool can have at most {MAX_REPLICAS} VMs here.")));
     }
     Ok(())
 }

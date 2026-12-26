@@ -155,7 +155,7 @@ pub fn decide(t: &MigrationTelemetry, p: &AdaptiveMigrationPolicy) -> AdaptiveMi
         (MigrationDecisionKind::SwitchPostcopy,
          "pre-copy remains stalled after bandwidth/compression/throttle escalation".into())
     } else if ratio < 0.75 && downtime > p.target_downtime_ms as f64 && downtime <= p.target_downtime_ms as f64 * 2.0 {
-        target_dt = ((downtime.ceil() as u64 + 24) / 25 * 25).min(p.target_downtime_ms * 2);
+        target_dt = ((downtime.ceil() as u64).div_ceil(25) * 25).min(p.target_downtime_ms * 2);
         (MigrationDecisionKind::RaiseDowntime,
          format!("migration is converging but needs {:.0} ms stop-and-copy window", downtime))
     } else {

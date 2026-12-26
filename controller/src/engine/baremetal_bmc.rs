@@ -680,7 +680,7 @@ impl Redfish {
             match req.send().await {
                 Ok(resp) => {
                     let st = resp.status();
-                    if matches!(st.as_u16(), 502 | 503 | 504) && attempt < ATTEMPTS {
+                    if matches!(st.as_u16(), 502..=504) && attempt < ATTEMPTS {
                         last = format!("HTTP {st}");
                         tokio::time::sleep(Self::pause(attempt)).await;
                         continue;

@@ -1,6 +1,7 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
+import { useAuth } from '../../contexts/AuthContext'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import ConfirmDialog from '../../components/ConfirmDialog'
 import { Link, useNavigate } from 'react-router'
@@ -46,6 +47,8 @@ export default function PlatformUsers({ embedded }: { embedded?: boolean } = {})
   const [fleet, setFleet] = useState<FleetUsersOverview | null>(null)
   const [rows, setRows] = useState<PlatformUser[]>([])
   const [me, setMe] = useState<PlatformUser | null>(null)
+  // `me` is the account the controller is called with; this is who signed in to the console.
+  const { username: signedInAs } = useAuth()
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [formError, setFormError] = useState<string | null>(null)
@@ -170,7 +173,7 @@ export default function PlatformUsers({ embedded }: { embedded?: boolean } = {})
       contentClassName="space-y-4"
     >
       <OperatingSurfaceLayout testId="platform-users-page">
-        {me && <p className="text-sm text-[var(--text-muted)]">Signed in as <strong className="text-[var(--text-primary)]">{me.username}</strong> ({me.role})</p>}
+        {me && <p className="text-sm text-[var(--text-muted)]">Signed in as <strong className="text-[var(--text-primary)]">{signedInAs || me.username}</strong> ({me.role})</p>}
         {fleet && <p className="text-sm text-[var(--text-muted)]">{fleet.summary}</p>}
 
         <DetailTabs primary={USER_TABS} active={tab} onChange={setTab} />

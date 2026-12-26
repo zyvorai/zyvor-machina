@@ -2195,7 +2195,7 @@ fn filter_audit_events(
                 || e.actor.to_lowercase().contains(&s)
         });
     }
-    if let Some(ref o) = q
+    if let Some(o) = q
         .outcome
         .as_deref()
         .map(str::trim)

@@ -67,10 +67,15 @@ test('random top-nav flyout, and menubar clicks stay navigable', async ({ page }
     await expect(page).toHaveURL(/\/platform\/settings/)
     await assertShellNavResponsive(page)
 
-    await page.getByRole('button', { name: 'Control Center' }).click()
+    const controlCenter = page.getByRole('button', { name: 'Control Center' })
+    await controlCenter.click()
     const opsTile = page.getByRole('link', { name: 'Operations' }).first()
     if (await opsTile.count()) {
-      await opsTile.click()
+      // A late re-render can close the panel between opening it and the click: open it again.
+      await expect(async () => {
+        if (!(await opsTile.isVisible())) await controlCenter.click({ timeout: 2000 })
+        await opsTile.click({ timeout: 2000 })
+      }).toPass({ timeout: 15_000 })
       await assertShellNavResponsive(page)
     } else {
       await page.keyboard.press('Escape')
