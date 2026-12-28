@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Apps (first phase).** `machinactl app apply -f app.yaml` keeps a number of containers running across hosts: CPU
+  and memory are reserved before placement, stopped containers are started again, and copies move off a host that goes
+  silent. Needs Podman on the host; no container networking yet. See `docs/apps.md`.
 - **Docs rewritten.** The old `docs/` tree was removed and replaced by `README.md`, `docs/install.md`, `docs/tutorial.md`,
   `docs/reference/configuration.md` and `docs/api.md`. Screenshots and cards moved to `assets/`, the generated OpenAPI
   documents to `api/`, the legal reference to `legal/`, and qualification evidence to `scripts/qualification/evidence/`.

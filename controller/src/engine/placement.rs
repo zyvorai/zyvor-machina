@@ -295,9 +295,14 @@ pub async fn pick_host_for_vm(
     .await?;
 
     let mut hosts = hosts;
+    // Apps may have reserved memory their containers are not using yet.
+    let committed = crate::engine::apps::memory_committed_with_apps(pool).await?;
     for h in &mut hosts {
         let extra = cloud_tags(&h.cloud_provider, &h.cloud_region, &h.cloud_zone);
         h.tags.extend(extra);
+        if let Some(mib) = committed.get(&h.id) {
+            h.memory_used_mib = h.memory_used_mib.max(*mib);
+        }
     }
     if hosts.is_empty() {
         anyhow::bail!("no online hosts available");

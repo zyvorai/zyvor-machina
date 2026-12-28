@@ -53,6 +53,10 @@ impl VesselClient {
         self.engine.create_container(req).await
     }
 
+    pub async fn run_managed(&self, spec: &ManagedSpec) -> Result<(), VesselError> {
+        self.engine.run_managed(spec).await
+    }
+
     pub async fn start_container(&self, id: &str) -> Result<(), VesselError> {
         self.engine.start_container(id).await
     }

@@ -196,6 +196,28 @@ pub async fn middleware(
     filter_machine_list(resp, &allowed).await
 }
 
+/// The project check for a route that names a project (apps). Scoped API keys never reach those routes.
+pub async fn require_project(state: &AppState, actor: &AuthUser, project: &str, method: &Method) -> Result<(), ApiError> {
+    let m = mode();
+    if m == Mode::Off || actor.role == "admin" || !is_managed_user(state, &actor.username).await {
+        return Ok(()); // API keys and other non-user identities: global role only
+    }
+    let roles = project_roles(state, &actor.username, project).await;
+    match decide(method, &actor.role, strongest(&roles)) {
+        Decision::Allow => Ok(()),
+        Decision::Deny(why) => {
+            tracing::warn!(user = %actor.username, %project, "project RBAC: {why} ({m:?})");
+            if m == Mode::Enforce {
+                Err(ApiError::forbidden("you have no access to this project")
+                    .with_code("project_forbidden")
+                    .with_remediation("Ask a project admin to add you to this project."))
+            } else {
+                Ok(())
+            }
+        }
+    }
+}
+
 /// The project check for one machine, for routes that name machines in the request body
 /// (batch actions) and so are not seen by [`middleware`]. Scoped API keys never reach those
 /// routes; `audit` mode logs and allows.

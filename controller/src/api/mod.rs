@@ -5,6 +5,7 @@ mod ai;
 mod alarms;
 pub mod alerts;
 pub mod apikeys;
+mod apps;
 mod applications;
 mod atlas;
 mod audit;
@@ -2112,6 +2113,12 @@ pub fn router(state: AppState) -> Router {
         .route(
             "/api/v1/flavors/{id}",
             get(flavors::get_flavor).delete(flavors::delete_flavor),
+        )
+        .route("/api/v1/apps", get(apps::list_apps))
+        .route("/api/v1/apps/apply", post(apps::apply_app))
+        .route(
+            "/api/v1/apps/{project}/{name}",
+            get(apps::get_app).delete(apps::delete_app),
         )
         .route(
             "/api/v1/keypairs",

@@ -41,6 +41,17 @@ pub fn check(req: &tonic::Request<()>, required: bool) -> Result<(), tonic::Stat
     admit(&HIGHEST, provided, required).map_err(tonic::Status::failed_precondition)
 }
 
+/// App container calls are refused without an epoch, whatever `MACHINA_AGENT_REQUIRE_EPOCH` says: a controller that
+/// sends none cannot be fenced, and these calls remove containers. The interceptor has already refused stale ones.
+pub fn require<T>(req: &tonic::Request<T>) -> Result<(), tonic::Status> {
+    if req.metadata().get(HEADER).is_none() {
+        return Err(tonic::Status::failed_precondition(
+            "controller epoch missing (app containers require one)",
+        ));
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -60,6 +71,14 @@ mod tests {
         let seen = AtomicI64::new(7);
         assert!(admit(&seen, None, false).is_ok());
         assert!(admit(&seen, None, true).is_err());
+    }
+
+    #[test]
+    fn app_calls_need_the_header() {
+        let mut req = tonic::Request::new(());
+        assert!(super::require(&req).is_err());
+        req.metadata_mut().insert(HEADER, "1".parse().unwrap());
+        assert!(super::require(&req).is_ok());
     }
 
     #[test]

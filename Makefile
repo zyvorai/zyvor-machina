@@ -432,6 +432,7 @@ install: ## Install binaries, web UI, config, systemd unit, and mkosi workspace 
 	@test -f $(DESTDIR)$(SYSCONFDIR)/machina/backup.conf || install -Dm600 contrib/backup.conf $(DESTDIR)$(SYSCONFDIR)/machina/backup.conf
 	install -Dm755 scripts/backup.sh $(DESTDIR)$(DATADIR)/machina/scripts/backup.sh
 	install -Dm644 scripts/lib/netpol-ctl.sh $(DESTDIR)$(DATADIR)/machina/scripts/lib/netpol-ctl.sh
+	install -Dm644 scripts/lib/app-ctl.sh $(DESTDIR)$(DATADIR)/machina/scripts/lib/app-ctl.sh
 	install -Dm644 scripts/lib/metal-ctl.sh $(DESTDIR)$(DATADIR)/machina/scripts/lib/metal-ctl.sh
 	install -Dm755 scripts/lib/cloud-ctl.sh $(DESTDIR)$(DATADIR)/machina/scripts/lib/cloud-ctl.sh
 	install -Dm755 machinactl $(DESTDIR)$(BINDIR)/machinactl

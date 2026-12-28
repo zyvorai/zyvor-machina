@@ -19,6 +19,8 @@ pub trait Engine: Send + Sync {
         &self,
         req: CreateContainerRequest,
     ) -> Result<CreateContainerResponse, VesselError>;
+    /// Pulls the image if the host lacks it, then creates and starts the container with its limits.
+    async fn run_managed(&self, spec: &ManagedSpec) -> Result<(), VesselError>;
     async fn start_container(&self, id: &str) -> Result<(), VesselError>;
     async fn stop_container(&self, id: &str) -> Result<(), VesselError>;
     async fn restart_container(&self, id: &str) -> Result<(), VesselError>;

@@ -3,6 +3,7 @@
 
 //! Declarative platform specs (`virt.zyvor.dev/v1`).
 
+mod app;
 mod cloud;
 mod cluster;
 mod error;
@@ -13,6 +14,7 @@ mod task;
 mod template;
 mod vm;
 
+pub use app::*;
 pub use cloud::*;
 pub use cluster::*;
 pub use error::*;

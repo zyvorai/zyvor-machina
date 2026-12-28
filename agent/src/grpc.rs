@@ -2567,6 +2567,30 @@ impl HostAgent for AgentService {
         ))
     }
 
+    async fn apply_container(
+        &self,
+        request: Request<ApplyContainerRequest>,
+    ) -> Result<Response<ApplyContainerResponse>, Status> {
+        crate::epoch::require(&request)?;
+        crate::apps::apply(request.into_inner()).await.map(Response::new)
+    }
+
+    async fn remove_container(
+        &self,
+        request: Request<RemoveContainerRequest>,
+    ) -> Result<Response<RemoveContainerResponse>, Status> {
+        crate::epoch::require(&request)?;
+        crate::apps::remove(request.into_inner()).await.map(Response::new)
+    }
+
+    async fn list_containers(
+        &self,
+        request: Request<ListContainersRequest>,
+    ) -> Result<Response<ListContainersResponse>, Status> {
+        crate::epoch::require(&request)?;
+        crate::apps::list().await.map(Response::new)
+    }
+
     async fn k3s_node(
         &self,
         request: Request<K3sNodeRequest>,
