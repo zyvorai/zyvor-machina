@@ -337,7 +337,9 @@ impl Engine for BollardEngine {
     async fn run_managed(&self, spec: &ManagedSpec) -> Result<(), VesselError> {
         let image = with_default_tag(&spec.image);
         if self.docker.inspect_image(&image).await.is_err() {
-            let options = CreateImageOptionsBuilder::default().from_image(&image).build();
+            let options = CreateImageOptionsBuilder::default()
+                .from_image(&image)
+                .build();
             let mut pull = self.docker.create_image(Some(options), None, None);
             while let Some(step) = pull.next().await {
                 step.map_err(|e| VesselError::Api(format!("pull {image}: {e}")))?;
@@ -363,9 +365,19 @@ impl Engine for BollardEngine {
             }),
             ..Default::default()
         };
-        let options = CreateContainerOptionsBuilder::default().name(&spec.name).build();
-        let id = self.docker.create_container(Some(options), body).await.map_err(map_api)?.id;
-        self.docker.start_container(&id, None).await.map_err(map_api)
+        let options = CreateContainerOptionsBuilder::default()
+            .name(&spec.name)
+            .build();
+        let id = self
+            .docker
+            .create_container(Some(options), body)
+            .await
+            .map_err(map_api)?
+            .id;
+        self.docker
+            .start_container(&id, None)
+            .await
+            .map_err(map_api)
     }
 
     async fn start_container(&self, id: &str) -> Result<(), VesselError> {

@@ -48,7 +48,12 @@ fn default_replicas() -> u32 {
 
 impl AppResources {
     pub fn cpu_millis(&self) -> Result<u32, String> {
-        let bad = || format!("resources.cpu: expected cores such as 0.5 or \"500m\", got {}", self.cpu);
+        let bad = || {
+            format!(
+                "resources.cpu: expected cores such as 0.5 or \"500m\", got {}",
+                self.cpu
+            )
+        };
         let millis = match &self.cpu {
             serde_json::Value::Number(n) => n.as_f64().ok_or_else(bad)? * 1000.0,
             serde_json::Value::String(s) => match s.strip_suffix('m') {
@@ -64,13 +69,24 @@ impl AppResources {
     }
 
     pub fn memory_mib(&self) -> Result<u64, String> {
-        let bad = || format!("resources.memory: expected a size such as 256Mi or 2Gi, got {:?}", self.memory);
-        let (number, unit) = match (self.memory.strip_suffix("Mi"), self.memory.strip_suffix("Gi")) {
+        let bad = || {
+            format!(
+                "resources.memory: expected a size such as 256Mi or 2Gi, got {:?}",
+                self.memory
+            )
+        };
+        let (number, unit) = match (
+            self.memory.strip_suffix("Mi"),
+            self.memory.strip_suffix("Gi"),
+        ) {
             (Some(n), _) => (n, 1),
             (_, Some(n)) => (n, 1024),
             _ => return Err(bad()),
         };
-        let mib = number.parse::<u64>().map_err(|_| bad())?.saturating_mul(unit);
+        let mib = number
+            .parse::<u64>()
+            .map_err(|_| bad())?
+            .saturating_mul(unit);
         if !(16..=1024 * 1024).contains(&mib) {
             return Err("resources.memory: must be between 16Mi and 1024Gi".into());
         }
@@ -82,7 +98,8 @@ impl AppResources {
 fn valid_name(s: &str) -> bool {
     !s.is_empty()
         && s.len() <= 40
-        && s.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
+        && s.bytes()
+            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
         && !s.starts_with('-')
         && !s.ends_with('-')
 }
@@ -99,15 +116,23 @@ impl AppSpec {
         if !valid_name(&self.app) {
             return Err("app: use 1-40 lower-case letters, digits or hyphens".into());
         }
-        if self.project.is_empty() || self.project.len() > 64 || self.project.chars().any(|c| c.is_control() || c == '/') {
+        if self.project.is_empty()
+            || self.project.len() > 64
+            || self.project.chars().any(|c| c.is_control() || c == '/')
+        {
             return Err("project: must be 1-64 characters without '/'".into());
         }
         if self.image.is_empty()
             || self.image.len() > 512
             || self.image.starts_with('-')
-            || self.image.chars().any(|c| c.is_whitespace() || c.is_control())
+            || self
+                .image
+                .chars()
+                .any(|c| c.is_whitespace() || c.is_control())
         {
-            return Err("image: must be an image reference such as docker.io/library/nginx:alpine".into());
+            return Err(
+                "image: must be an image reference such as docker.io/library/nginx:alpine".into(),
+            );
         }
         if self.replicas > APP_MAX_REPLICAS {
             return Err(format!("replicas: at most {APP_MAX_REPLICAS}"));
@@ -118,7 +143,10 @@ impl AppSpec {
             return Err("ports: at most 16, each from 1 to 65535".into());
         }
         for key in self.env.keys() {
-            let ok = key.bytes().next().is_some_and(|b| b.is_ascii_alphabetic() || b == b'_')
+            let ok = key
+                .bytes()
+                .next()
+                .is_some_and(|b| b.is_ascii_alphabetic() || b == b'_')
                 && key.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_');
             if !ok {
                 return Err(format!("env: {key:?} is not a variable name"));
@@ -129,7 +157,10 @@ impl AppSpec {
 
     /// Everything a running copy is built from: two specs with the same template differ only in how many copies run.
     pub fn template(&self) -> AppSpec {
-        AppSpec { replicas: 0, ..self.clone() }
+        AppSpec {
+            replicas: 0,
+            ..self.clone()
+        }
     }
 }
 
@@ -142,14 +173,18 @@ mod tests {
     #[test]
     fn parses_an_app_file() {
         let s = AppSpec::parse(YAML).unwrap();
-        assert_eq!((s.app.as_str(), s.project.as_str(), s.replicas), ("web", "shop", 3));
+        assert_eq!(
+            (s.app.as_str(), s.project.as_str(), s.replicas),
+            ("web", "shop", 3)
+        );
         assert_eq!(s.resources.cpu_millis().unwrap(), 500);
         assert_eq!(s.resources.memory_mib().unwrap(), 256);
     }
 
     #[test]
     fn defaults_and_units() {
-        let s = AppSpec::parse("app: a\nimage: x\nresources: { cpu: 250m, memory: 2Gi }\n").unwrap();
+        let s =
+            AppSpec::parse("app: a\nimage: x\nresources: { cpu: 250m, memory: 2Gi }\n").unwrap();
         assert_eq!((s.project.as_str(), s.replicas), ("default", 1));
         assert_eq!(s.resources.cpu_millis().unwrap(), 250);
         assert_eq!(s.resources.memory_mib().unwrap(), 2048);
@@ -175,7 +210,10 @@ mod tests {
     #[test]
     fn template_ignores_the_replica_count() {
         let a = AppSpec::parse(YAML).unwrap();
-        let b = AppSpec { replicas: 5, ..a.clone() };
+        let b = AppSpec {
+            replicas: 5,
+            ..a.clone()
+        };
         assert_eq!(a.template(), b.template());
     }
 }

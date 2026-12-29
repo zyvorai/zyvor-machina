@@ -205,8 +205,14 @@ mod tests {
     #[test]
     fn untagged_images_mean_latest() {
         assert_eq!(with_default_tag("nginx"), "nginx:latest");
-        assert_eq!(with_default_tag("reg.example:5000/a/b"), "reg.example:5000/a/b:latest");
-        assert_eq!(with_default_tag("reg.example:5000/a/b:1.2"), "reg.example:5000/a/b:1.2");
+        assert_eq!(
+            with_default_tag("reg.example:5000/a/b"),
+            "reg.example:5000/a/b:latest"
+        );
+        assert_eq!(
+            with_default_tag("reg.example:5000/a/b:1.2"),
+            "reg.example:5000/a/b:1.2"
+        );
         assert_eq!(with_default_tag("a/b@sha256:00"), "a/b@sha256:00");
     }
 

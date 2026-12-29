@@ -53,10 +53,14 @@ fn check(req: &ApplyContainerRequest) -> Result<(), Status> {
         return Err(Status::invalid_argument("name and image are required"));
     }
     if !req.labels.contains_key(COPY_LABEL) || !req.labels.contains_key(OWNER_LABEL) {
-        return Err(Status::invalid_argument(format!("labels {COPY_LABEL} and {OWNER_LABEL} are required")));
+        return Err(Status::invalid_argument(format!(
+            "labels {COPY_LABEL} and {OWNER_LABEL} are required"
+        )));
     }
     if req.cpu_millis == 0 || req.memory_mib == 0 {
-        return Err(Status::invalid_argument("cpu and memory limits are required"));
+        return Err(Status::invalid_argument(
+            "cpu and memory limits are required",
+        ));
     }
     Ok(())
 }
@@ -66,7 +70,10 @@ pub async fn apply(req: ApplyContainerRequest) -> Result<ApplyContainerResponse,
     let engine = engine().await?;
     if let Some(existing) = find(&engine, &req.name).await? {
         if existing.labels.get(COPY_LABEL) != req.labels.get(COPY_LABEL) {
-            return Err(Status::already_exists(format!("{} is in use by another container", req.name)));
+            return Err(Status::already_exists(format!(
+                "{} is in use by another container",
+                req.name
+            )));
         }
         if existing.status != ContainerStatus::Running {
             engine.start_container(&existing.id).await.map_err(failed)?;
@@ -92,9 +99,15 @@ pub async fn remove(req: RemoveContainerRequest) -> Result<RemoveContainerRespon
         return Ok(RemoveContainerResponse {});
     };
     if !existing.labels.contains_key(COPY_LABEL) {
-        return Err(Status::failed_precondition(format!("{} is not an app container", req.name)));
+        return Err(Status::failed_precondition(format!(
+            "{} is not an app container",
+            req.name
+        )));
     }
-    engine.remove_container(&existing.id, true).await.map_err(failed)?;
+    engine
+        .remove_container(&existing.id, true)
+        .await
+        .map_err(failed)?;
     Ok(RemoveContainerResponse {})
 }
 

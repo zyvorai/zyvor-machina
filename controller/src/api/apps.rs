@@ -40,26 +40,32 @@ pub struct AppView {
 }
 
 async fn view(state: &AppState, app: AppRow) -> Result<AppView, ApiError> {
-    let rows: Vec<CopyRow> = crate::db::query_as(&format!("{COPY_SELECT} WHERE app_id = ? ORDER BY created_at, id"))
-        .bind(app.id)
-        .fetch_all(&state.pool)
-        .await?;
+    let rows: Vec<CopyRow> = crate::db::query_as(&format!(
+        "{COPY_SELECT} WHERE app_id = ? ORDER BY created_at, id"
+    ))
+    .bind(app.id)
+    .fetch_all(&state.pool)
+    .await?;
     let mut copies = Vec::with_capacity(rows.len());
     for c in rows {
-        let host: Option<String> = crate::db::query_scalar("SELECT hostname FROM hosts WHERE id = ?")
-            .bind(c.host_id)
-            .fetch_optional(&state.pool)
-            .await?;
+        let host: Option<String> =
+            crate::db::query_scalar("SELECT hostname FROM hosts WHERE id = ?")
+                .bind(c.host_id)
+                .fetch_optional(&state.pool)
+                .await?;
         copies.push(CopyView {
             id: c.id,
             host: host.unwrap_or_default(),
-            image: serde_json::from_str::<AppSpec>(&c.spec_json).map(|s| s.image).unwrap_or_default(),
+            image: serde_json::from_str::<AppSpec>(&c.spec_json)
+                .map(|s| s.image)
+                .unwrap_or_default(),
             state: c.state,
             attempts: c.attempts,
             error: c.last_error,
         });
     }
-    let spec: AppSpec = serde_json::from_str(&app.spec_json).map_err(|e| ApiError::internal(e.to_string()))?;
+    let spec: AppSpec =
+        serde_json::from_str(&app.spec_json).map_err(|e| ApiError::internal(e.to_string()))?;
     Ok(AppView {
         project: app.project,
         name: app.name,
@@ -81,7 +87,10 @@ pub async fn list_apps(
         .await?;
     let mut out = Vec::new();
     for app in rows {
-        if crate::project_rbac::require_project(&state, &actor, &app.project, &Method::GET).await.is_ok() {
+        if crate::project_rbac::require_project(&state, &actor, &app.project, &Method::GET)
+            .await
+            .is_ok()
+        {
             out.push(view(&state, app).await?);
         }
     }
@@ -131,7 +140,12 @@ pub async fn apply_app(
         serde_json::json!({ "project": spec.project, "name": spec.app, "image": spec.image, "replicas": spec.replicas }),
     )
     .await?;
-    Ok(Json(Applied { project: spec.project, name: spec.app, replicas: spec.replicas, generation }))
+    Ok(Json(Applied {
+        project: spec.project,
+        name: spec.app,
+        replicas: spec.replicas,
+        generation,
+    }))
 }
 
 pub async fn delete_app(
