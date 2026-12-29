@@ -6,11 +6,15 @@ package provider
 import (
 	"context"
 	"fmt"
+	"net/url"
+	"strconv"
+	"strings"
 	"time"
 
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/int64planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/types"
@@ -49,25 +53,72 @@ func (r *vmResource) Metadata(_ context.Context, req resource.MetadataRequest, r
 }
 
 func (r *vmResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
+	// An attribute the user left out keeps its prior value, and only a configured change replaces the machine.
+	// Without this, any edit (even stopping it) would mark these unknown and destroy the machine and its disks.
+	keep := stringplanmodifier.UseStateForUnknown()
 	replace := []planmodifier.String{stringplanmodifier.RequiresReplace()}
+	placed := []planmodifier.String{keep, stringplanmodifier.RequiresReplaceIfConfigured()}
+	sized := []planmodifier.String{keep, replaceIfDifferent(sameSize)}
+	named := []planmodifier.String{keep, replaceIfDifferent(sameText)}
 	resp.Schema = schema.Schema{
-		Description: "A virtual machine. Changing its size, disk, network, host or name replaces it; `desired_state` is applied in place.",
+		Description: "A virtual machine. Changing its name, project, size, disk, network or host replaces it; `desired_state` and `tags` are applied in place.",
 		Attributes: map[string]schema.Attribute{
-			"id":             schema.StringAttribute{Computed: true, PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()}},
-			"name":           schema.StringAttribute{Required: true, PlanModifiers: replace, Description: "Machine name (unique)."},
-			"project":        schema.StringAttribute{Optional: true, PlanModifiers: replace, Description: "Project to create it in."},
-			"vcpus":          schema.Int64Attribute{Optional: true, Computed: true, Description: "vCPU cores (default 1). Changing it replaces the machine."},
-			"memory":         schema.StringAttribute{Optional: true, Computed: true, PlanModifiers: replace, Description: "Memory, e.g. \"4Gi\" (default 2Gi)."},
-			"disk_size":      schema.StringAttribute{Optional: true, Computed: true, PlanModifiers: replace, Description: "Root disk size, e.g. \"40Gi\" (default 20Gi)."},
-			"storage_class":  schema.StringAttribute{Optional: true, Computed: true, PlanModifiers: replace, Description: "Storage class (default silver)."},
-			"network":        schema.StringAttribute{Optional: true, Computed: true, PlanModifiers: replace, Description: "Network name (default \"default\")."},
-			"host_id":        schema.StringAttribute{Optional: true, Computed: true, PlanModifiers: replace, Description: "Pin to a host; omit to let the scheduler place it."},
+			"id":      schema.StringAttribute{Computed: true, PlanModifiers: []planmodifier.String{keep}},
+			"name":    schema.StringAttribute{Required: true, PlanModifiers: replace, Description: "Machine name (unique)."},
+			"project": schema.StringAttribute{Optional: true, Computed: true, PlanModifiers: placed, Description: "Project to create it in."},
+			"vcpus": schema.Int64Attribute{Optional: true, Computed: true, Description: "vCPU cores (default 1). Changing it replaces the machine.",
+				PlanModifiers: []planmodifier.Int64{int64planmodifier.UseStateForUnknown(), int64planmodifier.RequiresReplaceIfConfigured()}},
+			"memory":         schema.StringAttribute{Optional: true, Computed: true, PlanModifiers: sized, Description: "Memory, e.g. \"4Gi\" (default 2Gi)."},
+			"disk_size":      schema.StringAttribute{Optional: true, Computed: true, PlanModifiers: sized, Description: "Root disk size, e.g. \"40Gi\" (default 20Gi)."},
+			"storage_class":  schema.StringAttribute{Optional: true, Computed: true, PlanModifiers: named, Description: "Storage class (default silver)."},
+			"network":        schema.StringAttribute{Optional: true, Computed: true, PlanModifiers: named, Description: "Network name (default \"default\")."},
+			"host_id":        schema.StringAttribute{Optional: true, Computed: true, PlanModifiers: placed, Description: "Pin to a host; omit to let the scheduler place it."},
 			"tags":           schema.ListAttribute{Optional: true, ElementType: types.StringType, Description: "Free-form tags."},
-			"desired_state":  schema.StringAttribute{Optional: true, Computed: true, Description: "\"running\" (default) or \"stopped\"."},
+			"desired_state":  schema.StringAttribute{Optional: true, Computed: true, PlanModifiers: []planmodifier.String{keep}, Description: "\"running\" (default) or \"stopped\"."},
 			"observed_state": schema.StringAttribute{Computed: true, Description: "What the hypervisor reports."},
 			"guest_ip":       schema.StringAttribute{Computed: true, Description: "Guest IP once the agent reports it."},
 		},
 	}
+}
+
+// replaceIfDifferent replaces the machine when a configured value differs from the recorded one. An imported machine
+// has no recorded disk, storage class or network (the controller does not report them), so the first configured
+// value is taken on trust rather than destroying the machine to enforce it.
+func replaceIfDifferent(same func(a, b string) bool) planmodifier.String {
+	const desc = "Changing this value replaces the machine."
+	return stringplanmodifier.RequiresReplaceIf(func(_ context.Context, req planmodifier.StringRequest, resp *stringplanmodifier.RequiresReplaceIfFuncResponse) {
+		if req.ConfigValue.IsNull() {
+			return
+		}
+		if req.StateValue.IsNull() {
+			resp.Diagnostics.AddAttributeWarning(req.Path, "Value not verified",
+				"The controller does not report this for an existing machine, so it is recorded as written and nothing is changed.")
+			return
+		}
+		resp.RequiresReplace = req.ConfigValue.IsUnknown() || !same(req.StateValue.ValueString(), req.ConfigValue.ValueString())
+	}, desc, desc)
+}
+
+func sameText(a, b string) bool { return a == b }
+
+// sameSize treats "2Gi" and "2048Mi" as equal.
+func sameSize(a, b string) bool {
+	x, okx := bytesOf(a)
+	y, oky := bytesOf(b)
+	if okx && oky {
+		return x == y
+	}
+	return a == b
+}
+
+func bytesOf(s string) (int64, bool) {
+	for i, unit := range []string{"Ki", "Mi", "Gi", "Ti"} {
+		if n, ok := strings.CutSuffix(s, unit); ok {
+			v, err := strconv.ParseInt(n, 10, 64)
+			return v << (10 * (i + 1)), err == nil
+		}
+	}
+	return 0, false
 }
 
 func (r *vmResource) Configure(_ context.Context, req resource.ConfigureRequest, resp *resource.ConfigureResponse) {
@@ -117,6 +168,15 @@ func (r *vmResource) Create(ctx context.Context, req resource.CreateRequest, res
 			resp.Diagnostics.AddWarning("Machine is not running yet", err.Error())
 		}
 	}
+	// The controller does not report these back, so record the defaults the SDK sent.
+	for _, d := range []struct {
+		v   *types.String
+		def string
+	}{{&plan.DiskSize, "20Gi"}, {&plan.StorageClass, "silver"}, {&plan.Network, "default"}} {
+		if d.v.IsUnknown() {
+			*d.v = types.StringValue(d.def)
+		}
+	}
 	fill(&plan, vm)
 	resp.Diagnostics.Append(resp.State.Set(ctx, plan)...)
 }
@@ -140,7 +200,7 @@ func (r *vmResource) Read(ctx context.Context, req resource.ReadRequest, resp *r
 	resp.Diagnostics.Append(resp.State.Set(ctx, state)...)
 }
 
-// Update only handles power state; everything else that changes replaces the machine.
+// Update applies power state and tags; everything else that changes replaces the machine.
 func (r *vmResource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
 	var plan, state vmModel
 	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
@@ -149,6 +209,19 @@ func (r *vmResource) Update(ctx context.Context, req resource.UpdateRequest, res
 		return
 	}
 	id := state.ID.ValueString()
+	if !plan.Tags.Equal(state.Tags) {
+		tags := []string{} // an empty list clears them
+		if !plan.Tags.IsNull() {
+			resp.Diagnostics.Append(plan.Tags.ElementsAs(ctx, &tags, false)...)
+			if resp.Diagnostics.HasError() {
+				return
+			}
+		}
+		if err := r.client.Do(ctx, "PATCH", "/api/v1/vms/"+url.PathEscape(id), nil, map[string]any{"tags": tags}, nil); err != nil {
+			resp.Diagnostics.AddError("Changing the tags failed", err.Error())
+			return
+		}
+	}
 	want := plan.DesiredState.ValueString()
 	if want != "" && want != state.DesiredState.ValueString() {
 		action, target := "start", "running"
@@ -208,6 +281,11 @@ func fill(m *vmModel, vm *machina.VM) {
 	m.ObservedState = types.StringValue(vm.ObservedState)
 	if vm.HostID != nil {
 		m.HostID = types.StringValue(*vm.HostID)
+	} else if m.HostID.IsUnknown() {
+		m.HostID = types.StringNull() // not scheduled yet
+	}
+	if m.Project.IsNull() || m.Project.IsUnknown() {
+		m.Project = types.StringPointerValue(vm.Project)
 	}
 	if vm.GuestIP != nil {
 		m.GuestIP = types.StringValue(*vm.GuestIP)
@@ -218,12 +296,12 @@ func fill(m *vmModel, vm *machina.VM) {
 		m.Memory = types.StringValue(fmt.Sprintf("%dMi", vm.MemoryMiB))
 	}
 	if m.DiskSize.IsUnknown() {
-		m.DiskSize = types.StringValue("")
+		m.DiskSize = types.StringNull()
 	}
 	if m.StorageClass.IsUnknown() {
-		m.StorageClass = types.StringValue("")
+		m.StorageClass = types.StringNull()
 	}
 	if m.Network.IsUnknown() {
-		m.Network = types.StringValue("")
+		m.Network = types.StringNull()
 	}
 }
