@@ -43,6 +43,7 @@ export const NAV_LABELS: Record<string, string> = {
   '/fleet-cloud/heat': 'Stacks',
   '/fleet-cloud/qos': 'QoS Limits',
   '/platform/applications': 'Applications',
+  '/platform/apps': 'Container Apps',
   '/containers': 'Containers',
   '/platform/k8s-clusters': 'Kubernetes',
   '/platform/enroll': 'Add Host',

@@ -96,7 +96,7 @@ export function menubarProductGroupsForTier(
   add(buildGroup('workloads', 'Compute', [
     { entries: ['/platform/vms', '/containers', '/platform/k8s-clusters'] },
     { label: 'Create', entries: ['/platform/vm-builder', '/platform/create-advanced', '/platform/templates', '/platform/cloud-init', '/platform/create-iso', '/platform/blueprints'] },
-    { label: 'Run', entries: ['/platform/applications', '/k8s/workloads', '/containers/pods', '/platform/desktop-pools'] },
+    { label: 'Run', entries: ['/platform/applications', '/platform/apps', '/k8s/workloads', '/containers/pods', '/platform/desktop-pools'] },
     { label: 'Manage', entries: ['/platform/fleet-snapshots', '/platform/migration', '/platform/migration-waves'] },
   ], tier, covered))
 

@@ -6,6 +6,7 @@ const BLURBS: Record<string, string> = {
   '/platform': 'Fleet health at a glance',
   '/platform/workloads': 'Everything running on the fleet',
   '/platform/applications': 'Apps and the VMs behind them',
+  '/platform/apps': 'Containers across hosts (experimental)',
   '/platform/vms': 'Inventory, power, migrate',
   '/k8s/workloads': 'Pods, deployments, services',
   '/vms': 'Libvirt guests on this host',
