@@ -3,14 +3,19 @@
 An app is a container image and the number of copies you want running. The controller places the copies on your
 hosts, starts them again when they stop, and moves them when a host goes silent.
 
+> **Experimental.** This feature has not yet fully compiled or been tested, and has not been run on real VMs. This page
+> describes what the code is written to do, not behaviour anyone has observed. Do not rely on it.
+
 This is the first phase. Copies cannot yet reach each other by name, and nothing is published on the network.
 
 ## Before you start
 
-On every host that should run apps:
+The controller, the daemon you sign in to, `machinactl` and the agents all need to be of this version. On every host that
+should run apps:
 
-- `machina-agent` of this version, joined to the controller.
-- Podman with its system socket: `sudo systemctl enable --now podman.socket`.
+- `machina-agent`, joined to the controller.
+- Podman with its system socket: `sudo systemctl enable --now podman.socket`. The agent also accepts a Docker socket, or
+  one named by `CONTAINER_HOST` or `DOCKER_HOST`.
 
 A host without a container engine takes no apps.
 
@@ -32,36 +37,63 @@ machinactl app get web --project shop    # one app and its copies
 machinactl app delete web --project shop
 ```
 
-Sign in as for other fleet commands (`MACHINA_API_TOKEN`, or `MACHINA_USER` and `MACHINA_PASS`). The REST routes are
-`GET /api/v1/apps`, `POST /api/v1/apps/apply` (the file as the body), and `GET` or `DELETE
-/api/v1/apps/{project}/{name}` on the controller. Changing apps needs the operator role.
+`apps` works as well as `app`. `apply -f -` reads standard input. `get NAME` and `delete NAME` look in the project
+`default` unless you pass `--project`; `get` without a name lists every app you can see. `-o json` prints the raw reply.
+
+Sign in as for other fleet commands (`MACHINA_API_TOKEN`, or `MACHINA_USER` and `MACHINA_PASS`). The commands go to the
+controller through the daemon.
+
+## REST API
+
+On the controller (through the daemon: `/api/v1/platform/controller/api/v1/...`):
+
+| Route | Does |
+|---|---|
+| `GET /api/v1/apps` | List the apps you can see, with their copies |
+| `POST /api/v1/apps/apply` | Create or change an app; the body is the app file, YAML or JSON |
+| `GET /api/v1/apps/{project}/{name}` | One app and its copies |
+| `DELETE /api/v1/apps/{project}/{name}` | Remove the app and its containers |
+
+Applying and deleting need the operator role. Project membership applies as it does for machines, and project-scoped API
+keys cannot use these routes. Replies never include `env`, `command` or `ports`.
+
+## The app file
 
 | Field | Meaning |
 |---|---|
-| `app` | Name: up to 40 lower-case letters, digits and hyphens |
-| `project` | Defaults to `default` |
-| `image` | Use a full reference; short names depend on each host's Podman settings |
+| `app` | Required. 1 to 40 lower-case letters, digits and hyphens; no hyphen first or last |
+| `project` | 1 to 64 characters without `/`; defaults to `default` |
+| `image` | Required. Use a full reference; short names depend on each host's Podman settings. No tag means `latest` |
 | `replicas` | 0 to 50, default 1 |
-| `resources.cpu` | Cores (`0.5`) or millicores (`500m`); reserved, and enforced as the limit |
-| `resources.memory` | `Mi` or `Gi`; reserved, and enforced as the limit, without swap |
-| `command` | Replaces the image's default command |
+| `resources.cpu` | Required. Cores (`0.5`) or millicores (`500m`), 0.05 to 64 cores; reserved, and set as the limit |
+| `resources.memory` | Required. Whole `Mi` or `Gi`, 16Mi to 1024Gi; reserved, and set as the limit, without swap |
+| `command` | A list that replaces the image's default command |
 | `env` | Plain environment variables. They are stored unencrypted: do not put secrets here |
-| `ports` | Recorded only; nothing is published |
+| `ports` | Up to 16 port numbers. Recorded only; nothing is published |
 
-Any other field is refused.
+Any other field is refused. Containers are started with `no-new-privileges`. A host pulls an image only when it does not
+have it, so pushing a new image under the same tag changes nothing on such a host: use a new tag.
 
-## What the controller does
+## What the controller is written to do
 
-- **Placement.** A copy goes to the answering host with the fewest copies of that app, then the most free memory.
-  Free means total minus 256 MiB, minus the larger of what the host reports as used and what VMs and apps have asked
-  for. A VM's vCPU counts as a quarter of a core. VM placement counts app reservations too.
-- **Restarts.** Podman restarts a failing container up to five times. After that the controller starts it again, with
-  pauses that double up to five minutes.
+The leading controller compares the hosts with the database every 5 seconds.
+
+- **Placement.** Only hosts that answer and are online, schedulable and not in maintenance are considered, and only if
+  both CPU and memory fit. A copy goes to the one with the fewest copies of that app, then the most free memory. Free
+  memory is total minus 256 MiB, minus the larger of what the host reports as used and what running VMs and apps have
+  asked for. Free CPU is the core count minus app reservations and a quarter of a core for each running VM's vCPU. VM
+  placement counts app memory reservations too, but not CPU. If nothing fits, the app's status says it is waiting.
+- **Restarts.** Podman restarts a failing container up to five times. The controller also starts any copy it finds
+  neither running nor restarting, with pauses that double from 10 seconds up to five minutes. A copy that has run for
+  ten minutes starts from the short pause again. A copy whose start fails is retried on the same host.
 - **Silent hosts.** After 60 seconds without an answer, the host's copies are started elsewhere. If no host answers,
-  nothing moves. When the host returns, its old containers are removed.
+  nothing moves. When the host returns, its old containers are removed. The 60 seconds count from the last answer the
+  controller recorded, so after a controller outage a host that misses the first check loses its copies at once.
 - **New versions.** Changing anything but `replicas` replaces running copies one at a time, waiting until all copies
-  run before the next. A new version that does not start therefore stops the replacement. There are no health checks or
-  automatic rollback yet: apply the old file again.
+  run before the next. The old copy is removed before its replacement starts, so an app with one replica is down
+  meanwhile. A new version that never starts stops the replacement; one that starts and then crashes may not. There are
+  no health checks or automatic rollback yet: apply the old file again.
+- **Deleting.** Containers are removed at the next check, which can take about a minute when no apps are left.
 - **Controller down.** Running containers keep running. Nothing is placed or moved.
 
 The controller only removes containers it created itself, marked with `machina.app.copy` and its own
@@ -69,6 +101,8 @@ The controller only removes containers it created itself, marked with `machina.a
 
 ## Not yet
 
+- Copies cannot reach each other by name, and nothing is published on the network.
+- There are no volumes: what a container writes is lost when the copy is replaced.
 - A host that is cut off from the controller keeps running its copies while new ones start elsewhere. Do not use apps
   for anything that must never run twice.
 - DRS and HA recovery of VMs do not count app reservations.

@@ -64,6 +64,11 @@ TOKEN=$(curl -s -X POST http://127.0.0.1:5093/api/v1/auth/login -H 'Content-Type
 curl -s -H "Authorization: Bearer $TOKEN" http://127.0.0.1:5093/api/v1/hosts
 ```
 
+## Apps (experimental)
+
+The controller has routes under `/api/v1/apps` for containers kept running across hosts. They have not yet fully compiled
+or been tested. Routes, request body and roles are in [apps.md](apps.md#rest-api).
+
 ## Client libraries
 
 | Client | Where |

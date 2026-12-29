@@ -117,7 +117,7 @@ The daemon alone is a complete single-host manager. Add the controller and an ag
 
 | Topic | Pages |
 |---|---|
-| **Start** | [Install](docs/install.md) · [Tutorial](docs/tutorial.md) |
+| **Start** | [Install](docs/install.md) · [Tutorial](docs/tutorial.md) · [Apps](docs/apps.md) (experimental, not yet tested) |
 | **Reference** | [Configuration](docs/reference/configuration.md) · [REST API](docs/api.md) |
 | **Project** | [Develop](docs/develop.md) · [Contributing](CONTRIBUTING.md) · [Architecture and conventions](CLAUDE.md) · [Security policy](SECURITY.md) |
 | **Releases** | [Changelog](CHANGELOG.md) · [Releases](https://github.com/zyvorai/zyvor-machina/releases): server tarballs per architecture with checksums and an SBOM, and Machina for Mac (`macos-v*`), a native client for a daemon or controller you run elsewhere |

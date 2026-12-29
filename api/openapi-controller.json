@@ -3532,6 +3532,91 @@
         }
       }
     },
+    "/api/v1/apps": {
+      "get": {
+        "summary": "GET /api/v1/apps",
+        "tags": [
+          "apps"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        }
+      }
+    },
+    "/api/v1/apps/{project}/{name}": {
+      "get": {
+        "summary": "GET /api/v1/apps/{project}/{name}",
+        "tags": [
+          "apps"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/apps/apply": {
+      "post": {
+        "summary": "POST /api/v1/apps/apply",
+        "tags": [
+          "apps"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/atlas/alerts": {
       "get": {
         "summary": "GET /api/v1/atlas/alerts",
