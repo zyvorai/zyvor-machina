@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Terraform provider: editing a machine no longer destroys it.** Changing only `desired_state` or `tags` on a
+  `machina_vm` planned a replacement, deleting the machine and its disks. A machine is now replaced only when a setting
+  such as size, disk, network or host is actually changed. Also fixed: a `vcpus` change was not applied, tag edits were
+  never sent to the controller, a machine with no host yet failed to apply, and importing a machine and then declaring
+  its settings could replace it. The provider now has tests.
 - **Docs rewritten.** The old `docs/` tree was removed and replaced by `README.md`, `docs/install.md`, `docs/tutorial.md`,
   `docs/reference/configuration.md` and `docs/api.md`. Screenshots and cards moved to `assets/`, the generated OpenAPI
   documents to `api/`, the legal reference to `legal/`, and qualification evidence to `scripts/qualification/evidence/`.
