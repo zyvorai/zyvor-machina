@@ -1,6 +1,7 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
+pub mod apps;
 pub mod backup;
 pub mod bpf_ops;
 pub mod cloud_fabric;

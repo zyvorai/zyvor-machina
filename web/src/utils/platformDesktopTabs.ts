@@ -21,6 +21,7 @@ export function platformDesktopTabGroup(pathname: string): string {
   if (path.startsWith('/platform/hosts')) return '/platform/hosts'
   if (path.startsWith('/platform/settings')) return '/platform/settings'
   if (path.startsWith('/platform/applications')) return '/platform/applications'
+  if (path === '/platform/apps' || path.startsWith('/platform/apps/')) return '/platform/apps'
   if (path.startsWith('/platform/zeus/security')) return '/platform/zeus/security'
   if (path.startsWith('/platform/ai')) return '/platform/ai'
   const parts = path.split('/').filter(Boolean)

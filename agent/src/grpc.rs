@@ -893,6 +893,7 @@ impl HostAgent for AgentService {
             cloud_instance_type: cloud.instance_type,
             cloud_instance_id: cloud.instance_id,
             cloud_spot: cloud.spot,
+            cpu_count: std::thread::available_parallelism().map_or(0, |n| n.get() as u32),
         }))
     }
 
@@ -2565,6 +2566,30 @@ impl HostAgent for AgentService {
         Ok(Response::new(
             crate::replicate::handle(request.into_inner()).await,
         ))
+    }
+
+    async fn apply_container(
+        &self,
+        request: Request<ApplyContainerRequest>,
+    ) -> Result<Response<ApplyContainerResponse>, Status> {
+        crate::epoch::require(&request)?;
+        crate::apps::apply(request.into_inner()).await.map(Response::new)
+    }
+
+    async fn remove_container(
+        &self,
+        request: Request<RemoveContainerRequest>,
+    ) -> Result<Response<RemoveContainerResponse>, Status> {
+        crate::epoch::require(&request)?;
+        crate::apps::remove(request.into_inner()).await.map(Response::new)
+    }
+
+    async fn list_containers(
+        &self,
+        request: Request<ListContainersRequest>,
+    ) -> Result<Response<ListContainersResponse>, Status> {
+        crate::epoch::require(&request)?;
+        crate::apps::list().await.map(Response::new)
     }
 
     async fn k3s_node(

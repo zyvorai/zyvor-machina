@@ -626,7 +626,8 @@ async fn host_inventory(state: &AppState, msg: &TaskMessage) -> anyhow::Result<(
          cpu_percent = ?, memory_used_mib = ?, memory_total_mib = ?,
          cpu_model = COALESCE(?, cpu_model),
          libvirt_version = COALESCE(?, libvirt_version),
-         qemu_version = COALESCE(?, qemu_version)
+         qemu_version = COALESCE(?, qemu_version),
+         cpu_count = COALESCE(?, cpu_count)
          WHERE id = ?",
     )
     .bind(list.vms.len() as i32)
@@ -649,6 +650,7 @@ async fn host_inventory(state: &AppState, msg: &TaskMessage) -> anyhow::Result<(
             .map(|i| i.qemu_version.as_str())
             .filter(|s| !s.is_empty()),
     )
+    .bind(info.as_ref().map(|i| i.cpu_count as i32).filter(|n| *n > 0))
     .bind(host_id)
     .execute(&state.pool)
     .await?;

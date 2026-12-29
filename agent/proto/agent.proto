@@ -76,6 +76,10 @@ service HostAgent {
   rpc ListHostGpus(ListHostGpusRequest) returns (ListHostGpusResponse);
   rpc SetLoadBalancer(SetLoadBalancerRequest) returns (SetLoadBalancerResponse);
   rpc K3sNode(K3sNodeRequest) returns (K3sNodeResponse);
+  // App containers (machinactl app). All three need x-machina-epoch.
+  rpc ApplyContainer(ApplyContainerRequest) returns (ApplyContainerResponse);
+  rpc RemoveContainer(RemoveContainerRequest) returns (RemoveContainerResponse);
+  rpc ListContainers(ListContainersRequest) returns (ListContainersResponse);
   rpc ReplicateBackup(ReplicateBackupRequest) returns (ReplicateBackupResponse);
   rpc DeleteLoadBalancer(DeleteLoadBalancerRequest) returns (DeleteLoadBalancerResponse);
   // Restore points and forks on qcow2 backing chains (machina_core::libvirt::fork).
@@ -399,6 +403,8 @@ message GetHostInfoResponse {
   string cloud_instance_type = 7;
   string cloud_instance_id = 8;
   bool cloud_spot = 9;
+  // Logical CPUs of the host; 0 from an agent that predates it.
+  uint32 cpu_count = 10;
 }
 
 message PrecheckMigrateRequest {
@@ -1176,4 +1182,40 @@ message ReplicateBackupResponse {
   // made before manifests existed (verified by size only).
   string manifest_sha256 = 7;
   bool checksummed = 8;
+}
+
+// Creates and starts the container, or starts it again when it already exists.
+message ApplyContainerRequest {
+  string name = 1;
+  string image = 2;
+  repeated string command = 3;
+  // KEY=value
+  repeated string env = 4;
+  uint32 cpu_millis = 5;
+  uint64 memory_mib = 6;
+  // Must carry machina.app.copy and machina.app.owner.
+  map<string, string> labels = 7;
+}
+
+message ApplyContainerResponse {}
+
+// Removes a container that carries machina.app.copy; anything else is refused.
+message RemoveContainerRequest { string name = 1; }
+
+message RemoveContainerResponse {}
+
+message ListContainersRequest {}
+
+message ManagedContainer {
+  string name = 1;
+  // running, exited, created, ...
+  string state = 2;
+  map<string, string> labels = 3;
+}
+
+// Only containers that carry machina.app.copy, plus what the host has.
+message ListContainersResponse {
+  repeated ManagedContainer containers = 1;
+  uint32 cpu_count = 2;
+  uint64 memory_total_mib = 3;
 }

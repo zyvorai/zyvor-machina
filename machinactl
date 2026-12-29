@@ -1796,11 +1796,13 @@ np_setup() {
     # A source checkout has them next to this script; an installed machinactl finds them under /usr/local/share/machina.
     local libdir="$SCRIPT_DIR/scripts/lib"
     [[ -f "$libdir/netpol-ctl.sh" ]] || libdir=/usr/local/share/machina/scripts/lib
-    [[ -f "$libdir/netpol-ctl.sh" && -f "$libdir/metal-ctl.sh" ]] || { err "machinactl libraries not found (reinstall machina, or run ./machinactl from a source checkout)"; exit 1; }
+    [[ -f "$libdir/netpol-ctl.sh" && -f "$libdir/metal-ctl.sh" && -f "$libdir/app-ctl.sh" ]] || { err "machinactl libraries not found (reinstall machina, or run ./machinactl from a source checkout)"; exit 1; }
     # shellcheck source=scripts/lib/netpol-ctl.sh
     source "$libdir/netpol-ctl.sh"
     # shellcheck source=scripts/lib/metal-ctl.sh
     source "$libdir/metal-ctl.sh"
+    # shellcheck source=scripts/lib/app-ctl.sh
+    source "$libdir/app-ctl.sh"
     NP_BASE="$API_URL/api/$API_VERSION"
     if [[ "${NP_FLEET:-0}" == 1 ]]; then
         NP_BASE="$API_URL/api/$API_VERSION/platform/controller/api/$API_VERSION"
@@ -1841,6 +1843,25 @@ np_run() {
     done
     np_setup
     "$fn" "${args[@]+"${args[@]}"}"
+}
+
+# Sign in only for the `app` commands that talk to the server; help and usage work without one.
+cmd_app() {
+    local a help=0
+    case "${1:-}" in apply|get|delete) ;; *) help=1 ;; esac
+    for a in "$@"; do
+        case "$a" in -h|--help) help=1; set -- help ;; esac
+    done
+    if [[ $help == 0 ]]; then
+        np_run app_main "$@" --fleet
+        return
+    fi
+    local lib="$SCRIPT_DIR/scripts/lib/app-ctl.sh"
+    [[ -f "$lib" ]] || lib=/usr/local/share/machina/scripts/lib/app-ctl.sh
+    [[ -f "$lib" ]] || { err "app-ctl.sh not found (reinstall machina, or run ./machinactl from a source checkout)"; exit 1; }
+    # shellcheck source=scripts/lib/app-ctl.sh
+    source "$lib"
+    app_main "$@"
 }
 
 cmd_vm() {
@@ -2036,6 +2057,7 @@ cmd_help() {
     echo "                                     Bare-metal provisioning: BMCs to joined hosts (metal help)"
     echo "  metal image list|catalog|add|rm    OS images (ubuntu-26.04, debian-12, rocky-9, ...), checksum-verified"
     echo "  metal profile list|add|rm          What a machine of a kind gets; metal provision --profile P --count N"
+    echo "  app apply -f FILE | get | delete   Containers kept running across hosts (controller)"
     echo "  netpol apply -f FILE [--dry-run]   Create/replace policies (CNP / CCNP / VmNetworkPolicy YAML)"
     echo "  netpol get|delete|validate         List / show (-o yaml|json|wide) / delete / lint"
     echo "  netpol test --from A --to B --port N   Trace a connection (like cilium policy trace)"
@@ -2140,6 +2162,7 @@ main() {
         netpol|networkpolicy|cnp) np_run np_netpol_main "$@" ;;
         cloud) cmd_cloud "$@" ;;
         metal|baremetal) np_run metal_main "$@" --fleet ;;
+        app|apps)   cmd_app "$@" ;;
         flow|flows|hubble) np_run np_flow_main "$@" ;;
         vm)         cmd_vm "$@" ;;
         help|--help|-h) cmd_help "$@" ;;

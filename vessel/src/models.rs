@@ -141,6 +141,29 @@ pub struct CreateContainerResponse {
     pub name: String,
 }
 
+/// A container that something else keeps track of (by its labels): limits are set and the image is pulled if absent.
+#[derive(Debug, Clone, Default)]
+pub struct ManagedSpec {
+    pub name: String,
+    pub image: String,
+    pub command: Vec<String>,
+    /// `KEY=value`.
+    pub env: Vec<String>,
+    pub cpu_millis: u32,
+    pub memory_mib: u64,
+    pub labels: HashMap<String, String>,
+}
+
+/// Docker pulls every tag of a reference that names none, so name `latest` explicitly.
+pub fn with_default_tag(image: &str) -> String {
+    let last = image.rsplit('/').next().unwrap_or(image);
+    if image.contains('@') || last.contains(':') {
+        image.to_string()
+    } else {
+        format!("{image}:latest")
+    }
+}
+
 pub fn parse_container_status(state: &str) -> ContainerStatus {
     let s = state.to_ascii_lowercase();
     if s.contains("running") {
@@ -178,6 +201,20 @@ pub fn parse_pod_status(status: &str) -> PodStatus {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn untagged_images_mean_latest() {
+        assert_eq!(with_default_tag("nginx"), "nginx:latest");
+        assert_eq!(
+            with_default_tag("reg.example:5000/a/b"),
+            "reg.example:5000/a/b:latest"
+        );
+        assert_eq!(
+            with_default_tag("reg.example:5000/a/b:1.2"),
+            "reg.example:5000/a/b:1.2"
+        );
+        assert_eq!(with_default_tag("a/b@sha256:00"), "a/b@sha256:00");
+    }
 
     #[test]
     fn parses_running_and_exited() {

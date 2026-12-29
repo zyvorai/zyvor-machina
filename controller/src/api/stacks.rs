@@ -1655,6 +1655,7 @@ pub(crate) async fn build_plan(
         .map(|p| crate::engine::placement::PlacementAsk {
             name: p.name.clone(),
             tags: p.tags.clone(),
+            vcpus: i64::from(p.vcpus),
             memory_mib: p.memory_mib,
         })
         .collect();

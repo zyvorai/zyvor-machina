@@ -178,6 +178,7 @@ async fn main() -> anyhow::Result<()> {
     sync::spawn_periodic(state.clone());
     reconcile::spawn(state.clone());
     machina_controller::engine::cloud::spawn(state.clone());
+    machina_controller::engine::apps::spawn(state.clone());
     machina_controller::engine::chaos::spawn(state.clone());
     machina_controller::engine::alarms::spawn(state.clone());
     machina_controller::engine::eip::spawn(state.clone());

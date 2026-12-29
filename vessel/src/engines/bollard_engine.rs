@@ -2,10 +2,12 @@
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
 use async_trait::async_trait;
-use bollard::models::{ContainerCreateBody, ContainerStatsResponse};
+use bollard::models::{
+    ContainerCreateBody, ContainerStatsResponse, HostConfig, RestartPolicy, RestartPolicyNameEnum,
+};
 use bollard::query_parameters::{
-    CreateContainerOptionsBuilder, ListContainersOptionsBuilder, LogsOptionsBuilder,
-    RemoveContainerOptionsBuilder, StatsOptionsBuilder,
+    CreateContainerOptionsBuilder, CreateImageOptionsBuilder, ListContainersOptionsBuilder,
+    LogsOptionsBuilder, RemoveContainerOptionsBuilder, StatsOptionsBuilder,
 };
 use bollard::Docker;
 use chrono::{TimeZone, Utc};
@@ -330,6 +332,52 @@ impl Engine for BollardEngine {
             id,
             name: name.to_string(),
         })
+    }
+
+    async fn run_managed(&self, spec: &ManagedSpec) -> Result<(), VesselError> {
+        let image = with_default_tag(&spec.image);
+        if self.docker.inspect_image(&image).await.is_err() {
+            let options = CreateImageOptionsBuilder::default()
+                .from_image(&image)
+                .build();
+            let mut pull = self.docker.create_image(Some(options), None, None);
+            while let Some(step) = pull.next().await {
+                step.map_err(|e| VesselError::Api(format!("pull {image}: {e}")))?;
+            }
+        }
+        let memory = i64::try_from(spec.memory_mib.saturating_mul(1024 * 1024)).unwrap_or(i64::MAX);
+        let body = ContainerCreateBody {
+            image: Some(image),
+            cmd: (!spec.command.is_empty()).then(|| spec.command.clone()),
+            env: Some(spec.env.clone()),
+            labels: Some(spec.labels.clone()),
+            host_config: Some(HostConfig {
+                memory: Some(memory),
+                memory_swap: Some(memory),
+                nano_cpus: Some(i64::from(spec.cpu_millis) * 1_000_000),
+                security_opt: Some(vec!["no-new-privileges".into()]),
+                // Quick local restarts; whoever manages the container takes over after these.
+                restart_policy: Some(RestartPolicy {
+                    name: Some(RestartPolicyNameEnum::ON_FAILURE),
+                    maximum_retry_count: Some(5),
+                }),
+                ..Default::default()
+            }),
+            ..Default::default()
+        };
+        let options = CreateContainerOptionsBuilder::default()
+            .name(&spec.name)
+            .build();
+        let id = self
+            .docker
+            .create_container(Some(options), body)
+            .await
+            .map_err(map_api)?
+            .id;
+        self.docker
+            .start_container(&id, None)
+            .await
+            .map_err(map_api)
     }
 
     async fn start_container(&self, id: &str) -> Result<(), VesselError> {

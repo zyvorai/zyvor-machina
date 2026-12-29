@@ -109,6 +109,7 @@ const RAW_PLATFORM_PAGE_LABELS: Record<string, string> = {
   '/platform': 'Overview',
   '/platform/vms': 'Finder',
   '/platform/applications': 'Applications',
+  '/platform/apps': 'Container Apps',
   '/platform/hosts': 'Hosts',
   '/platform/hosts/finder': 'Virtual Machines',
   '/platform/integrations': 'Apps & Integrations',
