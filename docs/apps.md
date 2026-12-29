@@ -43,6 +43,11 @@ machinactl app delete web --project shop
 Sign in as for other fleet commands (`MACHINA_API_TOKEN`, or `MACHINA_USER` and `MACHINA_PASS`). The commands go to the
 controller through the daemon.
 
+## Web console
+
+**Container Apps** (under Compute, `/platform/apps`) lists the apps with wanted and running copies and their hosts,
+shows each copy, applies an app file and deletes an app.
+
 ## REST API
 
 On the controller (through the daemon: `/api/v1/platform/controller/api/v1/...`):

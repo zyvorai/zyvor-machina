@@ -50,6 +50,7 @@ const POWER_PATHS = [
   '/k8s',
   '/fleet',
   '/platform/applications',
+  '/platform/apps',
   '/platform/infrastructure',
   '/platform/workloads',
   '/platform/administration',

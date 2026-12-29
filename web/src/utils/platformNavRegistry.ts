@@ -111,6 +111,7 @@ const INFRASTRUCTURE_ITEMS: ContextNavItem[] = relabel([
 const WORKLOADS_ITEMS: ContextNavItem[] = relabel([
   { to: '/platform/workloads', label: 'Overview' },
   { to: '/platform/applications', label: 'Applications' },
+  { to: '/platform/apps', label: 'Container Apps' },
   { to: '/platform/vms', label: 'Virtual Machines' },
   { to: '/k8s/workloads', label: 'Kubernetes Workloads' },
 ])
@@ -234,7 +235,9 @@ const HUB_DEFINITIONS: ContextDefinition[] = [
     id: 'workloads',
     match: (p) =>
       p === '/platform/workloads'
-      || p.startsWith('/platform/applications'),
+      || p.startsWith('/platform/applications')
+      || p === '/platform/apps'
+      || p.startsWith('/platform/apps/'),
     appLabel: 'Workloads',
     appIcon: Package,
     hubPath: '/platform/workloads',

@@ -123,6 +123,8 @@ const PlatformDatacenter = lazyWithRetry(() => import('./pages/platform/Platform
 const PlatformFleetSnapshots = lazyWithRetry(() => import('./pages/platform/PlatformFleetSnapshots'))
 const PlatformFailureDomains = lazyWithRetry(() => import('./pages/platform/PlatformFailureDomains'))
 const PlatformK8sClusters = lazyWithRetry(() => import('./pages/platform/PlatformK8sClusters'))
+const PlatformContainerApps = lazyWithRetry(() => import('./pages/platform/PlatformContainerApps'))
+const PlatformContainerAppDetail = lazyWithRetry(() => import('./pages/platform/PlatformContainerAppDetail'))
 const PlatformDesktopPools = lazyWithRetry(() => import('./pages/platform/PlatformDesktopPools'))
 const PlatformMigrationWaves = lazyWithRetry(() => import('./pages/platform/PlatformMigrationWaves'))
 const PlatformBackupReplication = lazyWithRetry(() => import('./pages/platform/PlatformBackupReplication'))
@@ -423,6 +425,8 @@ function AuthenticatedShellRoutes() {
                   <Route path="fleet-snapshots" element={<PlatformFleetSnapshots />} />
                   <Route path="failure-domains" element={<PlatformFailureDomains />} />
                   <Route path="k8s-clusters" element={<PlatformK8sClusters />} />
+                  <Route path="apps" element={<PlatformContainerApps />} />
+                  <Route path="apps/:project/:name" element={<PlatformContainerAppDetail />} />
                   <Route path="desktop-pools" element={<PlatformDesktopPools />} />
                   <Route path="migration-waves" element={<PlatformMigrationWaves />} />
                   <Route path="backup-replication" element={<PlatformBackupReplication />} />
