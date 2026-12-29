@@ -6,7 +6,9 @@
 //! A row in `app_copies` is both a wanted container and its reservation of CPU and memory on one host. Every tick the
 //! leader asks the hosts what runs, [`reconcile`] compares that with the rows, and [`spawn`] carries out the
 //! differences. A container no row asks for is removed; a row whose container is gone is started again; a row on a
-//! host that has been silent too long is dropped and placed elsewhere.
+//! host that has been silent too long, or that keeps failing to start it, is dropped and placed elsewhere.
+//!
+//! The decisions are plain functions ([`rollout_step`], [`host_gone`], [`should_move`], [`choose_host`]).
 
 use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex};
@@ -23,6 +25,14 @@ const TICK_SECS: u64 = 5;
 const IDLE_EVERY: u64 = 12;
 /// A host silent for this long loses its copies to other hosts.
 const HOST_GRACE_SECS: i64 = 60;
+/// A longer pause than this between two looks at the hosts means this controller was not watching meanwhile.
+const MAX_GAP_SECS: i64 = 30;
+/// A copy of a new version must have been seen running for this long before the replacement goes on.
+const ROLLOUT_STABLE_SECS: i64 = 60;
+/// After this many failed starts in a row a copy is tried on another host.
+const MOVE_AFTER_FAILURES: u32 = 3;
+/// How long a host that a copy was moved away from is passed over for that app version.
+const AVOID_SECS: i64 = 600;
 /// A copy that ran this long starts its restart backoff from the beginning again.
 const STABLE_SECS: i64 = 600;
 const MAX_BACKOFF_SECS: i64 = 300;
@@ -67,6 +77,41 @@ pub struct Actions {
     pub apply: Vec<Apply>,
     /// (host, container name)
     pub remove: Vec<(Uuid, String)>,
+}
+
+/// What the starts sent to the hosts are doing.
+#[derive(Debug, Clone, Default)]
+pub struct Starts {
+    /// Copies with a start still under way.
+    pub busy: HashSet<Uuid>,
+    /// Failed starts in a row, by copy.
+    pub failures: HashMap<Uuid, u32>,
+}
+
+/// What this controller remembers from watching the hosts. Held in memory only: a new leader starts over.
+#[derive(Debug, Clone, Default)]
+pub struct History {
+    /// Since when the hosts have been watched without a break.
+    since: i64,
+    last_look: i64,
+    /// (app, generation, host) to the time until which the host is passed over.
+    avoid: HashMap<(Uuid, i64, Uuid), i64>,
+}
+
+impl History {
+    /// Notes a look at the hosts. Watching starts over after a pause, and while no host answers, which is more
+    /// likely this controller's network than all the hosts.
+    fn look(&mut self, now: i64, any_answered: bool) {
+        if !any_answered || self.last_look == 0 || now - self.last_look > MAX_GAP_SECS {
+            self.since = now;
+        }
+        self.last_look = now;
+        self.avoid.retain(|_, until| *until > now);
+    }
+
+    fn avoided(&self, app: Uuid, generation: i64) -> HashSet<Uuid> {
+        self.avoid.keys().filter(|k| k.0 == app && k.1 == generation).map(|k| k.2).collect()
+    }
 }
 
 #[derive(Debug, Clone, sqlx::FromRow)]
@@ -217,12 +262,114 @@ pub fn pick_host(rooms: &[HostRoom], cpu_millis: i64, memory_mib: i64) -> Option
         .map(|r| r.host_id)
 }
 
+/// [`pick_host`], passing over the hosts in `avoid`. Unless `strict`, one of them is taken when no other has room.
+pub fn choose_host(
+    rooms: &[HostRoom],
+    cpu_millis: i64,
+    memory_mib: i64,
+    avoid: &HashSet<Uuid>,
+    strict: bool,
+) -> Option<Uuid> {
+    let others: Vec<HostRoom> = rooms.iter().filter(|r| !avoid.contains(&r.host_id)).cloned().collect();
+    pick_host(&others, cpu_millis, memory_mib).or_else(|| {
+        if strict {
+            None
+        } else {
+            pick_host(rooms, cpu_millis, memory_mib)
+        }
+    })
+}
+
+/// Whether a host that did not answer has been silent long enough to lose its copies. The grace runs from the last
+/// answer, or from when this controller started watching if that is later.
+pub fn host_gone(last_seen_at: i64, watching_since: i64, now: i64) -> bool {
+    now - last_seen_at.max(watching_since) > HOST_GRACE_SECS
+}
+
+/// Whether a copy has been seen running for long enough to count on.
+fn stable(copy: &CopyRow, watching_since: i64, now: i64) -> bool {
+    copy.state == "running" && now - copy.running_since.max(watching_since) >= ROLLOUT_STABLE_SECS
+}
+
+/// Whether a copy that its host keeps failing to start should be tried elsewhere.
+pub fn should_move(state: &str, failed_starts: u32, busy: bool) -> bool {
+    !busy && failed_starts >= MOVE_AFTER_FAILURES && !matches!(state, "running" | "restarting" | "unknown")
+}
+
+/// What to do about copies that are surplus or of an older version.
+#[derive(Debug, Default, PartialEq)]
+pub struct Step {
+    /// Copies to remove now.
+    pub drop: HashSet<Uuid>,
+    /// Replace one more old copy.
+    pub replace: bool,
+}
+
+/// A new version is brought in one copy at a time. While every copy of it is stable (or there is none yet), old
+/// copies that are not running are dropped, and once all copies run one more old one is replaced. While one is not
+/// stable, old copies are left alone, and one copy more than `wanted` may exist: the one started beside the old.
+pub fn rollout_step(copies: &[CopyRow], generation: i64, wanted: usize, watching_since: i64, now: i64) -> Step {
+    let old = |c: &CopyRow| c.generation < generation;
+    let any_old = copies.iter().any(old);
+    let proven = copies.iter().filter(|c| !old(c)).all(|c| stable(c, watching_since, now));
+    let mut drop: HashSet<Uuid> = copies
+        .iter()
+        // A silent host ("unknown") has its grace period like any other.
+        .filter(|c| proven && old(c) && c.state != "running" && c.state != "unknown")
+        .map(|c| c.id)
+        .collect();
+    let limit = if any_old && !proven && wanted > 0 { wanted + 1 } else { wanted };
+    // Surplus: keep the running ones, current before old.
+    let mut keep: Vec<&CopyRow> = copies.iter().filter(|c| !drop.contains(&c.id)).collect();
+    keep.sort_by_key(|c| (c.state != "running", old(c)));
+    drop.extend(keep.iter().skip(limit).map(|c| c.id));
+    let replace = drop.is_empty()
+        && proven
+        && any_old
+        && copies.len() == wanted
+        && copies.iter().all(|c| c.state == "running");
+    Step { drop, replace }
+}
+
+/// Why a copy is being placed.
+#[derive(Debug, Clone, Copy)]
+enum Place<'a> {
+    /// The app has fewer copies than wanted.
+    Missing,
+    /// A new version, started beside the old copies before one of them is removed.
+    Beside,
+    /// A new version taking this old copy's reservation, for when there is no room for both.
+    InsteadOf(&'a CopyRow),
+    /// The same version again, on another host than the one failing to start it.
+    MoveFrom(&'a CopyRow),
+}
+
 /// Picks a host and records the reservation in one write transaction, so two placements cannot both take the last
-/// free space. Returns `None` when no answering host has room.
-async fn place(pool: &DbPool, app: &AppRow, hosts: &[Observation], now: i64) -> anyhow::Result<Option<CopyRow>> {
-    let spec: AppSpec = serde_json::from_str(&app.spec_json)?;
+/// free space. A copy being replaced or moved loses its row in the same transaction, and only if the new one fits.
+/// Returns `None` when no answering host has room.
+async fn place(
+    pool: &DbPool,
+    app: &AppRow,
+    hosts: &[Observation],
+    how: Place<'_>,
+    avoid: &HashSet<Uuid>,
+    now: i64,
+) -> anyhow::Result<Option<CopyRow>> {
+    let (generation, spec): (i64, AppSpec) = match how {
+        Place::MoveFrom(from) => (from.generation, serde_json::from_str(&from.spec_json)?),
+        _ => (app.generation, serde_json::from_str(&app.spec_json)?),
+    };
     let cpu = i64::from(spec.resources.cpu_millis().map_err(anyhow::Error::msg)?);
     let memory = spec.resources.memory_mib().map_err(anyhow::Error::msg)? as i64;
+    let replaced = match how {
+        Place::InsteadOf(old) | Place::MoveFrom(old) => {
+            let old_spec: AppSpec = serde_json::from_str(&old.spec_json)?;
+            let cpu = i64::from(old_spec.resources.cpu_millis().map_err(anyhow::Error::msg)?);
+            let memory = old_spec.resources.memory_mib().map_err(anyhow::Error::msg)? as i64;
+            Some((old.id, old.host_id, cpu, memory))
+        }
+        Place::Missing | Place::Beside => None,
+    };
 
     let mut tx = crate::db::begin_write(pool).await?;
     let still_wanted: Option<i64> = crate::db::query_scalar("SELECT replicas FROM apps WHERE id = ?")
@@ -233,7 +380,16 @@ async fn place(pool: &DbPool, app: &AppRow, hosts: &[Observation], now: i64) -> 
         .bind(app.id)
         .fetch_one(&mut *tx)
         .await?;
-    if still_wanted.is_none_or(|wanted| have >= wanted) {
+    let Some(wanted) = still_wanted else {
+        return Ok(None);
+    };
+    let room_for_count = match how {
+        Place::Missing => have < wanted,
+        Place::Beside => have <= wanted,
+        // One row goes as one comes.
+        Place::InsteadOf(_) | Place::MoveFrom(_) => true,
+    };
+    if !room_for_count {
         return Ok(None);
     }
 
@@ -267,22 +423,29 @@ async fn place(pool: &DbPool, app: &AppRow, hosts: &[Observation], now: i64) -> 
             .bind(app.id)
             .fetch_one(&mut *tx)
             .await?;
-        rooms.push(HostRoom {
+        let mut room = HostRoom {
             host_id: h.host_id,
             free_cpu_millis: i64::from(h.cpu_count) * 1000 - app_cpu - vm_vcpus * VM_VCPU_MILLIS,
             // Reported use covers what the host really spends; requests cover what was promised but not yet used.
             free_memory_mib: total - used.max(vm_memory + app_memory) - HEADROOM_MIB,
             own_copies,
-        });
+        };
+        if let Some((_, _, old_cpu, old_memory)) = replaced.filter(|r| r.1 == h.host_id) {
+            room.free_cpu_millis += old_cpu;
+            room.free_memory_mib += old_memory;
+            room.own_copies -= 1;
+        }
+        rooms.push(room);
     }
-    let Some(host_id) = pick_host(&rooms, cpu, memory) else {
+    let strict = matches!(how, Place::MoveFrom(_));
+    let Some(host_id) = choose_host(&rooms, cpu, memory, avoid, strict) else {
         return Ok(None);
     };
     let copy = CopyRow {
         id: Uuid::new_v4(),
         app_id: app.id,
         host_id,
-        generation: app.generation,
+        generation,
         spec_json: serde_json::to_string(&spec.template())?,
         state: "pending".into(),
         attempts: 0,
@@ -291,6 +454,12 @@ async fn place(pool: &DbPool, app: &AppRow, hosts: &[Observation], now: i64) -> 
         running_since: 0,
         last_error: String::new(),
     };
+    if let Some((old_id, ..)) = replaced {
+        crate::db::query("DELETE FROM app_copies WHERE id = ?")
+            .bind(old_id)
+            .execute(&mut *tx)
+            .await?;
+    }
     crate::db::query(
         "INSERT INTO app_copies (id, app_id, host_id, generation, spec_json, cpu_millis, memory_mib, state,
          attempts, next_retry_at, last_seen_at, running_since, last_error)
@@ -357,17 +526,27 @@ async fn save_copy(pool: &DbPool, c: &CopyRow) -> anyhow::Result<()> {
     Ok(())
 }
 
+fn waiting(app: &AppRow) -> anyhow::Result<String> {
+    let spec: AppSpec = serde_json::from_str(&app.spec_json)?;
+    Ok(format!(
+        "waiting: no answering host has {} CPU and {} memory free",
+        spec.resources.cpu, spec.resources.memory
+    ))
+}
+
 /// Compares the rows with what the hosts answered, changes the rows, and says what to do on the hosts.
-/// `busy` are copies with a start still under way.
 pub async fn reconcile(
     pool: &DbPool,
     hosts: &[Observation],
-    busy: &HashSet<Uuid>,
+    starts: &Starts,
+    history: &mut History,
     now: i64,
 ) -> anyhow::Result<Actions> {
     let owner = owner_id(pool).await?;
     let mut actions = Actions::default();
     let apps: Vec<AppRow> = crate::db::query_as(APP_SELECT).fetch_all(pool).await?;
+    // Only after the database answered, so that a database outage counts as not watching.
+    history.look(now, !hosts.is_empty());
 
     for app in &apps {
         let rows: Vec<CopyRow> = crate::db::query_as(&format!("{COPY_SELECT} WHERE app_id = ? ORDER BY created_at, id"))
@@ -397,7 +576,7 @@ pub async fn reconcile(
                                 None => "pending".into(),
                             };
                             // "restarting" means the host's own restart policy is at work.
-                            if other != Some("restarting") && !busy.contains(&c.id) && now >= c.next_retry_at {
+                            if other != Some("restarting") && !starts.busy.contains(&c.id) && now >= c.next_retry_at {
                                 start(&mut c, app, now, &mut actions)?;
                             }
                         }
@@ -405,7 +584,7 @@ pub async fn reconcile(
                 }
                 None => {
                     // Silence from every host is more likely this controller's network than all the hosts.
-                    if !hosts.is_empty() && now - c.last_seen_at > HOST_GRACE_SECS {
+                    if !hosts.is_empty() && host_gone(c.last_seen_at, history.since, now) {
                         tracing::warn!(app = %app.name, host = %c.host_id, "host silent: moving a copy");
                         drop_copy(pool, c.id).await?;
                         continue;
@@ -417,43 +596,71 @@ pub async fn reconcile(
             copies.push(c);
         }
 
-        // A stale copy that is not running is no use to anyone: replace it now. Running stale copies are replaced
-        // one at a time, and only while every copy is running, so a new version that fails stops the replacement.
-        let mut gone: HashSet<Uuid> = copies
-            .iter()
-            .filter(|c| c.generation < app.generation && c.state != "running")
-            .map(|c| c.id)
-            .collect();
         let wanted = app.replicas.max(0) as usize;
-        if gone.is_empty() && copies.len() == wanted && copies.iter().all(|c| c.state == "running") {
-            gone.extend(copies.iter().find(|c| c.generation < app.generation).map(|c| c.id));
-        }
-        // Scale down: keep the running, current ones.
-        let mut keep: Vec<&CopyRow> = copies.iter().filter(|c| !gone.contains(&c.id)).collect();
-        keep.sort_by_key(|c| (c.state != "running", c.generation < app.generation));
-        gone.extend(keep.iter().skip(wanted).map(|c| c.id));
-        for id in &gone {
+        let step = rollout_step(&copies, app.generation, wanted, history.since, now);
+        for id in &step.drop {
             drop_copy(pool, *id).await?;
         }
-        actions.apply.retain(|a| !gone.contains(&a.copy_id));
-        copies.retain(|c| !gone.contains(&c.id));
+        actions.apply.retain(|a| !step.drop.contains(&a.copy_id));
+        copies.retain(|c| !step.drop.contains(&c.id));
         for c in &copies {
             save_copy(pool, c).await?;
         }
 
+        // Copies their host keeps failing to start are tried on another one, if another one has room.
+        for slot in &mut copies {
+            let c = slot.clone();
+            let failed = starts.failures.get(&c.id).copied().unwrap_or(0);
+            if !should_move(&c.state, failed, starts.busy.contains(&c.id)) {
+                continue;
+            }
+            let mut avoid = history.avoided(app.id, c.generation);
+            avoid.insert(c.host_id);
+            if let Some(mut moved) = place(pool, app, hosts, Place::MoveFrom(&c), &avoid, now).await? {
+                tracing::warn!(app = %app.name, host = %c.host_id, "starts keep failing: moving a copy");
+                history.avoid.insert((app.id, c.generation, c.host_id), now + AVOID_SECS);
+                actions.apply.retain(|a| a.copy_id != c.id);
+                start(&mut moved, app, now, &mut actions)?;
+                save_copy(pool, &moved).await?;
+                *slot = moved;
+            }
+        }
+
+        let avoid = history.avoided(app.id, app.generation);
         let mut message = String::new();
+        if step.replace {
+            // Start the new copy first; the old one goes once the new one is stable.
+            let mut new = place(pool, app, hosts, Place::Beside, &avoid, now).await?;
+            if new.is_none() {
+                // No room for both: remove an old copy whose space lets the new one fit.
+                for i in 0..copies.len() {
+                    if copies[i].generation >= app.generation {
+                        continue;
+                    }
+                    new = place(pool, app, hosts, Place::InsteadOf(&copies[i]), &avoid, now).await?;
+                    if new.is_some() {
+                        copies.remove(i);
+                        break;
+                    }
+                }
+            }
+            match new {
+                Some(mut c) => {
+                    start(&mut c, app, now, &mut actions)?;
+                    save_copy(pool, &c).await?;
+                    copies.push(c);
+                }
+                None => message = waiting(app)?,
+            }
+        }
         for _ in copies.len()..wanted {
-            match place(pool, app, hosts, now).await? {
+            match place(pool, app, hosts, Place::Missing, &avoid, now).await? {
                 Some(mut c) => {
                     start(&mut c, app, now, &mut actions)?;
                     save_copy(pool, &c).await?;
                 }
                 None => {
-                    let spec: AppSpec = serde_json::from_str(&app.spec_json)?;
-                    message = format!(
-                        "waiting: no answering host has {} CPU and {} memory free",
-                        spec.resources.cpu, spec.resources.memory
-                    );
+                    message = waiting(app)?;
                     break;
                 }
             }
@@ -542,7 +749,7 @@ async fn host_addrs(pool: &DbPool) -> anyhow::Result<HashMap<Uuid, String>> {
     Ok(rows.into_iter().collect())
 }
 
-async fn tick(state: &AppState, busy: &Arc<Mutex<HashSet<Uuid>>>) -> anyhow::Result<()> {
+async fn tick(state: &AppState, starts: &Arc<Mutex<Starts>>, history: &mut History) -> anyhow::Result<()> {
     let addrs = host_addrs(&state.pool).await?;
     let asked = addrs.iter().map(|(id, addr)| observe(*id, addr.clone()));
     let hosts: Vec<Observation> = futures_util::future::join_all(asked).await.into_iter().flatten().collect();
@@ -550,8 +757,8 @@ async fn tick(state: &AppState, busy: &Arc<Mutex<HashSet<Uuid>>>) -> anyhow::Res
     if !state.leader.is_leader() {
         return Ok(());
     }
-    let in_flight = busy.lock().unwrap_or_else(|e| e.into_inner()).clone();
-    let actions = reconcile(&state.pool, &hosts, &in_flight, chrono::Utc::now().timestamp()).await?;
+    let snapshot = starts.lock().unwrap_or_else(|e| e.into_inner()).clone();
+    let actions = reconcile(&state.pool, &hosts, &snapshot, history, chrono::Utc::now().timestamp()).await?;
     let owner = owner_id(&state.pool).await?;
 
     for (host_id, name) in actions.remove {
@@ -573,8 +780,8 @@ async fn tick(state: &AppState, busy: &Arc<Mutex<HashSet<Uuid>>>) -> anyhow::Res
     for apply in actions.apply {
         let Some(addr) = addrs.get(&apply.host_id).cloned() else { continue };
         let req = request(&apply, &owner)?;
-        let (pool, busy, id) = (state.pool.clone(), busy.clone(), apply.copy_id);
-        busy.lock().unwrap_or_else(|e| e.into_inner()).insert(id);
+        let (pool, starts, id) = (state.pool.clone(), starts.clone(), apply.copy_id);
+        starts.lock().unwrap_or_else(|e| e.into_inner()).busy.insert(id);
         tokio::spawn(async move {
             let call = async {
                 let mut client = crate::agent_client::connect(&addr).await?;
@@ -582,6 +789,7 @@ async fn tick(state: &AppState, busy: &Arc<Mutex<HashSet<Uuid>>>) -> anyhow::Res
                 anyhow::Ok(())
             };
             let result = tokio::time::timeout(APPLY_TIMEOUT, call).await.map_err(Into::into).and_then(|r| r);
+            let failed = result.is_err();
             if let Err(e) = result {
                 tracing::warn!("apps: start {}: {e:#}", apply.name);
                 let message: String = format!("{e:#}").chars().take(500).collect();
@@ -594,21 +802,29 @@ async fn tick(state: &AppState, busy: &Arc<Mutex<HashSet<Uuid>>>) -> anyhow::Res
                     tracing::warn!("apps: {e:#}");
                 }
             }
-            busy.lock().unwrap_or_else(|e| e.into_inner()).remove(&id);
+            let mut now_starts = starts.lock().unwrap_or_else(|e| e.into_inner());
+            now_starts.busy.remove(&id);
+            if failed {
+                *now_starts.failures.entry(id).or_default() += 1;
+            } else {
+                now_starts.failures.remove(&id);
+            }
         });
     }
     Ok(())
 }
 
 pub fn spawn(state: AppState) {
-    let busy = Arc::new(Mutex::new(HashSet::new()));
+    let starts = Arc::new(Mutex::new(Starts::default()));
     tokio::spawn(async move {
         let mut interval = tokio::time::interval(Duration::from_secs(TICK_SECS));
         interval.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
         let mut n: u64 = 0;
+        let mut history = History::default();
         loop {
             interval.tick().await;
             if !state.leader.is_leader() {
+                history = History::default();
                 continue;
             }
             n += 1;
@@ -619,7 +835,7 @@ pub fn spawn(state: AppState) {
             if apps == 0 && n % IDLE_EVERY != 0 {
                 continue;
             }
-            if let Err(e) = tick(&state, &busy).await {
+            if let Err(e) = tick(&state, &starts, &mut history).await {
                 tracing::warn!("apps: {e:#}");
             }
         }
@@ -681,8 +897,29 @@ mod tests {
             .collect()
     }
 
+    /// A controller that has been watching all along.
+    fn watching(now: i64) -> History {
+        History { since: 0, last_look: now, ..History::default() }
+    }
+
     async fn tick_at(pool: &DbPool, hosts: &[Observation], now: i64) -> Actions {
-        reconcile(pool, hosts, &HashSet::new(), now).await.unwrap()
+        reconcile(pool, hosts, &Starts::default(), &mut watching(now), now).await.unwrap()
+    }
+
+    fn row(n: u128, generation: i64, state: &str, running_since: i64) -> CopyRow {
+        CopyRow {
+            id: Uuid::from_u128(n),
+            app_id: Uuid::nil(),
+            host_id: A,
+            generation,
+            spec_json: String::new(),
+            state: state.into(),
+            attempts: 0,
+            next_retry_at: 0,
+            last_seen_at: 0,
+            running_since,
+            last_error: String::new(),
+        }
     }
 
     async fn copies(pool: &DbPool) -> Vec<CopyRow> {
@@ -730,7 +967,8 @@ mod tests {
         upsert(&pool, &spec(1, "nginx")).await.unwrap();
         tick_at(&pool, &[empty(A)], 100).await;
         let busy: HashSet<Uuid> = copies(&pool).await.iter().map(|c| c.id).collect();
-        let later = reconcile(&pool, &[empty(A)], &busy, 10_000).await.unwrap();
+        let starts = Starts { busy, ..Starts::default() };
+        let later = reconcile(&pool, &[empty(A)], &starts, &mut watching(10_000), 10_000).await.unwrap();
         assert!(later.apply.is_empty());
     }
 
@@ -814,9 +1052,10 @@ mod tests {
         tick_at(&pool, &hosts, 105).await;
         assert_eq!(upsert(&pool, &spec(3, "nginx:2")).await.unwrap().1, 2);
         let step = tick_at(&pool, &hosts, 110).await;
-        assert_eq!((step.apply.len(), step.remove.len()), (1, 1));
+        // There is room, so the new copy starts before an old one goes.
+        assert_eq!((step.apply.len(), step.remove.len()), (1, 0));
         assert_eq!(step.apply[0].spec.image, "nginx:2");
-        // The new one never comes up: the two old copies keep running.
+        // The new one never comes up: the old copies keep running.
         let mut broken = all_running(&pool, &[A, B]).await;
         for h in &mut broken {
             let new: HashSet<Uuid> = copies(&pool).await.iter().filter(|c| c.generation == 2).map(|c| c.id).collect();
@@ -825,7 +1064,98 @@ mod tests {
         for now in [115, 1000, 2000] {
             assert!(tick_at(&pool, &broken, now).await.remove.is_empty());
         }
-        assert_eq!(copies(&pool).await.iter().filter(|c| c.generation == 1).count(), 2);
+        assert_eq!(copies(&pool).await.iter().filter(|c| c.generation == 1).count(), 3);
+    }
+
+    #[tokio::test]
+    async fn an_old_copy_goes_only_once_the_new_one_is_stable() {
+        let pool = pool().await;
+        seed(&pool, &[A], 8192).await;
+        upsert(&pool, &spec(1, "nginx:1")).await.unwrap();
+        tick_at(&pool, &[empty(A)], 100).await;
+        let hosts = all_running(&pool, &[A]).await;
+        tick_at(&pool, &hosts, 105).await;
+        upsert(&pool, &spec(1, "nginx:2")).await.unwrap();
+        assert_eq!(tick_at(&pool, &hosts, 110).await.apply.len(), 1);
+        let both = all_running(&pool, &[A]).await;
+        assert!(tick_at(&pool, &both, 115).await.remove.is_empty());
+        assert!(tick_at(&pool, &both, 114 + ROLLOUT_STABLE_SECS).await.remove.is_empty());
+        assert_eq!(tick_at(&pool, &both, 115 + ROLLOUT_STABLE_SECS).await.remove.len(), 1);
+        let rows = copies(&pool).await;
+        assert_eq!((rows.len(), rows[0].generation), (1, 2));
+    }
+
+    #[tokio::test]
+    async fn without_room_for_both_the_old_copy_goes_first() {
+        let pool = pool().await;
+        seed(&pool, &[A], HEADROOM_MIB + 600).await;
+        upsert(&pool, &spec(2, "nginx:1")).await.unwrap();
+        tick_at(&pool, &[empty(A)], 100).await;
+        let hosts = all_running(&pool, &[A]).await;
+        tick_at(&pool, &hosts, 105).await;
+        upsert(&pool, &spec(2, "nginx:2")).await.unwrap();
+        let step = tick_at(&pool, &hosts, 110).await;
+        assert_eq!((step.apply.len(), step.remove.len()), (1, 1));
+        assert_eq!(copies(&pool).await.len(), 2);
+    }
+
+    #[tokio::test]
+    async fn repeated_failed_starts_move_a_copy_to_another_host() {
+        let pool = pool().await;
+        seed(&pool, &[A, B], 8192).await;
+        upsert(&pool, &spec(1, "nginx")).await.unwrap();
+        tick_at(&pool, &[empty(A), empty(B)], 100).await;
+        let first = copies(&pool).await.remove(0);
+        let failures = HashMap::from([(first.id, MOVE_AFTER_FAILURES)]);
+        let starts = Starts { failures, ..Starts::default() };
+        // With no other host it stays and is tried again.
+        let alone = reconcile(&pool, &[empty(A)], &starts, &mut watching(200), 200).await.unwrap();
+        assert_eq!((alone.apply.len(), alone.apply[0].copy_id), (1, first.id));
+        let mut history = watching(400);
+        let moved = reconcile(&pool, &[empty(A), empty(B)], &starts, &mut history, 400).await.unwrap();
+        assert_eq!(moved.apply.len(), 1);
+        assert_ne!(moved.apply[0].host_id, first.host_id);
+        assert_eq!(copies(&pool).await.len(), 1);
+        assert_eq!(history.avoided(first.app_id, first.generation), HashSet::from([first.host_id]));
+    }
+
+    #[test]
+    fn the_silent_host_grace_starts_over_when_watching_does() {
+        let mut history = History::default();
+        history.look(1000, true);
+        assert!(!host_gone(100, history.since, 1000));
+        history.look(1005, true);
+        assert_eq!(history.since, 1000);
+        assert!(!host_gone(100, history.since, 1000 + HOST_GRACE_SECS));
+        assert!(host_gone(100, history.since, 1001 + HOST_GRACE_SECS));
+        history.look(1006 + MAX_GAP_SECS, true);
+        assert_eq!(history.since, 1006 + MAX_GAP_SECS, "a pause");
+        history.look(1010 + MAX_GAP_SECS, false);
+        assert_eq!(history.since, 1010 + MAX_GAP_SECS, "no host answered");
+    }
+
+    #[test]
+    fn rollout_waits_for_stable_copies() {
+        let old = |n| row(n, 1, "running", 10);
+        let young = [old(1), old(2), row(3, 2, "running", 1000)];
+        assert_eq!(rollout_step(&young, 2, 2, 0, 1001), Step::default());
+        let ready = rollout_step(&young, 2, 2, 0, 1000 + ROLLOUT_STABLE_SECS);
+        assert_eq!(ready.drop.len(), 1);
+        assert!(!ready.drop.contains(&Uuid::from_u128(3)));
+        // Unwatched time does not count.
+        assert_eq!(rollout_step(&young, 2, 2, 5000, 5001), Step::default());
+        // While the new version is unproven, a stopped old copy is restarted rather than replaced.
+        let stopped = [row(1, 1, "exited", 0), row(3, 2, "exited", 0)];
+        assert!(rollout_step(&stopped, 2, 2, 0, 1001).drop.is_empty());
+        assert!(rollout_step(&[old(1), old(2)], 2, 2, 0, 1001).replace);
+    }
+
+    #[test]
+    fn only_failing_copies_move() {
+        assert!(should_move("pending", MOVE_AFTER_FAILURES, false));
+        assert!(!should_move("pending", MOVE_AFTER_FAILURES - 1, false));
+        assert!(!should_move("pending", MOVE_AFTER_FAILURES, true));
+        assert!(!should_move("running", MOVE_AFTER_FAILURES, false));
     }
 
     #[tokio::test]

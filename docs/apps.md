@@ -85,14 +85,24 @@ The leading controller compares the hosts with the database every 5 seconds.
   placement counts app memory reservations too, but not CPU. If nothing fits, the app's status says it is waiting.
 - **Restarts.** Podman restarts a failing container up to five times. The controller also starts any copy it finds
   neither running nor restarting, with pauses that double from 10 seconds up to five minutes. A copy that has run for
-  ten minutes starts from the short pause again. A copy whose start fails is retried on the same host.
+  ten minutes starts from the short pause again.
+- **Failed starts.** After three failed starts in a row (the image cannot be pulled, the engine refuses the container,
+  or the start takes over ten minutes) the copy is placed on another host that has room, and the failing host is passed
+  over for that version for ten minutes. A move never goes back to such a host; a missing or new copy does only when no
+  other host has room. With nowhere else to go, the copy keeps being retried where it is. A container that starts and
+  then exits is not a failed start and is not moved.
 - **Silent hosts.** After 60 seconds without an answer, the host's copies are started elsewhere. If no host answers,
-  nothing moves. When the host returns, its old containers are removed. The 60 seconds count from the last answer the
-  controller recorded, so after a controller outage a host that misses the first check loses its copies at once.
-- **New versions.** Changing anything but `replicas` replaces running copies one at a time, waiting until all copies
-  run before the next. The old copy is removed before its replacement starts, so an app with one replica is down
-  meanwhile. A new version that never starts stops the replacement; one that starts and then crashes may not. There are
-  no health checks or automatic rollback yet: apply the old file again.
+  nothing moves. The 60 seconds start over when a controller takes the lead or restarts, after more than 30 seconds
+  without looking at the hosts, and while no host answers. When the host returns, its old containers are removed.
+- **New versions.** Changing anything but `replicas` replaces copies one at a time. When there is room, the new copy is
+  started beside the old ones and an old one is removed once the new one has been seen running for 60 seconds, so for
+  that time the app has one copy more than asked. Without room, an old copy is removed first and its replacement takes
+  its place, so an app with one replica is down meanwhile; if removing one would not make room, nothing is removed and
+  the status says it is waiting. The next step waits until all copies run and every new one has been running for 60
+  seconds, so a version that keeps crashing stops the replacement. The controller looks every 5 seconds: a container
+  that Podman restarts between two looks, or that crashes after more than 60 seconds, is not noticed. While the new
+  version is unproven, old copies that stop are started again as they were; a copy lost with a silent host is replaced
+  by the new version. There are no health checks or automatic rollback yet: apply the old file again.
 - **Deleting.** Containers are removed at the next check, which can take about a minute when no apps are left.
 - **Controller down.** Running containers keep running. Nothing is placed or moved.
 
