@@ -110,7 +110,11 @@ impl History {
     }
 
     fn avoided(&self, app: Uuid, generation: i64) -> HashSet<Uuid> {
-        self.avoid.keys().filter(|k| k.0 == app && k.1 == generation).map(|k| k.2).collect()
+        self.avoid
+            .keys()
+            .filter(|k| k.0 == app && k.1 == generation)
+            .map(|k| k.2)
+            .collect()
     }
 }
 
@@ -142,7 +146,8 @@ pub struct CopyRow {
 
 pub const APP_SELECT: &str =
     "SELECT id, project, name, spec_json, replicas, generation, status_message FROM apps";
-pub const COPY_SELECT: &str = "SELECT id, app_id, host_id, generation, spec_json, state, attempts, next_retry_at, \
+pub const COPY_SELECT: &str =
+    "SELECT id, app_id, host_id, generation, spec_json, state, attempts, next_retry_at, \
      last_seen_at, running_since, last_error FROM app_copies";
 
 /// Creates the app or changes it. A change to anything but the replica count starts a new generation, whose copies
@@ -152,15 +157,17 @@ pub async fn upsert(pool: &DbPool, spec: &AppSpec) -> anyhow::Result<(Uuid, i64)
     let cpu = i64::from(spec.resources.cpu_millis().map_err(anyhow::Error::msg)?);
     let memory = spec.resources.memory_mib().map_err(anyhow::Error::msg)? as i64;
     let mut tx = crate::db::begin_write(pool).await?;
-    let existing: Option<(Uuid, String, i64)> =
-        crate::db::query_as("SELECT id, spec_json, generation FROM apps WHERE project = ? AND name = ?")
-            .bind(&spec.project)
-            .bind(&spec.app)
-            .fetch_optional(&mut *tx)
-            .await?;
+    let existing: Option<(Uuid, String, i64)> = crate::db::query_as(
+        "SELECT id, spec_json, generation FROM apps WHERE project = ? AND name = ?",
+    )
+    .bind(&spec.project)
+    .bind(&spec.app)
+    .fetch_optional(&mut *tx)
+    .await?;
     let out = match existing {
         Some((id, old, generation)) => {
-            let changed = serde_json::from_str::<AppSpec>(&old).map_or(true, |o| o.template() != spec.template());
+            let changed = serde_json::from_str::<AppSpec>(&old)
+                .map_or(true, |o| o.template() != spec.template());
             let generation = generation + i64::from(changed);
             crate::db::query(
                 "UPDATE apps SET spec_json = ?, replicas = ?, cpu_millis = ?, memory_mib = ?, generation = ?,
@@ -201,11 +208,12 @@ pub async fn upsert(pool: &DbPool, spec: &AppSpec) -> anyhow::Result<(Uuid, i64)
 /// Forgets the app. Its containers are removed by the next tick, as no row asks for them any more.
 pub async fn delete(pool: &DbPool, project: &str, name: &str) -> anyhow::Result<bool> {
     let mut tx = crate::db::begin_write(pool).await?;
-    let id: Option<Uuid> = crate::db::query_scalar("SELECT id FROM apps WHERE project = ? AND name = ?")
-        .bind(project)
-        .bind(name)
-        .fetch_optional(&mut *tx)
-        .await?;
+    let id: Option<Uuid> =
+        crate::db::query_scalar("SELECT id FROM apps WHERE project = ? AND name = ?")
+            .bind(project)
+            .bind(name)
+            .fetch_optional(&mut *tx)
+            .await?;
     let Some(id) = id else { return Ok(false) };
     crate::db::query("DELETE FROM app_copies WHERE app_id = ?")
         .bind(id)
@@ -225,9 +233,11 @@ pub async fn owner_id(pool: &DbPool) -> anyhow::Result<String> {
         .bind(Uuid::new_v4().to_string())
         .execute(pool)
         .await?;
-    Ok(crate::db::query_scalar("SELECT owner FROM app_owner WHERE id = 1")
-        .fetch_one(pool)
-        .await?)
+    Ok(
+        crate::db::query_scalar("SELECT owner FROM app_owner WHERE id = 1")
+            .fetch_one(pool)
+            .await?,
+    )
 }
 
 /// Memory that running VMs and app copies have asked for, on each host that has app copies.
@@ -270,7 +280,11 @@ pub fn choose_host(
     avoid: &HashSet<Uuid>,
     strict: bool,
 ) -> Option<Uuid> {
-    let others: Vec<HostRoom> = rooms.iter().filter(|r| !avoid.contains(&r.host_id)).cloned().collect();
+    let others: Vec<HostRoom> = rooms
+        .iter()
+        .filter(|r| !avoid.contains(&r.host_id))
+        .cloned()
+        .collect();
     pick_host(&others, cpu_millis, memory_mib).or_else(|| {
         if strict {
             None
@@ -293,7 +307,9 @@ fn stable(copy: &CopyRow, watching_since: i64, now: i64) -> bool {
 
 /// Whether a copy that its host keeps failing to start should be tried elsewhere.
 pub fn should_move(state: &str, failed_starts: u32, busy: bool) -> bool {
-    !busy && failed_starts >= MOVE_AFTER_FAILURES && !matches!(state, "running" | "restarting" | "unknown")
+    !busy
+        && failed_starts >= MOVE_AFTER_FAILURES
+        && !matches!(state, "running" | "restarting" | "unknown")
 }
 
 /// What to do about copies that are surplus or of an older version.
@@ -308,17 +324,30 @@ pub struct Step {
 /// A new version is brought in one copy at a time. While every copy of it is stable (or there is none yet), old
 /// copies that are not running are dropped, and once all copies run one more old one is replaced. While one is not
 /// stable, old copies are left alone, and one copy more than `wanted` may exist: the one started beside the old.
-pub fn rollout_step(copies: &[CopyRow], generation: i64, wanted: usize, watching_since: i64, now: i64) -> Step {
+pub fn rollout_step(
+    copies: &[CopyRow],
+    generation: i64,
+    wanted: usize,
+    watching_since: i64,
+    now: i64,
+) -> Step {
     let old = |c: &CopyRow| c.generation < generation;
     let any_old = copies.iter().any(old);
-    let proven = copies.iter().filter(|c| !old(c)).all(|c| stable(c, watching_since, now));
+    let proven = copies
+        .iter()
+        .filter(|c| !old(c))
+        .all(|c| stable(c, watching_since, now));
     let mut drop: HashSet<Uuid> = copies
         .iter()
         // A silent host ("unknown") has its grace period like any other.
         .filter(|c| proven && old(c) && c.state != "running" && c.state != "unknown")
         .map(|c| c.id)
         .collect();
-    let limit = if any_old && !proven && wanted > 0 { wanted + 1 } else { wanted };
+    let limit = if any_old && !proven && wanted > 0 {
+        wanted + 1
+    } else {
+        wanted
+    };
     // Surplus: keep the running ones, current before old.
     let mut keep: Vec<&CopyRow> = copies.iter().filter(|c| !drop.contains(&c.id)).collect();
     keep.sort_by_key(|c| (c.state != "running", old(c)));
@@ -364,18 +393,27 @@ async fn place(
     let replaced = match how {
         Place::InsteadOf(old) | Place::MoveFrom(old) => {
             let old_spec: AppSpec = serde_json::from_str(&old.spec_json)?;
-            let cpu = i64::from(old_spec.resources.cpu_millis().map_err(anyhow::Error::msg)?);
-            let memory = old_spec.resources.memory_mib().map_err(anyhow::Error::msg)? as i64;
+            let cpu = i64::from(
+                old_spec
+                    .resources
+                    .cpu_millis()
+                    .map_err(anyhow::Error::msg)?,
+            );
+            let memory = old_spec
+                .resources
+                .memory_mib()
+                .map_err(anyhow::Error::msg)? as i64;
             Some((old.id, old.host_id, cpu, memory))
         }
         Place::Missing | Place::Beside => None,
     };
 
     let mut tx = crate::db::begin_write(pool).await?;
-    let still_wanted: Option<i64> = crate::db::query_scalar("SELECT replicas FROM apps WHERE id = ?")
-        .bind(app.id)
-        .fetch_optional(&mut *tx)
-        .await?;
+    let still_wanted: Option<i64> =
+        crate::db::query_scalar("SELECT replicas FROM apps WHERE id = ?")
+            .bind(app.id)
+            .fetch_optional(&mut *tx)
+            .await?;
     let have: i64 = crate::db::query_scalar("SELECT COUNT(*) FROM app_copies WHERE app_id = ?")
         .bind(app.id)
         .fetch_one(&mut *tx)
@@ -403,7 +441,11 @@ async fn place(
         .fetch_optional(&mut *tx)
         .await?;
         let Some((used, total)) = row else { continue };
-        let total = if total > 0 { total } else { h.memory_total_mib as i64 };
+        let total = if total > 0 {
+            total
+        } else {
+            h.memory_total_mib as i64
+        };
         let (vm_memory, vm_vcpus): (i64, i64) = crate::db::query_as(
             "SELECT CAST(COALESCE(SUM(memory_mib), 0) AS INTEGER), CAST(COALESCE(SUM(vcpus), 0) AS INTEGER)
              FROM vms WHERE host_id = ? AND desired_state = 'running'",
@@ -418,11 +460,13 @@ async fn place(
         .bind(h.host_id)
         .fetch_one(&mut *tx)
         .await?;
-        let own_copies: i64 = crate::db::query_scalar("SELECT COUNT(*) FROM app_copies WHERE host_id = ? AND app_id = ?")
-            .bind(h.host_id)
-            .bind(app.id)
-            .fetch_one(&mut *tx)
-            .await?;
+        let own_copies: i64 = crate::db::query_scalar(
+            "SELECT COUNT(*) FROM app_copies WHERE host_id = ? AND app_id = ?",
+        )
+        .bind(h.host_id)
+        .bind(app.id)
+        .fetch_one(&mut *tx)
+        .await?;
         let mut room = HostRoom {
             host_id: h.host_id,
             free_cpu_millis: i64::from(h.cpu_count) * 1000 - app_cpu - vm_vcpus * VM_VCPU_MILLIS,
@@ -549,16 +593,21 @@ pub async fn reconcile(
     history.look(now, !hosts.is_empty());
 
     for app in &apps {
-        let rows: Vec<CopyRow> = crate::db::query_as(&format!("{COPY_SELECT} WHERE app_id = ? ORDER BY created_at, id"))
-            .bind(app.id)
-            .fetch_all(pool)
-            .await?;
+        let rows: Vec<CopyRow> = crate::db::query_as(&format!(
+            "{COPY_SELECT} WHERE app_id = ? ORDER BY created_at, id"
+        ))
+        .bind(app.id)
+        .fetch_all(pool)
+        .await?;
         let mut copies = Vec::with_capacity(rows.len());
         for mut c in rows {
             match hosts.iter().find(|h| h.host_id == c.host_id) {
                 Some(host) => {
                     c.last_seen_at = now;
-                    let seen = host.containers.iter().find(|s| s.copy_id == c.id && s.owner == owner);
+                    let seen = host
+                        .containers
+                        .iter()
+                        .find(|s| s.copy_id == c.id && s.owner == owner);
                     match seen.map(|s| s.state.as_str()) {
                         Some("running") => {
                             c.state = "running".into();
@@ -576,7 +625,10 @@ pub async fn reconcile(
                                 None => "pending".into(),
                             };
                             // "restarting" means the host's own restart policy is at work.
-                            if other != Some("restarting") && !starts.busy.contains(&c.id) && now >= c.next_retry_at {
+                            if other != Some("restarting")
+                                && !starts.busy.contains(&c.id)
+                                && now >= c.next_retry_at
+                            {
                                 start(&mut c, app, now, &mut actions)?;
                             }
                         }
@@ -616,9 +668,13 @@ pub async fn reconcile(
             }
             let mut avoid = history.avoided(app.id, c.generation);
             avoid.insert(c.host_id);
-            if let Some(mut moved) = place(pool, app, hosts, Place::MoveFrom(&c), &avoid, now).await? {
+            if let Some(mut moved) =
+                place(pool, app, hosts, Place::MoveFrom(&c), &avoid, now).await?
+            {
                 tracing::warn!(app = %app.name, host = %c.host_id, "starts keep failing: moving a copy");
-                history.avoid.insert((app.id, c.generation, c.host_id), now + AVOID_SECS);
+                history
+                    .avoid
+                    .insert((app.id, c.generation, c.host_id), now + AVOID_SECS);
                 actions.apply.retain(|a| a.copy_id != c.id);
                 start(&mut moved, app, now, &mut actions)?;
                 save_copy(pool, &moved).await?;
@@ -637,7 +693,8 @@ pub async fn reconcile(
                     if copies[i].generation >= app.generation {
                         continue;
                     }
-                    new = place(pool, app, hosts, Place::InsteadOf(&copies[i]), &avoid, now).await?;
+                    new =
+                        place(pool, app, hosts, Place::InsteadOf(&copies[i]), &avoid, now).await?;
                     if new.is_some() {
                         copies.remove(i);
                         break;
@@ -743,61 +800,96 @@ fn request(a: &Apply, owner: &str) -> anyhow::Result<machina_agent::pb::ApplyCon
 }
 
 async fn host_addrs(pool: &DbPool) -> anyhow::Result<HashMap<Uuid, String>> {
-    let rows: Vec<(Uuid, String)> = crate::db::query_as("SELECT id, agent_grpc_addr FROM hosts WHERE state = 'online'")
-        .fetch_all(pool)
-        .await?;
+    let rows: Vec<(Uuid, String)> =
+        crate::db::query_as("SELECT id, agent_grpc_addr FROM hosts WHERE state = 'online'")
+            .fetch_all(pool)
+            .await?;
     Ok(rows.into_iter().collect())
 }
 
-async fn tick(state: &AppState, starts: &Arc<Mutex<Starts>>, history: &mut History) -> anyhow::Result<()> {
+async fn tick(
+    state: &AppState,
+    starts: &Arc<Mutex<Starts>>,
+    history: &mut History,
+) -> anyhow::Result<()> {
     let addrs = host_addrs(&state.pool).await?;
     let asked = addrs.iter().map(|(id, addr)| observe(*id, addr.clone()));
-    let hosts: Vec<Observation> = futures_util::future::join_all(asked).await.into_iter().flatten().collect();
+    let hosts: Vec<Observation> = futures_util::future::join_all(asked)
+        .await
+        .into_iter()
+        .flatten()
+        .collect();
     // Asking took a while; a controller that has since lost the lead must not act.
     if !state.leader.is_leader() {
         return Ok(());
     }
     let snapshot = starts.lock().unwrap_or_else(|e| e.into_inner()).clone();
-    let actions = reconcile(&state.pool, &hosts, &snapshot, history, chrono::Utc::now().timestamp()).await?;
+    let actions = reconcile(
+        &state.pool,
+        &hosts,
+        &snapshot,
+        history,
+        chrono::Utc::now().timestamp(),
+    )
+    .await?;
     let owner = owner_id(&state.pool).await?;
 
     for (host_id, name) in actions.remove {
-        let Some(addr) = addrs.get(&host_id).cloned() else { continue };
+        let Some(addr) = addrs.get(&host_id).cloned() else {
+            continue;
+        };
         tokio::spawn(async move {
             let call = async {
                 let mut client = crate::agent_client::connect(&addr).await?;
                 client
-                    .remove_container(machina_agent::pb::RemoveContainerRequest { name: name.clone() })
+                    .remove_container(machina_agent::pb::RemoveContainerRequest {
+                        name: name.clone(),
+                    })
                     .await?;
                 anyhow::Ok(())
             };
-            if let Err(e) = tokio::time::timeout(OBSERVE_TIMEOUT * 6, call).await.map_err(Into::into).and_then(|r| r) {
+            if let Err(e) = tokio::time::timeout(OBSERVE_TIMEOUT * 6, call)
+                .await
+                .map_err(Into::into)
+                .and_then(|r| r)
+            {
                 tracing::warn!("apps: remove {name}: {e:#}"); // the next tick asks again
             }
         });
     }
 
     for apply in actions.apply {
-        let Some(addr) = addrs.get(&apply.host_id).cloned() else { continue };
+        let Some(addr) = addrs.get(&apply.host_id).cloned() else {
+            continue;
+        };
         let req = request(&apply, &owner)?;
         let (pool, starts, id) = (state.pool.clone(), starts.clone(), apply.copy_id);
-        starts.lock().unwrap_or_else(|e| e.into_inner()).busy.insert(id);
+        starts
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .busy
+            .insert(id);
         tokio::spawn(async move {
             let call = async {
                 let mut client = crate::agent_client::connect(&addr).await?;
                 client.apply_container(req).await?;
                 anyhow::Ok(())
             };
-            let result = tokio::time::timeout(APPLY_TIMEOUT, call).await.map_err(Into::into).and_then(|r| r);
+            let result = tokio::time::timeout(APPLY_TIMEOUT, call)
+                .await
+                .map_err(Into::into)
+                .and_then(|r| r);
             let failed = result.is_err();
             if let Err(e) = result {
                 tracing::warn!("apps: start {}: {e:#}", apply.name);
                 let message: String = format!("{e:#}").chars().take(500).collect();
-                if let Err(e) = crate::db::query("UPDATE app_copies SET state = 'failed', last_error = ? WHERE id = ?")
-                    .bind(message)
-                    .bind(id)
-                    .execute(&pool)
-                    .await
+                if let Err(e) = crate::db::query(
+                    "UPDATE app_copies SET state = 'failed', last_error = ? WHERE id = ?",
+                )
+                .bind(message)
+                .bind(id)
+                .execute(&pool)
+                .await
                 {
                     tracing::warn!("apps: {e:#}");
                 }
@@ -872,13 +964,21 @@ mod tests {
     }
 
     fn empty(host_id: Uuid) -> Observation {
-        Observation { host_id, cpu_count: 4, memory_total_mib: 8192, containers: Vec::new() }
+        Observation {
+            host_id,
+            cpu_count: 4,
+            memory_total_mib: 8192,
+            containers: Vec::new(),
+        }
     }
 
     /// The hosts as they look once every wanted container on them runs.
     async fn all_running(pool: &DbPool, hosts: &[Uuid]) -> Vec<Observation> {
         let owner = owner_id(pool).await.unwrap();
-        let rows: Vec<CopyRow> = crate::db::query_as(COPY_SELECT).fetch_all(pool).await.unwrap();
+        let rows: Vec<CopyRow> = crate::db::query_as(COPY_SELECT)
+            .fetch_all(pool)
+            .await
+            .unwrap();
         hosts
             .iter()
             .map(|h| Observation {
@@ -899,11 +999,17 @@ mod tests {
 
     /// A controller that has been watching all along.
     fn watching(now: i64) -> History {
-        History { since: 0, last_look: now, ..History::default() }
+        History {
+            since: 0,
+            last_look: now,
+            ..History::default()
+        }
     }
 
     async fn tick_at(pool: &DbPool, hosts: &[Observation], now: i64) -> Actions {
-        reconcile(pool, hosts, &Starts::default(), &mut watching(now), now).await.unwrap()
+        reconcile(pool, hosts, &Starts::default(), &mut watching(now), now)
+            .await
+            .unwrap()
     }
 
     fn row(n: u128, generation: i64, state: &str, running_since: i64) -> CopyRow {
@@ -923,7 +1029,10 @@ mod tests {
     }
 
     async fn copies(pool: &DbPool) -> Vec<CopyRow> {
-        crate::db::query_as(COPY_SELECT).fetch_all(pool).await.unwrap()
+        crate::db::query_as(COPY_SELECT)
+            .fetch_all(pool)
+            .await
+            .unwrap()
     }
 
     fn on(rows: &[CopyRow], host: Uuid) -> usize {
@@ -938,7 +1047,10 @@ mod tests {
         let first = tick_at(&pool, &[empty(A), empty(B)], 100).await;
         assert_eq!(first.apply.len(), 3);
         let rows = copies(&pool).await;
-        assert_eq!((on(&rows, A).min(on(&rows, B)), on(&rows, A) + on(&rows, B)), (1, 3));
+        assert_eq!(
+            (on(&rows, A).min(on(&rows, B)), on(&rows, A) + on(&rows, B)),
+            (1, 3)
+        );
         let hosts = all_running(&pool, &[A, B]).await;
         assert_eq!(tick_at(&pool, &hosts, 105).await, Actions::default());
     }
@@ -957,7 +1069,10 @@ mod tests {
         assert!(restart.remove.is_empty());
         // Too soon for another try.
         assert!(tick_at(&pool, &hosts, 201).await.apply.is_empty());
-        assert_eq!(tick_at(&pool, &hosts, 200 + backoff(2)).await.apply.len(), 1);
+        assert_eq!(
+            tick_at(&pool, &hosts, 200 + backoff(2)).await.apply.len(),
+            1
+        );
     }
 
     #[tokio::test]
@@ -967,8 +1082,13 @@ mod tests {
         upsert(&pool, &spec(1, "nginx")).await.unwrap();
         tick_at(&pool, &[empty(A)], 100).await;
         let busy: HashSet<Uuid> = copies(&pool).await.iter().map(|c| c.id).collect();
-        let starts = Starts { busy, ..Starts::default() };
-        let later = reconcile(&pool, &[empty(A)], &starts, &mut watching(10_000), 10_000).await.unwrap();
+        let starts = Starts {
+            busy,
+            ..Starts::default()
+        };
+        let later = reconcile(&pool, &[empty(A)], &starts, &mut watching(10_000), 10_000)
+            .await
+            .unwrap();
         assert!(later.apply.is_empty());
     }
 
@@ -981,14 +1101,23 @@ mod tests {
         let hosts = all_running(&pool, &[A, B]).await;
         tick_at(&pool, &hosts, 105).await;
         let only_a = vec![hosts[0].clone()];
-        assert!(tick_at(&pool, &only_a, 105 + HOST_GRACE_SECS).await.apply.is_empty(), "still within the grace period");
+        assert!(
+            tick_at(&pool, &only_a, 105 + HOST_GRACE_SECS)
+                .await
+                .apply
+                .is_empty(),
+            "still within the grace period"
+        );
         let moved = tick_at(&pool, &only_a, 106 + HOST_GRACE_SECS).await;
         assert_eq!(moved.apply.len(), 1);
         assert_eq!(moved.apply[0].host_id, A);
         // B comes back still running the container that was moved away.
         let back = vec![all_running(&pool, &[A]).await.remove(0), hosts[1].clone()];
         let cleanup = tick_at(&pool, &back, 300).await;
-        assert_eq!(cleanup.remove, vec![(B, hosts[1].containers[0].name.clone())]);
+        assert_eq!(
+            cleanup.remove,
+            vec![(B, hosts[1].containers[0].name.clone())]
+        );
     }
 
     #[tokio::test]
@@ -1008,8 +1137,15 @@ mod tests {
         seed(&pool, &[A], HEADROOM_MIB + 600).await;
         upsert(&pool, &spec(3, "nginx")).await.unwrap();
         assert_eq!(tick_at(&pool, &[empty(A)], 100).await.apply.len(), 2);
-        let app: AppRow = crate::db::query_as(APP_SELECT).fetch_one(&pool).await.unwrap();
-        assert!(app.status_message.contains("no answering host"), "{}", app.status_message);
+        let app: AppRow = crate::db::query_as(APP_SELECT)
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+        assert!(
+            app.status_message.contains("no answering host"),
+            "{}",
+            app.status_message
+        );
     }
 
     #[tokio::test]
@@ -1058,13 +1194,25 @@ mod tests {
         // The new one never comes up: the old copies keep running.
         let mut broken = all_running(&pool, &[A, B]).await;
         for h in &mut broken {
-            let new: HashSet<Uuid> = copies(&pool).await.iter().filter(|c| c.generation == 2).map(|c| c.id).collect();
+            let new: HashSet<Uuid> = copies(&pool)
+                .await
+                .iter()
+                .filter(|c| c.generation == 2)
+                .map(|c| c.id)
+                .collect();
             h.containers.retain(|s| !new.contains(&s.copy_id));
         }
         for now in [115, 1000, 2000] {
             assert!(tick_at(&pool, &broken, now).await.remove.is_empty());
         }
-        assert_eq!(copies(&pool).await.iter().filter(|c| c.generation == 1).count(), 3);
+        assert_eq!(
+            copies(&pool)
+                .await
+                .iter()
+                .filter(|c| c.generation == 1)
+                .count(),
+            3
+        );
     }
 
     #[tokio::test]
@@ -1079,8 +1227,17 @@ mod tests {
         assert_eq!(tick_at(&pool, &hosts, 110).await.apply.len(), 1);
         let both = all_running(&pool, &[A]).await;
         assert!(tick_at(&pool, &both, 115).await.remove.is_empty());
-        assert!(tick_at(&pool, &both, 114 + ROLLOUT_STABLE_SECS).await.remove.is_empty());
-        assert_eq!(tick_at(&pool, &both, 115 + ROLLOUT_STABLE_SECS).await.remove.len(), 1);
+        assert!(tick_at(&pool, &both, 114 + ROLLOUT_STABLE_SECS)
+            .await
+            .remove
+            .is_empty());
+        assert_eq!(
+            tick_at(&pool, &both, 115 + ROLLOUT_STABLE_SECS)
+                .await
+                .remove
+                .len(),
+            1
+        );
         let rows = copies(&pool).await;
         assert_eq!((rows.len(), rows[0].generation), (1, 2));
     }
@@ -1107,16 +1264,26 @@ mod tests {
         tick_at(&pool, &[empty(A), empty(B)], 100).await;
         let first = copies(&pool).await.remove(0);
         let failures = HashMap::from([(first.id, MOVE_AFTER_FAILURES)]);
-        let starts = Starts { failures, ..Starts::default() };
+        let starts = Starts {
+            failures,
+            ..Starts::default()
+        };
         // With no other host it stays and is tried again.
-        let alone = reconcile(&pool, &[empty(A)], &starts, &mut watching(200), 200).await.unwrap();
+        let alone = reconcile(&pool, &[empty(A)], &starts, &mut watching(200), 200)
+            .await
+            .unwrap();
         assert_eq!((alone.apply.len(), alone.apply[0].copy_id), (1, first.id));
         let mut history = watching(400);
-        let moved = reconcile(&pool, &[empty(A), empty(B)], &starts, &mut history, 400).await.unwrap();
+        let moved = reconcile(&pool, &[empty(A), empty(B)], &starts, &mut history, 400)
+            .await
+            .unwrap();
         assert_eq!(moved.apply.len(), 1);
         assert_ne!(moved.apply[0].host_id, first.host_id);
         assert_eq!(copies(&pool).await.len(), 1);
-        assert_eq!(history.avoided(first.app_id, first.generation), HashSet::from([first.host_id]));
+        assert_eq!(
+            history.avoided(first.app_id, first.generation),
+            HashSet::from([first.host_id])
+        );
     }
 
     #[test]
@@ -1165,6 +1332,9 @@ mod tests {
         assert!(memory_committed_with_apps(&pool).await.unwrap().is_empty());
         upsert(&pool, &spec(2, "nginx")).await.unwrap();
         tick_at(&pool, &[empty(A)], 100).await;
-        assert_eq!(memory_committed_with_apps(&pool).await.unwrap().get(&A), Some(&512));
+        assert_eq!(
+            memory_committed_with_apps(&pool).await.unwrap().get(&A),
+            Some(&512)
+        );
     }
 }
