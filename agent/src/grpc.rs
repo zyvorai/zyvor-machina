@@ -893,6 +893,7 @@ impl HostAgent for AgentService {
             cloud_instance_type: cloud.instance_type,
             cloud_instance_id: cloud.instance_id,
             cloud_spot: cloud.spot,
+            cpu_count: std::thread::available_parallelism().map_or(0, |n| n.get() as u32),
         }))
     }
 

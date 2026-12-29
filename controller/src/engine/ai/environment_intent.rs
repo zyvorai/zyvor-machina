@@ -272,6 +272,7 @@ pub async fn execute_environment(
         let host_id = crate::engine::placement::pick_host_for_vm(
             &state.pool,
             &["environment".into(), plan.environment_type.clone()],
+            i64::from(plan.vcpus_per_vm),
             plan.memory_gib_per_vm as i64 * 1024,
         )
         .await

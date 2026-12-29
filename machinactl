@@ -1845,6 +1845,25 @@ np_run() {
     "$fn" "${args[@]+"${args[@]}"}"
 }
 
+# Sign in only for the `app` commands that talk to the server; help and usage work without one.
+cmd_app() {
+    local a help=0
+    case "${1:-}" in apply|get|delete) ;; *) help=1 ;; esac
+    for a in "$@"; do
+        case "$a" in -h|--help) help=1; set -- help ;; esac
+    done
+    if [[ $help == 0 ]]; then
+        np_run app_main "$@" --fleet
+        return
+    fi
+    local lib="$SCRIPT_DIR/scripts/lib/app-ctl.sh"
+    [[ -f "$lib" ]] || lib=/usr/local/share/machina/scripts/lib/app-ctl.sh
+    [[ -f "$lib" ]] || { err "app-ctl.sh not found (reinstall machina, or run ./machinactl from a source checkout)"; exit 1; }
+    # shellcheck source=scripts/lib/app-ctl.sh
+    source "$lib"
+    app_main "$@"
+}
+
 cmd_vm() {
     local sub="${1:-}"
     shift || true
@@ -2143,7 +2162,7 @@ main() {
         netpol|networkpolicy|cnp) np_run np_netpol_main "$@" ;;
         cloud) cmd_cloud "$@" ;;
         metal|baremetal) np_run metal_main "$@" --fleet ;;
-        app|apps)   np_run app_main "$@" --fleet ;;
+        app|apps)   cmd_app "$@" ;;
         flow|flows|hubble) np_run np_flow_main "$@" ;;
         vm)         cmd_vm "$@" ;;
         help|--help|-h) cmd_help "$@" ;;

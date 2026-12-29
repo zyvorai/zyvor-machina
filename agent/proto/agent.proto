@@ -403,6 +403,8 @@ message GetHostInfoResponse {
   string cloud_instance_type = 7;
   string cloud_instance_id = 8;
   bool cloud_spot = 9;
+  // Logical CPUs of the host; 0 from an agent that predates it.
+  uint32 cpu_count = 10;
 }
 
 message PrecheckMigrateRequest {

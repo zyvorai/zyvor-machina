@@ -148,6 +148,7 @@ pub async fn execute_stack(
         let host_id = crate::engine::placement::pick_host_for_vm(
             &state.pool,
             &["gpu".into(), "mission-stack".into()],
+            16,
             65536,
         )
         .await
