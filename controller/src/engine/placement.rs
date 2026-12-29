@@ -272,11 +272,79 @@ struct HostCandidate {
     cloud_provider: String,
     cloud_region: String,
     cloud_zone: String,
+    /// Logical CPUs as the agent reported them; 0 when it has not (an older agent).
+    cpu_count: i32,
+    /// CPU that app copies and running VMs have asked for. Set only on hosts that have app copies.
+    #[sqlx(default)]
+    committed_cpu_millis: Option<i64>,
+}
+
+/// A VM's vCPU counts for a quarter of a core, since VMs are routinely overcommitted. Must match the app scheduler
+/// (`engine::apps`).
+const VM_VCPU_MILLIS: i64 = 250;
+
+impl HostCandidate {
+    fn cpu_capacity_millis(&self) -> i64 {
+        i64::from(self.cpu_count) * 1000
+    }
+
+    /// False only when this host has app copies, its core count is known and the VM's share would not fit.
+    fn has_cpu_for(&self, vcpus: i64) -> bool {
+        match self.committed_cpu_millis {
+            Some(used) if self.cpu_count > 0 => used + vcpus * VM_VCPU_MILLIS <= self.cpu_capacity_millis(),
+            _ => true,
+        }
+    }
+
+    /// Measured CPU, or the share already asked for when that is higher.
+    fn effective_cpu_percent(&self) -> f32 {
+        match self.committed_cpu_millis {
+            Some(used) if self.cpu_count > 0 => self.cpu_percent.max(pct(used, self.cpu_capacity_millis())),
+            _ => self.cpu_percent,
+        }
+    }
+}
+
+/// Hosts that can take a new VM, with cloud labels and what apps have reserved on them.
+async fn placement_candidates(pool: &DbPool) -> anyhow::Result<Vec<HostCandidate>> {
+    let mut hosts: Vec<HostCandidate> = crate::db::query_as(
+        "SELECT id, cpu_percent, memory_used_mib, memory_total_mib, vm_count, cpu_count,
+                COALESCE(tags, '[]') AS tags, COALESCE(cloud_provider, '') AS cloud_provider,
+                COALESCE(cloud_region, '') AS cloud_region, COALESCE(cloud_zone, '') AS cloud_zone
+         FROM hosts WHERE state = 'online' AND maintenance_mode = FALSE AND schedulable = TRUE",
+    )
+    .fetch_all(pool)
+    .await?;
+
+    // Apps may have reserved memory and CPU their containers are not using yet.
+    let memory = crate::engine::apps::memory_committed_with_apps(pool).await?;
+    let cpu: Vec<(Uuid, i64, i64)> = crate::db::query_as(
+        "SELECT a.host_id, CAST(COALESCE(SUM(a.cpu_millis), 0) AS INTEGER),
+                CAST((SELECT COALESCE(SUM(v.vcpus), 0) FROM vms v
+                      WHERE v.host_id = a.host_id AND v.desired_state = 'running') AS INTEGER)
+         FROM app_copies a GROUP BY a.host_id",
+    )
+    .fetch_all(pool)
+    .await?;
+    let cpu: std::collections::HashMap<Uuid, i64> = cpu
+        .into_iter()
+        .map(|(id, app_millis, vm_vcpus)| (id, app_millis + vm_vcpus * VM_VCPU_MILLIS))
+        .collect();
+    for h in &mut hosts {
+        let extra = cloud_tags(&h.cloud_provider, &h.cloud_region, &h.cloud_zone);
+        h.tags.extend(extra);
+        if let Some(mib) = memory.get(&h.id) {
+            h.memory_used_mib = h.memory_used_mib.max(*mib);
+        }
+        h.committed_cpu_millis = cpu.get(&h.id).copied();
+    }
+    Ok(hosts)
 }
 
 pub async fn pick_host_for_vm(
     pool: &DbPool,
     vm_tags: &[String],
+    vcpus: i64,
     memory_mib: i64,
 ) -> anyhow::Result<Uuid> {
     let placement_policy: String =
@@ -285,25 +353,7 @@ pub async fn pick_host_for_vm(
             .await
             .unwrap_or_else(|_| "balanced".into());
 
-    let hosts: Vec<HostCandidate> = crate::db::query_as(
-        "SELECT id, cpu_percent, memory_used_mib, memory_total_mib, vm_count,
-                COALESCE(tags, '[]') AS tags, COALESCE(cloud_provider, '') AS cloud_provider,
-                COALESCE(cloud_region, '') AS cloud_region, COALESCE(cloud_zone, '') AS cloud_zone
-         FROM hosts WHERE state = 'online' AND maintenance_mode = FALSE AND schedulable = TRUE",
-    )
-    .fetch_all(pool)
-    .await?;
-
-    let mut hosts = hosts;
-    // Apps may have reserved memory their containers are not using yet.
-    let committed = crate::engine::apps::memory_committed_with_apps(pool).await?;
-    for h in &mut hosts {
-        let extra = cloud_tags(&h.cloud_provider, &h.cloud_region, &h.cloud_zone);
-        h.tags.extend(extra);
-        if let Some(mib) = committed.get(&h.id) {
-            h.memory_used_mib = h.memory_used_mib.max(*mib);
-        }
-    }
+    let hosts = placement_candidates(pool).await?;
     if hosts.is_empty() {
         anyhow::bail!("no online hosts available");
     }
@@ -314,7 +364,7 @@ pub async fn pick_host_for_vm(
         &anti_map,
         &crate::engine::failure_domains::host_domains(pool).await?,
     );
-    choose_host(&hosts, &anti_map, &placement_policy, vm_tags, memory_mib)
+    choose_host(&hosts, &anti_map, &placement_policy, vm_tags, vcpus, memory_mib)
         .map(|(id, _)| id)
         .ok_or_else(|| anyhow::anyhow!("no suitable host for placement"))
 }
@@ -342,6 +392,7 @@ fn choose_host(
     anti_map: &AntiMap,
     placement_policy: &str,
     vm_tags: &[String],
+    vcpus: i64,
     memory_mib: i64,
 ) -> Option<(Uuid, bool)> {
     // Prefer a host that doesn't violate anti-affinity, but keep the best overall as
@@ -358,8 +409,11 @@ fn choose_host(
         if h.memory_used_mib + memory_mib > h.memory_total_mib {
             continue;
         }
+        if !h.has_cpu_for(vcpus) {
+            continue;
+        }
         let mem_pct = pct(h.memory_used_mib, h.memory_total_mib);
-        let mut score = dest_score(placement_policy, h.cpu_percent, mem_pct, h.vm_count);
+        let mut score = dest_score(placement_policy, h.effective_cpu_percent(), mem_pct, h.vm_count);
         if score <= 0.0 {
             continue;
         }
@@ -383,10 +437,11 @@ fn choose_host(
 pub struct PlacementAsk {
     pub name: String,
     pub tags: Vec<String>,
+    pub vcpus: i64,
     pub memory_mib: i64,
 }
 
-/// Where each VM would land if created in this order, counting the memory and
+/// Where each VM would land if created in this order, counting the memory, CPU and
 /// anti-affinity of the ones placed before it. Creates nothing.
 pub async fn simulate_placement(
     pool: &DbPool,
@@ -397,18 +452,7 @@ pub async fn simulate_placement(
             .fetch_one(pool)
             .await
             .unwrap_or_else(|_| "balanced".into());
-    let mut hosts: Vec<HostCandidate> = crate::db::query_as(
-        "SELECT id, cpu_percent, memory_used_mib, memory_total_mib, vm_count,
-                COALESCE(tags, '[]') AS tags, COALESCE(cloud_provider, '') AS cloud_provider,
-                COALESCE(cloud_region, '') AS cloud_region, COALESCE(cloud_zone, '') AS cloud_zone
-         FROM hosts WHERE state = 'online' AND maintenance_mode = FALSE AND schedulable = TRUE",
-    )
-    .fetch_all(pool)
-    .await?;
-    for h in &mut hosts {
-        let extra = cloud_tags(&h.cloud_provider, &h.cloud_region, &h.cloud_zone);
-        h.tags.extend(extra);
-    }
+    let mut hosts = placement_candidates(pool).await?;
     let names: std::collections::HashMap<Uuid, String> =
         crate::db::query_as::<_, (Uuid, String)>("SELECT id, hostname FROM hosts")
             .fetch_all(pool)
@@ -420,11 +464,14 @@ pub async fn simulate_placement(
     let mut out = Vec::with_capacity(asks.len());
     for a in asks {
         let widened = crate::engine::failure_domains::widen_to_domains(&anti_map, &domains);
-        match choose_host(&hosts, &widened, &placement_policy, &a.tags, a.memory_mib) {
+        match choose_host(&hosts, &widened, &placement_policy, &a.tags, a.vcpus, a.memory_mib) {
             Some((id, violates)) => {
                 if let Some(h) = hosts.iter_mut().find(|h| h.id == id) {
                     h.memory_used_mib += a.memory_mib;
                     h.vm_count += 1;
+                    if let Some(used) = h.committed_cpu_millis.as_mut() {
+                        *used += a.vcpus * VM_VCPU_MILLIS;
+                    }
                 }
                 anti_map
                     .entry(id)
@@ -553,12 +600,12 @@ mod tests {
             .unwrap();
 
         // A 2 GiB VM cannot fit on `full` (0 MiB free) and must land on `roomy`.
-        let picked = pick_host_for_vm(&state.pool, &[], 2048).await.unwrap();
+        let picked = pick_host_for_vm(&state.pool, &[], 1, 2048).await.unwrap();
         assert_eq!(picked, roomy);
 
         // No host has room for an 8 GiB VM -> placement must fail, not silently
         // overcommit the least-bad host.
-        assert!(pick_host_for_vm(&state.pool, &[], 8192).await.is_err());
+        assert!(pick_host_for_vm(&state.pool, &[], 1, 8192).await.is_err());
     }
 
     #[test]
@@ -587,9 +634,9 @@ mod tests {
             .await
             .unwrap();
         }
-        let want_b = pick_host_for_vm(&state.pool, &tags(&["cloud/zone=us-east-1b"]), 512).await.unwrap();
+        let want_b = pick_host_for_vm(&state.pool, &tags(&["cloud/zone=us-east-1b"]), 1, 512).await.unwrap();
         assert_eq!(want_b, b);
-        let want_a = pick_host_for_vm(&state.pool, &tags(&["cloud/zone=us-east-1a"]), 512).await.unwrap();
+        let want_a = pick_host_for_vm(&state.pool, &tags(&["cloud/zone=us-east-1a"]), 1, 512).await.unwrap();
         assert_eq!(want_a, a);
     }
 
@@ -625,7 +672,86 @@ mod tests {
         .execute(&state.pool)
         .await
         .unwrap();
-        let picked = pick_host_for_vm(&state.pool, &tags(&["anti-affinity:db"]), 512).await.unwrap();
+        let picked = pick_host_for_vm(&state.pool, &tags(&["anti-affinity:db"]), 1, 512).await.unwrap();
         assert_eq!(picked, b1, "a2 shares a1's zone, so the other zone wins even though it is busier");
+    }
+
+    async fn seed_app_copy(pool: &DbPool, host: Uuid, cpu_millis: i64) {
+        let app = Uuid::new_v4();
+        crate::db::query(
+            "INSERT INTO apps (id, project, name, spec_json, replicas, cpu_millis, memory_mib)
+             VALUES (?, 'default', ?, '{}', 1, ?, 64)",
+        )
+        .bind(app)
+        .bind(app.to_string())
+        .bind(cpu_millis)
+        .execute(pool)
+        .await
+        .unwrap();
+        crate::db::query(
+            "INSERT INTO app_copies (id, app_id, host_id, generation, spec_json, cpu_millis, memory_mib)
+             VALUES (?, ?, ?, 1, '{}', ?, 64)",
+        )
+        .bind(Uuid::new_v4())
+        .bind(app)
+        .bind(host)
+        .bind(cpu_millis)
+        .execute(pool)
+        .await
+        .unwrap();
+    }
+
+    async fn seed_sized_host(pool: &DbPool, id: Uuid, cpu_count: i32) -> Uuid {
+        let id = crate::engine::test_support::seed_host(pool, id).await;
+        crate::db::query("UPDATE hosts SET memory_total_mib = 8192, memory_used_mib = 512, cpu_count = ? WHERE id = ?")
+            .bind(cpu_count)
+            .bind(id)
+            .execute(pool)
+            .await
+            .unwrap();
+        id
+    }
+
+    #[tokio::test]
+    async fn vm_placement_counts_app_cpu_with_vm_vcpus_at_a_quarter_core() {
+        let (state, _rx) = crate::engine::test_support::test_state().await;
+        let a = seed_sized_host(&state.pool, Uuid::from_u128(31), 4).await;
+        // 4 cores: 3000m of apps and 2 running vCPUs (500m) leave 500m, which is 2 more vCPUs.
+        seed_app_copy(&state.pool, a, 3000).await;
+        crate::db::query(
+            "INSERT INTO vms (id, name, host_id, desired_state, tags, memory_mib, vcpus) VALUES (?, 'v', ?, 'running', '[]', 512, 2)",
+        )
+        .bind(Uuid::new_v4())
+        .bind(a)
+        .execute(&state.pool)
+        .await
+        .unwrap();
+        assert_eq!(pick_host_for_vm(&state.pool, &[], 2, 512).await.unwrap(), a);
+        assert!(pick_host_for_vm(&state.pool, &[], 3, 512).await.is_err());
+
+        // The dry run counts the VMs placed before: one fits, the second does not.
+        let ask = |name: &str| PlacementAsk { name: name.into(), tags: Vec::new(), vcpus: 2, memory_mib: 512 };
+        let placed = simulate_placement(&state.pool, &[ask("x"), ask("y")]).await.unwrap();
+        assert!(placed[0].1.is_some());
+        assert!(placed[1].1.is_none());
+    }
+
+    #[tokio::test]
+    async fn app_cpu_reservations_steer_vms_to_the_freer_host() {
+        let (state, _rx) = crate::engine::test_support::test_state().await;
+        let a = seed_sized_host(&state.pool, Uuid::from_u128(41), 8).await;
+        let b = seed_sized_host(&state.pool, Uuid::from_u128(42), 8).await;
+        seed_app_copy(&state.pool, a, 6000).await;
+        assert_eq!(pick_host_for_vm(&state.pool, &[], 1, 512).await.unwrap(), b);
+    }
+
+    #[tokio::test]
+    async fn cpu_is_not_limited_without_apps_or_a_core_count() {
+        let (state, _rx) = crate::engine::test_support::test_state().await;
+        let a = seed_sized_host(&state.pool, Uuid::from_u128(51), 1).await;
+        assert_eq!(pick_host_for_vm(&state.pool, &[], 64, 512).await.unwrap(), a);
+        crate::db::query("UPDATE hosts SET cpu_count = 0 WHERE id = ?").bind(a).execute(&state.pool).await.unwrap();
+        seed_app_copy(&state.pool, a, 4000).await;
+        assert_eq!(pick_host_for_vm(&state.pool, &[], 64, 512).await.unwrap(), a);
     }
 }

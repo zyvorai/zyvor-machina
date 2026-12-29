@@ -81,8 +81,12 @@ The leading controller compares the hosts with the database every 5 seconds.
 - **Placement.** Only hosts that answer and are online, schedulable and not in maintenance are considered, and only if
   both CPU and memory fit. A copy goes to the one with the fewest copies of that app, then the most free memory. Free
   memory is total minus 256 MiB, minus the larger of what the host reports as used and what running VMs and apps have
-  asked for. Free CPU is the core count minus app reservations and a quarter of a core for each running VM's vCPU. VM
-  placement counts app memory reservations too, but not CPU. If nothing fits, the app's status says it is waiting.
+  asked for. Free CPU is the core count minus app reservations and a quarter of a core for each running VM's vCPU. If
+  nothing fits, the app's status says it is waiting.
+- **VM placement.** On hosts that have app copies, choosing a host for a new VM counts app memory and CPU
+  reservations, with each vCPU again a quarter of a core. The core count comes from the agent; until a host has
+  reported it, CPU is not counted there. Hosts without app copies are judged on measured load as before. Making room
+  by preempting VMs considers memory only.
 - **Restarts.** Podman restarts a failing container up to five times. The controller also starts any copy it finds
   neither running nor restarting, with pauses that double from 10 seconds up to five minutes. A copy that has run for
   ten minutes starts from the short pause again.

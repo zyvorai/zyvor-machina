@@ -270,7 +270,7 @@ pub async fn create_vm(
     }
     let host_id = match body.host_id {
         Some(id) => id,
-        None => match pick_host_for_vm(&state.pool, &body.tags, memory_mib).await {
+        None => match pick_host_for_vm(&state.pool, &body.tags, i64::from(vcpus), memory_mib).await {
             Ok(id) => id,
             Err(e) => {
                 let room = if body.preemptible {
