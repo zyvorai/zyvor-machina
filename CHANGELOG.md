@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **Terraform provider and SDKs: create machines from an OS image, with a login.** Until now they sent neither, so a new
+  machine had a blank disk and no login. `machina_vm` takes `template`, `cloud_init_user`, `ssh_public_key` and
+  `user_data` (sensitive), and there is a `machina_templates` data source. The Go, Python and TypeScript SDKs take the
+  same settings and can list templates; the TypeScript SDK can now create a machine. Existing state and configurations
+  plan with no changes. These settings are used only at creation: changing them on an existing machine, or replacing a
+  machine that has a template under the same name, fails the plan, because the host would delete its disk. Creating from
+  a template is refused if a disk of that name is found in a storage pool, or the pools cannot be checked. See
+  `terraform/provider/README.md`.
 - **Terraform provider: safer plans and applies.** What changes for you:
   - A machine moved to another host is no longer replaced; the plan warns instead. Changing `host_id` never moves or
     replaces a machine.

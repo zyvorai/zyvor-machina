@@ -79,6 +79,31 @@ class Host:
 
 
 @dataclass
+class Template:
+    """An OS image machines can be created from."""
+
+    id: str
+    name: str
+    version: str = ""
+    os_family: Optional[str] = None
+    category: str = ""
+    description: str = ""
+    cloud_init: bool = False
+    project: str = ""
+    visibility: str = ""
+
+    @property
+    def ref(self) -> str:
+        """The "name@version" form that create_vm(template=...) takes."""
+        return f"{self.name}@{self.version}"
+
+    @classmethod
+    def from_json(cls, d: Dict[str, Any]) -> "Template":
+        known = {k: d.get(k) for k in cls.__dataclass_fields__ if k in d and d.get(k) is not None}
+        return cls(**known)  # type: ignore[arg-type]
+
+
+@dataclass
 class Task:
     task_id: str
     status: str = ""
@@ -157,7 +182,20 @@ class Client:
         host_id: str = "",
         tags: Optional[List[str]] = None,
         desired_state: str = "running",
+        template: str = "",
+        cloud_init_user: str = "",
+        ssh_public_key: str = "",
+        user_data: str = "",
     ) -> Task:
+        """Ask for a new machine.
+
+        template is the OS image ("name" or "name@version", see list_templates); without one the disk is blank.
+        If no machine of this name is defined on the host but a disk file of its name is left there, the agent
+        DELETES that file and builds a new one from the template.
+
+        cloud_init_user (the controller uses "ubuntu" when empty), ssh_public_key and user_data (at most 16 KiB,
+        stored by the controller as written) are applied by the guest on first boot.
+        """
         if not name:
             raise ValueError("a machine needs a name")
         meta: Dict[str, Any] = {"name": name}
@@ -178,10 +216,19 @@ class Client:
             "tags": list(tags or []),
             "desired_state": desired_state,
         }
+        if template:
+            body["spec"]["template_ref"] = template
+        cloud_init = {"user": cloud_init_user, "ssh_pubkey": ssh_public_key, "user_data": user_data}
+        if any(cloud_init.values()):
+            body["spec"]["cloud_init"] = {k: v for k, v in cloud_init.items() if v}
         if host_id:
             body["host_id"] = host_id
         d = self.request("POST", "/api/v1/vms", body=body)
         return Task(d["task_id"], d.get("status", ""), d.get("operation", ""))
+
+    def list_templates(self, project: str = "") -> List[Template]:
+        """The OS images, or only those the given project may use."""
+        return [Template.from_json(t) for t in self.request("GET", "/api/v1/templates", {"project": project}) or []]
 
     def delete_vm(self, vm_id: str) -> Task:
         """Remove a machine. Its disk files are kept, and a later machine of the same name reuses them."""

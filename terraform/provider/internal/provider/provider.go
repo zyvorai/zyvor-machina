@@ -87,7 +87,7 @@ func (p *machinaProvider) Resources(_ context.Context) []func() resource.Resourc
 }
 
 func (p *machinaProvider) DataSources(_ context.Context) []func() datasource.DataSource {
-	return []func() datasource.DataSource{NewHostsDataSource, NewVMsDataSource}
+	return []func() datasource.DataSource{NewHostsDataSource, NewTemplatesDataSource, NewVMsDataSource}
 }
 
 func firstNonEmpty(v ...string) string {
