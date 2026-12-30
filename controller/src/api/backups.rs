@@ -40,6 +40,24 @@ fn default_type() -> String {
     "full".into()
 }
 
+/// Appended to the message of a backup that was asked to be incremental.
+pub(crate) const INCREMENTAL_UNAVAILABLE: &str =
+    "incremental backups are not available, so this is a full backup";
+
+pub(crate) fn wants_incremental(requested: &str) -> bool {
+    requested.trim().eq_ignore_ascii_case("incremental")
+}
+
+/// The type a backup is recorded as. There is no changed-block tracking, so "incremental" requests (older clients,
+/// saved schedules) get a full backup and are recorded as one.
+pub(crate) fn effective_backup_type(requested: &str) -> &str {
+    if wants_incremental(requested) {
+        "full"
+    } else {
+        requested
+    }
+}
+
 pub async fn list_vm_backups(
     State(state): State<AppState>,
     Extension(actor): Extension<AuthUser>,
@@ -81,7 +99,7 @@ pub async fn create_vm_backup(
     )
     .bind(id)
     .bind(vm_id)
-    .bind(&body.backup_type)
+    .bind(effective_backup_type(&body.backup_type))
     .execute(&state.pool)
     .await?;
 
@@ -92,6 +110,7 @@ pub async fn create_vm_backup(
             "vm_id": vm_id.to_string(),
             "backup_id": id.to_string(),
             "target_id": body.target_id.map(|t| t.to_string()),
+            "incremental_requested": wants_incremental(&body.backup_type),
         }),
         Some("vm"),
         Some(vm_id),
@@ -224,7 +243,7 @@ pub async fn create_backup_schedule(
     .bind(body.name.trim())
     .bind(&body.project)
     .bind(&body.tag_filter)
-    .bind(&body.backup_type)
+    .bind(effective_backup_type(&body.backup_type))
     .bind(body.target_id)
     .bind(body.interval_hours)
     .bind(body.retain_count)
@@ -364,6 +383,73 @@ mod tests {
         .await
         .unwrap();
         hit.is_some()
+    }
+
+    #[test]
+    fn incremental_requests_are_recorded_as_full() {
+        for asked in ["incremental", "Incremental", " INCREMENTAL "] {
+            assert_eq!(super::effective_backup_type(asked), "full");
+        }
+        assert_eq!(super::effective_backup_type("full"), "full");
+        assert_eq!(super::effective_backup_type("export"), "export");
+    }
+
+    #[tokio::test]
+    async fn migration_relabels_old_incremental_records_and_schedules() {
+        let pool = crate::db::testing::pool().await;
+        let vm = Uuid::new_v4();
+        crate::db::query("INSERT INTO vms (id, name) VALUES (?, 'a')")
+            .bind(vm)
+            .execute(&pool)
+            .await
+            .unwrap();
+        for (kind, message) in [
+            ("incremental", Some("offline")),
+            ("incremental", None),
+            ("export", None),
+        ] {
+            crate::db::query(
+                "INSERT INTO backup_records (id, vm_id, backup_type, status, message) VALUES (?, ?, ?, 'completed', ?)",
+            )
+            .bind(Uuid::new_v4())
+            .bind(vm)
+            .bind(kind)
+            .bind(message)
+            .execute(&pool)
+            .await
+            .unwrap();
+        }
+        crate::db::query(
+            "INSERT INTO backup_schedules (id, name, backup_type) VALUES (?, 's', 'incremental')",
+        )
+        .bind(Uuid::new_v4())
+        .execute(&pool)
+        .await
+        .unwrap();
+
+        let sql = include_str!("../../migrations/106_no_incremental_backups.sql");
+        sqlx::raw_sql(sql).execute(&pool).await.unwrap();
+
+        let rows: Vec<(String, Option<String>)> = crate::db::query_as(
+            "SELECT backup_type, message FROM backup_records ORDER BY backup_type, message",
+        )
+        .fetch_all(&pool)
+        .await
+        .unwrap();
+        let labelled = "was labelled incremental by an older version; the file holds a full copy";
+        assert_eq!(
+            rows,
+            vec![
+                ("export".into(), None),
+                ("full".into(), Some(format!("offline; {labelled}"))),
+                ("full".into(), Some(labelled.into())),
+            ]
+        );
+        let schedule: String = crate::db::query_scalar("SELECT backup_type FROM backup_schedules")
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+        assert_eq!(schedule, "full");
     }
 
     #[tokio::test]

@@ -2675,7 +2675,7 @@ export const cloneVmSnapshot = (
 
 export const createVmBackupWithTarget = (
   vmId: string,
-  opts?: { target_id?: string; backup_type?: 'full' | 'incremental' },
+  opts?: { target_id?: string; backup_type?: 'full' },
 ) =>
   platformFetch<{ task_id: string }>(`/api/v1/vms/${vmId}/backups`, {
     method: 'POST',

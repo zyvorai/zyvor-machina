@@ -79,7 +79,6 @@ export default function PlatformBackups() {
   const [queueingBackup, setQueueingBackup] = useState(false)
   const [backupVmId, setBackupVmId] = useState('')
   const [backupTargetId, setBackupTargetId] = useState('')
-  const [backupType, setBackupType] = useState<'full' | 'incremental'>('full')
   const [schedName, setSchedName] = useState('nightly-backup')
   const [schedProject, setSchedProject] = useState('')
   const [schedTag, setSchedTag] = useState('')
@@ -169,7 +168,6 @@ export default function PlatformBackups() {
     try {
       await createVmBackupWithTarget(backupVmId, {
         target_id: backupTargetId || undefined,
-        backup_type: backupType,
       })
       toast.success(`Backup queued for ${vmName}`)
       setBackupVmId('')
@@ -282,15 +280,11 @@ export default function PlatformBackups() {
               {targets.length === 0 && <li className="text-sm text-[var(--text-muted)] py-2">No destinations — add one above.</li>}
             </ul>
           </MacGlassPanel>
-          <MacGlassPanel title="Queue VM backup" subtitle="Full qcow2 or incremental (chains prior completed backup on host).">
-            <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-4">
+          <MacGlassPanel title="Queue VM backup" subtitle="Every backup is a full qcow2 copy of the VM's disks.">
+            <div className="grid gap-3 md:grid-cols-3">
               <select className="input text-sm" aria-label="VM" value={backupVmId} onChange={(e) => setBackupVmId(e.target.value)}>
                 <option value="">Select a VM…</option>
                 {vms.map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}
-              </select>
-              <select className="input text-sm" aria-label="Backup type" value={backupType} onChange={(e) => setBackupType(e.target.value as 'full' | 'incremental')}>
-                <option value="full">Full backup</option>
-                <option value="incremental">Incremental</option>
               </select>
               <select className="input text-sm" aria-label="Backup destination" value={backupTargetId} onChange={(e) => setBackupTargetId(e.target.value)}>
                 <option value="">Default target</option>

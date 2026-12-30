@@ -881,6 +881,17 @@ impl LibvirtCtx {
             )]
         };
 
+        // Also before the power-off: an image that cannot be read must not cost a running guest.
+        let root = crate::backup::backup_root();
+        let jobs = jobs
+            .into_iter()
+            .map(|(from, rbd, to)| {
+                let source = crate::backup::read_source(Path::new(&from), &root)
+                    .map_err(LibvirtError::Operation)?;
+                Ok((source.arg, rbd, to))
+            })
+            .collect::<Result<Vec<_>, LibvirtError>>()?;
+
         let was_running = dom.is_active().unwrap_or(false);
         if was_running {
             dom.destroy()
@@ -888,22 +899,7 @@ impl LibvirtCtx {
         }
         let result: Result<(), LibvirtError> = (|| {
             for (from, rbd, to) in &jobs {
-                let mut cmd = Command::new("qemu-img");
-                cmd.arg("convert");
-                if *rbd {
-                    cmd.args(["-n", "-O", "raw"]);
-                } else {
-                    cmd.args(["-O", "qcow2"]);
-                }
-                cmd.arg(from).arg(to);
-                let status = cmd
-                    .status()
-                    .map_err(|e| LibvirtError::Operation(format!("qemu-img restore: {e}")))?;
-                if !status.success() {
-                    return Err(LibvirtError::Operation(format!(
-                        "qemu-img restore failed for {to}"
-                    )));
-                }
+                crate::backup::restore_image(from, *rbd, to).map_err(LibvirtError::Operation)?;
             }
             Ok(())
         })();
@@ -2197,5 +2193,168 @@ mod qemu_probe_tests {
         // the historical fixed locations stay first
         assert_eq!(found[0], std::path::PathBuf::from("/usr/libexec/qemu-kvm"));
         let _ = std::fs::remove_dir_all(&d);
+    }
+}
+
+/// Real `qemu-img`, real images: what a restore writes must equal what was backed up.
+#[cfg(test)]
+mod backup_restore_content_tests {
+    use super::backup_offline;
+    use crate::backup::{read_source, restore_image, DataDisk, Layout};
+    use std::io::{Seek, SeekFrom, Write};
+    use std::path::{Path, PathBuf};
+    use std::process::Command;
+
+    const KIB64: u64 = 65536;
+
+    fn have_qemu_img() -> bool {
+        Command::new("qemu-img").arg("--version").output().is_ok()
+    }
+
+    struct Scratch(PathBuf);
+    impl Scratch {
+        fn new(tag: &str) -> Self {
+            let d = std::env::temp_dir().join(format!("machina-{tag}-{}", std::process::id()));
+            let _ = std::fs::remove_dir_all(&d);
+            std::fs::create_dir_all(d.join("backups")).unwrap();
+            std::fs::create_dir_all(d.join("images")).unwrap();
+            Scratch(d)
+        }
+    }
+    impl Drop for Scratch {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_dir_all(&self.0);
+        }
+    }
+
+    fn qemu_img(args: &[&str]) -> bool {
+        Command::new("qemu-img").args(args).output().unwrap().status.success()
+    }
+    fn s(p: &Path) -> &str {
+        p.to_str().unwrap()
+    }
+    fn write_block(raw: &Path, block: u64, byte: u8) {
+        let mut f = std::fs::OpenOptions::new().write(true).open(raw).unwrap();
+        f.seek(SeekFrom::Start(block * KIB64)).unwrap();
+        f.write_all(&vec![byte; KIB64 as usize]).unwrap();
+    }
+    fn same(raw: &Path, qcow2: &Path) -> bool {
+        qemu_img(&["compare", "-f", "raw", "-F", "qcow2", s(raw), s(qcow2)])
+    }
+
+    /// Four backups of one disk, each after overwriting, adding and zeroing blocks. Returns (backup, contents then).
+    fn four_generations(dir: &Path) -> Vec<(PathBuf, PathBuf)> {
+        let live = dir.join("images/live.raw");
+        std::fs::File::create(&live).unwrap().set_len(64 * KIB64).unwrap();
+        for b in 0..8 {
+            write_block(&live, b, b'A');
+        }
+        (0..4u64)
+            .map(|n| {
+                if n > 0 {
+                    write_block(&live, n - 1, 0); // zeroed since the previous backup
+                    write_block(&live, 4, b'a' + n as u8); // changed
+                    write_block(&live, 20 + n, b'N'); // new
+                }
+                let copy = dir.join(format!("images/at-{n}.raw"));
+                std::fs::copy(&live, &copy).unwrap();
+                let out = dir.join(format!("backups/vm-{n}.qcow2"));
+                let disk = DataDisk {
+                    target: "vda".into(),
+                    qemu_arg: s(&live).into(),
+                    rbd: false,
+                };
+                backup_offline(&Layout::Single(out.clone()), &[disk]).unwrap();
+                (out, copy)
+            })
+            .collect()
+    }
+
+    fn restored(dir: &Path, backup: &Path, contents: &Path) -> bool {
+        let source = read_source(backup, &dir.join("backups")).unwrap();
+        let disk = dir.join("images/restored.qcow2");
+        restore_image(&source.arg, false, s(&disk)).unwrap();
+        qemu_img(&["check", "-f", "qcow2", &source.arg]) && same(contents, &disk)
+    }
+
+    #[test]
+    fn every_backup_restores_exactly_and_stands_alone() {
+        if !have_qemu_img() {
+            eprintln!("skipping: qemu-img not installed on this host");
+            return;
+        }
+        let t = Scratch::new("standalone");
+        let gens = four_generations(&t.0);
+        for (backup, contents) in &gens {
+            let source = read_source(backup, &t.0.join("backups")).unwrap();
+            assert_eq!(source.ignored_link, None);
+            assert!(restored(&t.0, backup, contents), "{}", backup.display());
+        }
+        // Retention removes the oldest; the rest do not depend on them.
+        for (old, _) in &gens[..3] {
+            std::fs::remove_file(old).unwrap();
+        }
+        assert!(restored(&t.0, &gens[3].0, &gens[3].1));
+    }
+
+    #[test]
+    fn old_incremental_chains_restore_exactly_even_after_retention() {
+        if !have_qemu_img() {
+            eprintln!("skipping: qemu-img not installed on this host");
+            return;
+        }
+        let t = Scratch::new("chain");
+        let gens = four_generations(&t.0);
+        // What QEMU before 6.1 left on disk after the old controller's `rebase -u -b` (newer QEMU needs -F to do it).
+        for n in 1..4 {
+            assert!(qemu_img(&[
+                "rebase", "-u", "-f", "qcow2", "-F", "qcow2", "-b", s(&gens[n - 1].0), s(&gens[n].0),
+            ]));
+        }
+        // The damage being worked around: read directly, the chain is not what was backed up.
+        assert!(!same(&gens[3].1, &gens[3].0));
+        for (backup, contents) in &gens {
+            assert!(restored(&t.0, backup, contents), "{}", backup.display());
+        }
+        // Retention deletes oldest first; each survivor still restores.
+        for n in 0..3 {
+            std::fs::remove_file(&gens[n].0).unwrap();
+            for (backup, contents) in &gens[n + 1..] {
+                assert!(restored(&t.0, backup, contents), "{}", backup.display());
+            }
+        }
+        let source = read_source(&gens[3].0, &t.0.join("backups")).unwrap();
+        assert_eq!(source.ignored_link.as_deref(), Some(s(&gens[2].0)));
+        // The documented permanent repair.
+        assert!(qemu_img(&["rebase", "-u", "-f", "qcow2", "-b", "", s(&gens[3].0)]));
+        assert!(same(&gens[3].1, &gens[3].0));
+    }
+
+    #[test]
+    fn a_copy_moved_elsewhere_ignores_the_link_and_other_backing_files_are_kept() {
+        if !have_qemu_img() {
+            eprintln!("skipping: qemu-img not installed on this host");
+            return;
+        }
+        let t = Scratch::new("links");
+        let root = t.0.join("backups");
+        let gens = four_generations(&t.0);
+        // Fetched back from off-site into a subdirectory: the link still points into the backup root.
+        std::fs::create_dir_all(root.join("fetched")).unwrap();
+        let fetched = root.join("fetched/vm-3.qcow2");
+        std::fs::copy(&gens[3].0, &fetched).unwrap();
+        assert!(qemu_img(&["rebase", "-u", "-F", "qcow2", "-b", s(&gens[2].0), s(&fetched)]));
+        assert!(restored(&t.0, &fetched, &gens[3].1));
+
+        // A real overlay on a template outside the backup store depends on it and must keep it.
+        let template = t.0.join("images/template.qcow2");
+        let overlay = root.join("overlay.qcow2");
+        assert!(qemu_img(&["convert", "-f", "raw", "-O", "qcow2", s(&gens[0].1), s(&template)]));
+        assert!(qemu_img(&["create", "-f", "qcow2", "-F", "qcow2", "-b", s(&template), s(&overlay)]));
+        let source = read_source(&overlay, &root).unwrap();
+        assert_eq!(source.ignored_link, None);
+        assert!(restored(&t.0, &overlay, &gens[0].1));
+
+        assert!(read_source(&root.join("gone.qcow2"), &root).is_err());
     }
 }

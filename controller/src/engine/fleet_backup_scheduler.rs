@@ -125,7 +125,7 @@ async fn enqueue_backups_for_schedule(
         )
         .bind(backup_id)
         .bind(vm_id)
-        .bind(backup_type)
+        .bind(crate::api::backups::effective_backup_type(backup_type))
         .execute(pool)
         .await?;
         if let Err(e) = enqueue_task(

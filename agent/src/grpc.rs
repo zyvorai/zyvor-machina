@@ -1199,10 +1199,14 @@ impl HostAgent for AgentService {
         }
         let result = tokio::task::spawn_blocking(move || {
             let images = crate::backup::images_in(std::path::Path::new(&path))?;
+            let root = crate::backup::backup_root();
+            let mut stale_links = 0;
             for img in &images {
+                let source = crate::backup::read_source(img, &root)?;
+                stale_links += usize::from(source.ignored_link.is_some());
                 let out = std::process::Command::new("qemu-img")
                     .args(["check", "-f", "qcow2"])
-                    .arg(img)
+                    .arg(&source.arg)
                     .output()
                     .map_err(|e| format!("qemu-img check: {e}"))?;
                 if !crate::backup::check_accepts(out.status.code()) {
@@ -1213,14 +1217,21 @@ impl HostAgent for AgentService {
                     ));
                 }
             }
-            Ok::<usize, String>(images.len())
+            Ok::<(usize, usize), String>((images.len(), stale_links))
         })
         .await
         .map_err(|e| Status::internal(e.to_string()))?;
         Ok(Response::new(match result {
-            Ok(n) => VerifyBackupResponse {
+            Ok((n, stale_links)) => VerifyBackupResponse {
                 ok: true,
-                message: format!("{n} image(s) intact"),
+                message: if stale_links == 0 {
+                    format!("{n} image(s) intact")
+                } else {
+                    format!(
+                        "{n} image(s) intact; {stale_links} carry an old incremental link that restore ignores \
+                         (do not read the file directly: see CHANGELOG)"
+                    )
+                },
                 images_checked: n as i32,
             },
             Err(m) => VerifyBackupResponse {
