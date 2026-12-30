@@ -3,8 +3,8 @@
 An app is a container image and the number of copies you want running. The controller places the copies on your
 hosts, starts them again when they stop, and moves them when a host goes silent.
 
-> **Experimental.** This feature has not yet fully compiled or been tested, and has not been run on real VMs. This page
-> describes what the code is written to do, not behaviour anyone has observed. Do not rely on it.
+> **Experimental.** Do not rely on it. The basics have been tried on one real host (see [Tried so far](#tried-so-far));
+> the rest of this page describes what the code is written to do.
 
 This is the first phase. Copies cannot yet reach each other by name, and nothing is published on the network.
 
@@ -79,6 +79,17 @@ keys cannot use these routes. Replies never include `env`, `command` or `ports`.
 Any other field is refused. Containers are started with `no-new-privileges`. A host pulls an image only when it does not
 have it, so pushing a new image under the same tag changes nothing on such a host: use a new tag.
 
+## Status
+
+`status` on an app is empty once every wanted copy of the current version runs. Otherwise it is one of:
+
+- `starting: 1 of 3 copies running`
+- `updating: 2 of 3 copies on the new version`
+- `waiting: no answering host has 0.5 CPU and 256Mi memory free`
+
+The first two add `; last error: …` when a copy that is not running has reported one. A copy counted as on the new
+version is running, but may not yet have run for 60 seconds.
+
 ## What the controller is written to do
 
 The leading controller compares the hosts with the database every 5 seconds.
@@ -117,6 +128,24 @@ The leading controller compares the hosts with the database every 5 seconds.
 
 The controller only removes containers it created itself, marked with `machina.app.copy` and its own
 `machina.app.owner`. Restoring an older controller database removes containers of apps that database does not know.
+
+## Tried so far
+
+On 30 December 2026, with `nginx:alpine` on a single host running Podman, before `status` reported progress:
+
+| Tried | Seen |
+|---|---|
+| One copy | Served HTTP 200, with its CPU and memory limits and `no-new-privileges` set |
+| `podman kill`, `podman stop` | Running again within about a minute |
+| Scale from 1 to 3 | All running in under 30 seconds |
+| A new `env` value with 3 copies | All replaced, one at a time, in about 6.5 minutes |
+| An image tag that does not exist | Old copies kept running; the new copy showed the pull error |
+| Delete | All its containers removed |
+
+Some starts failed with `netavark: create veth pair: Invalid argument` from Podman. Retries recovered those that were
+waited for. The same host had shown this error before outside apps.
+
+Not tried: more than one host (placement across hosts, moving off a silent host), `machinactl app` and the web page.
 
 ## Not yet
 

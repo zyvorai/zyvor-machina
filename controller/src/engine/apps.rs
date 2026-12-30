@@ -38,6 +38,8 @@ const STABLE_SECS: i64 = 600;
 const MAX_BACKOFF_SECS: i64 = 300;
 /// Memory left unreserved on every host.
 const HEADROOM_MIB: i64 = 256;
+/// How much of a copy's error the app's status repeats.
+const STATUS_ERROR_CHARS: usize = 200;
 /// A VM's vCPU counts for a quarter of a core, since VMs are routinely overcommitted.
 const VM_VCPU_MILLIS: i64 = 250;
 const OBSERVE_TIMEOUT: Duration = Duration::from_secs(10);
@@ -578,6 +580,31 @@ fn waiting(app: &AppRow) -> anyhow::Result<String> {
     ))
 }
 
+/// What an app that is not settled is doing, or nothing once every wanted copy of this version runs.
+fn progress(app: &AppRow, copies: &[CopyRow], wanted: usize) -> String {
+    let updating = copies.iter().any(|c| c.generation < app.generation);
+    let running = copies
+        .iter()
+        .filter(|c| c.generation >= app.generation && c.state == "running")
+        .count()
+        .min(wanted);
+    let mut message = if updating {
+        format!("updating: {running} of {wanted} copies on the new version")
+    } else if running < wanted {
+        format!("starting: {running} of {wanted} copies running")
+    } else {
+        return String::new();
+    };
+    let failed = copies
+        .iter()
+        .find(|c| c.state != "running" && !c.last_error.is_empty());
+    if let Some(c) = failed {
+        let error: String = c.last_error.chars().take(STATUS_ERROR_CHARS).collect();
+        message.push_str(&format!("; last error: {error}"));
+    }
+    message
+}
+
 /// Compares the rows with what the hosts answered, changes the rows, and says what to do on the hosts.
 pub async fn reconcile(
     pool: &DbPool,
@@ -715,12 +742,17 @@ pub async fn reconcile(
                 Some(mut c) => {
                     start(&mut c, app, now, &mut actions)?;
                     save_copy(pool, &c).await?;
+                    copies.push(c);
                 }
                 None => {
                     message = waiting(app)?;
                     break;
                 }
             }
+        }
+        // Having no room says more than the progress does.
+        if message.is_empty() {
+            message = progress(app, &copies, wanted);
         }
         if message != app.status_message {
             crate::db::query("UPDATE apps SET status_message = ? WHERE id = ?")
@@ -1213,6 +1245,49 @@ mod tests {
                 .count(),
             3
         );
+    }
+
+    async fn status(pool: &DbPool) -> String {
+        let app: AppRow = crate::db::query_as(APP_SELECT)
+            .fetch_one(pool)
+            .await
+            .unwrap();
+        app.status_message
+    }
+
+    #[tokio::test]
+    async fn the_status_follows_starting_failing_and_updating() {
+        let pool = pool().await;
+        seed(&pool, &[A], 8192).await;
+        upsert(&pool, &spec(1, "nginx:1")).await.unwrap();
+        tick_at(&pool, &[empty(A)], 100).await;
+        assert_eq!(status(&pool).await, "starting: 0 of 1 copies running");
+        crate::db::query("UPDATE app_copies SET last_error = 'no such image'")
+            .execute(&pool)
+            .await
+            .unwrap();
+        tick_at(&pool, &[empty(A)], 101).await;
+        assert_eq!(
+            status(&pool).await,
+            "starting: 0 of 1 copies running; last error: no such image"
+        );
+        let hosts = all_running(&pool, &[A]).await;
+        tick_at(&pool, &hosts, 105).await;
+        assert_eq!(status(&pool).await, "");
+        upsert(&pool, &spec(1, "nginx:2")).await.unwrap();
+        tick_at(&pool, &hosts, 110).await;
+        assert_eq!(
+            status(&pool).await,
+            "updating: 0 of 1 copies on the new version"
+        );
+        let both = all_running(&pool, &[A]).await;
+        tick_at(&pool, &both, 115).await;
+        assert_eq!(
+            status(&pool).await,
+            "updating: 1 of 1 copies on the new version"
+        );
+        tick_at(&pool, &both, 115 + ROLLOUT_STABLE_SECS).await;
+        assert_eq!(status(&pool).await, "");
     }
 
     #[tokio::test]
