@@ -3,6 +3,6 @@
 
 """Python client for the Machina controller API (standard library only)."""
 
-from .client import APIError, Client, Host, Task, TaskStatus, VM
+from .client import APIError, Client, Host, Task, TaskStatus, Template, VM
 
-__all__ = ["APIError", "Client", "Host", "Task", "TaskStatus", "VM"]
+__all__ = ["APIError", "Client", "Host", "Task", "TaskStatus", "Template", "VM"]

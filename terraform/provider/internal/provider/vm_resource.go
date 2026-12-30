@@ -74,6 +74,27 @@ type vmModel struct {
 	DesiredState  types.String `tfsdk:"desired_state"`
 	ObservedState types.String `tfsdk:"observed_state"`
 	GuestIP       types.String `tfsdk:"guest_ip"`
+	// What a new machine is built from. The controller is never asked for these again, so they are not drift checked.
+	Template      types.String `tfsdk:"template"`
+	CloudInitUser types.String `tfsdk:"cloud_init_user"`
+	SSHPublicKey  types.String `tfsdk:"ssh_public_key"`
+	UserData      types.String `tfsdk:"user_data"`
+}
+
+// firstBoot pairs the attributes that only matter when a machine is built.
+func firstBoot(a, b vmModel) []struct {
+	name      string
+	this, was types.String
+} {
+	return []struct {
+		name      string
+		this, was types.String
+	}{
+		{"template", a.Template, b.Template},
+		{"cloud_init_user", a.CloudInitUser, b.CloudInitUser},
+		{"ssh_public_key", a.SSHPublicKey, b.SSHPublicKey},
+		{"user_data", a.UserData, b.UserData},
+	}
 }
 
 func (r *vmResource) Metadata(_ context.Context, req resource.MetadataRequest, resp *resource.MetadataResponse) {
@@ -90,7 +111,8 @@ func (r *vmResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *r
 	named := []planmodifier.String{stringplanmodifier.UseStateForUnknown(), replaceIfDifferent()}
 	resp.Schema = schema.Schema{
 		Description: "A virtual machine. Changing its name, project, vcpus, memory, storage class or network replaces it; " +
-			"`desired_state`, `tags` and a larger `disk_size` are applied in place. Disk files are never deleted.",
+			"`desired_state`, `tags` and a larger `disk_size` are applied in place. `template` and the cloud-init settings cannot " +
+			"change on an existing machine. The provider never asks for disk files to be deleted.",
 		Attributes: map[string]schema.Attribute{
 			"id":      schema.StringAttribute{Computed: true, PlanModifiers: keep},
 			"name":    schema.StringAttribute{Required: true, PlanModifiers: replace, Description: "Machine name (unique)."},
@@ -106,6 +128,12 @@ func (r *vmResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *r
 			"desired_state":  schema.StringAttribute{Optional: true, Computed: true, PlanModifiers: keep, Description: "\"running\" (default) or \"stopped\"."},
 			"observed_state": schema.StringAttribute{Computed: true, Description: "What the hypervisor reports."},
 			"guest_ip":       schema.StringAttribute{Computed: true, Description: "Guest IP once the agent reports it."},
+			"template": schema.StringAttribute{Optional: true, Description: "OS image the root disk is copied from, \"name@version\" or \"name\" (see the machina_templates data source). " +
+				"Omit for a blank disk. Used only when the machine is created; creating is refused if a disk of this name is left on a host."},
+			"cloud_init_user": schema.StringAttribute{Optional: true, Description: "Login user cloud-init creates on first boot (default \"ubuntu\" when another cloud-init setting is given)."},
+			"ssh_public_key":  schema.StringAttribute{Optional: true, Description: "SSH public key for that user."},
+			"user_data": schema.StringAttribute{Optional: true, Sensitive: true, Description: "cloud-init user data (a #cloud-config document or a script), at most 16 KiB. " +
+				"Kept in the Terraform state and stored by the controller as written."},
 		},
 	}
 }
@@ -178,6 +206,9 @@ func sameMemory(a, b string) bool {
 
 func known(v attr.Value) bool { return !v.IsNull() && !v.IsUnknown() }
 
+// maxUserData is the controller's limit (spec/src/vm.rs MAX_USER_DATA_BYTES).
+const maxUserData = 16 * 1024
+
 // ── configuration and plan ──────────────────────────────────────────────────
 
 func (r *vmResource) ValidateConfig(ctx context.Context, req resource.ValidateConfigRequest, resp *resource.ValidateConfigResponse) {
@@ -198,6 +229,20 @@ func (r *vmResource) ValidateConfig(ctx context.Context, req resource.ValidateCo
 	if known(c.Memory) {
 		if _, ok := memoryMiB(c.Memory.ValueString()); !ok {
 			bad("memory", fmt.Sprintf("%q is not a size such as \"2Gi\" or \"2048Mi\".", c.Memory.ValueString()))
+		}
+	}
+	for _, a := range firstBoot(c, c) {
+		if known(a.this) && strings.TrimSpace(a.this.ValueString()) == "" {
+			bad(a.name, "Omit it instead of leaving it empty.")
+		}
+	}
+	// Never quote user_data: it is secret.
+	if d := c.UserData.ValueString(); known(c.UserData) {
+		if len(d) > maxUserData {
+			bad("user_data", fmt.Sprintf("It is %d bytes; the limit is %d.", len(d), maxUserData))
+		}
+		if strings.ContainsRune(d, 0) {
+			bad("user_data", "It must not contain NUL bytes.")
 		}
 	}
 	if known(c.DiskSize) {
@@ -290,17 +335,48 @@ func (r *vmResource) ModifyPlan(ctx context.Context, req resource.ModifyPlanRequ
 	}
 
 	r.planDisk(config, &plan, state, replacing, sameName, &resp.Diagnostics)
+	if sameName {
+		planFirstBoot(config, state, replacing, &resp.Diagnostics)
+	}
 
 	unchanged := !replacing && plan.Project.Equal(state.Project) && plan.VCPUs.Equal(state.VCPUs) &&
 		plan.Memory.Equal(state.Memory) && (plan.DiskSize.Equal(state.DiskSize) || config.DiskSize.IsNull()) &&
 		(plan.StorageClass.Equal(state.StorageClass) || config.StorageClass.IsNull()) &&
 		(plan.Network.Equal(state.Network) || config.Network.IsNull()) &&
 		plan.HostID.Equal(state.HostID) && plan.Tags.Equal(state.Tags) && plan.DesiredState.Equal(state.DesiredState)
+	for _, a := range firstBoot(plan, state) {
+		unchanged = unchanged && a.this.Equal(a.was)
+	}
 	if unchanged {
 		resp.Plan.Raw = req.State.Raw
 		return
 	}
 	resp.Diagnostics.Append(resp.Plan.Set(ctx, plan)...)
+}
+
+// planFirstBoot handles the image and cloud-init settings of a machine that keeps its name. They cannot be applied to it,
+// and replacing it would not apply them either: with a template the agent deletes the old disk (agent/src/libvirt_ops.rs
+// apply_vm), and without one the old disk boots and cloud-init does not run again.
+func planFirstBoot(config, state vmModel, replacing bool, d *diag.Diagnostics) {
+	for _, a := range firstBoot(config, state) {
+		switch {
+		case a.this.IsNull():
+		case a.was.IsNull():
+			d.AddAttributeWarning(path.Root(a.name), "Not applied to an existing machine",
+				a.name+" is only used when a machine is created. It is recorded as written and nothing is changed. "+
+					"To build a machine with it, give the machine a new name.")
+		case !a.this.IsUnknown() && !a.this.Equal(a.was):
+			d.AddAttributeError(path.Root(a.name), a.name+" cannot change on an existing machine",
+				"It is only used when a machine is created, and rebuilding under the same name would not apply it without "+
+					"losing the disk. Set it back, or give the machine a new name (the old disk file is kept).")
+		}
+	}
+	if replacing && !config.Template.IsNull() {
+		d.AddAttributeError(path.Root("template"), "Replacement would erase the disk",
+			"This change replaces the machine under the same name, and with a template set the host deletes its disk and "+
+				"copies the image again. To keep the disk, remove template from the configuration for this change. "+
+				"To start from the image, give the machine a new name.")
+	}
 }
 
 // planDisk allows a disk to grow in place and refuses everything else: a replacement keeps the machine's disk file,
@@ -462,6 +538,16 @@ func (r *vmResource) Create(ctx context.Context, req resource.CreateRequest, res
 		disk = fmt.Sprintf("%dGi", n)
 	}
 	name := plan.Name.ValueString()
+	if template := plan.Template.ValueString(); template != "" {
+		if err := r.templateExists(ctx, template); err != nil {
+			resp.Diagnostics.AddAttributeError(path.Root("template"), "Cannot use this template", err.Error())
+			return
+		}
+		if err := r.noLeftoverDisk(ctx, name, plan.HostID.ValueString()); err != nil {
+			resp.Diagnostics.AddAttributeError(path.Root("template"), "Not creating the machine: its disk could be erased", err.Error())
+			return
+		}
+	}
 	before, err := r.named(ctx, name)
 	if err != nil {
 		resp.Diagnostics.AddError("Listing machines failed", err.Error())
@@ -471,6 +557,9 @@ func (r *vmResource) Create(ctx context.Context, req resource.CreateRequest, res
 		Name: name, Project: plan.Project.ValueString(), VCPUs: int(plan.VCPUs.ValueInt64()),
 		Memory: memory, DiskSize: disk, StorageClass: plan.StorageClass.ValueString(),
 		Network: plan.Network.ValueString(), HostID: plan.HostID.ValueString(), Tags: tags, DesiredState: plan.DesiredState.ValueString(),
+		Template: plan.Template.ValueString(),
+		CloudInit: machina.CloudInit{User: plan.CloudInitUser.ValueString(), SSHPublicKey: plan.SSHPublicKey.ValueString(),
+			UserData: plan.UserData.ValueString()},
 	})
 	if err != nil {
 		resp.Diagnostics.AddError("Creating the machine failed", err.Error())

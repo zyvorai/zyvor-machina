@@ -5,10 +5,14 @@ It is what the [Terraform provider](../../terraform/provider) is built on.
 
 ```go
 c := machina.New("https://10.0.0.5:5093", os.Getenv("MACHINA_TOKEN")) // API key from Settings → API keys
-task, _ := c.CreateVM(ctx, machina.CreateVMRequest{Name: "web-1", VCPUs: 4, Memory: "8Gi"})
+task, _ := c.CreateVM(ctx, machina.CreateVMRequest{Name: "web-1", VCPUs: 4, Memory: "8Gi",
+	Template:  "ubuntu-24.04@1.0.0", // see ListTemplates; without one the disk is blank
+	CloudInit: machina.CloudInit{SSHPublicKey: key}})
 _, _ = c.WaitTask(ctx, task.TaskID, 2*time.Second)
 vm, _ := c.FindVMByName(ctx, "web-1")
 ```
+
+With a `Template`, a disk file left by a deleted machine of the same name is **deleted** and rebuilt from the image.
 
 `go test ./...` runs the unit tests. Against a lab controller:
 `MACHINA_URL=… MACHINA_TOKEN=… go test -tags integration ./machina -v` (set `MACHINA_TEST_CREATE=1` to also build and

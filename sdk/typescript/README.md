@@ -17,3 +17,10 @@ const health = await client.health()
 const slos = await client.observabilityOverview()
 ```
 
+Create a machine from an image (`listTemplates()` shows them):
+
+```typescript
+await client.createVm({ name: 'web-1', template: 'ubuntu-24.04@1.0.0', sshPublicKey: 'ssh-ed25519 AAAA...' })
+```
+
+With a `template`, a disk file left by a deleted machine of the same name is **deleted** and rebuilt from the image.

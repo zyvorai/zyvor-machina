@@ -59,6 +59,71 @@ type CreateVMRequest struct {
 	Tags         []string
 	// DesiredState is "running" (default) or "stopped".
 	DesiredState string
+	// Template is the OS image the root disk is copied from, "name" or "name@version" (see ListTemplates). Without
+	// one the disk is blank. If no machine of this name is defined on the host but a disk file of its name is left
+	// there, the agent DELETES that file and builds a new one from the template.
+	Template string
+	// CloudInit is applied by the guest on first boot. Leave it zero to send none.
+	CloudInit CloudInit
+}
+
+// CloudInit is the login and first-boot setup of a new machine.
+type CloudInit struct {
+	// User to create; the controller uses "ubuntu" when empty.
+	User         string
+	SSHPublicKey string
+	// UserData is a #cloud-config document or script, at most 16 KiB. It often holds secrets: the controller stores
+	// it as written.
+	UserData string
+}
+
+// String leaves the user data out, so that printing a request does not leak it.
+func (c CloudInit) String() string {
+	data := ""
+	if c.UserData != "" {
+		data = fmt.Sprintf("<%d bytes>", len(c.UserData))
+	}
+	return fmt.Sprintf("{User:%s SSHPublicKey:%s UserData:%s}", c.User, c.SSHPublicKey, data)
+}
+
+// GoString does the same for %#v.
+func (c CloudInit) GoString() string { return "machina.CloudInit" + c.String() }
+
+func (c CloudInit) body() map[string]any {
+	b := map[string]any{}
+	for k, v := range map[string]string{"user": c.User, "ssh_pubkey": c.SSHPublicKey, "user_data": c.UserData} {
+		if v != "" {
+			b[k] = v
+		}
+	}
+	return b
+}
+
+// Template is an OS image machines can be created from.
+type Template struct {
+	ID          string  `json:"id"`
+	Name        string  `json:"name"`
+	Version     string  `json:"version"`
+	OSFamily    *string `json:"os_family"`
+	Category    string  `json:"category"`
+	Description string  `json:"description"`
+	// CloudInit reports whether the image applies cloud-init settings.
+	CloudInit  bool   `json:"cloud_init"`
+	Project    string `json:"project"`
+	Visibility string `json:"visibility"`
+}
+
+// Ref is the "name@version" form that CreateVMRequest.Template takes.
+func (t Template) Ref() string { return t.Name + "@" + t.Version }
+
+// ListTemplates returns the OS images, or only those the given project may use.
+func (c *Client) ListTemplates(ctx context.Context, project string) ([]Template, error) {
+	q := url.Values{}
+	if project != "" {
+		q.Set("project", project)
+	}
+	var out []Template
+	return out, c.Do(ctx, "GET", "/api/v1/templates", q, nil, &out)
 }
 
 func (r CreateVMRequest) body() map[string]any {
@@ -100,6 +165,13 @@ func (r CreateVMRequest) body() map[string]any {
 		},
 		"tags":          append([]string{}, r.Tags...),
 		"desired_state": state,
+	}
+	spec := b["spec"].(map[string]any)
+	if r.Template != "" {
+		spec["template_ref"] = r.Template
+	}
+	if ci := r.CloudInit.body(); len(ci) > 0 {
+		spec["cloud_init"] = ci
 	}
 	if r.HostID != "" {
 		b["host_id"] = r.HostID

@@ -8,6 +8,41 @@ export type MachinaClientOptions = {
   password?: string
 }
 
+export type CreateVmOptions = {
+  name: string
+  project?: string
+  vcpus?: number
+  memory?: string
+  diskSize?: string
+  storageClass?: string
+  network?: string
+  hostId?: string
+  tags?: string[]
+  desiredState?: 'running' | 'stopped'
+  /**
+   * OS image, "name" or "name@version" (see listTemplates). Without one the disk is blank. If no machine of this name
+   * is defined on the host but a disk file of its name is left there, the agent DELETES that file and builds a new one.
+   */
+  template?: string
+  /** Login user; the controller uses "ubuntu" when empty. */
+  cloudInitUser?: string
+  sshPublicKey?: string
+  /** cloud-config or script, at most 16 KiB. The controller stores it as written. */
+  userData?: string
+}
+
+export type Template = {
+  id: string
+  name: string
+  version: string
+  os_family: string | null
+  category: string
+  description: string
+  cloud_init: boolean
+  project: string
+  visibility: string
+}
+
 export class MachinaClient {
   private baseUrl: string
   private headers: Record<string, string>
@@ -45,6 +80,40 @@ export class MachinaClient {
   listVms(managed?: boolean) {
     const q = managed === undefined ? '' : `?managed=${managed}`
     return this.fetch<Array<{ id: string; name: string; observed_state: string }>>(`/api/v1/vms${q}`)
+  }
+
+  listTemplates(project?: string) {
+    const q = project ? `?project=${encodeURIComponent(project)}` : ''
+    return this.fetch<Template[]>(`/api/v1/templates${q}`)
+  }
+
+  createVm(o: CreateVmOptions) {
+    const cloudInit = {
+      user: o.cloudInitUser || undefined,
+      ssh_pubkey: o.sshPublicKey || undefined,
+      user_data: o.userData || undefined,
+    }
+    return this.fetch<{ task_id: string; status: string; operation: string }>('/api/v1/vms', {
+      method: 'POST',
+      body: JSON.stringify({
+        api_version: 'virt.zyvor.dev/v1',
+        kind: 'VirtualMachine',
+        metadata: { name: o.name, project: o.project || undefined },
+        spec: {
+          cpu: { sockets: 1, cores: Math.max(1, o.vcpus ?? 1) },
+          memory: o.memory ?? '2Gi',
+          storage: [{ name: 'root', size: o.diskSize ?? '20Gi', class: o.storageClass ?? 'silver' }],
+          network: [{ network: o.network ?? 'default', ip_mode: 'dhcp' }],
+          firmware: 'bios',
+          graphics: { type: 'vnc', listen: '127.0.0.1' },
+          template_ref: o.template || undefined,
+          cloud_init: Object.values(cloudInit).some(Boolean) ? cloudInit : undefined,
+        },
+        host_id: o.hostId || undefined,
+        tags: o.tags ?? [],
+        desired_state: o.desiredState ?? 'running',
+      }),
+    })
   }
 
   developerOverview() {

@@ -6,8 +6,10 @@ package machina
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
 )
@@ -109,5 +111,54 @@ func TestWaitVMStateHonoursContext(t *testing.T) {
 	defer cancel()
 	if _, err := c.WaitVMState(ctx, "v", "running", 5*time.Millisecond); err == nil {
 		t.Fatal("expected the context deadline to end the wait")
+	}
+}
+
+func TestCreateVMSendsTemplateAndCloudInitOnlyWhenGiven(t *testing.T) {
+	var got map[string]any
+	c, done := newTestServer(t, func(w http.ResponseWriter, r *http.Request) {
+		got = nil
+		_ = json.NewDecoder(r.Body).Decode(&got)
+		_, _ = w.Write([]byte(`{"task_id":"t1"}`))
+	})
+	defer done()
+	for _, tc := range []struct {
+		req  CreateVMRequest
+		want string
+	}{
+		{CreateVMRequest{Name: "a"}, "<nil> <nil>"},
+		{CreateVMRequest{Name: "a", Template: "ubuntu@1", CloudInit: CloudInit{SSHPublicKey: "k"}}, "ubuntu@1 map[ssh_pubkey:k]"},
+		{CreateVMRequest{Name: "a", CloudInit: CloudInit{User: "u", UserData: "d"}}, "<nil> map[user:u user_data:d]"},
+	} {
+		if _, err := c.CreateVM(context.Background(), tc.req); err != nil {
+			t.Fatal(err)
+		}
+		spec := got["spec"].(map[string]any)
+		if s := fmt.Sprint(spec["template_ref"], " ", spec["cloud_init"]); s != tc.want {
+			t.Errorf("sent %q, want %q", s, tc.want)
+		}
+	}
+}
+
+func TestPrintingARequestHidesUserData(t *testing.T) {
+	req := CreateVMRequest{Name: "a", CloudInit: CloudInit{User: "u", UserData: "secret-token"}}
+	for _, format := range []string{"%v", "%+v", "%#v"} {
+		if s := fmt.Sprintf(format, req) + fmt.Sprintf(format, &req); strings.Contains(s, "secret-token") {
+			t.Errorf("%s leaks: %s", format, s)
+		}
+	}
+}
+
+func TestListTemplates(t *testing.T) {
+	c, done := newTestServer(t, func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.RequestURI() != "/api/v1/templates?project=web" {
+			t.Errorf("unexpected %s", r.URL.RequestURI())
+		}
+		_, _ = w.Write([]byte(`[{"id":"i","name":"ubuntu","version":"2","os_family":null,"cloud_init":true}]`))
+	})
+	defer done()
+	all, err := c.ListTemplates(context.Background(), "web")
+	if err != nil || len(all) != 1 || all[0].Ref() != "ubuntu@2" {
+		t.Fatalf("%v %v", err, all)
 	}
 }

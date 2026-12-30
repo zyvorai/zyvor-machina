@@ -8,6 +8,7 @@
 package provider
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -41,6 +42,12 @@ type ctl struct {
 	ignoreShutdown bool   // a guest that does not answer ACPI
 	stuck          bool   // new tasks never finish
 	failList       bool   // listing fails once a machine has been requested
+
+	cloudInit    map[string]string // spec.cloud_init of the last create
+	unregistered bool              // the host has a pool the controller has not discovered
+	noPools      bool
+	poolState    string // "" means running
+	offline      bool
 }
 
 func memMiB(s string) (int64, bool) {
@@ -84,6 +91,34 @@ func (c *ctl) serve(w http.ResponseWriter, r *http.Request) {
 	}
 	p := strings.Split(strings.TrimPrefix(r.URL.Path, "/api/v1/"), "/")
 	switch {
+	case p[0] == "templates":
+		reply(200, []map[string]any{
+			{"id": "i1", "name": "ubuntu-24.04", "version": "1.0.0", "os_family": "linux", "category": "Linux", "cloud_init": true},
+			{"id": "i2", "name": "debian-13", "version": "1.0.0", "os_family": nil, "category": "Linux", "cloud_init": true},
+		})
+	case p[0] == "hosts":
+		state := "online"
+		if c.offline {
+			state = "offline"
+		}
+		reply(200, []map[string]any{{"id": "h1", "hostname": "node-1", "state": state}})
+	case r.URL.Path == "/api/v1/storage/pools":
+		reply(200, []map[string]any{{"id": "p1", "name": "default"}})
+	case r.URL.Path == "/api/v1/storage/pools/live":
+		pools := []map[string]any{{"name": "default", "state": cmp.Or(c.poolState, "running")}}
+		if c.noPools {
+			pools = pools[:0]
+		}
+		if c.unregistered {
+			pools = append(pools, map[string]any{"name": "other", "state": "running"})
+		}
+		reply(200, map[string]any{"host_id": r.URL.Query().Get("host_id"), "pools": pools})
+	case r.URL.Path == "/api/v1/storage/pools/p1/volumes":
+		vols := []map[string]any{}
+		for name := range c.disks {
+			vols = append(vols, map[string]any{"name": name + ".qcow2", "path": "/var/lib/libvirt/images/" + name + ".qcow2"})
+		}
+		reply(200, map[string]any{"pool": "default", "volumes": vols})
 	case p[0] == "tasks":
 		if t, ok := c.tasks[p[1]]; ok {
 			reply(200, t)
@@ -96,9 +131,11 @@ func (c *ctl) serve(w http.ResponseWriter, r *http.Request) {
 		var b struct {
 			Metadata struct{ Name, Project string }
 			Spec     struct {
-				CPU     struct{ Cores int }
-				Memory  string
-				Storage []struct{ Size string }
+				CPU       struct{ Cores int }
+				Memory    string
+				Storage   []struct{ Size string }
+				Template  string            `json:"template_ref"`
+				CloudInit map[string]string `json:"cloud_init"`
 			}
 			Tags    []string
 			Desired string `json:"desired_state"`
@@ -132,7 +169,12 @@ func (c *ctl) serve(w http.ResponseWriter, r *http.Request) {
 		}
 		c.vms[id] = map[string]any{"id": id, "name": b.Metadata.Name, "host_id": b.HostID, "desired_state": b.Desired,
 			"observed_state": obs, "vcpus": b.Spec.CPU.Cores, "memory_mib": mem, "project": b.Metadata.Project, "tags": b.Tags, "inventory_source": "libvirt"}
-		if _, kept := c.disks[b.Metadata.Name]; !kept { // agent/src/libvirt_ops.rs apply_vm: an existing file is reused
+		c.cloudInit = b.Spec.CloudInit
+		// agent/src/libvirt_ops.rs apply_vm: an existing file is reused, unless a template is given and no domain of
+		// this name is defined, when it is deleted and built again.
+		if b.Spec.Template != "" {
+			c.disks[b.Metadata.Name] = b.Spec.Storage[0].Size + " from " + b.Spec.Template
+		} else if _, kept := c.disks[b.Metadata.Name]; !kept {
 			c.disks[b.Metadata.Name] = b.Spec.Storage[0].Size
 		}
 		task("vm.apply")
