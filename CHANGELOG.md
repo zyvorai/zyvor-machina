@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- **Fixed: apps (experimental).**
+  - Applying the previous file again after a failed rollout replaced the healthy copies with identical ones. They are
+    now kept.
+  - A new version applied while the old copies were briefly stopped replaced all of them at once. It now goes one at a
+    time, and no copy is removed unless its replacement fits.
+  - The same size written another way (`0.5` or `500m`, `1Gi` or `1024Mi`, `1` or `1.0`) no longer starts a rollout.
+  - A project named `.`, `..` or only spaces is refused.
+  - The "waiting" status no longer puts quotes around the CPU size.
+  - A container the engine reports as `unknown` was treated like one on a silent host and never moved. It now shows as
+    `unrecognized`.
+  - One app that could not be processed stopped the work on all of them.
 - **Fixed: recovering a VM built from a template could wipe its disk.** High availability recovery (and a retried
   create) onto a host with no domain of that name deleted `<name>.qcow2` and rebuilt it from the image. Applying a VM
   now never deletes or overwrites an existing disk. **Upgrade the agents and the controller together.**

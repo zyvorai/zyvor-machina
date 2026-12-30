@@ -153,7 +153,8 @@ pub const COPY_SELECT: &str =
      last_seen_at, running_since, last_error FROM app_copies";
 
 /// Creates the app or changes it. A change to anything but the replica count starts a new generation, whose copies
-/// replace the old ones one at a time.
+/// replace the old ones one at a time. Copies already built as the new file asks join it, so going back to the
+/// previous file leaves the copies still on it alone.
 pub async fn upsert(pool: &DbPool, spec: &AppSpec) -> anyhow::Result<(Uuid, i64)> {
     let json = serde_json::to_string(spec)?;
     let cpu = i64::from(spec.resources.cpu_millis().map_err(anyhow::Error::msg)?);
@@ -183,6 +184,9 @@ pub async fn upsert(pool: &DbPool, spec: &AppSpec) -> anyhow::Result<(Uuid, i64)
             .bind(id)
             .execute(&mut *tx)
             .await?;
+            if changed {
+                adopt(&mut tx, id, &spec.template(), generation).await?;
+            }
             (id, generation)
         }
         None => {
@@ -205,6 +209,30 @@ pub async fn upsert(pool: &DbPool, spec: &AppSpec) -> anyhow::Result<(Uuid, i64)
     };
     tx.commit().await?;
     Ok(out)
+}
+
+/// Moves the copies built from `template` into `generation`.
+async fn adopt(
+    tx: &mut sqlx::Transaction<'_, crate::db::Db>,
+    app: Uuid,
+    template: &AppSpec,
+    generation: i64,
+) -> anyhow::Result<()> {
+    let copies: Vec<(Uuid, String)> =
+        crate::db::query_as("SELECT id, spec_json FROM app_copies WHERE app_id = ?")
+            .bind(app)
+            .fetch_all(&mut **tx)
+            .await?;
+    for (id, spec) in copies {
+        if serde_json::from_str::<AppSpec>(&spec).is_ok_and(|s| s.template() == *template) {
+            crate::db::query("UPDATE app_copies SET generation = ? WHERE id = ?")
+                .bind(generation)
+                .bind(id)
+                .execute(&mut **tx)
+                .await?;
+        }
+    }
+    Ok(())
 }
 
 /// Forgets the app. Its containers are removed by the next tick, as no row asks for them any more.
@@ -323,9 +351,10 @@ pub struct Step {
     pub replace: bool,
 }
 
-/// A new version is brought in one copy at a time. While every copy of it is stable (or there is none yet), old
-/// copies that are not running are dropped, and once all copies run one more old one is replaced. While one is not
-/// stable, old copies are left alone, and one copy more than `wanted` may exist: the one started beside the old.
+/// A new version is brought in one copy at a time: one more old copy is replaced only while every copy of the new
+/// version is stable (or there is none yet) and no host with a copy is silent. An old copy that is not running is
+/// replaced first, but is otherwise left to be started again. While a new copy is not stable, one copy more than
+/// `wanted` may exist: the one started beside the old.
 pub fn rollout_step(
     copies: &[CopyRow],
     generation: i64,
@@ -339,26 +368,21 @@ pub fn rollout_step(
         .iter()
         .filter(|c| !old(c))
         .all(|c| stable(c, watching_since, now));
-    let mut drop: HashSet<Uuid> = copies
-        .iter()
-        // A silent host ("unknown") has its grace period like any other.
-        .filter(|c| proven && old(c) && c.state != "running" && c.state != "unknown")
-        .map(|c| c.id)
-        .collect();
     let limit = if any_old && !proven && wanted > 0 {
         wanted + 1
     } else {
         wanted
     };
     // Surplus: keep the running ones, current before old.
-    let mut keep: Vec<&CopyRow> = copies.iter().filter(|c| !drop.contains(&c.id)).collect();
+    let mut keep: Vec<&CopyRow> = copies.iter().collect();
     keep.sort_by_key(|c| (c.state != "running", old(c)));
-    drop.extend(keep.iter().skip(limit).map(|c| c.id));
+    let drop: HashSet<Uuid> = keep.iter().skip(limit).map(|c| c.id).collect();
     let replace = drop.is_empty()
         && proven
         && any_old
         && copies.len() == wanted
-        && copies.iter().all(|c| c.state == "running");
+        // A silent host ("unknown") has its grace period like any other.
+        && copies.iter().all(|c| c.state != "unknown");
     Step { drop, replace }
 }
 
@@ -574,9 +598,14 @@ async fn save_copy(pool: &DbPool, c: &CopyRow) -> anyhow::Result<()> {
 
 fn waiting(app: &AppRow) -> anyhow::Result<String> {
     let spec: AppSpec = serde_json::from_str(&app.spec_json)?;
+    // A string such as "500m" would otherwise be shown with its JSON quotes.
+    let cpu = match spec.resources.cpu.as_str() {
+        Some(s) => s.to_string(),
+        None => spec.resources.cpu.to_string(),
+    };
     Ok(format!(
-        "waiting: no answering host has {} CPU and {} memory free",
-        spec.resources.cpu, spec.resources.memory
+        "waiting: no answering host has {cpu} CPU and {} memory free",
+        spec.resources.memory
     ))
 }
 
@@ -605,6 +634,184 @@ fn progress(app: &AppRow, copies: &[CopyRow], wanted: usize) -> String {
     message
 }
 
+/// [`place`]s the new version in the stead of the first of `old` whose space lets it fit. Also returns that copy's id.
+async fn place_instead(
+    pool: &DbPool,
+    app: &AppRow,
+    hosts: &[Observation],
+    old: &[CopyRow],
+    avoid: &HashSet<Uuid>,
+    now: i64,
+) -> anyhow::Result<Option<(CopyRow, Option<Uuid>)>> {
+    for c in old {
+        if let Some(new) = place(pool, app, hosts, Place::InsteadOf(c), avoid, now).await? {
+            return Ok(Some((new, Some(c.id))));
+        }
+    }
+    Ok(None)
+}
+
+/// [`reconcile`] for one app.
+#[allow(clippy::too_many_arguments)]
+async fn reconcile_app(
+    pool: &DbPool,
+    app: &AppRow,
+    owner: &str,
+    hosts: &[Observation],
+    starts: &Starts,
+    history: &mut History,
+    now: i64,
+    actions: &mut Actions,
+) -> anyhow::Result<()> {
+    let rows: Vec<CopyRow> = crate::db::query_as(&format!(
+        "{COPY_SELECT} WHERE app_id = ? ORDER BY created_at, id"
+    ))
+    .bind(app.id)
+    .fetch_all(pool)
+    .await?;
+    let mut copies = Vec::with_capacity(rows.len());
+    for mut c in rows {
+        match hosts.iter().find(|h| h.host_id == c.host_id) {
+            Some(host) => {
+                c.last_seen_at = now;
+                let seen = host
+                    .containers
+                    .iter()
+                    .find(|s| s.copy_id == c.id && s.owner == owner);
+                match seen.map(|s| s.state.as_str()) {
+                    Some("running") => {
+                        c.state = "running".into();
+                        c.last_error.clear();
+                        if c.running_since == 0 {
+                            c.running_since = now;
+                        } else if now - c.running_since >= STABLE_SECS {
+                            c.attempts = 0;
+                        }
+                    }
+                    other => {
+                        c.running_since = 0;
+                        c.state = match other {
+                            // Here "unknown" means a silent host; an engine's own word for it must not read as that.
+                            Some("unknown") => "unrecognized".into(),
+                            Some(state) => state.to_string(),
+                            None => "pending".into(),
+                        };
+                        // "restarting" means the host's own restart policy is at work.
+                        if other != Some("restarting")
+                            && !starts.busy.contains(&c.id)
+                            && now >= c.next_retry_at
+                        {
+                            start(&mut c, app, now, actions)?;
+                        }
+                    }
+                }
+            }
+            None => {
+                // Silence from every host is more likely this controller's network than all the hosts.
+                if !hosts.is_empty() && host_gone(c.last_seen_at, history.since, now) {
+                    tracing::warn!(app = %app.name, host = %c.host_id, "host silent: moving a copy");
+                    drop_copy(pool, c.id).await?;
+                    continue;
+                }
+                c.state = "unknown".into();
+                c.running_since = 0;
+            }
+        }
+        copies.push(c);
+    }
+
+    let wanted = app.replicas.max(0) as usize;
+    let step = rollout_step(&copies, app.generation, wanted, history.since, now);
+    for id in &step.drop {
+        drop_copy(pool, *id).await?;
+    }
+    actions.apply.retain(|a| !step.drop.contains(&a.copy_id));
+    copies.retain(|c| !step.drop.contains(&c.id));
+    for c in &copies {
+        save_copy(pool, c).await?;
+    }
+
+    // Copies their host keeps failing to start are tried on another one, if another one has room.
+    for slot in &mut copies {
+        let c = slot.clone();
+        let failed = starts.failures.get(&c.id).copied().unwrap_or(0);
+        if !should_move(&c.state, failed, starts.busy.contains(&c.id)) {
+            continue;
+        }
+        let mut avoid = history.avoided(app.id, c.generation);
+        avoid.insert(c.host_id);
+        if let Some(mut moved) = place(pool, app, hosts, Place::MoveFrom(&c), &avoid, now).await? {
+            tracing::warn!(app = %app.name, host = %c.host_id, "starts keep failing: moving a copy");
+            history
+                .avoid
+                .insert((app.id, c.generation, c.host_id), now + AVOID_SECS);
+            actions.apply.retain(|a| a.copy_id != c.id);
+            start(&mut moved, app, now, actions)?;
+            save_copy(pool, &moved).await?;
+            *slot = moved;
+        }
+    }
+
+    let avoid = history.avoided(app.id, app.generation);
+    let mut message = String::new();
+    if step.replace {
+        let (down, up): (Vec<CopyRow>, Vec<CopyRow>) = copies
+            .iter()
+            .filter(|c| c.generation < app.generation)
+            .cloned()
+            .partition(|c| c.state != "running");
+        // A stopped old copy is the one to give way. Otherwise the new copy starts first, beside the old ones, and an
+        // old one goes once the new one is stable. Without room for both, an old copy whose space lets the new one fit
+        // goes first, but never a running one while another is stopped.
+        let mut new = place_instead(pool, app, hosts, &down, &avoid, now).await?;
+        if new.is_none() {
+            new = place(pool, app, hosts, Place::Beside, &avoid, now)
+                .await?
+                .map(|c| (c, None));
+        }
+        if new.is_none() && down.is_empty() {
+            new = place_instead(pool, app, hosts, &up, &avoid, now).await?;
+        }
+        match new {
+            Some((mut c, replaced)) => {
+                if let Some(id) = replaced {
+                    copies.retain(|c| c.id != id);
+                    actions.apply.retain(|a| a.copy_id != id);
+                }
+                start(&mut c, app, now, actions)?;
+                save_copy(pool, &c).await?;
+                copies.push(c);
+            }
+            None => message = waiting(app)?,
+        }
+    }
+    for _ in copies.len()..wanted {
+        match place(pool, app, hosts, Place::Missing, &avoid, now).await? {
+            Some(mut c) => {
+                start(&mut c, app, now, actions)?;
+                save_copy(pool, &c).await?;
+                copies.push(c);
+            }
+            None => {
+                message = waiting(app)?;
+                break;
+            }
+        }
+    }
+    // Having no room says more than the progress does.
+    if message.is_empty() {
+        message = progress(app, &copies, wanted);
+    }
+    if message != app.status_message {
+        crate::db::query("UPDATE apps SET status_message = ? WHERE id = ?")
+            .bind(&message)
+            .bind(app.id)
+            .execute(pool)
+            .await?;
+    }
+    Ok(())
+}
+
 /// Compares the rows with what the hosts answered, changes the rows, and says what to do on the hosts.
 pub async fn reconcile(
     pool: &DbPool,
@@ -620,146 +827,11 @@ pub async fn reconcile(
     history.look(now, !hosts.is_empty());
 
     for app in &apps {
-        let rows: Vec<CopyRow> = crate::db::query_as(&format!(
-            "{COPY_SELECT} WHERE app_id = ? ORDER BY created_at, id"
-        ))
-        .bind(app.id)
-        .fetch_all(pool)
-        .await?;
-        let mut copies = Vec::with_capacity(rows.len());
-        for mut c in rows {
-            match hosts.iter().find(|h| h.host_id == c.host_id) {
-                Some(host) => {
-                    c.last_seen_at = now;
-                    let seen = host
-                        .containers
-                        .iter()
-                        .find(|s| s.copy_id == c.id && s.owner == owner);
-                    match seen.map(|s| s.state.as_str()) {
-                        Some("running") => {
-                            c.state = "running".into();
-                            c.last_error.clear();
-                            if c.running_since == 0 {
-                                c.running_since = now;
-                            } else if now - c.running_since >= STABLE_SECS {
-                                c.attempts = 0;
-                            }
-                        }
-                        other => {
-                            c.running_since = 0;
-                            c.state = match other {
-                                Some(state) => state.to_string(),
-                                None => "pending".into(),
-                            };
-                            // "restarting" means the host's own restart policy is at work.
-                            if other != Some("restarting")
-                                && !starts.busy.contains(&c.id)
-                                && now >= c.next_retry_at
-                            {
-                                start(&mut c, app, now, &mut actions)?;
-                            }
-                        }
-                    }
-                }
-                None => {
-                    // Silence from every host is more likely this controller's network than all the hosts.
-                    if !hosts.is_empty() && host_gone(c.last_seen_at, history.since, now) {
-                        tracing::warn!(app = %app.name, host = %c.host_id, "host silent: moving a copy");
-                        drop_copy(pool, c.id).await?;
-                        continue;
-                    }
-                    c.state = "unknown".into();
-                    c.running_since = 0;
-                }
-            }
-            copies.push(c);
-        }
-
-        let wanted = app.replicas.max(0) as usize;
-        let step = rollout_step(&copies, app.generation, wanted, history.since, now);
-        for id in &step.drop {
-            drop_copy(pool, *id).await?;
-        }
-        actions.apply.retain(|a| !step.drop.contains(&a.copy_id));
-        copies.retain(|c| !step.drop.contains(&c.id));
-        for c in &copies {
-            save_copy(pool, c).await?;
-        }
-
-        // Copies their host keeps failing to start are tried on another one, if another one has room.
-        for slot in &mut copies {
-            let c = slot.clone();
-            let failed = starts.failures.get(&c.id).copied().unwrap_or(0);
-            if !should_move(&c.state, failed, starts.busy.contains(&c.id)) {
-                continue;
-            }
-            let mut avoid = history.avoided(app.id, c.generation);
-            avoid.insert(c.host_id);
-            if let Some(mut moved) =
-                place(pool, app, hosts, Place::MoveFrom(&c), &avoid, now).await?
-            {
-                tracing::warn!(app = %app.name, host = %c.host_id, "starts keep failing: moving a copy");
-                history
-                    .avoid
-                    .insert((app.id, c.generation, c.host_id), now + AVOID_SECS);
-                actions.apply.retain(|a| a.copy_id != c.id);
-                start(&mut moved, app, now, &mut actions)?;
-                save_copy(pool, &moved).await?;
-                *slot = moved;
-            }
-        }
-
-        let avoid = history.avoided(app.id, app.generation);
-        let mut message = String::new();
-        if step.replace {
-            // Start the new copy first; the old one goes once the new one is stable.
-            let mut new = place(pool, app, hosts, Place::Beside, &avoid, now).await?;
-            if new.is_none() {
-                // No room for both: remove an old copy whose space lets the new one fit.
-                for i in 0..copies.len() {
-                    if copies[i].generation >= app.generation {
-                        continue;
-                    }
-                    new =
-                        place(pool, app, hosts, Place::InsteadOf(&copies[i]), &avoid, now).await?;
-                    if new.is_some() {
-                        copies.remove(i);
-                        break;
-                    }
-                }
-            }
-            match new {
-                Some(mut c) => {
-                    start(&mut c, app, now, &mut actions)?;
-                    save_copy(pool, &c).await?;
-                    copies.push(c);
-                }
-                None => message = waiting(app)?,
-            }
-        }
-        for _ in copies.len()..wanted {
-            match place(pool, app, hosts, Place::Missing, &avoid, now).await? {
-                Some(mut c) => {
-                    start(&mut c, app, now, &mut actions)?;
-                    save_copy(pool, &c).await?;
-                    copies.push(c);
-                }
-                None => {
-                    message = waiting(app)?;
-                    break;
-                }
-            }
-        }
-        // Having no room says more than the progress does.
-        if message.is_empty() {
-            message = progress(app, &copies, wanted);
-        }
-        if message != app.status_message {
-            crate::db::query("UPDATE apps SET status_message = ? WHERE id = ?")
-                .bind(&message)
-                .bind(app.id)
-                .execute(pool)
-                .await?;
+        // One app that cannot be handled (an unreadable stored file, say) must not stop the others.
+        if let Err(e) =
+            reconcile_app(pool, app, &owner, hosts, starts, history, now, &mut actions).await
+        {
+            tracing::warn!(app = %app.name, project = %app.project, "apps: {e:#}");
         }
     }
 
@@ -1413,3 +1485,7 @@ mod tests {
         );
     }
 }
+
+#[cfg(test)]
+#[path = "apps_adversarial_tests.rs"]
+mod adversarial;
