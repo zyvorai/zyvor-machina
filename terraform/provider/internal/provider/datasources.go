@@ -60,7 +60,7 @@ func (d *hostsDataSource) Read(ctx context.Context, _ datasource.ReadRequest, re
 		resp.Diagnostics.AddError("Listing hosts failed", err.Error())
 		return
 	}
-	var m hostsModel
+	m := hostsModel{Hosts: []hostItem{}}
 	for _, h := range hosts {
 		m.Hosts = append(m.Hosts, hostItem{
 			ID: types.StringValue(h.ID), Hostname: types.StringValue(h.Hostname), Address: types.StringValue(h.Address),
@@ -122,7 +122,7 @@ func (d *vmsDataSource) Read(ctx context.Context, req datasource.ReadRequest, re
 		resp.Diagnostics.AddError("Listing machines failed", err.Error())
 		return
 	}
-	m.VMs = nil
+	m.VMs = []vmItem{}
 	for _, v := range vms {
 		ip := ""
 		if v.GuestIP != nil {

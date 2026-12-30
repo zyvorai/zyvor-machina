@@ -184,6 +184,7 @@ class Client:
         return Task(d["task_id"], d.get("status", ""), d.get("operation", ""))
 
     def delete_vm(self, vm_id: str) -> Task:
+        """Remove a machine. Its disk files are kept, and a later machine of the same name reuses them."""
         d = self.request("POST", f"/api/v1/vms/{urllib.parse.quote(vm_id)}/delete", body={})
         return Task(d["task_id"], d.get("status", ""), d.get("operation", ""))
 

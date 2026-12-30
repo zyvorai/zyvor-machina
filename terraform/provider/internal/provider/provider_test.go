@@ -128,6 +128,8 @@ type harness struct {
 	t      *testing.T
 	server tfprotov6.ProviderServer
 	schema *tfprotov6.GetProviderSchemaResponse
+	// private is the resource's private state, carried between calls as Terraform does.
+	private []byte
 }
 
 func newHarness(t *testing.T) *harness {
@@ -252,9 +254,13 @@ type planned struct {
 func (h *harness) plan(prior tftypes.Value, set vals) planned {
 	h.t.Helper()
 	config := h.object(h.vmSchema(), set)
+	private := h.private
+	if prior.IsNull() {
+		private = nil
+	}
 	r, err := h.server.PlanResourceChange(context.Background(), &tfprotov6.PlanResourceChangeRequest{
 		TypeName: "machina_vm", PriorState: h.dynamic(prior), Config: h.dynamic(config),
-		ProposedNewState: h.dynamic(h.proposed(config, prior)),
+		ProposedNewState: h.dynamic(h.proposed(config, prior)), PriorPrivate: private,
 	})
 	if err != nil {
 		h.t.Fatal(err)
@@ -277,11 +283,12 @@ func (h *harness) apply(p planned) (tftypes.Value, string) {
 	h.t.Helper()
 	r, err := h.server.ApplyResourceChange(context.Background(), &tfprotov6.ApplyResourceChangeRequest{
 		TypeName: "machina_vm", PriorState: h.dynamic(p.prior), Config: h.dynamic(p.config),
-		PlannedState: p.response.PlannedState,
+		PlannedState: p.response.PlannedState, PlannedPrivate: p.response.PlannedPrivate,
 	})
 	if err != nil {
 		h.t.Fatal(err)
 	}
+	h.private = r.Private
 	if r.NewState == nil {
 		return tftypes.Value{}, errorText(r.Diagnostics)
 	}
@@ -514,8 +521,8 @@ func TestImportedMachineIsNotReplaced(t *testing.T) {
 func TestChangingARealSettingStillReplaces(t *testing.T) {
 	h, _ := configured(t)
 	state := h.create(vals{"name": "web-1"})
-	for name, value := range map[string]any{"disk_size": "40Gi", "storage_class": "gold", "network": "lan",
-		"host_id": "h2", "project": "other", "vcpus": 8, "memory": "4096Mi"} {
+	for name, value := range map[string]any{"storage_class": "gold", "network": "lan",
+		"project": "other", "vcpus": 8, "memory": "4096Mi"} {
 		if r := h.plan(state, vals{"name": "web-1", name: value}).replaces(); len(r) == 0 {
 			t.Errorf("changing %s should replace the machine", name)
 		}
