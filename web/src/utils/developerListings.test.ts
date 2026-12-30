@@ -8,6 +8,7 @@ import { describe, expect, it } from 'vitest'
 import listing from '../../../controller/src/engine/developer.rs?raw'
 import client from '../../../sdk/typescript/src/client.ts?raw'
 import sdkPackage from '../../../sdk/typescript/package.json?raw'
+import images from '../../../terraform/provider/internal/provider/image.go?raw'
 import datasources from '../../../terraform/provider/internal/provider/datasources.go?raw'
 import providerGo from '../../../terraform/provider/internal/provider/provider.go?raw'
 import vmResource from '../../../terraform/provider/internal/provider/vm_resource.go?raw'
@@ -27,17 +28,18 @@ function goAttributes(source: string, receiver: string): string[] {
   const start = source.indexOf(`func (${receiver}) Schema(`)
   expect(start).toBeGreaterThan(-1)
   const body = source.slice(start, source.indexOf('\n}\n', start))
-  return [...body.matchAll(/"(\w+)":\s*schema\.\w+Attribute\{/g)].map((m) => m[1])
+  return [...body.matchAll(/"(\w+)":\s*(?:schema\.\w+Attribute\{|computed\b)/g)].map((m) => m[1])
 }
 
 describe('Developer page listings', () => {
   it('lists exactly the resources and data sources the Terraform provider registers', () => {
     const registered = [...providerGo.matchAll(/return \[\]func\(\) (?:resource\.Resource|datasource\.DataSource)\{([^}]*)\}/g)]
       .flatMap((m) => m[1].split(',').map((s) => s.trim()).filter(Boolean))
-    expect(registered).toEqual(['NewVMResource', 'NewHostsDataSource', 'NewVMsDataSource'])
+    expect(registered).toEqual(['NewVMResource', 'NewHostsDataSource', 'NewTemplatesDataSource', 'NewVMsDataSource'])
     expect([...listed].map(([name, s]) => `${s.kind} ${name}`)).toEqual([
       'resource machina_vm',
       'data machina_hosts',
+      'data machina_templates',
       'data machina_vms',
     ])
   })
@@ -46,6 +48,7 @@ describe('Developer page listings', () => {
     const declared = {
       machina_vm: goAttributes(vmResource, 'r *vmResource'),
       machina_hosts: goAttributes(datasources, 'd *hostsDataSource'),
+      machina_templates: goAttributes(images, 'd *templatesDataSource'),
       machina_vms: goAttributes(datasources, 'd *vmsDataSource'),
     }
     for (const [name, attributes] of Object.entries(declared)) {
