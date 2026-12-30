@@ -204,10 +204,12 @@ pub async fn create_provider(
     if body.models.is_empty() {
         crate::db::query(
             "INSERT INTO ai_models (id, provider_id, model_id, display_name)
-             VALUES (?, ?, 'gpt-4o-mini', 'gpt-4o-mini') ON CONFLICT DO NOTHING",
+             VALUES (?, ?, ?, ?) ON CONFLICT DO NOTHING",
         )
         .bind(Uuid::new_v4())
         .bind(id)
+        .bind(super::models::default_model(body.kind.trim()))
+        .bind(super::models::default_model(body.kind.trim()))
         .execute(&mut *tx)
         .await?;
     }
@@ -396,14 +398,9 @@ pub async fn resolve_for_provider(
         .bind(pid)
         .fetch_optional(pool)
         .await?
-        .unwrap_or_else(|| {
-            if super::llm::uses_local_endpoint(&kind) {
-                "llama3".into()
-            } else {
-                "gpt-4o-mini".into()
-            }
-        })
+        .unwrap_or_else(|| super::models::default_model(&kind).into())
     };
+    let model = super::models::current(&kind, &base_url, model);
 
     Ok(Some(ResolvedProvider {
         provider_id: pid,
@@ -429,6 +426,7 @@ async fn legacy_resolve(pool: &DbPool) -> anyhow::Result<Option<ResolvedProvider
         return Ok(None);
     }
     let api_key = crypto::load_api_key(&key)?;
+    let model = super::models::current(&kind, "", model);
     Ok(Some(ResolvedProvider {
         provider_id: Uuid::nil(),
         kind,

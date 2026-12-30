@@ -166,7 +166,7 @@ export default function PlatformAiProviders({ embedded }: { embedded?: boolean }
             {PROVIDER_KINDS.map((k) => <option key={k} value={k}>{k}</option>)}
           </select>
           <input aria-label="Base URL" className="input md:col-span-2" placeholder="Base URL (Ollama http://127.0.0.1:11434, vLLM, llama.cpp)" value={baseUrl} onChange={(e) => setBaseUrl(e.target.value)} />
-          <input aria-label="Default model ID" className="input" placeholder="gpt-4o-mini" value={modelId} onChange={(e) => setModelId(e.target.value)} />
+          <input aria-label="Default model ID" className="input" placeholder="gpt-6-luna" value={modelId} onChange={(e) => setModelId(e.target.value)} />
           <input aria-label="API key" className="input" type="password" autoComplete="off" placeholder="API key" value={apiKey} onChange={(e) => setApiKey(e.target.value)} />
         </div>
         <button

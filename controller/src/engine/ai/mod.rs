@@ -30,6 +30,7 @@ pub mod intent_router;
 pub mod llm;
 pub mod memory_store;
 pub mod migration_readiness;
+pub mod models;
 pub mod prompts;
 pub mod providers;
 pub mod routing;

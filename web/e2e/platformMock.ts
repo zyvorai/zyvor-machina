@@ -1698,7 +1698,7 @@ export async function mockPlatformApi(page: Page, opts?: {
     }
     if (url.match(/\/ai\/providers\/[^/]+\/models/)) {
       return route.fulfill({
-        json: [{ id: 'mod-1', provider_id: 'prov-1', model_id: 'gpt-4o-mini', display_name: 'gpt-4o-mini', context_window: 128000, enabled: true }],
+        json: [{ id: 'mod-1', provider_id: 'prov-1', model_id: 'gpt-6-luna', display_name: 'gpt-6-luna', context_window: 128000, enabled: true }],
       })
     }
     if (url.includes('/ai/providers')) {
