@@ -39,3 +39,6 @@ http = { workspace = true }
 
 [build-dependencies]
 tonic-prost-build = "0.14"
+
+[dev-dependencies]
+tempfile = "3"

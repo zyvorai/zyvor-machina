@@ -10,7 +10,9 @@ use tonic::{Request, Response, Status};
 
 use crate::libvirt_ops;
 use crate::pb::host_agent_server::HostAgent;
+use crate::pb::DiskIntent as ProtoDiskIntent;
 use crate::pb::*;
+use crate::root_disk::DiskIntent;
 use crate::state::SharedAgentState;
 
 pub struct AgentService {
@@ -82,6 +84,55 @@ impl AgentService {
 }
 
 impl AgentService {
+    async fn apply(
+        &self,
+        req: ApplyVmRequest,
+        intent: DiskIntent,
+    ) -> Result<Response<ApplyVmResponse>, Status> {
+        if machina_core::fluxvm::is_fluxvm(Some(&req.backend)) {
+            let body: serde_json::Value = serde_json::from_str(&req.fluxvm_create_json)
+                .map_err(|e| Status::invalid_argument(format!("fluxvm_create_json: {e}")))?;
+            let rec = crate::fluxvm::require()?
+                .create_raw(body, req.shared_takeover)
+                .await
+                .map_err(crate::fluxvm::status)?;
+            return Ok(Response::new(ApplyVmResponse {
+                vm_name: rec.name,
+                uuid: rec.id,
+                created: true,
+            }));
+        }
+        let vm: VirtualMachine = serde_json::from_str(&req.spec_json)
+            .map_err(|e| Status::invalid_argument(e.to_string()))?;
+        let disk_path = req.disk_path.clone();
+        let template_source = req.template_source.clone();
+        let cloud = libvirt_ops::CloudInitParams {
+            user: req.cloud_init_user.clone(),
+            password: req.cloud_init_password.clone(),
+            ssh_pubkey: req.cloud_init_ssh_pubkey.clone(),
+        };
+        let images_dir = std::path::Path::new(&disk_path)
+            .parent()
+            .and_then(|p| p.to_str())
+            .unwrap_or("/var/lib/libvirt/images")
+            .to_string();
+        let (name, uuid) = self
+            .provision_call(move |ctx| {
+                let tpl = if template_source.is_empty() {
+                    None
+                } else {
+                    Some(template_source.as_str())
+                };
+                ctx.apply_vm(&vm, &disk_path, tpl, &cloud, &images_dir, intent)
+            })
+            .await?;
+        Ok(Response::new(ApplyVmResponse {
+            vm_name: name,
+            uuid,
+            created: true,
+        }))
+    }
+
     /// Runs `f` on a dedicated libvirt connection so long block jobs (commit,
     /// pull) don't hold the shared one that inventory and power ops use.
     async fn own_conn_call<T, F>(&self, f: F) -> Result<T, Status>
@@ -526,53 +577,27 @@ impl HostAgent for AgentService {
         }))
     }
 
+    /// The request of controllers that predate `ApplyVmGuarded`: it cannot say whether the
+    /// VM is new, whatever `disk_intent` holds.
     async fn apply_vm(
         &self,
         request: Request<ApplyVmRequest>,
     ) -> Result<Response<ApplyVmResponse>, Status> {
+        self.apply(request.into_inner(), DiskIntent::Unspecified)
+            .await
+    }
+
+    async fn apply_vm_guarded(
+        &self,
+        request: Request<ApplyVmRequest>,
+    ) -> Result<Response<ApplyVmResponse>, Status> {
         let req = request.into_inner();
-        if machina_core::fluxvm::is_fluxvm(Some(&req.backend)) {
-            let body: serde_json::Value = serde_json::from_str(&req.fluxvm_create_json)
-                .map_err(|e| Status::invalid_argument(format!("fluxvm_create_json: {e}")))?;
-            let rec = crate::fluxvm::require()?
-                .create_raw(body, req.shared_takeover)
-                .await
-                .map_err(crate::fluxvm::status)?;
-            return Ok(Response::new(ApplyVmResponse {
-                vm_name: rec.name,
-                uuid: rec.id,
-                created: true,
-            }));
-        }
-        let vm: VirtualMachine = serde_json::from_str(&req.spec_json)
-            .map_err(|e| Status::invalid_argument(e.to_string()))?;
-        let disk_path = req.disk_path.clone();
-        let template_source = req.template_source.clone();
-        let cloud = libvirt_ops::CloudInitParams {
-            user: req.cloud_init_user.clone(),
-            password: req.cloud_init_password.clone(),
-            ssh_pubkey: req.cloud_init_ssh_pubkey.clone(),
+        let intent = match ProtoDiskIntent::try_from(req.disk_intent) {
+            Ok(ProtoDiskIntent::Create) => DiskIntent::Create,
+            Ok(ProtoDiskIntent::Reuse) => DiskIntent::Reuse,
+            _ => return Err(Status::invalid_argument("disk_intent is required")),
         };
-        let images_dir = std::path::Path::new(&disk_path)
-            .parent()
-            .and_then(|p| p.to_str())
-            .unwrap_or("/var/lib/libvirt/images")
-            .to_string();
-        let (name, uuid) = self
-            .provision_call(move |ctx| {
-                let tpl = if template_source.is_empty() {
-                    None
-                } else {
-                    Some(template_source.as_str())
-                };
-                ctx.apply_vm(&vm, &disk_path, tpl, &cloud, &images_dir)
-            })
-            .await?;
-        Ok(Response::new(ApplyVmResponse {
-            vm_name: name,
-            uuid,
-            created: true,
-        }))
+        self.apply(req, intent).await
     }
 
     async fn vm_power(

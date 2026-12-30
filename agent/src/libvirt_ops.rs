@@ -11,6 +11,8 @@ use machina_core::state::CreateVmRequest;
 use machina_core::LibvirtError;
 use machina_spec::VirtualMachine;
 
+use crate::root_disk::{self, DiskIntent, RootDisk};
+
 /// (PCI address, vendor, device name, IOMMU group, MIG mode)
 pub type HostGpu = (String, String, String, u32, String);
 use machina_translate::{domain_xml_from_spec, rbd_disk_xml};
@@ -210,46 +212,101 @@ impl LibvirtCtx {
         template_source: Option<&str>,
         cloud: &CloudInitParams,
         images_dir: &str,
+        intent: DiskIntent,
     ) -> Result<(String, String), LibvirtError> {
         vm.validate()
             .map_err(|e| LibvirtError::Invalid(e.to_string()))?;
         // Confine the caller-supplied disk_path to a configured storage pool before we
-        // create — or (for a stale leftover) remove — any file at it. Without this a
-        // crafted disk_path could make the agent delete/overwrite an arbitrary root file.
+        // create any file at it.
         machina_core::libvirt::storage::assert_new_disk_output_parent_allowed(
             &self.conn, disk_path,
         )?;
         let tmpl = template_source.filter(|s| !s.is_empty());
-        if !Path::new(disk_path).exists() {
-            if let Some(src) = tmpl {
-                create_disk_from_template(src, disk_path, vm.root_disk_gib().ok())?;
-            } else {
-                let size_gib = vm
-                    .root_disk_gib()
-                    .map_err(|e| LibvirtError::Invalid(e.to_string()))?;
-                create_qcow2(disk_path, size_gib)?;
-            }
-        } else if let Some(src) = tmpl {
-            // A disk already exists at this path AND a template was requested. The disk
-            // path is keyed on VM name, and VM deletion keeps disks by default, so when
-            // NO domain by this name exists the file is a stale leftover from a prior,
-            // deleted VM — reusing it would boot another VM's OS and data (cross-VM
-            // leak). Rebuild it from the requested template. When the domain DOES exist
-            // this is a reconcile of a live VM: never touch the disk (would wipe data).
-            if Domain::lookup_by_name(&self.conn, &vm.metadata.name).is_err() {
-                std::fs::remove_file(disk_path).map_err(|e| {
-                    LibvirtError::Operation(format!("remove stale disk {disk_path}: {e}"))
-                })?;
-                create_disk_from_template(src, disk_path, vm.root_disk_gib().ok())?;
+        let domain_exists = self.domain_defined(&vm.metadata.name)?;
+        let virt_install = vm_uses_virt_install(vm);
+        // A root disk on network storage (Atlas/Ceph) is what the domain XML boots; there is
+        // no local file to build or to require.
+        let network_root = vm
+            .spec
+            .storage
+            .first()
+            .and_then(|s| s.source.as_deref())
+            .is_some_and(|s| rbd_disk_xml(s, "vda", "").is_some())
+            && (intent == DiskIntent::Reuse || !virt_install);
+        // Such a VM's root disk is the pool volume, not the file at `disk_path`, so a
+        // definition written here without virt-install would boot the wrong disk.
+        if !domain_exists && virt_install && Path::new(disk_path).exists() {
+            let labels = vm.metadata.labels.clone().unwrap_or_default();
+            if !label_str(&labels, "root_disk_storage_pool").trim().is_empty() {
+                return Err(LibvirtError::Invalid(format!(
+                    "VM '{}' boots from a storage pool volume; it cannot be re-created from here",
+                    vm.metadata.name
+                )));
             }
         }
-        // An existing disk of a live (already-defined) VM is its real, self-contained
-        // disk — reused as-is above. Template disks are full copies (see
-        // create_disk_from_template), so there is no backing chain to reconcile.
+        let disk = if network_root {
+            RootDisk::Keep
+        } else {
+            root_disk::plan(&root_disk::Request {
+                intent,
+                vm_name: &vm.metadata.name,
+                disk_path,
+                domain_exists,
+                from_template: tmpl.is_some(),
+                runs_installer: vm_runs_installer(vm),
+            })?
+        };
+        let built = disk == RootDisk::Build;
+        if built {
+            root_disk::create_new(disk_path, |partial| match tmpl {
+                Some(src) => create_disk_from_template(src, partial, vm.root_disk_gib().ok()),
+                None => create_qcow2(
+                    partial,
+                    vm.root_disk_gib()
+                        .map_err(|e| LibvirtError::Invalid(e.to_string()))?,
+                ),
+            })?;
+        }
 
+        let result = self.define_vm(
+            vm,
+            disk_path,
+            cloud,
+            images_dir,
+            built,
+            virt_install && (built || domain_exists),
+        );
+        // The disk made just now never held data; without a domain nothing points at it and
+        // the retry would refuse it as a leftover.
+        if result.is_err() && built && matches!(self.domain_defined(&vm.metadata.name), Ok(false)) {
+            if let Err(e) = std::fs::remove_file(disk_path) {
+                tracing::warn!("apply failed; could not remove the new disk {disk_path}: {e}");
+            }
+        }
+        result
+    }
+
+    /// Whether a domain of this name is defined here. A libvirt error is not a "no".
+    fn domain_defined(&self, name: &str) -> Result<bool, LibvirtError> {
+        match Domain::lookup_by_name(&self.conn, name) {
+            Ok(_) => Ok(true),
+            Err(e) if e.code() == virt::error::ErrorNumber::NoDomain => Ok(false),
+            Err(e) => Err(LibvirtError::Operation(format!("lookup VM '{name}': {e}"))),
+        }
+    }
+
+    fn define_vm(
+        &self,
+        vm: &VirtualMachine,
+        disk_path: &str,
+        cloud: &CloudInitParams,
+        images_dir: &str,
+        built: bool,
+        virt_install: bool,
+    ) -> Result<(String, String), LibvirtError> {
         let cloud_iso = maybe_cloud_init_iso(vm, cloud, images_dir)?;
 
-        if vm_uses_virt_install(vm) {
+        if virt_install {
             let req = create_request_from_vm(vm, disk_path, cloud_iso.as_deref())?;
             let cfg = machina_core::config::MachinaConfig::load();
             let uri = self
@@ -272,9 +329,12 @@ impl LibvirtCtx {
             return Ok((vm.metadata.name.clone(), uuid));
         }
 
-        machina_core::libvirt::guest_agent_provision::inject_guestkit_into_disk(
-            disk_path, None, None,
-        )?;
+        // Offline injection writes into the image, so only into one made by this call.
+        if built {
+            machina_core::libvirt::guest_agent_provision::inject_guestkit_into_disk(
+                disk_path, None, None,
+            )?;
+        }
 
         // graphics_password: None auto-generates a random libvirt-native VNC/SPICE
         // "passwd=" per call (see `domain_xml_from_spec` doc comment) — defense in
@@ -1712,6 +1772,18 @@ fn vm_uses_virt_install(vm: &VirtualMachine) -> bool {
         || label_bool(labels, "virt_install_define_only")
 }
 
+/// The virt-install labels that make a create run an installer over the disk.
+fn vm_runs_installer(vm: &VirtualMachine) -> bool {
+    let Some(labels) = vm.metadata.labels.as_ref() else {
+        return false;
+    };
+    !label_str(labels, "virt_install_location").trim().is_empty()
+        || label_bool(labels, "virt_install_pxe")
+        || !label_str(labels, "virt_install_install_os")
+            .trim()
+            .is_empty()
+}
+
 fn create_request_from_vm(
     vm: &VirtualMachine,
     disk_path: &str,
@@ -2356,5 +2428,124 @@ mod backup_restore_content_tests {
         assert!(restored(&t.0, &overlay, &gens[0].1));
 
         assert!(read_source(&root.join("gone.qcow2"), &root).is_err());
+    }
+}
+
+/// `apply_vm` end to end against libvirt's in-memory test driver and real qemu-img files.
+#[cfg(test)]
+mod apply_disk_tests {
+    use super::*;
+
+    struct Host {
+        dir: tempfile::TempDir,
+        ctx: LibvirtCtx,
+        template: String,
+        disk: String,
+    }
+
+    fn host(name: &str) -> Host {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path().canonicalize().unwrap();
+        let ctx = LibvirtCtx::open("test:///default").unwrap();
+        let pool = format!(
+            "<pool type='dir'><name>{name}</name><target><path>{}</path></target></pool>",
+            root.display()
+        );
+        virt::storage_pool::StoragePool::create_xml(&ctx.conn, &pool, 0).unwrap();
+        let template = root.join("golden.qcow2").to_string_lossy().into_owned();
+        create_qcow2(&template, 1).unwrap();
+        let disk = root
+            .join(format!("{name}.qcow2"))
+            .to_string_lossy()
+            .into_owned();
+        Host {
+            dir,
+            ctx,
+            template,
+            disk,
+        }
+    }
+
+    impl Host {
+        fn apply(&self, name: &str, intent: DiskIntent) -> Result<(), LibvirtError> {
+            let mut vm = VirtualMachine::new(name, "512Mi");
+            vm.spec.storage[0].size = "1Gi".into();
+            let images = self.dir.path().to_string_lossy().into_owned();
+            self.ctx
+                .apply_vm(
+                    &vm,
+                    &self.disk,
+                    Some(&self.template),
+                    &CloudInitParams::default(),
+                    &images,
+                    intent,
+                )
+                .map(|_| ())
+        }
+
+        fn partial_files(&self) -> usize {
+            std::fs::read_dir(self.dir.path())
+                .unwrap()
+                .filter(|e| {
+                    let name = e.as_ref().unwrap().file_name();
+                    name.to_string_lossy().contains(".partial-")
+                })
+                .count()
+        }
+    }
+
+    const DATA: &[u8] = b"a machine's data";
+
+    #[test]
+    fn a_new_vm_is_built_from_the_template() {
+        let h = host("fresh");
+        h.apply("fresh", DiskIntent::Create).unwrap();
+        assert!(Path::new(&h.disk).is_file());
+        assert!(h.ctx.domain_defined("fresh").unwrap());
+        assert_eq!(h.partial_files(), 0);
+    }
+
+    #[test]
+    fn recovery_on_another_host_keeps_the_disk() {
+        let h = host("moved");
+        std::fs::write(&h.disk, DATA).unwrap();
+        h.apply("moved", DiskIntent::Reuse).unwrap();
+        assert_eq!(std::fs::read(&h.disk).unwrap(), DATA);
+        assert!(h.ctx.domain_defined("moved").unwrap());
+    }
+
+    #[test]
+    fn recovery_without_the_disk_fails() {
+        let h = host("lost");
+        assert!(h.apply("lost", DiskIntent::Reuse).is_err());
+        assert!(!Path::new(&h.disk).exists());
+        assert!(!h.ctx.domain_defined("lost").unwrap());
+    }
+
+    #[test]
+    fn a_leftover_disk_is_neither_booted_nor_replaced() {
+        let h = host("reborn");
+        std::fs::write(&h.disk, DATA).unwrap();
+        for intent in [DiskIntent::Create, DiskIntent::Unspecified] {
+            assert!(h.apply("reborn", intent).is_err());
+            assert_eq!(std::fs::read(&h.disk).unwrap(), DATA);
+            assert!(!h.ctx.domain_defined("reborn").unwrap());
+        }
+    }
+
+    #[test]
+    fn re_applying_a_defined_vm_leaves_its_disk() {
+        let h = host("again");
+        h.apply("again", DiskIntent::Create).unwrap();
+        std::fs::write(&h.disk, DATA).unwrap();
+        for intent in [
+            DiskIntent::Create,
+            DiskIntent::Reuse,
+            DiskIntent::Unspecified,
+        ] {
+            // libvirt may refuse to define the name twice; the disk is the point here.
+            let _ = h.apply("again", intent);
+            assert_eq!(std::fs::read(&h.disk).unwrap(), DATA);
+        }
     }
 }
