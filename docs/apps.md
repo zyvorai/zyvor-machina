@@ -46,7 +46,7 @@ controller through the daemon.
 ## Web console
 
 **Container Apps** (under Compute, `/platform/apps`) lists the apps with wanted and running copies and their hosts,
-shows each copy, applies an app file and deletes an app.
+shows each copy, applies an app file and deletes an app. It asks before a file replaces an existing app.
 
 ## REST API
 

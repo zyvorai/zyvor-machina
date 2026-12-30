@@ -23,9 +23,11 @@ export function usePolled<T>(fetcher: () => Promise<T>) {
   })
   const latest = useRef(0)
   const stopped = useRef(false)
+  const pending = useRef(false)
 
   const load = useCallback(async () => {
     const seq = ++latest.current
+    pending.current = true
     try {
       const data = await fetcher()
       if (seq === latest.current) setState({ data, error: null, loading: false })
@@ -34,6 +36,8 @@ export function usePolled<T>(fetcher: () => Promise<T>) {
       // No controller on this host: asking again will not change the answer.
       if (isPlatformNotConfigured(e)) stopped.current = true
       setState((s) => ({ data: s.data, error: formatUserError(e), loading: false }))
+    } finally {
+      if (seq === latest.current) pending.current = false
     }
   }, [fetcher])
 
@@ -41,7 +45,8 @@ export function usePolled<T>(fetcher: () => Promise<T>) {
     stopped.current = false
     setState({ data: null, error: null, loading: true })
     void load()
-    const timer = setInterval(() => { if (!stopped.current) void load() }, REFRESH_MS)
+    // A tick is skipped while a request is out: starting another would discard the slower answer for good.
+    const timer = setInterval(() => { if (!stopped.current && !pending.current) void load() }, REFRESH_MS)
     return () => {
       clearInterval(timer)
       latest.current += 1
@@ -71,6 +76,16 @@ export function copyTone(state: string): 'ok' | 'warn' | 'error' | 'neutral' {
   return 'neutral'
 }
 
+/**
+ * A cell of a `stackOnPhone` table: on a narrow screen it becomes a line under its `data-label`.
+ * `!` because main.css forces `table-cell` on the third column onwards of scrolling tables.
+ */
+export const appCell =
+  'p-3 max-sm:block! max-sm:py-1 max-sm:border-0! max-sm:text-left max-sm:before:block max-sm:before:font-sans max-sm:before:text-xs '
+  + 'max-sm:before:text-[var(--text-muted)] max-sm:before:content-[attr(data-label)]'
+
+export const appRow = 'border-b border-white/[0.04] align-top max-sm:block max-sm:py-2'
+
 export function CopyCount({ app }: { app: ContainerApp }) {
   const tone = app.running === app.replicas ? 'ok' : 'warn'
   return (
@@ -83,9 +98,9 @@ export function CopyCount({ app }: { app: ContainerApp }) {
 export function ExperimentalNotice() {
   return (
     <div role="note" className={`rounded-xl px-4 py-3 text-sm ${statusSurfaceClasses('warn')}`}>
-      <strong className="font-semibold">Experimental.</strong> Container apps have not been run on real VMs. Copies
-      cannot reach each other by name, nothing is published on the network and there are no volumes. Do not rely on
-      this for anything that must stay up, or must never run twice.
+      <strong className="font-semibold">Experimental.</strong> Only the basics of container apps have been tried, on one
+      real host. Copies cannot reach each other by name, nothing is published on the network and there are no volumes.
+      Do not rely on this for anything that must stay up, or must never run twice.
     </div>
   )
 }

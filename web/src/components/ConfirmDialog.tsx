@@ -84,7 +84,7 @@ export default function ConfirmDialog({
           <h2 id={titleId} className="text-lg font-semibold tracking-tight text-[var(--text-primary)]">{title}</h2>
         </div>
         <div className="p-5 text-[var(--text-secondary)] text-sm leading-relaxed space-y-3">
-          <div id={messageId}>{message}</div>
+          <div id={messageId} className="[overflow-wrap:anywhere]">{message}</div>
           {checkboxLabel && (
             <label className="flex items-start gap-2.5 cursor-pointer">
               <input type="checkbox" className="mt-1" checked={checked} onChange={(e) => setChecked(e.target.checked)} />
