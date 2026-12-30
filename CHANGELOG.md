@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- **Fleet "incremental" backups were never incremental; the option is gone.** Every backup is a full copy. Requests for
+  `incremental` (API, saved schedules) still run and are recorded as `full`, and existing records are relabelled.
+  - On hosts with QEMU older than 6.1, an "incremental" file was also linked to the previous backup without comparing
+    them, so it reads differently from what was backed up: zeroed blocks show old data. The data in the file is intact.
+    Restore now ignores the link, also after retention removed the older backup.
+  - **If you restored such a backup before this release, that VM may hold stale blocks: restore it again.** This needs
+    upgraded agents.
+  - To find affected files, run `qemu-img info <file>` on backups under `/var/lib/machina/backups`: a `backing file`
+    that is another backup marks one ("Verify now" also reports it). To read one by hand, or to fix it for good, remove
+    the link: `qemu-img rebase -u -f qcow2 -b "" <file>`. Only do this for a backing file that is another backup.
 - **Terraform provider and SDKs: create machines from an OS image, with a login.** Until now they sent neither, so a new
   machine had a blank disk and no login. `machina_vm` takes `template`, `cloud_init_user`, `ssh_public_key` and
   `user_data` (sensitive), and there is a `machina_templates` data source. The Go, Python and TypeScript SDKs take the

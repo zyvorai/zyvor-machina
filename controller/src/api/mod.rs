@@ -11,7 +11,7 @@ mod atlas;
 mod audit;
 mod autopilot;
 mod backup_targets;
-mod backups;
+pub(crate) mod backups;
 mod baremetal;
 mod blueprints;
 mod chaos;

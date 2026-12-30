@@ -211,6 +211,87 @@ pub fn images_in(path: &Path) -> Result<Vec<PathBuf>, String> {
     }
 }
 
+/// Where this host keeps backups (`MACHINA_BACKUP_DIR`).
+pub fn backup_root() -> PathBuf {
+    std::env::var("MACHINA_BACKUP_DIR")
+        .unwrap_or_else(|_| "/var/lib/machina/backups".into())
+        .into()
+}
+
+/// How to read one stored backup image with `qemu-img`.
+#[derive(Debug, PartialEq)]
+pub struct ReadSource {
+    /// The source argument for `qemu-img convert` / `check`.
+    pub arg: String,
+    /// A backing link to another backup that `arg` makes `qemu-img` ignore.
+    pub ignored_link: Option<String>,
+}
+
+/// Every backup this agent writes is a complete image. Older controllers labelled some "incremental" and pointed their
+/// header at the previous backup with `qemu-img rebase -u`, which compares nothing: blocks that were zero at the time of
+/// the backup then read as the previous backup's data. Ignoring that link gives back exactly what was backed up, whether
+/// or not the other file still exists. A backing file that is not itself a backup is left alone.
+pub fn read_source(image: &Path, root: &Path) -> Result<ReadSource, String> {
+    let plain = ReadSource {
+        arg: image.to_string_lossy().into_owned(),
+        ignored_link: None,
+    };
+    let out = std::process::Command::new("qemu-img")
+        .args(["info", "--output=json"])
+        .arg(image)
+        .output()
+        .map_err(|e| format!("qemu-img info: {e}"))?;
+    if !out.status.success() {
+        return Err(format!(
+            "cannot read the backup image {}: {}",
+            image.display(),
+            String::from_utf8_lossy(&out.stderr).trim()
+        ));
+    }
+    let info: serde_json::Value = serde_json::from_slice(&out.stdout)
+        .map_err(|e| format!("qemu-img info returned bad JSON: {e}"))?;
+    let Some(link) = info["full-backing-filename"]
+        .as_str()
+        .or_else(|| info["backing-filename"].as_str())
+    else {
+        return Ok(plain);
+    };
+    let target = Path::new(link);
+    if target.parent() != image.parent() && !target.starts_with(root) {
+        return Ok(plain);
+    }
+    let json = serde_json::json!({
+        "driver": "qcow2",
+        "file": { "driver": "file", "filename": plain.arg },
+        "backing": null,
+    });
+    Ok(ReadSource {
+        arg: format!("json:{json}"),
+        ignored_link: Some(link.to_string()),
+    })
+}
+
+/// Write one backup image over a disk. An RBD destination already exists and is raw (`-n -O raw`).
+pub fn restore_image(source: &str, rbd: bool, dest: &str) -> Result<(), String> {
+    let mut cmd = std::process::Command::new("qemu-img");
+    cmd.arg("convert");
+    if rbd {
+        cmd.args(["-n", "-O", "raw"]);
+    } else {
+        cmd.args(["-O", "qcow2"]);
+    }
+    let status = cmd
+        .arg(source)
+        .arg(dest)
+        .status()
+        .map_err(|e| format!("qemu-img restore: {e}"))?;
+    if status.success() {
+        Ok(())
+    } else {
+        Err(format!("qemu-img restore failed for {dest}"))
+    }
+}
+
 /// True when `path` is absolute, free of `..`, and inside `root` (but not the root itself).
 pub fn within_root(path: &str, root: &str) -> bool {
     let p = Path::new(path);

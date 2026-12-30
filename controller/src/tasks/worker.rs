@@ -1828,11 +1828,24 @@ async fn vm_backup(state: &AppState, msg: &TaskMessage) -> anyhow::Result<()> {
 
     let agent_addr = host_agent_addr(&state.pool, host_id).await?;
     let mut client = agent_client::connect(&agent_addr).await?;
-    let resp = if backup_type == "incremental" {
-        run_incremental_backup(&state.pool, vm_id, &row.0, &dest, &agent_addr).await?
-    } else {
-        agent_client::backup_vm(&mut client, &row.0, &dest).await?
-    };
+    let mut resp = agent_client::backup_vm(&mut client, &row.0, &dest).await?;
+    // A record written as "incremental" (by a controller not yet upgraded) is a full backup like any other.
+    let asked_incremental = crate::api::backups::wants_incremental(&backup_type);
+    if asked_incremental {
+        crate::db::query("UPDATE backup_records SET backup_type = 'full' WHERE id = ?")
+            .bind(record_id)
+            .execute(&state.pool)
+            .await?;
+    }
+    if resp.ok
+        && (asked_incremental || msg.payload["incremental_requested"].as_bool() == Some(true))
+    {
+        resp.message = format!(
+            "{}; {}",
+            resp.message,
+            crate::api::backups::INCREMENTAL_UNAVAILABLE
+        );
+    }
     if resp.ok && msg.payload["export"].as_bool() == Some(true) {
         let check_path = resp.path.clone();
         let _ = tokio::task::spawn_blocking(move || {
@@ -3202,49 +3215,6 @@ async fn vm_guest_tools_install(state: &AppState, msg: &TaskMessage) -> anyhow::
     );
     update_task_progress(&state.pool, msg.task_id, 100, "guest tools install queued").await?;
     Ok(())
-}
-
-async fn run_incremental_backup(
-    pool: &DbPool,
-    vm_id: Uuid,
-    vm_name: &str,
-    dest: &str,
-    agent_addr: &str,
-) -> anyhow::Result<machina_agent::pb::BackupVmResponse> {
-    let prior: Option<String> = crate::db::query_scalar(
-        "SELECT backup_path FROM backup_records
-         WHERE vm_id = ? AND status = 'completed' AND backup_path != ''
-         ORDER BY datetime(created_at) DESC LIMIT 1",
-    )
-    .bind(vm_id)
-    .fetch_optional(pool)
-    .await?;
-    let mut client = agent_client::connect(agent_addr).await?;
-    let resp = agent_client::backup_vm(&mut client, vm_name, dest).await?;
-    if resp.ok {
-        if let Some(base) = prior.filter(|p| std::path::Path::new(p).exists()) {
-            let base_owned = base.clone();
-            let path_owned = resp.path.clone();
-            let rebase_result = tokio::task::spawn_blocking(move || {
-                std::process::Command::new("qemu-img")
-                    .args(["rebase", "-u", "-b", &base_owned, &path_owned])
-                    .output()
-            })
-            .await;
-            match rebase_result {
-                Ok(Err(e)) => tracing::warn!("qemu-img rebase unavailable: {e}"),
-                Ok(Ok(out)) if !out.status.success() => {
-                    tracing::warn!(
-                        "qemu-img rebase failed: {}",
-                        String::from_utf8_lossy(&out.stderr)
-                    );
-                }
-                Err(e) => tracing::warn!("qemu-img rebase task panicked: {e}"),
-                _ => {}
-            }
-        }
-    }
-    Ok(resp)
 }
 
 #[cfg(test)]
