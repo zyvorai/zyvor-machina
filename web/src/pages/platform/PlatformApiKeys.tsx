@@ -3,6 +3,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import ConfirmDialog from '../../components/ConfirmDialog'
+import Ec2AccessKeys from '../../components/platform/Ec2AccessKeys'
 import { Copy, Key, Plus, RotateCcw, Trash2 } from 'lucide-react'
 import GlassDataTable from '../../components/platform/GlassDataTable'
 import OperatingSurfaceLayout from '../../components/platform/OperatingSurfaceLayout'
@@ -158,6 +159,8 @@ export default function PlatformApiKeys({ embedded }: { embedded?: boolean } = {
             </tr>
           ))}
         </GlassDataTable>
+
+        <Ec2AccessKeys />
       </OperatingSurfaceLayout>
       <ConfirmDialog
         open={rotateKeyId !== null}

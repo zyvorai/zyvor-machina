@@ -10,6 +10,11 @@
   machine that has a template under the same name, fails the plan, because the host would delete its disk. Creating from
   a template is refused if a disk of that name is found in a storage pool, or the pools cannot be checked. See
   `terraform/provider/README.md`.
+- **Console: EC2 access keys and template sharing.** The API Keys page lists, creates and revokes EC2 access keys
+  (administrators; the secret is shown once). Each template on the Templates page can be made private and shared with
+  projects.
+- **Developer page: only what exists.** It listed Terraform resources and SDK methods that do not exist, and a security
+  ingest route the controller does not have. The VM export's Terraform now uses `memory`, which the provider accepts.
 - **Terraform provider: safer plans and applies.** What changes for you:
   - A machine moved to another host is no longer replaced; the plan warns instead. Changing `host_id` never moves or
     replaces a machine.

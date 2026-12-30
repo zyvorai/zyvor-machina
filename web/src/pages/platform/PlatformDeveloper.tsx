@@ -3,7 +3,6 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { usePlatformTabState } from '../../hooks/usePlatformTabState'
-import { Link } from 'react-router'
 import { Code2 } from 'lucide-react'
 import PlatformApiConsole from '../../components/platform/PlatformApiConsole'
 import DetailTabs from '../../components/platform/DetailTabs'
@@ -12,6 +11,7 @@ import PlatformPageChrome, { PlatformBackLink, PlatformRefreshButton, platformSt
 import {
   getDeveloperOverview,
   getTerraformSchema,
+  resolvePlatformApiUrl,
   type DeveloperOverview,
   type TerraformResourceSchema,
 } from '../../api/platform'
@@ -103,10 +103,10 @@ export default function PlatformDeveloper() {
         <>
           <p className="text-sm text-[var(--text-muted)]">{overview.summary}</p>
           <MacGlassPanel title="TypeScript SDK">
-            <p className="text-sm text-[var(--text-secondary)] mb-2">Path: <code className="text-[var(--accent)]">{overview.sdk_typescript.path}</code></p>
+            <p className="text-sm text-[var(--text-secondary)] mb-2">Built from this repository, not published to npm. Path: <code className="text-[var(--accent)]">{overview.sdk_typescript.path}</code></p>
             <div className="flex items-start gap-2">
-              <pre className="text-xs bg-[var(--apple-surface)]/80 rounded-lg p-3 overflow-x-auto text-[var(--text-secondary)] flex-1">{overview.sdk_typescript.install}</pre>
-              <CopyButton text={overview.sdk_typescript.install} label="Copy install" />
+              <pre className="text-xs bg-[var(--apple-surface)]/80 rounded-lg p-3 overflow-x-auto text-[var(--text-secondary)] flex-1 min-w-0">{overview.sdk_typescript.install}</pre>
+              <CopyButton text={overview.sdk_typescript.install} label="Copy build command" />
             </div>
             <ul className="mt-3 flex flex-wrap gap-2">
               {(overview.sdk_typescript.resources ?? []).map((r) => (
@@ -117,10 +117,10 @@ export default function PlatformDeveloper() {
           <MacGlassPanel title="Terraform">
             <p className="text-sm text-[var(--text-secondary)] mb-2">
               Provider: <code className="text-[var(--accent)]">{overview.terraform.provider_source}</code>
-              · Examples: <code className="text-[var(--accent)]">{overview.terraform.examples_path}</code>
+              {' '}· Usage: <code className="text-[var(--accent)]">{overview.terraform.examples_path}</code>
             </p>
             <p className="text-sm text-[var(--text-muted)] mb-3">
-              OpenAPI spec: <a className={`hover:underline ${hubLinkClasses()}`} href={overview.openapi_url}>{overview.openapi_url}</a>
+              OpenAPI spec: <a className={`hover:underline ${hubLinkClasses()}`} href={resolvePlatformApiUrl(overview.openapi_url)}>{overview.openapi_url}</a>
             </p>
             <div className="overflow-x-auto">
               <table className="w-full text-sm text-left" aria-label="API resources">
@@ -145,33 +145,19 @@ export default function PlatformDeveloper() {
               </table>
             </div>
           </MacGlassPanel>
-          <MacGlassPanel title="Agent & metrics ingest" subtitle="Push endpoints for machina-agent, Prometheus, and security sensors">
+          <MacGlassPanel title="Metrics ingest" subtitle="Push endpoints on machina-daemon for observability pipelines">
             <p className="text-sm text-[var(--text-muted)] mb-3 leading-relaxed">
-              These routes are for agents and observability pipelines — not browser forms. Use the API Console tab to try authenticated POSTs, or copy the examples below into your agent install.
+              These routes are for pipelines, not browser forms. Both need a token allowed to write metrics.
             </p>
             <div className="space-y-3">
               <div>
-                <p className="text-xs text-[var(--text-muted)] mb-1">AI security telemetry (controller)</p>
-                <div className="flex items-start gap-2">
-                  <pre className="text-xs bg-[var(--apple-surface)]/80 rounded-lg p-3 overflow-x-auto text-[var(--text-secondary)] flex-1">{`POST /api/v1/zeus-security/ingest/{host_id}
-Authorization: Bearer <controller-jwt-or-api-key>
-Content-Type: application/json
-
-{"events":[...]}`}</pre>
-                  <CopyButton
-                    text={`curl -sS -X POST "$CONTROLLER/api/v1/zeus-security/ingest/$HOST_ID" -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d '{"events":[]}'`}
-                    label="Copy curl"
-                  />
-                </div>
-              </div>
-              <div>
                 <p className="text-xs text-[var(--text-muted)] mb-1">Prometheus remote-write (daemon)</p>
                 <div className="flex items-start gap-2">
-                  <pre className="text-xs bg-[var(--apple-surface)]/80 rounded-lg p-3 overflow-x-auto text-[var(--text-secondary)] flex-1">{`POST /api/v1/metrics/ingest/remote-write
+                  <pre className="text-xs bg-[var(--apple-surface)]/80 rounded-lg p-3 overflow-x-auto text-[var(--text-secondary)] flex-1 min-w-0">{`POST /api/v1/metrics/ingest/remote-write
 Authorization: Bearer <session-or-token>
 Content-Type: application/x-protobuf`}</pre>
                   <CopyButton
-                    text={`curl -sS -X POST "$DAEMON/api/v1/metrics/ingest/remote-write" -H "Authorization: Bearer $TOKEN" --data-binary @metrics.pb`}
+                    text={`curl -sS -X POST "$DAEMON/api/v1/metrics/ingest/remote-write" -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/x-protobuf" --data-binary @metrics.pb`}
                     label="Copy curl"
                   />
                 </div>
@@ -179,7 +165,8 @@ Content-Type: application/x-protobuf`}</pre>
               <div>
                 <p className="text-xs text-[var(--text-muted)] mb-1">Prometheus text scrape ingest (daemon)</p>
                 <div className="flex items-start gap-2">
-                  <pre className="text-xs bg-[var(--apple-surface)]/80 rounded-lg p-3 overflow-x-auto text-[var(--text-secondary)] flex-1">{`POST /api/v1/metrics/ingest/prometheus
+                  <pre className="text-xs bg-[var(--apple-surface)]/80 rounded-lg p-3 overflow-x-auto text-[var(--text-secondary)] flex-1 min-w-0">{`POST /api/v1/metrics/ingest/prometheus
+Authorization: Bearer <session-or-token>
 Content-Type: text/plain`}</pre>
                   <CopyButton
                     text={`curl -sS -X POST "$DAEMON/api/v1/metrics/ingest/prometheus" -H "Authorization: Bearer $TOKEN" -H "Content-Type: text/plain" --data-binary @scrape.txt`}
@@ -188,10 +175,6 @@ Content-Type: text/plain`}</pre>
                 </div>
               </div>
             </div>
-            <p className="text-xs text-[var(--text-muted)] mt-3">
-              Configure remote-write auth in <Link to="/settings" className={hubLinkClasses()}>Settings → Observability</Link>.
-              Security sensors enroll via <Link to="/platform/zeus/security" className={hubLinkClasses()}>Security Center</Link>.
-            </p>
           </MacGlassPanel>
         </>
       ) : null}
