@@ -3592,8 +3592,8 @@ export async function mockPlatformApi(page: Page, opts?: {
         json: {
           summary: 'Developer SDK',
           openapi_url: '/api/v1/openapi.json',
-          sdk_typescript: { version: '1.0', path: 'sdk/typescript', install: 'npm install @zyvor/machina-sdk', resources: ['hosts', 'vms'] },
-          terraform: { provider_source: 'registry', examples_path: 'examples', resources: [{ name: 'machina_vm' }] },
+          sdk_typescript: { version: '0.1.0', path: 'sdk/typescript', install: 'cd sdk/typescript && npm install && npm run build', resources: ['listHosts', 'listVms'] },
+          terraform: { provider_source: 'zyvor/machina', examples_path: 'terraform/provider/README.md', resources: [{ name: 'machina_vm' }] },
         },
       })
     }

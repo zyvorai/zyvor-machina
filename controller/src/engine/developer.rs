@@ -37,27 +37,35 @@ pub struct TerraformResourceSchema {
     pub attributes: Vec<String>,
 }
 
+// What is listed here must exist: web/src/utils/developerListings.test.ts checks it against sdk/typescript and
+// terraform/provider.
 pub fn overview() -> DeveloperOverview {
     DeveloperOverview {
         openapi_url: "/api/v1/openapi.json".into(),
         sdk_typescript: SdkPackageInfo {
             path: "sdk/typescript".into(),
             version: "0.1.0".into(),
-            install: "npm install ../sdk/typescript".into(),
-            resources: vec![
-                "listHosts".into(),
-                "listVms".into(),
-                "createVm".into(),
-                "getOperationsOverview".into(),
-                "getObservabilityOverview".into(),
-            ],
+            install: "cd sdk/typescript && npm install && npm run build".into(),
+            resources: [
+                "health",
+                "listHosts",
+                "listVms",
+                "developerOverview",
+                "observabilityOverview",
+                "operationsOverview",
+                "executeRunbook",
+            ]
+            .map(String::from)
+            .to_vec(),
         },
         terraform: TerraformInfo {
             provider_source: "zyvor/machina".into(),
-            examples_path: "terraform/machina/examples".into(),
+            examples_path: "terraform/provider/README.md".into(),
             resources: terraform_schemas(),
         },
-        summary: "TypeScript SDK + Terraform schemas aligned to /api/v1 (GA v1)".into(),
+        summary:
+            "TypeScript SDK and Terraform provider for the /api/v1 API, built from this repository."
+                .into(),
     }
 }
 
@@ -125,7 +133,7 @@ pub async fn export_vm_bundle(
         r#"resource "machina_vm" "{name}" {{
   name         = "{name}"
   vcpus        = {vcpus}
-  memory_mib   = {memory_mib}
+  memory       = "{memory_mib}Mi"
   desired_state = "running"
   project      = "{project}"
 }}
@@ -172,37 +180,57 @@ pub async fn export_vm_bundle_zip(
     Ok((name, buf))
 }
 
+fn schema(name: &str, kind: &str, api_path: &str, attributes: &[&str]) -> TerraformResourceSchema {
+    TerraformResourceSchema {
+        name: name.into(),
+        kind: kind.into(),
+        api_path: api_path.into(),
+        attributes: attributes.iter().map(|a| a.to_string()).collect(),
+    }
+}
+
 pub fn terraform_schemas() -> Vec<TerraformResourceSchema> {
     vec![
-        TerraformResourceSchema {
-            name: "machina_vm".into(),
-            kind: "resource".into(),
-            api_path: "POST /api/v1/vms".into(),
-            attributes: vec![
-                "name".into(),
-                "vcpus".into(),
-                "memory_mib".into(),
-                "desired_state".into(),
-                "project".into(),
+        schema(
+            "machina_vm",
+            "resource",
+            "POST /api/v1/vms",
+            &[
+                "id",
+                "name",
+                "project",
+                "vcpus",
+                "memory",
+                "disk_size",
+                "storage_class",
+                "network",
+                "host_id",
+                "tags",
+                "desired_state",
+                "observed_state",
+                "guest_ip",
             ],
-        },
-        TerraformResourceSchema {
-            name: "machina_host".into(),
-            kind: "data".into(),
-            api_path: "GET /api/v1/hosts".into(),
-            attributes: vec!["id".into(), "hostname".into(), "state".into()],
-        },
-        TerraformResourceSchema {
-            name: "machina_storage_pool".into(),
-            kind: "resource".into(),
-            api_path: "POST /api/v1/storage/pools".into(),
-            attributes: vec!["name".into(), "path".into(), "capacity_gib".into()],
-        },
-        TerraformResourceSchema {
-            name: "machina_network".into(),
-            kind: "resource".into(),
-            api_path: "POST /api/v1/networks".into(),
-            attributes: vec!["name".into(), "vlan_id".into(), "bridge".into()],
-        },
+        ),
+        schema(
+            "machina_hosts",
+            "data",
+            "GET /api/v1/hosts",
+            &["hosts", "id", "hostname", "address", "state", "vm_count"],
+        ),
+        schema(
+            "machina_vms",
+            "data",
+            "GET /api/v1/vms",
+            &[
+                "project",
+                "vms",
+                "id",
+                "name",
+                "observed_state",
+                "vcpus",
+                "memory_mib",
+                "guest_ip",
+            ],
+        ),
     ]
 }

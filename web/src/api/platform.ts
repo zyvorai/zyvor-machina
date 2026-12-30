@@ -478,6 +478,7 @@ export interface PlatformTemplate {
   git_ref?: string
   daemon_json_path?: string
   project?: string
+  visibility?: 'public' | 'private'
   /** Present on marketplace list — golden image can be SSH-pulled on first deploy. */
   auto_fetch?: boolean
 }

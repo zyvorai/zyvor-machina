@@ -30,6 +30,8 @@ import {
   type PlatformTemplate,
 } from '../../api/platform'
 import TemplateMissingImagesPanel from '../../components/platform/TemplateMissingImagesPanel'
+import ImageSharing from '../../components/platform/ImageSharing'
+import { listImageShares } from '../../api/nativeTemplates'
 import VmWizardReadinessBanner from '../../components/platform/VmWizardReadinessBanner'
 import { approvePlatformTemplate, syncGitTemplates, syncGitTemplatesWebhook } from '../../api/platformTemplatesExtra'
 import { cloudInitUserForOs } from '../../components/platform/vmWizardCatalog'
@@ -93,6 +95,8 @@ export default function PlatformTemplates() {
   const [cloudKey, setCloudKey] = useState('')
   const cloudKeyFileRef = useRef<HTMLInputElement>(null)
   const [deploying, setDeploying] = useState(false)
+  const [sharing, setSharing] = useState<PlatformTemplate | null>(null)
+  const [blockedForDefault, setBlockedForDefault] = useState(false)
   const [publishing, setPublishing] = useState(false)
   const [readiness, setReadiness] = useState<TemplateReadiness | null>(null)
   const [readinessLoading, setReadinessLoading] = useState(false)
@@ -130,6 +134,17 @@ export default function PlatformTemplates() {
     setCloudUser(cloudInitUserForOs(deploySheet.name))
     setDeployName(`${deploySheet.name.split('-')[0] ?? 'app'}-01`)
     setDeployHostname(`${deploySheet.name.split('-')[0] ?? 'app'}-01`)
+  }, [deploySheet])
+
+  // Templates deploy from this page into the "default" project, which a private image may not allow.
+  useEffect(() => {
+    setBlockedForDefault(false)
+    if (deploySheet?.visibility !== 'private' || deploySheet.project === 'default') return
+    let live = true
+    listImageShares(deploySheet.name, deploySheet.version)
+      .then((shares) => { if (live) setBlockedForDefault(!shares.includes('default')) })
+      .catch(() => {}) // the controller still checks on deploy
+    return () => { live = false }
   }, [deploySheet])
 
   const load = useCallback(async (trySeed = false) => {
@@ -430,17 +445,21 @@ export default function PlatformTemplates() {
                           {approval !== 'approved' && (
                             <span className={`text-[10px] uppercase px-1.5 py-0.5 rounded ${statusBadgeClasses(approval === 'rejected' ? 'error' : 'warn')}`}>{approval}</span>
                           )}
+                          {t.visibility === 'private' && <span className={`text-[10px] uppercase px-1.5 py-0.5 rounded ${statusBadgeClasses('info')}`}>Private</span>}
                           {t.auto_fetch && <span className="text-[10px] text-emerald-600 ml-1">Auto-fetch</span>}
                         </td>
                         <td className="text-right">
                           <div className="flex justify-end gap-1">
                             <button type="button" className="btn-primary text-xs" onClick={() => { setDeployName(`${t.name.split('-')[0]}-01`); setDeploySheet(t) }}>Deploy</button>
-                            {approval === 'pending' && (
-                              <OverflowMenu label={`Review ${t.name}`}>
-                                <button type="button" onClick={() => void approvePlatformTemplate(t.name, t.version, 'approved').then(() => load(false)).catch((e) => toast.error(formatUserError(e)))}>Approve</button>
-                                <button type="button" onClick={() => void approvePlatformTemplate(t.name, t.version, 'rejected').then(() => load(false)).catch((e) => toast.error(formatUserError(e)))}>Reject</button>
-                              </OverflowMenu>
-                            )}
+                            <OverflowMenu label={`More actions for ${t.name} ${t.version}`}>
+                              <button type="button" onClick={() => setSharing(t)}>Sharing</button>
+                              {approval === 'pending' && (
+                                <>
+                                  <button type="button" onClick={() => void approvePlatformTemplate(t.name, t.version, 'approved').then(() => load(false)).catch((e) => toast.error(formatUserError(e)))}>Approve</button>
+                                  <button type="button" onClick={() => void approvePlatformTemplate(t.name, t.version, 'rejected').then(() => load(false)).catch((e) => toast.error(formatUserError(e)))}>Reject</button>
+                                </>
+                              )}
+                            </OverflowMenu>
                           </div>
                         </td>
                       </tr>
@@ -468,6 +487,11 @@ export default function PlatformTemplates() {
                 <p className="text-xs text-[var(--text-muted)]">{deploySheet.category}</p>
               </div>
             </div>
+            {blockedForDefault && (
+              <p role="alert" className={`text-sm ${statusToneClass('warn')}`}>
+                This template is private and not shared with the default project, which deploys from this page use. Share it with default first.
+              </p>
+            )}
             <VmWizardReadinessBanner
               loading={readinessLoading}
               readiness={readiness}
@@ -530,6 +554,21 @@ export default function PlatformTemplates() {
               Deploy VM
             </button>
           </div>
+        )}
+      </MacSheet>
+
+      <MacSheet
+        open={!!sharing}
+        onClose={() => setSharing(null)}
+        title={sharing ? `Share ${sharing.name}@${sharing.version}` : 'Share'}
+        subtitle="Which projects may launch machines from this template."
+      >
+        {sharing && (
+          <ImageSharing
+            key={sharing.id}
+            image={{ name: sharing.name, version: sharing.version, visibility: sharing.visibility, project: sharing.project ?? '' }}
+            onVisibilityChange={(visibility) => setRows((list) => list.map((r) => (r.id === sharing.id ? { ...r, visibility } : r)))}
+          />
         )}
       </MacSheet>
 

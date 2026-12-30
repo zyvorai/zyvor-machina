@@ -1,7 +1,7 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useId, useState } from 'react'
 import { Share2 } from 'lucide-react'
 import {
   listImageShares,
@@ -10,14 +10,32 @@ import {
   unshareImage,
   type NativeTemplate,
 } from '../../api/nativeTemplates'
+import { listProjectRegistry } from '../../api/nativeProjects'
 import { formatUserError } from '../../utils/apiError'
 
 /** AMI-style sharing: an image is public, or private to its project plus the projects it is shared with. */
-export default function ImageSharing({ image }: { image: Pick<NativeTemplate, 'name' | 'version' | 'visibility' | 'project'> }) {
+export default function ImageSharing({
+  image,
+  onVisibilityChange,
+}: {
+  image: Pick<NativeTemplate, 'name' | 'version' | 'visibility' | 'project'>
+  onVisibilityChange?: (visibility: 'public' | 'private') => void
+}) {
   const [visibility, setVisibility] = useState<'public' | 'private'>(image.visibility ?? 'public')
   const [shares, setShares] = useState<string[]>([])
   const [project, setProject] = useState('')
   const [error, setError] = useState<string | null>(null)
+  const [projects, setProjects] = useState<string[]>([])
+  const suggestionsId = useId()
+
+  // Suggestions only: without them the name can still be typed.
+  useEffect(() => {
+    let live = true
+    listProjectRegistry()
+      .then((rows) => { if (live) setProjects(rows.map((r) => r.name)) })
+      .catch(() => {})
+    return () => { live = false }
+  }, [])
 
   const load = useCallback(async () => {
     try {
@@ -58,11 +76,12 @@ export default function ImageSharing({ image }: { image: Pick<NativeTemplate, 'n
             void run(async () => {
               await setImageVisibility(image.name, image.version, v)
               setVisibility(v)
+              onVisibilityChange?.(v)
             })
           }}
         >
           <option value="public">Public: every project sees it</option>
-          <option value="private">Private: {image.project || 'owning project'} and the projects below</option>
+          <option value="private">{image.project ? `Private: ${image.project} and the projects below` : 'Private: only the projects below'}</option>
         </select>
       </label>
       {visibility === 'private' && (
@@ -82,11 +101,12 @@ export default function ImageSharing({ image }: { image: Pick<NativeTemplate, 'n
               </li>
             ))}
           </ul>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <input
               aria-label="Project to share with"
               className="input-field text-sm"
               placeholder="project name"
+              list={suggestionsId}
               value={project}
               onChange={(e) => setProject(e.target.value)}
             />
@@ -99,6 +119,9 @@ export default function ImageSharing({ image }: { image: Pick<NativeTemplate, 'n
               Share
             </button>
           </div>
+          <datalist id={suggestionsId}>
+            {projects.filter((p) => !shares.includes(p) && p !== image.project).map((p) => <option key={p} value={p} />)}
+          </datalist>
         </>
       )}
     </section>
