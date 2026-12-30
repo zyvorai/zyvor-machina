@@ -116,11 +116,15 @@ impl AppSpec {
         if !valid_name(&self.app) {
             return Err("app: use 1-40 lower-case letters, digits or hyphens".into());
         }
-        if self.project.is_empty()
+        // "." and ".." are resolved away by HTTP clients, so such an app could not be read or deleted by name.
+        if self.project.trim().is_empty()
+            || matches!(self.project.as_str(), "." | "..")
             || self.project.len() > 64
             || self.project.chars().any(|c| c.is_control() || c == '/')
         {
-            return Err("project: must be 1-64 characters without '/'".into());
+            return Err(
+                "project: must be 1-64 characters without '/', not blank, '.' or '..'".into(),
+            );
         }
         if self.image.is_empty()
             || self.image.len() > 512
@@ -156,9 +160,18 @@ impl AppSpec {
     }
 
     /// Everything a running copy is built from: two specs with the same template differ only in how many copies run.
+    /// Sizes are rewritten in one unit, so that `0.5` and `"500m"`, or `1Gi` and `1024Mi`, compare equal.
     pub fn template(&self) -> AppSpec {
+        let mut resources = self.resources.clone();
+        if let Ok(millis) = resources.cpu_millis() {
+            resources.cpu = format!("{millis}m").into();
+        }
+        if let Ok(mib) = resources.memory_mib() {
+            resources.memory = format!("{mib}Mi");
+        }
         AppSpec {
             replicas: 0,
+            resources,
             ..self.clone()
         }
     }
