@@ -26,6 +26,8 @@ type VM struct {
 	Tags             []string `json:"tags"`
 	GuestIP          *string  `json:"guest_ip"`
 	GuestToolsStatus *string  `json:"guest_tools_status"`
+	// InventorySource is "libvirt", "kubevirt" or "fluxvm"; a name is only unique within one of them.
+	InventorySource string `json:"inventory_source"`
 }
 
 // Task is a long-running operation the controller started for you.
@@ -151,10 +153,21 @@ func (c *Client) FindVMByName(ctx context.Context, name string) (*VM, error) {
 	return nil, nil
 }
 
-// DeleteVM removes a machine (its disks too). It returns the task.
+// DeleteVM removes a machine and keeps its disk files. A later machine of the same name reuses them.
+// It returns the task; one already "completed" has nothing to wait for.
 func (c *Client) DeleteVM(ctx context.Context, id string) (*Task, error) {
 	var t Task
 	if err := c.Do(ctx, "POST", "/api/v1/vms/"+url.PathEscape(id)+"/delete", nil, map[string]any{}, &t); err != nil {
+		return nil, err
+	}
+	return &t, nil
+}
+
+// ResizeDisk grows a disk of a running machine to sizeGiB. target is the device name, "vda" for the root disk.
+func (c *Client) ResizeDisk(ctx context.Context, id, target string, sizeGiB int64) (*Task, error) {
+	var t Task
+	p := "/api/v1/vms/" + url.PathEscape(id) + "/disks/resize/" + url.PathEscape(target)
+	if err := c.Do(ctx, "POST", p, nil, map[string]any{"size_gb": sizeGiB}, &t); err != nil {
 		return nil, err
 	}
 	return &t, nil

@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+- **Terraform provider: safer plans and applies.** What changes for you:
+  - A machine moved to another host is no longer replaced; the plan warns instead. Changing `host_id` never moves or
+    replaces a machine.
+  - `vcpus` or `memory` changed outside Terraform no longer replaces the machine; the plan warns. Changing them in the
+    configuration still replaces it. `2Gi`, `2G`, `2048Mi` and `2048` are now the same size.
+  - A larger `disk_size` grows the disk in place (running machines only) instead of replacing the machine and then
+    booting the old, smaller disk. Shrinking, or changing it together with a replacement, fails the plan.
+  - Tags changed outside Terraform are now put back when the configuration sets `tags`.
+  - `desired_state` other than `running` or `stopped`, `vcpus` below 1 and unreadable sizes are rejected at plan time.
+  - A failed create keeps the machine in state (tainted), so it is no longer orphaned. Waits now time out (5 minutes for
+    power changes, 30 for tasks), and a shutdown that did not happen is planned again.
+  - Destroying a machine that is missing from its host succeeds, create no longer picks up another machine that shares
+    the name, and empty `machina_vms` / `machina_hosts` results are `[]`.
+  - Unchanged: disk files are kept when a machine is destroyed or replaced.
 - **Apps (first phase, experimental).** `machinactl app apply -f app.yaml` and `/api/v1/apps` are meant to keep a number
   of containers running across hosts: CPU and memory reserved before placement, stopped containers started again, and
   copies moved off a host that goes silent. An app's `status` says when it is starting, updating or waiting, with the
