@@ -50,7 +50,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y pkg-config libvirt-dev libpam0g-dev \
-            libclang-dev clang protobuf-compiler libssl-dev qemu-utils
+            libclang-dev clang protobuf-compiler libssl-dev qemu-utils genisoimage
       # --- Hard gates: these fail the build ---
       - name: Build workspace
         working-directory: machina

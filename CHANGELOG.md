@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **Fixed: recovering a VM built from a template could wipe its disk.** High availability recovery (and a retried
+  create) onto a host with no domain of that name deleted `<name>.qcow2` and rebuilt it from the image. Applying a VM
+  now never deletes or overwrites an existing disk. **Upgrade the agents and the controller together.**
+  - Recovery uses the disk as it is and fails if it is not there, or if restore point or linked clone images are built
+    on it.
+  - Creating a VM from an image fails when `<name>.qcow2` is already there (for example kept from a deleted VM). Move or
+    delete the file, or pick another name.
+  - A new controller will not recover a VM, or create one from an image, through an old agent. A new agent refuses to
+    build over a leftover disk for an old controller.
 - **Fleet "incremental" backups were never incremental; the option is gone.** Every backup is a full copy. Requests for
   `incremental` (API, saved schedules) still run and are recorded as `full`, and existing records are relabelled.
   - On hosts with QEMU older than 6.1, an "incremental" file was also linked to the previous backup without comparing

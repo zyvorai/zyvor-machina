@@ -4,6 +4,7 @@
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::sync::Arc;
 
+use machina_agent::pb::DiskIntent;
 use machina_spec::VirtualMachine;
 use crate::db::DbPool;
 use tokio::sync::{mpsc, Semaphore};
@@ -218,39 +219,43 @@ async fn vm_apply(state: &AppState, msg: &TaskMessage) -> anyhow::Result<()> {
         .await
         .map_err(|e| anyhow::anyhow!("cloud host placement: {e:?}"))?;
 
-    let row: (String, serde_json::Value) =
-        crate::db::query_as("SELECT name, spec_json FROM vms WHERE id = ?")
+    let row: (String, serde_json::Value, Option<String>, Option<Uuid>) =
+        crate::db::query_as("SELECT name, spec_json, uuid, host_id FROM vms WHERE id = ?")
             .bind(vm_id)
             .fetch_optional(&state.pool)
             .await?
             .ok_or_else(|| anyhow::anyhow!("vm {} not found", vm_id))?;
     let vm: VirtualMachine = serde_json::from_value(row.1)?;
     let disk_path = disk_path_for(&state.config, &row.0);
+    let intent = vm_apply_disk_intent(row.2.as_deref(), row.3, host_id)?;
 
-    let template_source = if let Some(ref tr) = vm.spec.template_ref {
-        let disk = crate::engine::template::resolve_template_disk(&state.pool, tr).await?;
-        let (tname, tver) = crate::engine::template::parse_template_ref(tr);
-        update_task_progress(
-            &state.pool,
-            msg.task_id,
-            10,
-            "Checking golden image on host",
-        )
-        .await?;
-        if crate::engine::template_image_fetch::ensure_template_disk(
-            &state.pool,
-            host_id,
-            &disk,
-            &tname,
-            &tver,
-        )
-        .await?
-        {
-            update_task_progress(&state.pool, msg.task_id, 35, "Downloaded golden image").await?;
+    // Only a new VM is built from its image; an existing one keeps its disk.
+    let template_source = match vm.spec.template_ref {
+        Some(ref tr) if intent == DiskIntent::Create => {
+            let disk = crate::engine::template::resolve_template_disk(&state.pool, tr).await?;
+            let (tname, tver) = crate::engine::template::parse_template_ref(tr);
+            update_task_progress(
+                &state.pool,
+                msg.task_id,
+                10,
+                "Checking golden image on host",
+            )
+            .await?;
+            if crate::engine::template_image_fetch::ensure_template_disk(
+                &state.pool,
+                host_id,
+                &disk,
+                &tname,
+                &tver,
+            )
+            .await?
+            {
+                update_task_progress(&state.pool, msg.task_id, 35, "Downloaded golden image")
+                    .await?;
+            }
+            Some(disk)
         }
-        Some(disk)
-    } else {
-        None
+        _ => None,
     };
 
     let agent_addr = host_agent_addr(&state.pool, host_id).await?;
@@ -264,6 +269,8 @@ async fn vm_apply(state: &AppState, msg: &TaskMessage) -> anyhow::Result<()> {
         "",
         "",
         "",
+        intent,
+        old_agent_can_create(&vm),
     )
     .await?;
 
@@ -1290,33 +1297,21 @@ async fn ha_recover(state: &AppState, msg: &TaskMessage) -> anyhow::Result<()> {
             .ok_or_else(|| anyhow::anyhow!("vm {} not found", vm_id))?;
     let vm: VirtualMachine = serde_json::from_value(row.1)?;
     let disk_path = disk_path_for(&state.config, &row.0);
-    let template_source = if let Some(ref tr) = vm.spec.template_ref {
-        let disk = crate::engine::template::resolve_template_disk(&state.pool, tr).await?;
-        let (tname, tver) = crate::engine::template::parse_template_ref(tr);
-        crate::engine::template_image_fetch::ensure_template_disk(
-            &state.pool,
-            host_id,
-            &disk,
-            &tname,
-            &tver,
-        )
-        .await?;
-        Some(disk)
-    } else {
-        None
-    };
 
     let agent_addr = host_agent_addr(&state.pool, host_id).await?;
     let mut client = agent_client::connect(&agent_addr).await?;
     let spec_json = serde_json::to_string(&vm)?;
+    // Recovery never builds a disk: no template, and a missing disk fails the task.
     let resp = agent_client::apply_vm(
         &mut client,
         &spec_json,
         &disk_path,
-        template_source.as_deref(),
+        None,
         "",
         "",
         "",
+        DiskIntent::Reuse,
+        false,
     )
     .await?;
 
@@ -1424,6 +1419,37 @@ pub(crate) async fn host_agent_addr(pool: &DbPool, host_id: Uuid) -> anyhow::Res
         .await?
         .ok_or_else(|| anyhow::anyhow!("host {} not found", host_id))?;
     Ok(addr)
+}
+
+/// A VM is new until an apply has recorded its domain uuid. A `vm.apply` retried after the
+/// VM has moved would define (and start) a second copy on the same disk, so it is refused.
+fn vm_apply_disk_intent(
+    uuid: Option<&str>,
+    current_host: Option<Uuid>,
+    target_host: Uuid,
+) -> anyhow::Result<DiskIntent> {
+    if uuid.is_none_or(str::is_empty) {
+        return Ok(DiskIntent::Create);
+    }
+    if current_host.is_some_and(|h| h != target_host) {
+        anyhow::bail!("the VM now runs on another host; not applying it on host {target_host}");
+    }
+    Ok(DiskIntent::Reuse)
+}
+
+/// Whether an agent that predates disk intents can create this VM without touching an
+/// existing disk: it deletes one for a template, and an installer writes over one.
+fn old_agent_can_create(vm: &VirtualMachine) -> bool {
+    let installs = vm.metadata.labels.as_ref().is_some_and(|l| {
+        [
+            "virt_install_location",
+            "virt_install_pxe",
+            "virt_install_install_os",
+        ]
+        .iter()
+        .any(|k| l.get(*k).is_some_and(|v| !v.trim().is_empty()))
+    });
+    vm.spec.template_ref.is_none() && !installs
 }
 
 fn disk_path_for(cfg: &ControllerConfig, name: &str) -> String {
@@ -3348,5 +3374,68 @@ mod tests {
         assert_eq!(record_empty_scan(host), EMPTY_SCANS_BEFORE_PRUNE);
         clear_empty_scans(host);
         assert_eq!(record_empty_scan(host), 1);
+    }
+}
+
+#[cfg(test)]
+mod disk_intent_tests {
+    use super::*;
+
+    #[test]
+    fn only_a_never_defined_vm_may_have_a_disk_built() {
+        let host = Uuid::new_v4();
+        for uuid in [None, Some("")] {
+            let got = vm_apply_disk_intent(uuid, Some(host), host).unwrap();
+            assert_eq!(got, DiskIntent::Create);
+        }
+        let got = vm_apply_disk_intent(Some("u"), Some(host), host).unwrap();
+        assert_eq!(got, DiskIntent::Reuse);
+    }
+
+    #[test]
+    fn a_stale_apply_for_a_moved_vm_is_refused() {
+        let (old, now) = (Uuid::new_v4(), Uuid::new_v4());
+        assert!(vm_apply_disk_intent(Some("u"), Some(now), old).is_err());
+    }
+
+    #[test]
+    fn an_old_agent_only_creates_vms_that_cannot_touch_an_existing_disk() {
+        let mut vm = VirtualMachine::new("web", "1Gi");
+        assert!(old_agent_can_create(&vm));
+        vm.metadata.labels = Some([("virt_install_pxe".into(), "true".into())].into());
+        assert!(!old_agent_can_create(&vm));
+        vm.metadata.labels = None;
+        vm.spec.template_ref = Some("ubuntu".into());
+        assert!(!old_agent_can_create(&vm));
+    }
+
+    /// An agent from before `ApplyVmGuarded` answers UNIMPLEMENTED. A server with no
+    /// methods does the same, and also fails the legacy call, which shows when it was made.
+    #[tokio::test]
+    async fn an_old_agent_is_not_sent_the_unguarded_request_for_an_existing_vm() {
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let addr = listener.local_addr().unwrap();
+        tokio::spawn(
+            tonic::transport::Server::builder()
+                .add_routes(tonic::service::Routes::default())
+                .serve_with_incoming(tonic::transport::server::TcpIncoming::from(listener)),
+        );
+        let mut client = agent_client::connect(&format!("http://{addr}"))
+            .await
+            .unwrap();
+        for (intent, old_ok, fell_back) in [
+            (DiskIntent::Reuse, false, false),
+            (DiskIntent::Reuse, true, false),
+            (DiskIntent::Create, false, false),
+            (DiskIntent::Create, true, true),
+        ] {
+            let err = agent_client::apply_vm(
+                &mut client, "{}", "/x.qcow2", None, "", "", "", intent, old_ok,
+            )
+            .await
+            .unwrap_err()
+            .to_string();
+            assert_eq!(!err.contains("too old"), fell_back, "{intent:?} {old_ok}: {err}");
+        }
     }
 }

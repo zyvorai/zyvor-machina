@@ -12,6 +12,9 @@ service HostAgent {
   rpc ListNetworks(ListNetworksRequest) returns (ListNetworksResponse);
   rpc ListStoragePools(ListStoragePoolsRequest) returns (ListStoragePoolsResponse);
   rpc ApplyVm(ApplyVmRequest) returns (ApplyVmResponse);
+  // ApplyVm for libvirt VMs, requiring `disk_intent`. A separate method so that an agent
+  // which would ignore the field (and could replace the disk) answers UNIMPLEMENTED.
+  rpc ApplyVmGuarded(ApplyVmRequest) returns (ApplyVmResponse);
   rpc VmPower(VmPowerRequest) returns (VmPowerResponse);
   rpc GetDomainXml(GetDomainXmlRequest) returns (GetDomainXmlResponse);
   rpc DeleteVm(DeleteVmRequest) returns (DeleteVmResponse);
@@ -233,6 +236,16 @@ message ApplyVmRequest {
   string fluxvm_create_json = 8;
   // FluxVM shared disk: break a stale lock held by a dead host (HA re-create).
   bool shared_takeover = 9;
+  // Read by ApplyVmGuarded only.
+  DiskIntent disk_intent = 10;
+}
+
+enum DiskIntent {
+  DISK_INTENT_UNSPECIFIED = 0;
+  // The VM has never been defined: build its root disk.
+  DISK_INTENT_CREATE = 1;
+  // The VM exists: use its disk, and fail if it is missing.
+  DISK_INTENT_REUSE = 2;
 }
 
 message ApplyVmResponse {

@@ -277,6 +277,13 @@ pub async fn list_storage_pools(
     .await
 }
 
+/// Define a libvirt VM on a host. `disk_intent` says whether the VM is new or its disk
+/// holds its data; see `agent/src/root_disk.rs`.
+///
+/// An agent without `ApplyVmGuarded` deletes a disk it takes for a leftover and builds a
+/// blank one for a missing disk, so it is only used when `old_agent_ok` (a first creation
+/// that builds from no template and runs no installer).
+#[allow(clippy::too_many_arguments)]
 pub async fn apply_vm(
     client: &mut AgentClient,
     spec_json: &str,
@@ -285,19 +292,32 @@ pub async fn apply_vm(
     cloud_init_user: &str,
     cloud_init_password: &str,
     cloud_init_ssh_pubkey: &str,
+    disk_intent: DiskIntent,
+    old_agent_ok: bool,
 ) -> anyhow::Result<ApplyVmResponse> {
-    Ok(client
-        .apply_vm(ApplyVmRequest {
-            spec_json: spec_json.to_string(),
-            disk_path: disk_path.to_string(),
-            template_source: template_source.unwrap_or("").to_string(),
-            cloud_init_user: cloud_init_user.to_string(),
-            cloud_init_password: cloud_init_password.to_string(),
-            cloud_init_ssh_pubkey: cloud_init_ssh_pubkey.to_string(),
-            ..Default::default()
-        })
-        .await?
-        .into_inner())
+    let request = ApplyVmRequest {
+        spec_json: spec_json.to_string(),
+        disk_path: disk_path.to_string(),
+        template_source: template_source.unwrap_or("").to_string(),
+        cloud_init_user: cloud_init_user.to_string(),
+        cloud_init_password: cloud_init_password.to_string(),
+        cloud_init_ssh_pubkey: cloud_init_ssh_pubkey.to_string(),
+        disk_intent: disk_intent.into(),
+        ..Default::default()
+    };
+    match client.apply_vm_guarded(request.clone()).await {
+        Ok(r) => Ok(r.into_inner()),
+        Err(s) if s.code() == tonic::Code::Unimplemented => {
+            if disk_intent == DiskIntent::Create && old_agent_ok {
+                return Ok(client.apply_vm(request).await?.into_inner());
+            }
+            anyhow::bail!(
+                "machina-agent on this host is too old to apply this VM without risking its \
+                 disk; upgrade the agent and try again"
+            )
+        }
+        Err(s) => Err(s.into()),
+    }
 }
 
 pub async fn vm_power(
