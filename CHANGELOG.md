@@ -4,8 +4,9 @@
 
 - **Apps (first phase, experimental).** `machinactl app apply -f app.yaml` and `/api/v1/apps` are meant to keep a number
   of containers running across hosts: CPU and memory reserved before placement, stopped containers started again, and
-  copies moved off a host that goes silent. This has not yet fully compiled or been tested, and has not been run on real
-  VMs. Needs Podman on the host; no container networking yet. See `docs/apps.md`.
+  copies moved off a host that goes silent. An app's `status` says when it is starting, updating or waiting, with the
+  last start error. Only the basics have been tried, on one real host. Needs Podman on the host; no container
+  networking yet. See `docs/apps.md`.
 - **Terraform provider: editing a machine no longer destroys it.** Changing only `desired_state` or `tags` on a
   `machina_vm` planned a replacement, deleting the machine and its disks. A machine is now replaced only when a setting
   such as size, disk, network or host is actually changed. Also fixed: a `vcpus` change was not applied, tag edits were
