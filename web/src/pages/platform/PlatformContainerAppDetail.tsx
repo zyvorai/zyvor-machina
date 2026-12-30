@@ -12,6 +12,8 @@ import { MacGlassPanel } from '../../components/platform/mac/PlatformMacUi'
 import {
   CopyCount,
   ExperimentalNotice,
+  appCell,
+  appRow,
   copyTone,
   deleteMessage,
   usePolled,
@@ -47,7 +49,7 @@ export default function PlatformContainerAppDetail() {
       eyebrow="Container app"
       title={name}
       className="apple-page--hero hub-page"
-      subtitle={`Project ${project}. Experimental.`}
+      subtitle={<span className="[overflow-wrap:anywhere]">Project {project}. Experimental.</span>}
       icon={<Container className="w-6 h-6 text-[var(--text-muted)]" />}
       prepend={<PlatformBackLink to="/platform/apps" label="Container Apps" />}
       loading={loading}
@@ -84,11 +86,12 @@ export default function PlatformContainerAppDetail() {
                 <dd>{app.generation}</dd>
               </div>
             </dl>
-            {app.status && <p role="status" className={`mt-3 text-sm ${statusToneClass('warn')}`}>{app.status}</p>}
+            {app.status && <p role="status" className={`mt-3 text-sm [overflow-wrap:anywhere] ${statusToneClass('warn')}`}>{app.status}</p>}
           </MacGlassPanel>
 
           <GlassDataTable
             title="Copies"
+            stackOnPhone
             columns={
               <>
                 <th scope="col" className="p-3 text-left">Host</th>
@@ -106,14 +109,22 @@ export default function PlatformContainerAppDetail() {
             }}
           >
             {app.copies.map((c) => (
-              <tr key={c.id} className="border-b border-white/[0.04] align-top">
-                <td className="p-3">{c.host || 'unknown host'}</td>
-                <td className="p-3">
-                  <span className={`px-2 py-0.5 rounded-full text-xs ${statusBadgeClasses(copyTone(c.state))}`}>{c.state}</span>
+              <tr key={c.id} className={appRow}>
+                <td className={appCell} data-label="Host">
+                  <div className="min-w-32 [overflow-wrap:anywhere]">{c.host || 'unknown host'}</div>
                 </td>
-                <td className="p-3 font-mono text-xs break-all">{c.image}</td>
-                <td className="p-3 tabular-nums">{c.attempts}</td>
-                <td className="p-3 text-xs text-[var(--text-muted)] break-words">{c.error || '—'}</td>
+                <td className={appCell} data-label="State">
+                  <div className="min-w-24 max-w-48 [overflow-wrap:anywhere]">
+                    <span className={`px-2 py-0.5 rounded-full text-xs ${statusBadgeClasses(copyTone(c.state))}`}>{c.state}</span>
+                  </div>
+                </td>
+                <td className={`${appCell} font-mono text-xs`} data-label="Image">
+                  <div className="sm:min-w-64 [overflow-wrap:anywhere]">{c.image}</div>
+                </td>
+                <td className={`${appCell} tabular-nums`} data-label="Start attempts">{c.attempts}</td>
+                <td className={`${appCell} text-xs text-[var(--text-muted)]`} data-label="Last error">
+                  <div className="sm:min-w-48 [overflow-wrap:anywhere]">{c.error || '—'}</div>
+                </td>
               </tr>
             ))}
           </GlassDataTable>

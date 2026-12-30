@@ -14,6 +14,7 @@ export default function GlassDataTable({
   empty,
   isEmpty,
   action,
+  stackOnPhone,
 }: {
   title?: string
   subtitle?: string
@@ -27,6 +28,8 @@ export default function GlassDataTable({
   }
   isEmpty?: boolean
   action?: ReactNode
+  /** Below the `sm` breakpoint, drop the header and let rows and cells stack. The caller styles its `tr` and `td`. */
+  stackOnPhone?: boolean
 }) {
   if (empty && isEmpty) {
     return (
@@ -42,11 +45,11 @@ export default function GlassDataTable({
   return (
     <MacGlassPanel title={title} subtitle={subtitle} action={action}>
       <div className="overflow-x-auto -mx-1">
-        <table className="w-full text-sm min-w-[420px]" aria-label={title}>
-          <thead className="sticky top-0 z-10 bg-[var(--apple-surface-elevated)] backdrop-blur-sm">
+        <table className={`w-full text-sm min-w-[420px] ${stackOnPhone ? 'max-sm:block max-sm:min-w-0' : ''}`} aria-label={title}>
+          <thead className={`sticky top-0 z-10 bg-[var(--apple-surface-elevated)] backdrop-blur-sm ${stackOnPhone ? 'max-sm:hidden' : ''}`}>
             <tr className="text-[var(--text-muted)] border-b border-white/[0.06]">{columns}</tr>
           </thead>
-          <tbody>{children}</tbody>
+          <tbody className={stackOnPhone ? 'max-sm:block' : undefined}>{children}</tbody>
         </table>
       </div>
     </MacGlassPanel>

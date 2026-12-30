@@ -9,8 +9,9 @@ import PlatformContainerApps from './PlatformContainerApps'
 import PlatformContainerAppDetail from './PlatformContainerAppDetail'
 
 const api = vi.hoisted(() => ({ listApps: vi.fn(), getApp: vi.fn(), applyApp: vi.fn(), deleteApp: vi.fn() }))
+const missing = Object.assign(new Error('not found'), { error_code: 'not_found' })
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }))
-vi.mock('../../api/apps', () => api)
+vi.mock('../../api/apps', async (actual) => ({ ...await actual<typeof import('../../api/apps')>(), ...api }))
 vi.mock('../../contexts/ToastContext', () => ({ useToastContext: () => toast }))
 
 const copy = (id: string, host: string, state: string, error = '') => ({ id, host, image: 'nginx:alpine', state, attempts: 0, error })
@@ -69,6 +70,7 @@ it('deletes only after confirmation', async () => {
 })
 
 it('keeps the file and shows the reason when apply is refused', async () => {
+  api.getApp.mockRejectedValue(missing)
   api.applyApp.mockRejectedValue(new Error('replicas: at most 50'))
   show()
   fireEvent.click(await screen.findByRole('button', { name: /Apply app file/ }))
@@ -81,6 +83,7 @@ it('keeps the file and shows the reason when apply is refused', async () => {
 })
 
 it('closes the form and reloads after a successful apply', async () => {
+  api.getApp.mockRejectedValue(missing)
   api.applyApp.mockResolvedValue({ project: 'default', name: 'web', replicas: 2, generation: 1 })
   show()
   fireEvent.click(await screen.findByRole('button', { name: /Apply app file/ }))
