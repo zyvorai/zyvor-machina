@@ -223,14 +223,14 @@ async fn openai_compatible_complete(
     user: &str,
 ) -> anyhow::Result<Reply> {
     let model = resolved.model_id.clone();
-    let body = serde_json::json!({
+    let mut body = serde_json::json!({
         "model": model,
         "messages": [
             {"role": "system", "content": system},
             {"role": "user", "content": user}
-        ],
-        "max_tokens": 1024
+        ]
     });
+    super::models::openai_limits(&mut body, &resolved.model_id, 1024);
     let client = reqwest::Client::builder()
         .timeout(std::time::Duration::from_secs(45))
         .build()?;
@@ -262,6 +262,21 @@ async fn openai_compatible_complete(
     Ok((text, usage))
 }
 
+/// The reply's text. A thinking block usually comes first, so blocks are taken
+/// by type. `None` for a declined request, whose partial text is not an answer.
+fn anthropic_text(v: &serde_json::Value) -> Option<String> {
+    if v["stop_reason"] == "refusal" {
+        return None;
+    }
+    let text: String = v["content"]
+        .as_array()?
+        .iter()
+        .filter(|block| block["type"] == "text")
+        .filter_map(|block| block["text"].as_str())
+        .collect();
+    (!text.is_empty()).then_some(text)
+}
+
 async fn anthropic_complete(
     resolved: &ResolvedProvider,
     system: &str,
@@ -275,28 +290,30 @@ async fn anthropic_complete(
             resolved.base_url.trim().trim_end_matches('/')
         )
     };
-    let body = serde_json::json!({
+    let mut body = serde_json::json!({
         "model": resolved.model_id,
-        "max_tokens": 1024,
+        "max_tokens": super::models::ANTHROPIC_MAX_TOKENS,
         "system": system,
         "messages": [{"role": "user", "content": user}]
     });
     let client = reqwest::Client::builder()
-        .timeout(std::time::Duration::from_secs(45))
+        .timeout(std::time::Duration::from_secs(120))
         .build()?;
-    let resp = client
+    let beta = super::models::anthropic_fallback(&mut body, &resolved.base_url);
+    let mut req = client
         .post(url)
         .header("x-api-key", &resolved.api_key)
-        .header("anthropic-version", "2023-06-01")
-        .json(&body)
-        .send()
-        .await?;
+        .header("anthropic-version", "2023-06-01");
+    if let Some((name, value)) = beta {
+        req = req.header(name, value);
+    }
+    let resp = req.json(&body).send().await?;
     if !resp.status().is_success() {
         tracing::warn!("anthropic error: {}", resp.text().await.unwrap_or_default());
         return Ok((None, None));
     }
     let v: serde_json::Value = resp.json().await?;
-    let text = v["content"][0]["text"].as_str().map(String::from);
+    let text = anthropic_text(&v);
     if text.is_none() {
         tracing::warn!(
             provider = "anthropic",
@@ -413,5 +430,22 @@ mod bedrock_tests {
             openai_base(&r),
             "https://bedrock-runtime.us-east-1.amazonaws.com/openai/v1/chat/completions"
         );
+    }
+}
+
+#[cfg(test)]
+mod anthropic_reply_tests {
+    use serde_json::json;
+
+    #[test]
+    fn text_is_found_after_thinking() {
+        let reply = json!({"content": [
+            {"type": "thinking", "thinking": ""},
+            {"type": "text", "text": "Fine."},
+        ]});
+        assert_eq!(super::anthropic_text(&reply).as_deref(), Some("Fine."));
+        let declined = json!({"stop_reason": "refusal",
+            "content": [{"type": "text", "text": "Part"}]});
+        assert_eq!(super::anthropic_text(&declined), None);
     }
 }

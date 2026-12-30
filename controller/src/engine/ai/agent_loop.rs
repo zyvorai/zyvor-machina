@@ -69,6 +69,9 @@ pub enum Msg {
     Assistant {
         text: Option<String>,
         calls: Vec<ToolCall>,
+        /// Anthropic's content blocks as received. Thinking blocks must go
+        /// back unchanged while its tool calls are answered.
+        raw: Option<Value>,
     },
     /// (call, content, is_error)
     ToolResults(Vec<(ToolCall, String, bool)>),
@@ -81,6 +84,7 @@ pub enum Turn {
     Calls {
         text: Option<String>,
         calls: Vec<ToolCall>,
+        raw: Option<Value>,
     },
 }
 
@@ -457,7 +461,8 @@ pub(crate) fn anthropic_messages(msgs: &[Msg]) -> Vec<Value> {
     msgs.iter()
         .map(|m| match m {
             Msg::User(t) => json!({"role": "user", "content": t}),
-            Msg::Assistant { text, calls } => {
+            Msg::Assistant { raw: Some(raw), .. } => json!({"role": "assistant", "content": raw}),
+            Msg::Assistant { text, calls, .. } => {
                 let mut blocks: Vec<Value> = Vec::new();
                 if let Some(t) = text.as_ref().filter(|t| !t.is_empty()) {
                     blocks.push(json!({"type": "text", "text": t}));
@@ -520,7 +525,21 @@ pub(crate) fn parse_anthropic(v: &Value) -> Option<Turn> {
         Some(Turn::Calls {
             text: (!text.is_empty()).then_some(text),
             calls,
+            raw: v.get("content").cloned(),
         })
+    }
+}
+
+/// Why a reply must not be acted on.
+fn anthropic_stopped(v: &Value) -> Option<&'static str> {
+    let calls = v["content"]
+        .as_array()
+        .is_some_and(|blocks| blocks.iter().any(|b| b["type"] == "tool_use"));
+    match v["stop_reason"].as_str() {
+        Some("refusal") => Some("the AI provider declined this request"),
+        // A call cut off part way must not run.
+        Some("max_tokens") if calls => Some("the AI reply was cut off inside a tool call"),
+        _ => None,
     }
 }
 
@@ -529,7 +548,7 @@ pub(crate) fn openai_messages(system: &str, msgs: &[Msg]) -> Vec<Value> {
     for m in msgs {
         match m {
             Msg::User(t) => out.push(json!({"role": "user", "content": t})),
-            Msg::Assistant { text, calls } => {
+            Msg::Assistant { text, calls, .. } => {
                 let tool_calls: Vec<Value> = calls
                     .iter()
                     .map(|c| {
@@ -593,6 +612,7 @@ pub(crate) fn parse_openai(v: &Value) -> Option<Turn> {
         Some(Turn::Calls {
             text: (!text.is_empty()).then_some(text),
             calls,
+            raw: None,
         })
     }
 }
@@ -623,8 +643,14 @@ async fn chat_turn_raw(
     msgs: &[Msg],
 ) -> anyhow::Result<(Turn, Option<super::usage::Usage>)> {
     let specs = tool_specs();
+    // A model that thinks takes longer to answer.
+    let wait = if resolved.kind == "anthropic" {
+        120
+    } else {
+        60
+    };
     let client = reqwest::Client::builder()
-        .timeout(std::time::Duration::from_secs(60))
+        .timeout(std::time::Duration::from_secs(wait))
         .build()?;
     match resolved.kind.as_str() {
         "anthropic" => {
@@ -640,25 +666,30 @@ async fn chat_turn_raw(
                 .iter()
                 .map(|(n, d, s)| json!({"name": n, "description": d, "input_schema": s}))
                 .collect();
-            let body = json!({
+            let mut body = json!({
                 "model": resolved.model_id,
-                "max_tokens": 1500,
+                "max_tokens": super::models::ANTHROPIC_MAX_TOKENS,
                 "system": SYSTEM_PROMPT,
                 "tools": tools,
                 "messages": anthropic_messages(msgs),
             });
-            let resp = client
+            let beta = super::models::anthropic_fallback(&mut body, &resolved.base_url);
+            let mut req = client
                 .post(url)
                 .header("x-api-key", &resolved.api_key)
-                .header("anthropic-version", "2023-06-01")
-                .json(&body)
-                .send()
-                .await?;
+                .header("anthropic-version", "2023-06-01");
+            if let Some((name, value)) = beta {
+                req = req.header(name, value);
+            }
+            let resp = req.json(&body).send().await?;
             if !resp.status().is_success() {
                 anyhow::bail!("the AI provider returned an error ({})", resp.status());
             }
             let v: Value = resp.json().await?;
             let usage = super::usage::parse_usage("anthropic", &v);
+            if let Some(why) = anthropic_stopped(&v) {
+                anyhow::bail!(why);
+            }
             let turn = parse_anthropic(&v)
                 .ok_or_else(|| anyhow::anyhow!("unexpected response from the AI provider"))?;
             Ok((turn, usage))
@@ -671,12 +702,12 @@ async fn chat_turn_raw(
                     json!({"type": "function", "function": {"name": n, "description": d, "parameters": s}})
                 })
                 .collect();
-            let body = json!({
+            let mut body = json!({
                 "model": model,
                 "messages": openai_messages(SYSTEM_PROMPT, msgs),
                 "tools": tools,
-                "max_tokens": 1500,
             });
+            super::models::openai_limits(&mut body, &resolved.model_id, 1500);
             let mut req = client.post(super::llm::openai_base(resolved)).json(&body);
             if !resolved.api_key.is_empty() {
                 req = req.bearer_auth(&resolved.api_key);
@@ -765,7 +796,7 @@ pub async fn run_streaming(
                     provider: resolved.kind.clone(),
                 })
             }
-            Turn::Calls { text, calls } => {
+            Turn::Calls { text, calls, raw } => {
                 let mut results = Vec::new();
                 for call in &calls {
                     push_step(
@@ -789,7 +820,7 @@ pub async fn run_streaming(
                     );
                     results.push((call.clone(), out, is_err));
                 }
-                msgs.push(Msg::Assistant { text, calls });
+                msgs.push(Msg::Assistant { text, calls, raw });
                 msgs.push(Msg::ToolResults(results));
             }
         }
@@ -851,7 +882,7 @@ mod tests {
             {"type": "tool_use", "id": "t1", "name": "list_vms", "input": {"state": "running"}}
         ]});
         match parse_anthropic(&v) {
-            Some(Turn::Calls { text, calls }) => {
+            Some(Turn::Calls { text, calls, .. }) => {
                 assert_eq!(text.as_deref(), Some("Let me check."));
                 assert_eq!(calls.len(), 1);
                 assert_eq!(calls[0].name, "list_vms");
@@ -859,6 +890,22 @@ mod tests {
             }
             other => panic!("expected calls, got {other:?}"),
         }
+    }
+
+    #[test]
+    fn thinking_blocks_go_back_unchanged() {
+        let v = json!({"stop_reason": "tool_use", "content": [
+            {"type": "thinking", "thinking": "", "signature": "s"},
+            {"type": "tool_use", "id": "t1", "name": "list_vms", "input": {}},
+        ]});
+        let Some(Turn::Calls { text, calls, raw }) = parse_anthropic(&v) else {
+            panic!("expected calls")
+        };
+        let sent = anthropic_messages(&[Msg::Assistant { text, calls, raw }]);
+        assert_eq!(sent[0]["content"], v["content"]);
+        assert_eq!(anthropic_stopped(&v), None);
+        let cut = json!({"stop_reason": "max_tokens", "content": v["content"]});
+        assert!(anthropic_stopped(&cut).is_some());
     }
 
     #[test]
@@ -915,6 +962,7 @@ mod tests {
     #[test]
     fn assistant_tool_calls_round_trip_into_both_wire_formats() {
         let msgs = vec![Msg::Assistant {
+            raw: None,
             text: None,
             calls: vec![call("t1", "list_hosts")],
         }];

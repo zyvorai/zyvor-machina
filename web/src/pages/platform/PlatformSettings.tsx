@@ -79,7 +79,7 @@ export default function PlatformSettings({ embedded }: { embedded?: boolean }) {
   const [quotaMem, setQuotaMem] = useState(0)
   const [quotaStorage, setQuotaStorage] = useState(0)
   const [quotas, setQuotas] = useState<Array<{ project: string; max_vms: number; max_vcpu: number; max_memory_mib: number; max_storage_gib: number }>>([])
-  const [ai, setAi] = useState<AiSettings>({ enabled: false, mode: 'advisor', provider: 'openai', model: 'gpt-4o-mini', api_key_configured: false, autopilot_interval_secs: 0, autopilot_max_actions: 5, fleet_peer_urls: [] })
+  const [ai, setAi] = useState<AiSettings>({ enabled: false, mode: 'advisor', provider: 'openai', model: 'gpt-6-luna', api_key_configured: false, autopilot_interval_secs: 0, autopilot_max_actions: 5, fleet_peer_urls: [] })
   const [fleetPeers, setFleetPeers] = useState('')
   const [aiKey, setAiKey] = useState('')
   const [controllerUrl, setControllerUrl] = useState('')
@@ -316,7 +316,7 @@ export default function PlatformSettings({ embedded }: { embedded?: boolean }) {
           <option value="openai">OpenAI-compatible</option>
           <option value="anthropic">Anthropic</option>
         </select>
-        <input className="input" aria-label="AI model" placeholder="Model (e.g. gpt-4o-mini)" value={ai.model} onChange={(e) => setAi({ ...ai, model: e.target.value })} />
+        <input className="input" aria-label="AI model" placeholder="Model (e.g. gpt-6-luna)" value={ai.model} onChange={(e) => setAi({ ...ai, model: e.target.value })} />
         <input className="input" type="password" autoComplete="off" aria-label="API key" placeholder={ai.api_key_configured ? 'API key configured — enter to replace' : 'API key'} value={aiKey} onChange={(e) => setAiKey(e.target.value)} />
         <button type="button" className="btn-secondary text-sm" onClick={async () => {
           try {
