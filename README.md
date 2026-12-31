@@ -22,6 +22,8 @@ and KVM, with an embedded database, so one person can install, understand and up
 
 <a id="install"></a>
 
+> **Mac App Store:** *Machina VM Manager* has been submitted to Apple and is awaiting review, so it is not available there yet. The store edition has its own [privacy policy](https://zyvorai.github.io/zyvor-machina/privacy-mac.html).
+
 ## Quickstart
 
 On a Linux host with KVM, systemd and `git`, as your own user (who can use `sudo`):
