@@ -4,6 +4,9 @@
 replicaCount: 1
 
 image:
+  # ghcr.io/zyvorai/machina-daemon is not publicly available, and this repository has no
+  # Dockerfile for the daemon. Set an image your cluster can pull, or install on the host
+  # instead (docs/install.md).
   repository: ghcr.io/zyvorai/machina-daemon
   # Pin to a specific, immutable release tag in production. Leaving this empty
   # makes the deployment default to the chart's appVersion (see Chart.yaml);

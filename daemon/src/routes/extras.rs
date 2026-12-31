@@ -626,9 +626,10 @@ async fn download_iso(
     })))
 }
 
-/// Release that ships the in-guest agent bundles (ISO + MSI + Linux musl tarball).
-const GUEST_AGENT_ISO_NAME: &str = "guestkit-agent-0.3.14.iso";
-const GUEST_AGENT_ISO_URL: &str = "https://github.com/hypersdk/guestkit/releases/download/guestkit-agent-v0.3.14/guestkit-agent-0.3.14.iso";
+/// The in-guest agent CD of the latest GuestKit release. It carries the Linux agent only.
+const GUEST_AGENT_ISO_NAME: &str = "zyvor-vm-tools.iso";
+const GUEST_AGENT_ISO_URL: &str =
+    "https://github.com/zyvorai/zyvor-guestkit/releases/latest/download/zyvor-vm-tools.iso";
 
 #[derive(Deserialize)]
 struct GuestAgentInstallRequest {
@@ -863,9 +864,9 @@ async fn install_guest_agent(
         "channel": channel_outcome,
         "requires_restart": needs_restart,
         "next_step": if needs_restart {
-            "Restart the VM, then run the installer from the mounted CD (Windows: the MSI; Linux: install.sh)."
+            "Restart the VM, then run linux/install.sh from the mounted CD as root (the CD has no Windows installer)."
         } else {
-            "Open the VM console and run the installer from the mounted CD (Windows: the MSI; Linux: install.sh)."
+            "Open the VM console and run linux/install.sh from the mounted CD as root (the CD has no Windows installer)."
         },
     })))
 }
