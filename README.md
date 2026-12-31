@@ -23,6 +23,8 @@ and KVM, with an embedded database, so one person can install, understand and up
 <a id="install"></a>
 
 > **Mac App Store:** *Machina VM Manager* has been submitted to Apple and is awaiting review, so it is not available there yet. The store edition has its own [privacy policy](https://zyvorai.github.io/zyvor-machina/privacy-mac.html).
+>
+> **Coming in the next version** of the Mac app (not released; not in the version awaiting review, nor in the 0.5.0 download): a VM status filter with counts, copy IP address or SSH command, recent state changes on a VM's Overview, state counts with pinned and problem VMs in the menu bar (and an optional running count, off by default), confirmation before Shut Down, Reboot, Pause and Force Stop throughout the app, and a new icon.
 
 ## Quickstart
 
