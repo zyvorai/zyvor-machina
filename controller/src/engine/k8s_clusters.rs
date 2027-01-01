@@ -1,4 +1,4 @@
-// Copyright 2026 Zyvor AI Labs · https://zyvor.dev
+// Copyright 2027 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
 //! Fleet-managed k3s clusters. A cluster is one server node plus agent nodes, each on an enrolled

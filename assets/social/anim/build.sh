@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Copyright 2026 Zyvor AI Labs · https://zyvor.dev
+# Copyright 2027 Zyvor AI Labs · https://zyvor.dev
 # SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
 # Regenerate the animated SVGs (gen.mjs) and render GIF fallbacks for places that do not play SVG animation.

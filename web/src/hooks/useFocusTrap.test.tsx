@@ -1,8 +1,8 @@
-// Copyright 2026 Zyvor AI Labs · https://zyvor.dev
+// Copyright 2027 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
 // @vitest-environment jsdom
-// Copyright (c) 2026 ZyvorAI Labs Private Limited. All rights reserved.
+// Copyright (c) 2027 ZyvorAI Labs Private Limited. All rights reserved.
 
 import { describe, it, expect } from 'vitest'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'

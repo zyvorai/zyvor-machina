@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Copyright 2026 Zyvor AI Labs · https://zyvor.dev
+// Copyright 2027 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
 // Playwright CLI wrapper for Node 26+: set NODE_OPTIONS before Playwright bootstraps (DEP0205).

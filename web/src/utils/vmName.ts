@@ -1,4 +1,4 @@
-// Copyright 2026 Zyvor AI Labs · https://zyvor.dev
+// Copyright 2027 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
 /** The server's limit (`spec::vm::validate_name`): 1–64 chars, first an ASCII letter or digit, then letters, digits, `-` or `_`. */

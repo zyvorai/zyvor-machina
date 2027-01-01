@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copyright 2026 Zyvor AI Labs · https://zyvor.dev
+# Copyright 2027 Zyvor AI Labs · https://zyvor.dev
 # SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
 """Stamp the Zyvor Production Licence v2.0 header on every tracked source file.
@@ -25,8 +25,8 @@ SKIP_SUFFIXES = (".min.js",)
 
 LEGACY = re.compile(
     r"^(//|#) ?("
-    r"Copyright \(c\) 2026 ZyvorAI Labs Private Limited\..*"
-    r"|Copyright 2026 Zyvor AI Labs.*"
+    r"Copyright \(c\) 2027 ZyvorAI Labs Private Limited\..*"
+    r"|Copyright 2027 Zyvor AI Labs.*"
     r"|Proprietary software — see LICENSE in the repository root\."
     r"|https://zyvor\.dev · info@zyvor\.dev"
     r"|SPDX-License-Identifier:.*"
@@ -35,7 +35,7 @@ LEGACY = re.compile(
 
 
 def header(c: str) -> list[str]:
-    return [f"{c} Copyright 2026 Zyvor AI Labs · https://zyvor.dev\n", f"{c} SPDX-License-Identifier: {SPDX}\n"]
+    return [f"{c} Copyright 2027 Zyvor AI Labs · https://zyvor.dev\n", f"{c} SPDX-License-Identifier: {SPDX}\n"]
 
 
 def preamble_len(lines: list[str], ext: str) -> int:

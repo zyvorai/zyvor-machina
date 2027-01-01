@@ -1,5 +1,5 @@
 #!/bin/bash
-# Copyright 2026 Zyvor AI Labs · https://zyvor.dev
+# Copyright 2027 Zyvor AI Labs · https://zyvor.dev
 # SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
 # Run ON THE CONTROLLER (as root). Prints one single-use join command; never prints the admin password.

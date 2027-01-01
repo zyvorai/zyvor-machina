@@ -1,4 +1,4 @@
-// Copyright 2026 Zyvor AI Labs · https://zyvor.dev
+// Copyright 2027 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
 //! Machina as an MCP server (streamable-HTTP transport, JSON responses): `POST /api/v1/mcp` takes one JSON-RPC 2.0

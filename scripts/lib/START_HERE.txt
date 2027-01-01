@@ -37,4 +37,4 @@
   cat HELP.txt          every script explained
   ./install-everything.sh --help
 
-  zyvor.dev · © 2026
+  zyvor.dev · © 2027
