@@ -1,4 +1,4 @@
-// Copyright 2026 Zyvor AI Labs · https://zyvor.dev
+// Copyright 2027 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
 //! Offline guest repair ("Boot Doctor"): diagnose and repair a powered-off VM's disk with GuestKit.

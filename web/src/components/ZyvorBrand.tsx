@@ -1,16 +1,16 @@
-// Copyright 2026 Zyvor AI Labs · https://zyvor.dev
+// Copyright 2027 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
 export const ZYVOR_URL = 'https://zyvor.dev';
 export const ZYVOR_BRAND = 'Zyvor';
-export const ZYVOR_COPY = '© 2026';
+export const ZYVOR_COPY = '© 2027';
 export const ZYVOR_LINE = `zyvor.dev · ${ZYVOR_COPY}`;
 
 type FooterProps = {
   className?: string;
   /** Host OS pretty name (e.g. Rocky Linux 9.4) — shown when provided. */
   hostOs?: string;
-  /** @deprecated Ignored — footer is zyvor.dev · © 2026 only. */
+  /** @deprecated Ignored — footer is zyvor.dev · © 2027 only. */
   product?: string;
 };
 

@@ -1,4 +1,4 @@
-// Copyright 2026 Zyvor AI Labs · https://zyvor.dev
+// Copyright 2027 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: GPL-2.0
 //
 // VM-aware sched_ext scheduler (ported from fluxvm_scx). SCX_OPS_SWITCH_PARTIAL:

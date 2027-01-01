@@ -12,6 +12,6 @@
 6. Contributions are accepted under the [Zyvor Production Licence v2.0](LICENSE). New source files carry the two-line header `./scripts/add-spdx.py` writes:
 
    ```
-   // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
+   // Copyright 2027 Zyvor AI Labs · https://zyvor.dev
    // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
    ```

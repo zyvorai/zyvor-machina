@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Copyright 2026 Zyvor AI Labs · https://zyvor.dev
+# Copyright 2027 Zyvor AI Labs · https://zyvor.dev
 # SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
 # ============================================================================
@@ -227,7 +227,7 @@ Manual steps (optional)
 
 Checklist: PREREQUISITES.txt  |  Details: HOST_SETUP.txt
 
-Packaged by Zyvor — zyvor.dev · © 2026
+Packaged by Zyvor — zyvor.dev · © 2027
 QEOF
 
 cp "\${BUILD_DIR}/scripts/zyvor-branding/ZYVOR_INSTALL.txt" "\${STAGE}/ZYVOR_INSTALL.txt" 2>/dev/null || true

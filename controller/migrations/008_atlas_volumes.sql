@@ -1,4 +1,4 @@
--- Copyright (c) 2026 ZyvorAI Labs Private Limited. All rights reserved.
+-- Copyright (c) 2027 ZyvorAI Labs Private Limited. All rights reserved.
 -- Atlas storage integration: bind machina VMs to Atlas-provisioned backend
 -- volumes (Ceph RBD / NFS / ZFS) so snapshot / backup / restore can be routed
 -- through the Atlas control plane. Atlas owns the volume; machina owns the
