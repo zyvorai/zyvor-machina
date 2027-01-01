@@ -102,6 +102,37 @@ fn parse_domain_disks_for_snapshot(xml_str: &str) -> Vec<(String, Option<String>
     out
 }
 
+/// Target names of the CD and floppy drives.
+fn media_targets(xml_str: &str) -> Vec<String> {
+    crate::xml::split_blocks(xml_str, "disk")
+        .iter()
+        .filter(|block| {
+            matches!(
+                crate::xml::extract_attr(block, "disk", "device").as_deref(),
+                Some("cdrom" | "floppy")
+            )
+        })
+        .filter_map(|block| crate::xml::extract_attr(block, "target", "dev"))
+        .filter(|target| !target.is_empty())
+        .collect()
+}
+
+/// Whether a running guest's external snapshot can be merged. libvirt 9.9 block-commits the
+/// disks, but with stacked CD overlays and more than one snapshot QEMU was denied a layer and
+/// crashed, so that combination still needs the VM off.
+fn live_merge_is_safe(libvirt: u32, snapshots: usize, layered_media: bool) -> bool {
+    libvirt >= 9_009_000 && (snapshots == 1 || !layered_media)
+}
+
+fn deletes_external_live(conn: &Connect, domain: &Domain) -> bool {
+    let xml = domain.get_xml_desc(0).unwrap_or_default();
+    live_merge_is_safe(
+        conn.get_lib_version().unwrap_or(0),
+        domain.list_all_snapshots(0).map_or(0, |s| s.len()),
+        super::delete_files::has_layered_media(&xml),
+    )
+}
+
 fn normalize_mode(s: &str) -> String {
     s.trim().to_ascii_lowercase()
 }
@@ -407,6 +438,16 @@ pub fn create_snapshot(
                 ));
             }
         }
+        // CD and floppy images are not the guest's data. Left to libvirt's default, the
+        // cloud-init CD gets an overlay of its own that a revert then leaves behind.
+        for target in media_targets(&dom_xml) {
+            if !map.contains_key(&target) {
+                lines.push(format!(
+                    "    <disk name='{}' snapshot='no'/>",
+                    crate::xml::escape(&target)
+                ));
+            }
+        }
         if !lines.is_empty() {
             disks_xml.push_str("\n  <disks>\n");
             disks_xml.push_str(&lines.join("\n"));
@@ -439,9 +480,8 @@ pub fn delete_snapshot(conn: &Connect, vm_name: &str, snap_name: &str) -> Result
         .map_err(|e| LibvirtError::NotFound(format!("Snapshot '{snap_name}' not found: {e}")))?;
 
     let flags: u32 = 0;
-    // Libvirt may attempt block-commit when deleting external snapshots, which often fails on active domains
-    // with "write lock" errors. Cockpit typically avoids destructive/merging deletes on running guests.
-    if domain.is_active().unwrap_or(false) {
+    // libvirt block-commits a running guest's overlay into its base, where that is safe.
+    if domain.is_active().unwrap_or(false) && !deletes_external_live(conn, &domain) {
         let xml = snap.get_xml_desc(0).unwrap_or_default();
         let looks_external =
             xml.contains("snapshot='external'") || xml.contains("snapshot=\"external\"");
@@ -452,7 +492,7 @@ pub fn delete_snapshot(conn: &Connect, vm_name: &str, snap_name: &str) -> Result
             // the caller to stop the VM so the delete can actually merge the overlay.
             return Err(LibvirtError::Invalid(format!(
                 "Cannot delete external snapshot '{snap_name}' while VM '{vm_name}' is \
-                 running (would orphan overlay files). Stop the VM and retry."
+                 running: it cannot be merged safely while the guest runs. Stop the VM and retry."
             )));
         }
     }
@@ -515,8 +555,14 @@ pub fn snapshot_action_precheck(
 
     let snapshot_state = xml::extract_simple_text(&snap_xml, "state").unwrap_or_default();
     let action = action.trim().to_ascii_lowercase();
-    let (ok, blocked, message) =
-        snapshot_action_verdict(&action, running, external, vfio, &snapshot_state)?;
+    let (ok, blocked, message) = snapshot_action_verdict(
+        &action,
+        running,
+        external,
+        vfio,
+        &snapshot_state,
+        deletes_external_live(conn, &domain),
+    )?;
 
     Ok(SnapshotActionPrecheck {
         ok,
@@ -539,14 +585,15 @@ fn snapshot_action_verdict(
     external: bool,
     vfio: bool,
     snapshot_state: &str,
+    live_delete: bool,
 ) -> Result<(bool, bool, String), LibvirtError> {
     Ok(match action {
         "delete" => {
-            if running && external {
+            if running && external && !live_delete {
                 (
                     false,
                     true,
-                    "This VM is running and the snapshot is external, so deleting it would leave its overlay files unmerged. Shut the VM down first, then delete the snapshot."
+                    "This VM is running and this snapshot cannot be merged safely while it runs. Shut the VM down first, then delete the snapshot."
                         .into(),
                 )
             } else if running && vfio {
@@ -618,9 +665,17 @@ mod verdict_tests {
     use super::snapshot_action_verdict;
 
     #[test]
+    fn a_running_vm_can_delete_an_external_snapshot_when_libvirt_merges_live() {
+        assert_eq!(
+            snapshot_action_verdict("delete", true, true, false, "disk-snapshot", true).unwrap(),
+            (true, false, String::new())
+        );
+    }
+
+    #[test]
     fn delete_of_an_external_snapshot_on_a_running_vm_is_blocked() {
         let (ok, blocked, message) =
-            snapshot_action_verdict("delete", true, true, false, "disk-snapshot").unwrap();
+            snapshot_action_verdict("delete", true, true, false, "disk-snapshot", false).unwrap();
         assert!(!ok && blocked);
         assert!(message.contains("Shut the VM down first"));
     }
@@ -628,11 +683,11 @@ mod verdict_tests {
     #[test]
     fn delete_is_allowed_when_the_vm_is_off_or_the_snapshot_is_internal() {
         assert_eq!(
-            snapshot_action_verdict("delete", false, true, false, "disk-snapshot").unwrap(),
+            snapshot_action_verdict("delete", false, true, false, "disk-snapshot", false).unwrap(),
             (true, false, String::new())
         );
         assert_eq!(
-            snapshot_action_verdict("delete", true, false, false, "running").unwrap(),
+            snapshot_action_verdict("delete", true, false, false, "running", false).unwrap(),
             (true, false, String::new())
         );
     }
@@ -640,7 +695,7 @@ mod verdict_tests {
     #[test]
     fn revert_of_a_disk_only_snapshot_on_a_running_vm_warns_about_the_power_off() {
         let (ok, blocked, message) =
-            snapshot_action_verdict("revert", true, true, false, "disk-snapshot").unwrap();
+            snapshot_action_verdict("revert", true, true, false, "disk-snapshot", false).unwrap();
         assert!(ok && !blocked);
         assert!(message.contains("powers the VM off"));
     }
@@ -648,7 +703,7 @@ mod verdict_tests {
     #[test]
     fn revert_to_a_snapshot_with_memory_only_mentions_the_io_pause() {
         let (_, _, message) =
-            snapshot_action_verdict("revert", true, false, false, "running").unwrap();
+            snapshot_action_verdict("revert", true, false, false, "running", false).unwrap();
         assert!(message.contains("briefly pause I/O"));
         assert!(!message.contains("powers the VM off"));
     }
@@ -656,9 +711,31 @@ mod verdict_tests {
     #[test]
     fn revert_of_a_stopped_vm_and_unknown_actions() {
         assert_eq!(
-            snapshot_action_verdict("revert", false, true, false, "disk-snapshot").unwrap(),
+            snapshot_action_verdict("revert", false, true, false, "disk-snapshot", false).unwrap(),
             (true, false, String::new())
         );
-        assert!(snapshot_action_verdict("explode", true, true, false, "").is_err());
+        assert!(snapshot_action_verdict("explode", true, true, false, "", false).is_err());
+    }
+}
+
+#[cfg(test)]
+mod media_tests {
+    #[test]
+    fn a_live_merge_needs_a_single_snapshot_or_unlayered_media() {
+        use super::live_merge_is_safe;
+        assert!(live_merge_is_safe(12_000_000, 1, true));
+        assert!(live_merge_is_safe(12_000_000, 3, false));
+        assert!(!live_merge_is_safe(12_000_000, 2, true));
+        assert!(!live_merge_is_safe(9_000_000, 1, false));
+    }
+
+    #[test]
+    fn finds_the_cd_and_floppy_drives_only() {
+        let xml = "<domain><devices>
+          <disk type='file' device='disk'><target dev='vda'/></disk>
+          <disk type='file' device='cdrom'><target dev='sda'/></disk>
+          <disk type='file' device='floppy'><target dev='fda'/></disk>
+        </devices></domain>";
+        assert_eq!(super::media_targets(xml), ["sda", "fda"]);
     }
 }

@@ -9,7 +9,7 @@
 //! Machina generated for this VM, and no other domain uses it. A shared base (golden) image
 //! is never a domain's own disk source, so it is never listed.
 
-use std::collections::{BTreeSet, HashSet};
+use std::collections::{BTreeSet, HashMap, HashSet};
 use std::path::Path;
 use std::process::Command;
 
@@ -191,13 +191,15 @@ fn seed_file_name(vm: &str) -> String {
     super::cloud_init::sanitize_vm_name_for_file(vm)
 }
 
-/// `chain` is the backing chain of the VM's current disks; `in_use` is what other domains use.
+/// `chain` is the backing chain of the VM's current disks; `in_use` is what other domains use;
+/// `media` maps each attached CD image to its backing chain, itself first.
 fn plan(
     vm: &str,
     current_xml: &str,
     snapshot_xmls: &[String],
     chain: &HashSet<String>,
     in_use: &HashSet<String>,
+    media: &HashMap<String, Vec<String>>,
 ) -> ExtraFiles {
     let current = file_disks(current_xml);
     let targets: HashSet<&str> = current.iter().map(|d| d.target.as_str()).collect();
@@ -243,24 +245,32 @@ fn plan(
         .map(|snap| file_disks(section(snap, "<domain ", "</domain>")));
     for definition in std::iter::once(current.clone()).chain(saved) {
         for cd in definition.iter().filter(|d| d.device == "cdrom") {
-            let p = Path::new(&cd.path);
-            let Some(name) = p.file_name().and_then(|n| n.to_str()) else {
-                continue;
+            // After a revert the CD is an overlay on the ISO, and it stays one after the
+            // snapshot records are gone, so the ISO is looked for down the backing chain.
+            let layers = match media.get(&cd.path) {
+                Some(chain) => chain.clone(),
+                None => vec![cd.path.clone()],
             };
-            let owner = name.strip_suffix("-cloud-init.iso");
-            let next_to_its_disk = definition.iter().any(|d| {
-                let disk = Path::new(&d.path);
-                d.device == "disk"
-                    && disk.parent() == p.parent()
-                    && (name == seed_iso
-                        || disk
-                            .file_name()
-                            .and_then(|n| n.to_str())
-                            .and_then(|n| n.split('.').next())
-                            == owner)
-            });
-            if owner.is_some() && next_to_its_disk {
-                files.insert(cd.path.clone());
+            for (depth, layer) in layers.iter().enumerate() {
+                let p = Path::new(layer);
+                let Some(name) = p.file_name().and_then(|n| n.to_str()) else {
+                    continue;
+                };
+                let owner = name.strip_suffix("-cloud-init.iso");
+                let next_to_its_disk = definition.iter().any(|d| {
+                    let disk = Path::new(&d.path);
+                    d.device == "disk"
+                        && disk.parent() == p.parent()
+                        && (name == seed_iso
+                            || disk
+                                .file_name()
+                                .and_then(|n| n.to_str())
+                                .and_then(|n| n.split('.').next())
+                                == owner)
+                });
+                if owner.is_some() && next_to_its_disk {
+                    files.extend(layers[..=depth].iter().cloned());
+                }
             }
         }
     }
@@ -310,6 +320,14 @@ fn backing_chain(path: &str) -> Option<Vec<String>> {
             .filter_map(|i| i.get("filename")?.as_str().map(str::to_string))
             .collect(),
     )
+}
+
+/// Whether a CD or floppy image is an overlay on another file, or cannot be inspected.
+pub(super) fn has_layered_media(domain_xml: &str) -> bool {
+    file_disks(domain_xml)
+        .iter()
+        .filter(|d| d.device != "disk")
+        .any(|d| backing_chain(&d.path).is_none_or(|layers| layers.len() > 1))
 }
 
 /// Whether `xml` attaches a cloud-init seed Machina generated under `vm`'s name.
@@ -407,6 +425,12 @@ pub(super) fn collect(conn: &Connect, domain: &Domain, vm: &str) -> ExtraFiles {
         .flatten()
         .collect();
 
+    let media: HashMap<String, Vec<String>> = file_disks(&current_xml)
+        .into_iter()
+        .filter(|d| d.device == "cdrom")
+        .filter_map(|d| backing_chain(&d.path).map(|layers| (d.path, layers)))
+        .collect();
+
     let mut in_use = HashSet::new();
     match conn.list_all_domains(0) {
         Ok(domains) => {
@@ -431,7 +455,7 @@ pub(super) fn collect(conn: &Connect, domain: &Domain, vm: &str) -> ExtraFiles {
         }
     }
 
-    plan(vm, &current_xml, &snapshot_xmls, &chain, &in_use)
+    plan(vm, &current_xml, &snapshot_xmls, &chain, &in_use, &media)
 }
 
 #[cfg(test)]
@@ -473,6 +497,7 @@ mod tests {
             &[SNAPSHOT.to_string()],
             &set(chain),
             &set(in_use),
+            &HashMap::new(),
         )
     }
 
@@ -538,8 +563,17 @@ mod tests {
                  </devices></domain>"
             )
         };
-        let files =
-            |iso: &str, in_use: &[&str]| plan("web", &xml(iso), &[], &set(&[]), &set(in_use)).files;
+        let files = |iso: &str, in_use: &[&str]| {
+            plan(
+                "web",
+                &xml(iso),
+                &[],
+                &set(&[]),
+                &set(in_use),
+                &HashMap::new(),
+            )
+            .files
+        };
         assert_eq!(
             files("/img/web-cloud-init.iso", &[]),
             ["/img/web-cloud-init.iso"]
@@ -573,6 +607,7 @@ mod tests {
                 &[snapshot.to_string()],
                 &set(&["/img/web.qcow2"]),
                 &set(in_use),
+                &HashMap::new(),
             )
             .files
         };
@@ -580,6 +615,32 @@ mod tests {
         assert!(!files(&["/img/web-cloud-init.iso"])
             .iter()
             .any(|f| f == "/img/web-cloud-init.iso"));
+    }
+
+    #[test]
+    fn removes_the_cd_overlay_a_revert_left_once_the_snapshot_is_gone() {
+        let xml = "<domain type='kvm'><devices>
+          <disk type='file' device='disk'><source file='/img/web.1700'/><target dev='vda'/></disk>
+          <disk type='file' device='cdrom'><source file='/img/web-cloud-init.1700'/><target dev='sda'/></disk>
+        </devices></domain>";
+        let media = HashMap::from([(
+            "/img/web-cloud-init.1700".to_string(),
+            vec![
+                "/img/web-cloud-init.1700".to_string(),
+                "/img/web-cloud-init.iso".to_string(),
+            ],
+        )]);
+        let files =
+            |vm: &str, in_use: &[&str]| plan(vm, xml, &[], &set(&[]), &set(in_use), &media).files;
+        assert_eq!(
+            files("web", &[]),
+            ["/img/web-cloud-init.1700", "/img/web-cloud-init.iso"]
+        );
+        // An ISO another VM still reads stays; this VM's own layer over it goes.
+        assert_eq!(
+            files("web", &["/img/web-cloud-init.iso"]),
+            ["/img/web-cloud-init.1700"]
+        );
     }
 
     #[test]
@@ -618,7 +679,14 @@ mod tests {
 
     #[test]
     fn removes_the_seed_a_renamed_vm_kept_under_its_old_name() {
-        let extra = plan("renamed", CURRENT, &[], &HashSet::new(), &HashSet::new());
+        let extra = plan(
+            "renamed",
+            CURRENT,
+            &[],
+            &HashSet::new(),
+            &HashSet::new(),
+            &HashMap::new(),
+        );
         assert!(extra
             .files
             .iter()
@@ -633,7 +701,7 @@ mod tests {
     fn leaves_a_seed_another_vm_uses() {
         let used = set(&["/var/lib/machina/cloud-init/vm1-seed.iso"]);
         let xml = CURRENT.replace("vm1-seed.1700", "vm1-seed.iso");
-        let extra = plan("vm10", &xml, &[], &HashSet::new(), &used);
+        let extra = plan("vm10", &xml, &[], &HashSet::new(), &used, &HashMap::new());
         assert!(extra.files.is_empty() && extra.seed_dirs.is_empty());
     }
 
@@ -643,7 +711,14 @@ mod tests {
           <disk type='file' device='disk'><source file='/img/web.qcow2'/><target dev='vda'/></disk>
           <disk type='file' device='cdrom'><source file='/img/web-cloud-init.iso'/><target dev='sda'/></disk>
         </devices></domain>";
-        let extra = plan("shop", xml, &[], &HashSet::new(), &HashSet::new());
+        let extra = plan(
+            "shop",
+            xml,
+            &[],
+            &HashSet::new(),
+            &HashSet::new(),
+            &HashMap::new(),
+        );
         assert_eq!(extra.files, ["/img/web-cloud-init.iso"]);
     }
 }
