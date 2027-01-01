@@ -291,7 +291,13 @@ async fn a_project_member_sees_only_their_project() {
 #[tokio::test]
 async fn project_access_follows_the_rbac_mode() {
     let (state, _, _, _rx) = setup(None).await;
-    exec(&state, "INSERT INTO users (id, username, password_hash, role) VALUES (randomblob(16), 'sam', 'x', 'operator')").await;
+    crate::db::query(
+        "INSERT INTO users (id, username, password_hash, role) VALUES (?, 'sam', 'x', 'operator')",
+    )
+    .bind(Uuid::new_v4())
+    .execute(&state.pool)
+    .await
+    .unwrap();
     let sam = user("sam", "operator");
     let enforced = Access::load(&state, &sam, Mode::Enforce).await.unwrap();
     assert!(!enforced.can_read("default") && !enforced.can_change("default"));
@@ -364,7 +370,16 @@ async fn confirming_rechecks_access_and_expiry() {
 #[tokio::test]
 async fn a_confirmed_create_goes_through_the_normal_create() {
     let (state, fake, _, mut rx) = setup(Some(("openai_compatible", ""))).await;
-    exec(&state, "INSERT INTO templates (id, name, version, source_disk) VALUES (randomblob(16), 'ubuntu', '1', '/x.qcow2')").await;
+    exec(
+        &state,
+        "UPDATE hosts SET memory_total_mib = 8192, memory_used_mib = 1024",
+    )
+    .await;
+    crate::db::query("INSERT INTO templates (id, name, version, source_disk) VALUES (?, 'ubuntu', '1', '/x.qcow2')")
+        .bind(Uuid::new_v4())
+        .execute(&state.pool)
+        .await
+        .unwrap();
     fake.says(
         json!({"actions": [{"type": "create_vm", "name": "new1", "template": "ubuntu",
         "vcpus": 2, "memory_mib": 2048, "disk_gib": 20}]})
