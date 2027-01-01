@@ -6,6 +6,7 @@ mod alarms;
 pub mod alerts;
 pub mod apikeys;
 mod apps;
+mod assistant;
 mod applications;
 mod atlas;
 mod audit;
@@ -88,7 +89,7 @@ mod storage;
 mod storage_tiers;
 mod support;
 mod update_check;
-mod task_failures;
+pub(crate) mod task_failures;
 mod tasks;
 mod templates;
 mod topology;
@@ -468,6 +469,12 @@ pub fn router(state: AppState) -> Router {
             "/api/v1/ai/settings",
             get(ai::get_settings).patch(ai::patch_settings),
         )
+        .route("/api/v1/ai/assistant/status", get(assistant::status))
+        .route("/api/v1/ai/assistant/explain", post(assistant::explain))
+        .route("/api/v1/ai/assistant/ask", post(assistant::ask))
+        .route("/api/v1/ai/assistant/plan", post(assistant::plan))
+        .route("/api/v1/ai/assistant/plans/{id}/confirm", post(assistant::confirm))
+        .route("/api/v1/ai/assistant/advice", get(assistant::advice))
         .route("/api/v1/ai/spotlight", post(ai::spotlight))
         .route("/api/v1/ai/jarvis/landing", get(ai::jarvis_landing))
         .route("/api/v1/ai/copilot/chat", post(ai::copilot_chat))

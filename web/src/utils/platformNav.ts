@@ -20,7 +20,7 @@ import {
   Home,
   Cloud,
   HardDrive,
-  Network,
+  Network, MessageSquare,
 } from 'lucide-react'
 
 export interface PlatformNavItem {
@@ -72,6 +72,7 @@ const RAW_PLATFORM_SIDEBAR: PlatformNavSection[] = [
     collapsible: true,
     items: [
       { to: '/platform/ai', label: 'AI Assistant', icon: ic(Cpu) },
+      { to: '/platform/ai/assistant', label: 'Assistant', icon: ic(MessageSquare) },
       { to: '/platform/ai/configure', label: 'Configure AI', icon: ic(Cog) },
       { to: '/platform/ai-providers', label: 'AI Providers', icon: ic(BrainCircuit) },
       { to: '/platform/enroll', label: 'Add Host', icon: ic(UserPlus) },
@@ -167,6 +168,7 @@ const RAW_PLATFORM_PAGE_LABELS: Record<string, string> = {
   '/platform/policy': 'Policy & Quotas',
   '/platform/zeus/security/policies': 'Firewall Policies',
   '/platform/ai-providers': 'AI Providers',
+  '/platform/ai/assistant': 'Assistant',
   '/platform/ai/configure': 'Configure AI',
   '/platform/ha': 'High Availability',
   '/platform/baremetal': 'Bare Metal',

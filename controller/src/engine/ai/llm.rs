@@ -244,11 +244,8 @@ async fn openai_compatible_complete(
     }
     let resp = req.send().await?;
     if !resp.status().is_success() {
-        tracing::warn!(
-            "llm error ({}): {}",
-            resolved.kind,
-            resp.text().await.unwrap_or_default()
-        );
+        // Status only: the body can be long and echo parts of the request.
+        tracing::warn!("llm error ({}): {}", resolved.kind, resp.status());
         return Ok((None, None));
     }
     let v: serde_json::Value = resp.json().await?;
@@ -256,7 +253,7 @@ async fn openai_compatible_complete(
         .as_str()
         .map(String::from);
     if text.is_none() {
-        tracing::warn!(provider = %resolved.kind, "unexpected LLM response shape (no choices[0].message.content): {}", v);
+        tracing::warn!(provider = %resolved.kind, "unexpected LLM response shape (no choices[0].message.content)");
     }
     let usage = parse_usage(resolved.kind.as_str(), &v);
     Ok((text, usage))
@@ -309,17 +306,13 @@ async fn anthropic_complete(
     }
     let resp = req.json(&body).send().await?;
     if !resp.status().is_success() {
-        tracing::warn!("anthropic error: {}", resp.text().await.unwrap_or_default());
+        tracing::warn!("anthropic error: {}", resp.status());
         return Ok((None, None));
     }
     let v: serde_json::Value = resp.json().await?;
     let text = anthropic_text(&v);
     if text.is_none() {
-        tracing::warn!(
-            provider = "anthropic",
-            "unexpected Anthropic response shape: {}",
-            v
-        );
+        tracing::warn!(provider = "anthropic", "unexpected Anthropic response shape");
     }
     let usage = parse_usage("anthropic", &v);
     Ok((text, usage))
@@ -356,7 +349,7 @@ async fn google_complete(
         .send()
         .await?;
     if !resp.status().is_success() {
-        tracing::warn!("google error: {}", resp.text().await.unwrap_or_default());
+        tracing::warn!("google error: {}", resp.status());
         return Ok((None, None));
     }
     let v: serde_json::Value = resp.json().await?;
@@ -364,11 +357,7 @@ async fn google_complete(
         .as_str()
         .map(String::from);
     if text.is_none() {
-        tracing::warn!(
-            provider = "google",
-            "unexpected Google response shape (safety block or empty parts?): {}",
-            v
-        );
+        tracing::warn!(provider = "google", "unexpected Google response shape (safety block or empty parts?)");
     }
     let usage = parse_usage("google", &v);
     Ok((text, usage))

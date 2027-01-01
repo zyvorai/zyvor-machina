@@ -170,6 +170,11 @@ pub async fn llm_enabled(pool: &DbPool) -> anyhow::Result<bool> {
     if s.api_key_configured && api_key(pool).await?.is_some() {
         return Ok(true);
     }
+    // A default provider configured on the providers page (Anthropic, OpenAI,
+    // …) carries its own key.
+    if super::providers::resolve_default(pool).await?.is_some() {
+        return Ok(true);
+    }
     // No hosted key: AI still works when a local provider (Ollama, vLLM,
     // llama.cpp) is enabled, since those endpoints take no key.
     Ok(super::providers::resolve_local(pool).await?.is_some())
