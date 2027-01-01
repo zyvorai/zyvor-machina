@@ -12,6 +12,7 @@ import { statusBadgeClasses, statusSurfaceClasses, statusToneClass } from '../..
 import { createVmBackup, listNotifications, markNotificationDelivered, markAllNotificationsDelivered, NOTIFICATION_PAGE, type NotificationRow } from '../../api/platform'
 import { aiRunbook } from '../../api/ai'
 import ExplainButton from '../../components/ai/ExplainButton'
+import ExplainFailureButton from '../../components/ai/ExplainFailureButton'
 import { useToastContext } from '../../contexts/ToastContext'
 import { formatUserError } from '../../utils/apiError'
 import { usePlatformDesktopTier } from '../../hooks/usePlatformDesktopTier'
@@ -117,7 +118,9 @@ export default function PlatformNotifications() {
                   {description && <p className="text-sm text-[var(--text-muted)] mt-1">{description}</p>}
                 </div>
                 <div className="flex gap-2 shrink-0 flex-wrap">
-                  <ExplainButton screen="notification" objectRef={{ kind: n.kind, ...n.payload }} />
+                  {n.kind.startsWith('alert.')
+                    ? <ExplainFailureButton subject="alert" id={n.id} />
+                    : <ExplainButton screen="notification" objectRef={{ kind: n.kind, ...n.payload }} />}
                   {(n.kind.includes('fail') || n.kind.includes('offline')) && (
                     <button type="button" className="btn-secondary text-xs" onClick={async () => {
                       try {

@@ -160,6 +160,7 @@ const PlatformApplications = lazyWithRetry(() => import('./pages/platform/Platfo
 const PlatformBackups = lazyWithRetry(() => import('./pages/platform/PlatformBackups'))
 const PlatformTopology = lazyWithRetry(() => import('./pages/platform/PlatformTopology'))
 const PlatformAiOs = lazyWithRetry(() => import('./pages/platform/PlatformAiOs'))
+const PlatformAssistant = lazyWithRetry(() => import('./pages/platform/PlatformAssistant'))
 const PlatformAiSettings = lazyWithRetry(() => import('./pages/platform/PlatformAiSettings'))
 const PlatformAiProviders = lazyWithRetry(() => import('./pages/platform/PlatformAiProviders'))
 const PlatformHa = lazyWithRetry(() => import('./pages/platform/PlatformHa'))
@@ -444,6 +445,7 @@ function AuthenticatedShellRoutes() {
                   <Route path="observability" element={<PlatformObservability />} />
                   <Route path="enterprise" element={<PlatformEnterprise />} />
                   <Route path="ai" element={<PlatformAiOs />} />
+                  <Route path="ai/assistant" element={<PlatformAssistant />} />
                   <Route path="ai/configure" element={<PlatformAiSettings />} />
                   <Route path="ai-providers" element={<PlatformAiProviders />} />
                   <Route path="ha" element={<PlatformHa />} />

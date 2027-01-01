@@ -52,7 +52,7 @@ import {
   CalendarClock,
   BellRing,
   Search,
-  Gauge,
+  Gauge, MessageSquare,
 } from 'lucide-react'
 
 interface NavItem {
@@ -193,6 +193,7 @@ const rawNavGroups: NavGroup[] = [
         label: 'Security',
         items: [
           { to: '/platform/ai', icon: React.createElement(Sparkles, { className: 'w-4 h-4' }), label: 'AI' },
+          { to: '/platform/ai/assistant', icon: React.createElement(MessageSquare, { className: 'w-4 h-4' }), label: 'Assistant' },
           { to: '/platform/ai/configure', icon: React.createElement(SlidersHorizontal, { className: 'w-4 h-4' }), label: 'Configure AI' },
           { to: '/platform/zeus/security', icon: React.createElement(ShieldCheck, { className: 'w-4 h-4' }), label: 'Security Center' },
           { to: '/platform/ai/security/network-policies', icon: React.createElement(Shield, { className: 'w-4 h-4' }), label: 'VM Network Policies' },
@@ -510,6 +511,7 @@ const rawRouteLabels: Record<string, string> = {
   '/platform/enterprise': 'Enterprise Features',
   '/platform/datacenter': 'Datacenter View',
   '/platform/ai-providers': 'AI Providers',
+  '/platform/ai/assistant': 'Assistant',
   '/platform/ai/configure': 'Configure AI',
   '/platform/ha': 'High Availability',
   '/platform/baremetal': 'Bare Metal',

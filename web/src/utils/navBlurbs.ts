@@ -65,6 +65,7 @@ const BLURBS: Record<string, string> = {
   '/platform/webhooks': 'Send events elsewhere',
   '/fleet-cloud': 'Native cloud-style compute',
   '/platform/ai': 'AI operations assistant',
+  '/platform/ai/assistant': 'Ask, explain, change with confirmation',
   '/platform/ai/configure': 'Models, memory and limits',
   '/platform/ai-providers': 'LLM providers and routing',
   '/platform/enroll': 'Add a hypervisor host',

@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- **AI assistant: explain, ask, do, and sizing advice** (Platform, AI, Assistant; `/api/v1/ai/assistant/*`). Off until
+  an administrator enables AI and adds a provider (OpenAI-compatible, including Ollama, or Anthropic).
+  - "Why?" on a machine, a failed task or a fired alert explains it from status, events, task steps and the QEMU log,
+    and suggests a fix.
+  - Plain-language questions about machines and hosts. Read-only.
+  - Create, start, stop or resize by describing it. A plan is shown first and runs only when you confirm it, with your
+    own permissions; the model can only choose from those actions.
+  - Right-sizing and idle advice from recorded usage; no model involved.
+  - VM specifications, cloud-init and task payloads are never sent to the model, and lines that look like secrets are
+    removed from logs and messages.
+- **Fixed: a provider added under AI providers with its own key (Anthropic, OpenAI, …) left AI switched off.**
 - **Fixed: apps (experimental).**
   - Applying the previous file again after a failed rollout replaced the healthy copies with identical ones. They are
     now kept.

@@ -27,6 +27,7 @@ import AiTerminalSuggestStrip from '../../components/ai/AiTerminalSuggestStrip'
 import VmOverviewTroubleshootPanel from '../../components/ai/VmOverviewTroubleshootPanel'
 import MachinaDoctorPanel from '../../components/platform/MachinaDoctorPanel'
 import ExplainButton from '../../components/ai/ExplainButton'
+import ExplainFailureButton from '../../components/ai/ExplainFailureButton'
 import OsDiagnosePanel from '../../components/platform/OsDiagnosePanel'
 import VmDetailTabs, { type VmDetailTab, isGuestRelatedTab } from '../../components/platform/VmDetailTabs'
 import { MacGlassPanel, MacListRow } from '../../components/platform/mac/PlatformMacUi'
@@ -1437,6 +1438,7 @@ export default function PlatformVmDetail() {
                   View host resources →
                 </Link>
               )}
+              <ExplainFailureButton subject="vm" id={id!} />
               {vm.observed_state !== 'running' && (
                 <VmOverviewTroubleshootPanel vmId={id!} vmName={vm.name} onOpenDoctor={() => setTab('doctor')} />
               )}

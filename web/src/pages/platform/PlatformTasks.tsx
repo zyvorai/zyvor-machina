@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { ClipboardList, X } from 'lucide-react'
-import ExplainButton from '../../components/ai/ExplainButton'
+import ExplainFailureButton from '../../components/ai/ExplainFailureButton'
 import { MacGlassPanel } from '../../components/platform/mac/PlatformMacUi'
 import PlatformEmptyState from '../../components/platform/PlatformEmptyState'
 import TaskFailuresPanel from '../../components/platform/TaskFailuresPanel'
@@ -246,7 +246,7 @@ export default function PlatformTasks() {
                   )}
                   {t.status === 'failed' && (
                     <>
-                      <ExplainButton screen="failed_task" objectRef={{ task_id: t.id, operation: t.operation, message: t.message }} />
+                      <ExplainFailureButton subject="task" id={t.id} />
                       <button type="button" className="btn-secondary text-xs" onClick={async () => {
                       try { await retryTask(t.id); toast.success('Retry queued'); await load() } catch (e: unknown) { toast.error(formatUserError(e)) }
                     }}>Retry</button>
