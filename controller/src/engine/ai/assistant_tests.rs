@@ -291,11 +291,13 @@ async fn a_project_member_sees_only_their_project() {
 #[tokio::test]
 async fn project_access_follows_the_rbac_mode() {
     let (state, _, _, _rx) = setup(None).await;
-    crate::db::query("INSERT INTO users (id, username, password_hash, role) VALUES (?, 'sam', 'x', 'operator')")
-        .bind(Uuid::new_v4())
-        .execute(&state.pool)
-        .await
-        .unwrap();
+    crate::db::query(
+        "INSERT INTO users (id, username, password_hash, role) VALUES (?, 'sam', 'x', 'operator')",
+    )
+    .bind(Uuid::new_v4())
+    .execute(&state.pool)
+    .await
+    .unwrap();
     let sam = user("sam", "operator");
     let enforced = Access::load(&state, &sam, Mode::Enforce).await.unwrap();
     assert!(!enforced.can_read("default") && !enforced.can_change("default"));
